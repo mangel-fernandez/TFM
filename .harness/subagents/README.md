@@ -62,7 +62,8 @@ classify_task → pre_action_protocol (STOP)
 |---|---|---|
 | **12b** | reviewer **FAIL** (Bloqueante) | Agente corrector → reinvocar reviewer |
 | **13b** | security **FAIL** CRÍTICA/ALTA | developer → reinvocar security |
-| **INDEFINIDO** | reviewer o security | `spec-architect` → Re-GATE 1 — **no** entra en 12b/13b |
+| **INDEFINIDO** | reviewer (**FAIL** → 12b es distinto) | `spec-architect` → Re-GATE 1 — **no** entra en 12b/13b |
+| **Spec ambigua (security)** | security: criterios ausentes en Spec | Orquestador → `spec-architect` (ampliar Spec), no 13b |
 
 ## Resolución de hallazgos (reviewer / security)
 

@@ -2,7 +2,7 @@
 
 ## Cuándo usar esta skill
 
-La aplica exclusivamente el **Orquestador** al llegar a GATE 0, GATE 1, GATE 1.5 (opcional) o GATE 2.
+La aplica exclusivamente el **Orquestador** al llegar a GATE 0, **mini-GATE 0** (stack congelado), GATE 1, GATE 1.5 (opcional) o GATE 2.
 
 No avanza el pipeline sin aprobación explícita del humano.
 
@@ -19,6 +19,17 @@ No avanza el pipeline sin aprobación explícita del humano.
 3. Preguntar literalmente: *"¿Apruebas el stack técnico propuesto?"*
 4. Si rechaza → `capture_learning.md` y volver a `tech-analyst.md`.
 5. Tras aprobación: marcar `stack-tecnico.md` §7 y registrar en `project_ops.md` si aplica.
+
+### mini-GATE 0 — Stack congelado (delta)
+
+Tras GATE 0 inicial, cuando la feature requiere cambio de stack (dependencia mayor, BD, framework) en **cualquier fase**:
+
+1. Orquestador invoca `tech-analyst.md` con el delta requerido.
+2. Presentar delta en `stack-tecnico.md` + alternativas descartadas.
+3. Ejecutar solo los comandos afectados (install / test / lint según §2).
+4. Preguntar literalmente: *"¿Apruebas este cambio de stack?"* (misma barra que GATE 0).
+5. Si rechaza → `capture_learning.md` y volver a `tech-analyst.md` con feedback.
+6. Si aprueba → marcar §7 si cambió checklist; retomar la fase activa (`feature-dev.md` §59–65).
 
 ### GATE 1 — Spec
 1. Presentar Spec con lista de `R-nnn` y fuera de alcance.

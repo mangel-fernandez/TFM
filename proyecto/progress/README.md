@@ -37,7 +37,8 @@ stack_proposed -> stack-tecnico.md
 rojo_valido -> progress/qa_<name>.md
 verde -> progress/impl_<name>.md
 PASS -> progress/review_<name>.md
-CHANGES_REQUESTED -> progress/review_<name>.md
+FAIL -> progress/review_<name>.md
+INDEFINIDO -> progress/spec_<name>.md
 blocked -> progress/spec_<name>.md
 ```
 

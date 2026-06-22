@@ -136,7 +136,7 @@ Si **ninguna** aplica y el humano no pide revisión: documentar omisión en el i
 |---|---|---|---|
 | Lógica incorrecta | Bloqueante | `developer.md` | `run-tests.md` + `reviewer.md` |
 | Test insuficiente o incorrecto | Bloqueante | `qa-engineer.md` | rojo → verde + `reviewer.md` |
-| INDEFINIDO (Spec/test ambiguo) | Bloqueante | `spec-architect.md` | Re-GATE 1 |
+| INDEFINIDO (Spec/test ambiguo) | Veredicto INDEFINIDO | `spec-architect.md` | Re-GATE 1 |
 | Estilo / refactor / deuda | Importante | `code-auditor.md` | `loop_cycle.md` modo `verify` |
 | Vulnerabilidad explotable | Crítico | `developer.md` | `security-auditor.md` obligatorio antes de GATE 2 |
 | Sugerencia | Opcional | — | Registrar para backlog |

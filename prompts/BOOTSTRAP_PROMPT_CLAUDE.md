@@ -65,7 +65,7 @@ workspace-root/
 
 **Modelo de orquestación:** el agente principal es un **Orquestador** (`agents.md` como manifiesto corto, `orchestrator.md` con el comportamiento operativo completo) que clasifica cada petición en dos vías:
 - **Feature grande** → pipeline SDD+TDD completo (`pipelines/feature-dev.md`) con dos puntos de control humano nombrados — 🛑 **GATE 1** (aprobación de la Spec) y 🛑 **GATE 2** (aprobación de la implementación final) — y una cadena de subagentes con **dominio exclusivo de escritura**: `spec-architect.md` solo en `proyecto/docs/`, `qa-engineer.md` solo en `proyecto/tests/`, `developer.md` y `code-auditor.md` solo en `proyecto/src/`.
-- **Tarea pequeña** (fix puntual, ajuste local) → el Orquestador actúa directamente sin el andamiaje completo, aunque la lógica de negocio sigue requiriendo test.
+- **Tarea pequeña** (fix puntual, ajuste local) → el Orquestador **orquesta** (clasifica, delega en `developer.md` con test existente; no escribe en `src/`/`tests/`). Ver `subagents/orchestrator.md` flujo SMALL.
 
 Aplica también **context sandboxing** (cada subagente recibe solo el contexto que necesita, no el historial completo) y la **regla de 2-strikes** (si un subagente falla dos veces la misma tarea técnica, el Orquestador detiene el pipeline y pide ayuda al humano en vez de reintentar indefinidamente).
 
@@ -292,7 +292,7 @@ Consulta `.harness/pipelines/` para flujos multi-paso.
 
 Este proyecto opera bajo Harness Engineering, con dos vías según el tamaño de la tarea:
 
-- **Tareas pequeñas:** fix puntual, ajuste local — el Orquestador puede actuar directamente. La lógica de negocio sigue requiriendo test, pero no Spec formal.
+- **Tareas pequeñas:** fix puntual, ajuste local — el Orquestador **orquesta** (clasifica, verifica stack, delega en `developer.md` con test existente). **No** escribe en `src/`, `tests/` ni `docs/`. Sin Spec formal ni Gates. Ver flujo SMALL en `subagents/orchestrator.md`.
 - **Features grandes:** SDD + TDD estricto.
   - **SDD:** toda funcionalidad nace como una Spec en `proyecto/docs/`, en formato BDD (Dado/Cuando/Entonces).
   - **TDD:** toda Spec genera tests fallidos en `proyecto/tests/` antes de que exista código.
@@ -487,7 +487,7 @@ Una skill es un procedimiento concreto y repetible que el agente ejecuta cuando 
 | Skill | Cuándo se activa | No usar para |
 |---|---|---|
 | `derive_tests_from_spec.md` | Traducir una Spec aprobada (GATE 1) en tests en rojo — uso exclusivo de `qa-engineer.md` dentro del pipeline SDD+TDD | Generar tests de cobertura general sin Spec formal (→ subagente `tester.md`) |
-| `implement_to_pass.md` | Hacer pasar a verde un test en rojo con código mínimo — uso exclusivo de `developer.md` dentro del pipeline SDD+TDD | Implementación general fuera del pipeline (→ Orquestador actúa directamente en tareas pequeñas) |
+| `implement_to_pass.md` | Hacer pasar a verde un test en rojo con código mínimo — uso exclusivo de `developer.md` (LARGE Fase B o SMALL vía Orquestador) | El Orquestador ejecutar implementación directamente (→ delegar en `developer.md`) |
 | `run-tests.md` | Ejecutar y validar la suite de tests existente | Diseñar tests nuevos con cobertura (→ subagente `tester.md`) |
 | `lint-format.md` | Revisar y corregir estilo/formato de código | Revisión de lógica o arquitectura (→ subagente `reviewer.md`) |
 | `deploy-check.md` | Preparar y verificar condiciones de deploy | Diseñar la infraestructura de deploy (→ `proyecto/infra/`) |
@@ -926,7 +926,7 @@ Cuando haya conflicto entre fuentes, la de mayor prioridad gana. Si el conflicto
 
 No todo pasa por el pipeline completo. Antes de enrutar, clasifica la petición:
 
-**Tarea pequeña** (fix puntual, ajuste de estilo, cambio en un único fichero, menos de ~30 minutos de trabajo estimado): puedes actuar directamente o delegar solo en `developer.md`, sin pasar por `spec-architect.md` ni por los Gates. Aun así, si toca lógica de negocio, debe llevar test (regla de `rules/sdd_tdd_workflow.md`), pero no requiere una Spec formal en `proyecto/docs/`.
+**Tarea pequeña** (fix puntual, ajuste de estilo, cambio en un único fichero, menos de ~30 minutos de trabajo estimado): el Orquestador **orquesta** — clasifica con `classify_task.md`, localiza test existente, delega en `developer.md`. **No** escribe código ni tests. Sin `spec-architect.md` ni Gates. Si falta test → reclasificar **feature grande**. Flujo canónico: `subagents/orchestrator.md` § «Tareas pequeñas».
 
 **Feature grande** (impacto en varios módulos, comportamiento nuevo de negocio, trade-offs de diseño reales): pasa obligatoriamente por el pipeline SDD+TDD completo definido en `pipelines/feature-dev.md`, con sus dos Gates.
 

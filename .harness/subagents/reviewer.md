@@ -92,4 +92,4 @@ No escribir en `src/`, `tests/` ni `docs/`. INDEFINIDO → spec-architect, no de
 
 Para cada hallazgo: fichero, línea, descripción, propuesta de resolución (una línea, sin implementar).
 
-Persiste con `templates/proyecto/report-review.md.template` → `proyecto/progress/review_<name>.md` (sección Checkpoints C1–C6). Chat: `PASS -> progress/review_<name>.md` o `INDEFINIDO -> …`.
+Persiste con `templates/proyecto/report-review.md.template` → `proyecto/progress/review_<name>.md` (sección Checkpoints C1–C6). Chat: `PASS -> progress/review_<name>.md` | `FAIL -> progress/review_<name>.md` | `INDEFINIDO -> progress/spec_<name>.md`.

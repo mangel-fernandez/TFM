@@ -21,11 +21,13 @@ flowchart TB
     TA -->|Si| FA
     G0 --> FA[Fase A spec-architect<br/>architect opcional]
 
-    FA --> MG0{stack congelado<br/>cambio mayor?}
+    FA --> MG0{stack congelado<br/>cambio mayor?<br/>cualquier fase}
     MG0 -->|Si| TA1[tech-analyst delta]
     TA1 --> MG0G["mini-GATE 0"]
     MG0G --> FA
+    MG0G -.-> FB
     MG0 -->|No| G1
+    FB -.->|stack congelado| TA1
 
     FA --> G1["GATE 1 Spec"]
     G1 --> G15CHK{5+ R-nnn<br/>o plan pedido?}
@@ -50,7 +52,7 @@ flowchart TB
         SEC -->|No omitido| VT
         SA -->|FAIL CRIT/ALTA| FIX2[developer<br/>sub-ciclo 13b]
         FIX2 --> SA
-        SA -->|PASS| VT[verify_traceability<br/>CHECKPOINTS C4-C5]
+        SA -->|PASS| VT[verify_traceability<br/>CHECKPOINTS C1-C6]
     end
 
     FB --> G2["GATE 2 Implementacion"]

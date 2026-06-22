@@ -50,6 +50,9 @@ En **cada transición**, actualizar ambos:
 
 | Acción pipeline | `features.json` status | `workspace_state` |
 |---|---|---|
+| Stack propuesto, antes G0 | `pending` (o feature activa sin Spec) | fase=`Esperando GATE 0`, `gate_pending=0`, `feature_id` si aplica |
+| G0 aprobado | `pending` / continúa según feature | fase según siguiente paso; `gate_pending=ninguno` |
+| Mini-GATE 0 (stack congelado) | sin cambio de status lógico | fase=`Esperando GATE 0`, `gate_pending=0` (delta stack) |
 | Spec redactada, antes G1 | `awaiting_gate_1` | fase=`Esperando GATE 1`, `gate_pending=1`, `feature_id`, `spec_file` |
 | G1 aprobado, requiere plan tests | `awaiting_gate_1_5` | fase=`Esperando GATE 1.5`, `gate_pending=1.5` |
 | Plan tests (G1.5) | `awaiting_gate_1_5` | fase=`Esperando GATE 1.5`, `gate_pending=1.5` |

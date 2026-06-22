@@ -30,7 +30,7 @@ Documentación detallada:
 
 **Regla:** la documentación del **producto** (Specs BDD, APIs, guías de módulo) vive en `proyecto/docs/`. Esta carpeta es solo harness.
 
-*Última revisión diagrama: 2026-06-22 (Tanda D: INDEFINIDO→spec-architect, mini-GATE 0, routing G2)*
+*Última revisión diagrama: 2026-06-22 (Tanda E: mini-GATE 0 transversal, C1-C6, FAIL anti-teléfono)*
 
 **Regenerar PNG:** desde `.harness/docs/architecture/`:
 - `npm install` (una vez) → `npm run diagram`

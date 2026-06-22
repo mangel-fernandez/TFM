@@ -2,7 +2,7 @@
 
 > Agente: reviewer · Fecha: {YYYY-MM-DD}
 > Plantilla: `.harness/templates/proyecto/report-review.md.template`
-> Chat: `PASS -> progress/review_{name}.md` | `INDEFINIDO -> …` | `CHANGES_REQUESTED -> …`
+> Chat: `PASS -> progress/review_{name}.md` | `FAIL -> progress/review_{name}.md` | `INDEFINIDO -> progress/spec_{name}.md`
 
 **Veredicto:** PASS | FAIL | INDEFINIDO
 
