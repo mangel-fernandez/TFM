@@ -12,7 +12,7 @@
 
 ## C2 — Backlog coherente (`features.json`)
 
-- [ ] Como máximo **una** feature en `in_progress` si `one_feature_at_a_time` es true
+- [ ] Como máximo **una** feature en `in_progress` si `one_feature_at_a_time` es true (excluye `blocked` en conteo de activas si verify lo permite)
 - [ ] Todo `status` es un valor de `rules.valid_status`
 - [ ] Toda feature `in_progress` o `awaiting_gate_2` con `"sdd": true` tiene `spec_path` existente en disco
 - [ ] Toda feature `done` con `"sdd": true` tiene Spec aprobada y tests en verde documentados en `progress/impl_<name>.md`
@@ -42,10 +42,11 @@
 - [ ] No hay archivos temporales ni debug olvidado en `src/`
 - [ ] Si la feature terminó: `status: "done"` en `features.json`, `workspace_state` fase = Cerrada
 - [ ] Resumen movido a `progress/history.md`; `current.md` reseteado a plantilla
-- [ ] Aprendizajes capturados en `.harness/memory/pending-learnings.md` si hubo feedback humano
+- [ ] Si feature `blocked`: motivo documentado en `progress/current.md` y §4 `workspace_state`; no reanudar loops sin confirmación humana (`project_ops.md`)
+- [ ] Tras rechazo GATE 2: `features.json` vuelve a `in_progress` antes de retrabajo (paso 18)
 
 ---
 
-**Uso:** el `reviewer` marca `[x]`/`[ ]` en `progress/review_<name>.md` sección Checkpoints. El Orquestador bloquea GATE 2 si C4 o C5 fallan.
+**Uso:** el `reviewer` marca `[x]`/`[ ]` en `progress/review_<name>.md` sección Checkpoints. El Orquestador bloquea GATE 2 si C4 o C5 fallan. Hallazgos **Importante** del reviewer no bloquean PASS funcional (`emit_verdict.md`).
 
 *Última revisión: 2026-06-22*

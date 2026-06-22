@@ -166,7 +166,8 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
  │ ├─────────────────────────────────────────────────────────────────────┤  │
  │ │ SUBFASE B3: CODE-AUDITOR — REFACTOR (todos R-nnn en verde)          │  │
  │ ├─────────────────────────────────────────────────────────────────────┤  │
- │ │ SUBFASE B4: DOBLE PUERTA → verify_traceability → Esperando GATE 2   │  │
+ │ │ SUBFASE B4: DOBLE PUERTA (reviewer PASS ⇄ 12b · security PASS ⇄ 13b)   │  │
+ │ │  → verify_traceability → Esperando GATE 2                              │  │
  │ └─────────────────────────────────────────────────────────────────────┘  │
  └─────────────────────────────────────────────────────────────────────────┘
                                 │
@@ -264,4 +265,4 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
 Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
 
-*Última revisión: 2026-06-22 (invocación centralizada + SMALL + sub-ciclos + dominios progress/)*
+*Última revisión: 2026-06-22 (Tanda C: 12b/13b, blocked/unpause, Importante vs Bloqueante, diagrama .mmd)*

@@ -10,7 +10,7 @@ Limpiador de deuda técnica dentro del pipeline SDD+TDD estricto. Tu única resp
 
 ## Cuándo se invoca
 
-Fase B del pipeline `feature-dev.md`, **tras completar todos los escenarios `R-nnn` en verde** (paso 10 de `feature-dev.md`), no tras cada ciclo individual developer → verde.
+**Solo el Orquestador te invoca** — Fase B del pipeline `feature-dev.md`, **tras completar todos los escenarios `R-nnn` en verde** (paso 10 de `feature-dev.md`), no tras cada ciclo individual developer → verde.
 
 ---
 

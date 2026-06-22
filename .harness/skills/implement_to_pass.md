@@ -2,9 +2,14 @@
 
 ## Cuándo usar esta skill
 
-La aplica exclusivamente `developer.md`, en la Fase B del pipeline `feature-dev.md`, inmediatamente después de que `qa-engineer.md` confirme rojo.
+La aplica **`developer.md`**, invocado **solo por el Orquestador**, cuando existe al menos un test fallido identificado:
 
-No se usa fuera del pipeline SDD+TDD estricto.
+| Contexto | Cuándo |
+|---|---|
+| **LARGE — Fase B** | Tras `qa-engineer.md` confirmar rojo válido para el `R-nnn` activo |
+| **SMALL** | Tras localizar test existente que cubre el cambio (`orchestrator.md` → flujo SMALL) — sin Spec formal |
+
+No la ejecuta el Orquestador directamente; delega en `developer.md`.
 
 ## Prerequisitos
 
@@ -13,7 +18,7 @@ No se usa fuera del pipeline SDD+TDD estricto.
 
 ## Pasos de ejecución
 
-1. Ejecutar los tests para capturar el error exacto del test en rojo del **`R-nnn` asignado**.
+1. Ejecutar los tests para capturar el error exacto del test en rojo (**`R-nnn` asignado** en LARGE, o test identificado en SMALL).
 2. Escribir el código mínimo en `proyecto/src/` (o `proyecto/infra/` si aplica) necesario para que **ese test** pase.
 3. Volver a ejecutar. Si el test asignado sigue en rojo, ajustar el código — nunca el test (loop engineering).
 4. Repetir (detectar → diagnosticar → corregir → verificar) hasta verde del test asignado.

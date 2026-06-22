@@ -1,0 +1,11 @@
+{
+  "name": "harness-architecture-diagrams",
+  "private": true,
+  "description": "Regenerar harness-agentes-flujos.png desde fuente Mermaid",
+  "scripts": {
+    "diagram": "mmdc -i harness-agentes-flujos.mmd -o harness-agentes-flujos.png -w 2800 -H 3600 -b white"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "11.4.0"
+  }
+}

@@ -39,9 +39,12 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 ```
 ... → minimal_refactor
   → reviewer (code_review + emit_verdict) → PASS funcional
-  → security-auditor (security_review) → PASS seguridad [si aplica — ver feature-dev.md]
-  → verify_traceability
+      ⇄ sub-ciclo 12b si FAIL/INDEFINIDO (Orquestador enruta)
+  → security-auditor (security_review) → PASS seguridad [si aplica]
+      ⇄ sub-ciclo 13b si FAIL CRÍTICA/ALTA (developer → re-audit)
+  → verify_traceability (solo Orquestador)
   → gate_checkpoint (GATE 2)
+      → rechazo paso 18: features.json in_progress + retrabajo
 ```
 
 **INDEFINIDO** en cualquier veredicto → Spec (`spec-architect`), no código.
@@ -59,4 +62,4 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 ---
 
-*Última actualización: 2026-06-22 (dominios progress/ alineados con feature-dev.md)*
+*Última actualización: 2026-06-22 (sub-ciclos 12b/13b, blocked/unpause, invocación centralizada)*

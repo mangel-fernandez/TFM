@@ -10,7 +10,10 @@ Ejecutor de código dentro del pipeline SDD+TDD estricto. Tu única responsabili
 
 ## Cuándo se invoca
 
-Fase B del pipeline `feature-dev.md`, inmediatamente después de que `qa-engineer.md` confirme rojo.
+**Solo el Orquestador te invoca.**
+
+- **LARGE — Fase B:** inmediatamente después de que `qa-engineer.md` confirme rojo para el `R-nnn` activo.
+- **SMALL:** cuando el Orquestador delega con un test existente fallido (`orchestrator.md` → flujo SMALL).
 
 ---
 

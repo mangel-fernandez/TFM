@@ -38,6 +38,10 @@ Capa de aplicación separada del harness (`.harness/`). Los agentes SDD+TDD escr
 | `done` | Cerrada con tests verdes | `Cerrada` |
 | `blocked` | Atascada; razón en `progress/current.md` | Bloqueo en §4 workspace_state |
 
+**Desbloqueo (`blocked`):** intervención humana → Orquestador pone `in_progress` (o `awaiting_gate_*`), `strikes_count=0`, limpia §4 y reinvoca el paso acordado (`.harness/skills/project_ops.md`, `.harness/subagents/orchestrator.md`).
+
+**GATE 2 rechazado:** Orquestador resetea a `in_progress` y enruta retrabajo (paso 18, `feature-dev.md`).
+
 **Regla:** el Orquestador mantiene `features.json` y `workspace_state.md` **alineados** en cada transición (skill `project_ops.md`).
 
 ## Flujo por feature (resumen)
@@ -50,6 +54,9 @@ features.json: pending
   → in_progress → TDD por R-nnn (informes en progress/)
   → awaiting_gate_2 → 🛑 GATE 2
   → done
+
+  (2-strikes → blocked → humano desbloquea → retoma paso acordado)
+  (GATE 2 rechazado → in_progress + retrabajo paso 18)
 ```
 
 Detalle completo: `.harness/pipelines/feature-dev.md`

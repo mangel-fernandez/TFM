@@ -57,8 +57,19 @@ En **cada transición**, actualizar ambos:
 | Pre-GATE 2 | `awaiting_gate_2` | fase=`Esperando GATE 2`, `gate_pending=2` |
 | G2 aprobado | `done` | fase=`Cerrada`, `gate_pending=ninguno` |
 | Bloqueo humano / 2-strikes | `blocked` | §4 Bloqueos en workspace_state; Orquestador STOP pipeline |
+| Humano desbloquea tras 2-strikes | `in_progress` | fase = punto de retoma acordado; `strikes_count=0`; §4 limpio; `subagente en curso` según paso |
 
 `feature_id` en workspace = `name` (slug) de la feature activa en `features.json`.
+
+### Reanudar feature `blocked`
+
+Tras intervención humana en 2-strikes o Spec bloqueada:
+
+1. Humano confirma cómo continuar (reintentar mismo paso, cambiar enfoque, abortar).
+2. Orquestador: `features.json` → `in_progress` (o `awaiting_gate_*` si corresponde).
+3. `workspace_state`: `strikes_count=0`, limpiar §4, actualizar fase y `subagente en curso`.
+4. Documentar en `progress/current.md` y `capture_learning.md`.
+5. Reinvocar subagente en el paso acordado — **sin** tercer ciclo automático previo a desbloqueo.
 
 ## Pasos — arranque de sesión
 

@@ -84,9 +84,11 @@ No escribir en `src/`, `tests/` ni `docs/`. INDEFINIDO → spec-architect, no de
 
 ## Formato de salida
 
-**Bloqueante** — debe resolverse antes de continuar.
-**Importante** — debería resolverse en este ciclo.
-**Sugerencia** — mejora opcional.
+**Bloqueante** — impide PASS (`emit_verdict.md` → FAIL). Debe resolverse en sub-ciclo 12b antes de continuar hacia security/GATE 2.
+
+**Importante** — no impide PASS si no hay Bloqueantes. Documentar en el informe; el Orquestador puede enrutar a `code-auditor.md` antes de GATE 2 o dejar la decisión al humano en GATE 2.
+
+**Sugerencia** — mejora opcional; backlog, no bloquea ni exige sub-ciclo.
 
 Para cada hallazgo: fichero, línea, descripción, propuesta de resolución (una línea, sin implementar).
 

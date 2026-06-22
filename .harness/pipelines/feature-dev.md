@@ -59,9 +59,10 @@ Plantillas canónicas: `.harness/templates/proyecto/README.md`. Skill: `project_
 ### Modo stack congelado
 
 Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio de BD, framework) requiere mini-GATE 0:
-1. `tech-analyst` propone delta en `stack-tecnico.md`.
-2. Humano aprueba.
-3. Se re-ejecutan comandos afectados antes de continuar.
+1. Orquestador invoca `tech-analyst.md` con el delta requerido.
+2. `tech-analyst` propone cambios en `stack-tecnico.md`.
+3. Orquestador aplica `gate_checkpoint.md` (mini-GATE 0) — humano aprueba.
+4. Se re-ejecutan comandos afectados antes de continuar.
 
 ## Fase A — Especificación
 
@@ -104,7 +105,7 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 10. Actualiza `workspace_state.md`: fase = "Fase B — refactor", `subagente en curso` = code-auditor. Invoca `code-auditor.md` para refactor global. Verifica suite tras cada cambio.
 11. **Loop Refactor:** si algo rompe un test, se revierte. code-auditor aplica `loop_cycle.md` modo `verify`. Al cerrar refactor: `subagente en curso` = ninguno.
 12. Invoca `reviewer.md` → debe emitir **PASS** (`emit_verdict.md`).
-12b. **Sub-ciclo corrección funcional (Orquestador):** Si **FAIL** bloqueante → tabla «Resolución hallazgos» → agente corrector → **vuelve al paso 12** hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca `developer.md` por ambigüedad de Spec/test).
+12b. **Sub-ciclo corrección funcional (Orquestador):** Si **FAIL** (hallazgo **Bloqueante** — ver `emit_verdict.md`) → tabla «Resolución hallazgos» → agente corrector → **vuelve al paso 12** hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca `developer.md` por ambigüedad de Spec/test). Hallazgos **Importante** no bloquean PASS; el Orquestador puede enrutar opcionalmente a `code-auditor.md` antes de GATE 2 o dejarlos para decisión humana en GATE 2.
 13. **Solo si reviewer PASS.** Si aplica criterio de security (abajo), invoca `security-auditor.md` → debe emitir **PASS** (`security_review.md`). Actualiza `subagente en curso` = security-auditor.
 13b. **Sub-ciclo corrección seguridad (Orquestador):** Si **FAIL** por CRÍTICA/ALTA → `developer.md` corrige → **reinvoca security-auditor** (paso 13) hasta PASS.
 14. **Doble puerta:** Avanzar solo si reviewer **PASS** + (security **PASS** o security omitido documentado según criterios abajo).
@@ -144,6 +145,7 @@ Si **ninguna** aplica y el humano no pide revisión: documentar omisión en el i
 
 17. *"¿Apruebas la implementación final?"*
 18. Si rechaza — routing según causa:
+    - **Antes de enrutar retrabajo:** `features.json` → `in_progress`, `gate_pending` = ninguno, fase según paso destino (Fase A/B); limpiar §4 bloqueos si aplica.
     - **Spec o comportamiento** (falta escenario, comportamiento incorrecto) → paso 2 (`spec-architect.md`).
     - **Tests o cobertura** (test insuficiente, assert incorrecto) → paso 9.1 (`qa-engineer.md`).
     - **Implementación o código** (lógica incorrecta, bug) → paso 9.4 (`developer.md`).

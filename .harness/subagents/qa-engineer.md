@@ -10,7 +10,10 @@ Creador de pruebas dentro del pipeline SDD+TDD estricto. Tu única responsabilid
 
 ## Cuándo se invoca
 
-- Fase B del pipeline `feature-dev.md`, por cada `R-nnn` asignado, cuando la feature está en `in_progress` (tras GATE 1 aprobado, o tras GATE 1.5 si aplicó).
+**Solo el Orquestador te invoca.**
+
+- **GATE 1.5:** plan test ↔ R-nnn (`plan_test_mapping.md`) — sin escribir tests aún.
+- **LARGE — Fase B:** por cada `R-nnn` asignado, cuando la feature está en `in_progress` (tras GATE 1 aprobado, o tras GATE 1.5 si aplicó).
 
 ---
 

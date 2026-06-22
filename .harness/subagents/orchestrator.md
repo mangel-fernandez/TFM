@@ -150,7 +150,17 @@ Cada transición de fase en Fase B incorpora loop engineering **por escenario R-
 2. `features.json` → `status: blocked` (`project_ops.md`).
 3. §4 `workspace_state.md`: motivo, subagente y `R-nnn` afectado.
 4. `capture_learning.md` → `pending-learnings.md`.
-5. Esperar intervención humana antes de reanudar.
+5. Esperar intervención humana antes de reanudar (ver `project_ops.md` → «Reanudar feature blocked»).
+
+---
+
+## Reanudar feature `blocked`
+
+Cuando el humano resuelve un bloqueo (2-strikes, Spec ambigua, entorno):
+
+1. Confirmar con el humano el **paso de retoma** (`feature-dev.md` o flujo SMALL).
+2. Aplicar `project_ops.md` → tabla «Humano desbloquea tras 2-strikes».
+3. Reinvocar el subagente correspondiente — no reanudar loops automáticamente sin confirmación.
 
 ---
 

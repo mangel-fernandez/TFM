@@ -22,9 +22,11 @@ El Orquestador consolida veredictos antes de `gate_checkpoint.md` (GATE 2).
 
 | Veredicto | Significado | Acción en pipeline SDD+TDD |
 |---|---|---|
-| **PASS** | Criterios cumplidos según Spec/scripts | Continuar fase siguiente |
-| **FAIL** | Error bloqueante demostrable | Enrutar según `feature-dev.md` (developer / qa-engineer / code-auditor) |
+| **PASS** | Criterios cumplidos según Spec/scripts; **sin hallazgos Bloqueantes** | Continuar fase siguiente |
+| **FAIL** | Al menos un hallazgo **Bloqueante** demostrable | Enrutar según `feature-dev.md` tabla resolución (sub-ciclo 12b) |
 | **INDEFINIDO** | Spec, test o criterio no permite PASS/FAIL objetivo | **No avanzar.** Escalar a `spec-architect.md` (GATE 1) o GATE 1.5 — **nunca** a developer |
+
+**Hallazgos Importante / Sugerencia:** documentar en el informe. **Importante** no impide PASS; el Orquestador puede enrutar a `code-auditor.md` antes de GATE 2 o presentarlos al humano en GATE 2. **Sugerencia** → backlog, no bloquea.
 
 **INDEFINIDO protege el TDD:** un test mal planteado o una Spec ambigua no debe generar código que "adivine" el comportamiento.
 
