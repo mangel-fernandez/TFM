@@ -28,6 +28,7 @@ Los agentes aprenden del humano vía memoria y contexto. No se mezcla *cómo ope
 
 # 3. Manifiesto y orquestación
 #    .harness/agents.md
+#    .harness/docs/architecture/harness-agentes-flujos.png  ← diagrama agentes y flujos
 #    .harness/subagents/orchestrator.md
 #    .harness/subagents/agent-bindings.md   ← mapa agente → skills
 

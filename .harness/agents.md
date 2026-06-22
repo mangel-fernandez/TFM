@@ -43,6 +43,7 @@ agents.md                     ← manifiesto (este fichero)
        ├─ skills/             ← classify_task, gate_checkpoint, oracle_plsql/, …
        ├─ subagents/         ← roles + agent-bindings.md
        ├─ pipelines/         ← feature-dev.md
+       ├─ docs/               ← diagramas y docs del harness (no del producto)
        ├─ memory/            ← pending-learnings, human-preferences, decisions-log
        └─ workspace_state.md
 
@@ -59,6 +60,8 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 ---
 
 ## Diagrama de flujo completo
+
+**Diagrama visual (PNG):** `docs/architecture/harness-agentes-flujos.png` — agentes, capas y Gates.
 
 ```
                     HARNESS ENGINEERING — FLUJO COMPLETO
