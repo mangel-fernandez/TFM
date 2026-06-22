@@ -25,6 +25,9 @@ No avanza el pipeline sin aprobación explícita del humano.
 2. Confirmar `features.json`: `status` = `awaiting_gate_1`, `spec_path` correcto (Orquestador vía `project_ops.md`).
 3. Preguntar literalmente: *"¿Apruebas esta Spec?"*
 4. Si rechaza → `capture_learning.md` y volver a `spec-architect.md`.
+5. Si aprueba → evaluar GATE 1.5 (`feature-dev.md` paso 8):
+   - **5+ escenarios `R-nnn`** o humano pide plan → `features.json` = `awaiting_gate_1_5`, activar GATE 1.5.
+   - **Si no** → `features.json` = `in_progress`, continuar Fase B.
 
 ### GATE 1.5 — Plan de tests (opcional)
 1. Confirmar `workspace_state.md`: fase = "Esperando GATE 1.5", `gate_pending` = 1.5.

@@ -13,8 +13,8 @@ Cada subagente tiene un rol único y delimitado. No se solapan a propósito.
 | `qa-engineer.md` | Derivar tests desde Spec (rojo, por R-nnn) | `proyecto/tests/` | Fase B, tras GATE 1 / 1.5 |
 | `developer.md` | Implementación mínima (verde, por R-nnn) | `proyecto/src/`, `proyecto/infra/` | Fase B, tras rojo |
 | `code-auditor.md` | Refactor manteniendo verde | `proyecto/src/`, `proyecto/infra/` | Fase B, tras todos R-nnn |
-| `reviewer.md` | Revisión funcional independiente | — *(solo informe + veredicto)* | Fase B, antes de GATE 2 |
-| `security-auditor.md` | Revisión de seguridad | — *(solo informe + veredicto)* | Fase B, antes de GATE 2 si aplica |
+| `reviewer.md` | Revisión funcional independiente | `progress/review_{name}.md` | Fase B, antes de GATE 2 |
+| `security-auditor.md` | Revisión de seguridad | `progress/security_{name}.md` | Fase B, antes de GATE 2 si aplica |
 | `tester.md` | Cobertura de código existente | `proyecto/tests/` *(sin Spec nueva)* | Fuera del pipeline SDD |
 | `docs-writer.md` | Documentación técnica post-implementación | `proyecto/docs/`, docstrings, README módulo | Fase C |
 

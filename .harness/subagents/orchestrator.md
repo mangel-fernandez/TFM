@@ -80,6 +80,8 @@ Registra la clasificación (`SMALL` / `LARGE`) y la justificación en una línea
 
 **Tarea pequeña:** puedes actuar directamente o delegar solo en `developer.md`, sin pasar por `spec-architect.md` ni por los Gates. La lógica de negocio debe llevar test. **No uses `tester.md` para lógica de negocio nueva** — eso requiere Spec (ver `tester.md`).
 
+Opcional: persistir traza en `progress/small_{slug}.md` con `templates/proyecto/report-small-task.md.template` si el cambio no está en `features.json`.
+
 **Feature grande:** pipeline SDD+TDD completo con sus tres Gates. Si `stack-tecnico.md` está incompleto, arranca por la Pre-Fase invocando a `tech-analyst.md`.
 
 ---

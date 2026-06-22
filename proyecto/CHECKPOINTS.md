@@ -8,7 +8,7 @@
 - [ ] Existen `context.md`, `stack-tecnico.md`, `features.json`, `progress/current.md`, `CHECKPOINTS.md`
 - [ ] Existe `infra/verify.ps1` o `infra/verify.sh` y está referenciado en `stack-tecnico.md` §2
 - [ ] `stack-tecnico.md` sección 7 (checklist) marcada tras GATE 0
-- [ ] `./infra/verify.sh` o `.\infra\verify.ps1` termina sin errores estructurales
+- [ ] `./infra/verify.sh` o `.\infra\verify.ps1` termina sin errores estructurales (incluye avisos C3 en §4)
 
 ## C2 — Backlog coherente (`features.json`)
 
@@ -19,7 +19,7 @@
 
 ## C3 — Sincronización harness ↔ proyecto
 
-- [ ] `workspace_state.feature_id` coincide con la feature activa en `features.json` (o ambos vacíos)
+- [ ] `workspace_state.feature_id` coincide con la feature activa en `features.json` (o ambos vacíos) — `verify` §4 avisa desincronización
 - [ ] `workspace_state.gate_pending` alineado con el Gate activo (0 / 1 / 1.5 / 2 / ninguno)
 - [ ] `progress/current.md` describe la misma feature que `workspace_state` (sin basura de sesiones anteriores)
 

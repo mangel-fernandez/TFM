@@ -102,7 +102,7 @@ workspace-root/
 │   │   ├── qa-engineer.md           ← dom: tests/
 │   │   ├── developer.md             ← dom: src/, infra/
 │   │   ├── code-auditor.md          ← dom: src/, infra/ (refactor)
-│   │   ├── reviewer.md · security-auditor.md  ← solo reportan (doble puerta)
+│   │   ├── reviewer.md · security-auditor.md  ← informes en progress/ (doble puerta)
 │   │   ├── tester.md · docs-writer.md
 │   │   └── README.md
 │   ├── pipelines/

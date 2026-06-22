@@ -243,8 +243,8 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 | qa-engineer | tests/ | src, docs |
 | developer | src/, infra/ | docs, tests |
 | code-auditor | src/, infra/ (refactor) | docs, tests |
-| reviewer | — (informe) | src, tests, docs |
-| security-auditor | — (informe) | src, tests, docs |
+| reviewer | progress/review_{name}.md (informe) | src, tests, docs, infra |
+| security-auditor | progress/security_{name}.md (informe) | src, tests, docs, infra |
 | docs-writer | docs/, docstrings, README módulo | context, stack-tecnico sin aprobación |
 | tester | tests/ (cobertura legacy) | src; tests negocio sin Spec |
 

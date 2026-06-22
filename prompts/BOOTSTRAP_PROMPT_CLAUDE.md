@@ -845,8 +845,8 @@ Algunos subagentes (`spec-architect`, `qa-engineer`, `developer`, `code-auditor`
 | `code-auditor.md` | Refactor manteniendo la suite en verde | `proyecto/src/` (solo refactor) | Fase B del pipeline, justo después del verde confirmado |
 | `architect.md` | Diseño técnico previo a implementar (uso general, fuera del pipeline SDD estricto) | — (solo propone, no escribe) | Antes de tareas con impacto en varios módulos, fuera del flujo SDD+TDD formal |
 | `tester.md` | Generación y mantenimiento de tests (uso general) | — | Tareas pequeñas, o aumento de cobertura fuera del pipeline SDD |
-| `reviewer.md` | Revisión de código independiente | — (solo reporta) | Tras la Fase B del pipeline, o tras cualquier implementación |
-| `security-auditor.md` | Revisión de seguridad | — (solo reporta) | Antes de GATE 2 si el cambio toca auth/datos sensibles/dependencias, o antes de deploy |
+| `reviewer.md` | Revisión de código independiente | `progress/review_{name}.md` | Tras la Fase B del pipeline, o tras cualquier implementación |
+| `security-auditor.md` | Revisión de seguridad | `progress/security_{name}.md` | Antes de GATE 2 si el cambio toca auth/datos sensibles/dependencias, o antes de deploy |
 | `docs-writer.md` | Documentación técnica | — | Fase C de cierre del pipeline, o cuando la documentación queda desfasada |
 
 ## Tres familias de subagentes

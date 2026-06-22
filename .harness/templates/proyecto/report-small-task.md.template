@@ -1,0 +1,30 @@
+# Tarea SMALL — {slug}
+
+> Agente: Orquestador / developer · Fecha: {YYYY-MM-DD}
+> Plantilla: `templates/proyecto/report-small-task.md.template`
+> Destino: `proyecto/progress/small_{slug}.md`
+> **Fuera del pipeline LARGE** — sin Gates ni Spec formal; test obligatorio para lógica de negocio.
+
+## Petición
+
+{Descripción breve del humano}
+
+## Clasificación
+
+- **task_classification:** SMALL
+- **Justificación:** {una línea}
+
+## Cambios
+
+| Fichero | Acción |
+|---|---|
+| `{ruta}` | {modificado / creado} |
+
+## Tests
+
+- Comando: `{de stack-tecnico.md §2}`
+- Resultado: verde | rojo (motivo)
+
+## Notas
+
+{Escalado a LARGE si hubo scope creep}

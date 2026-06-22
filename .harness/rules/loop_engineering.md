@@ -54,7 +54,7 @@ Ejecutar la suite de tests nuevamente. Si la suite completa está en verde → *
 
 Cada intervención del humano en un loop (2-strikes, pista para resolver un fallo, corrección manual) se captura como aprendizaje:
 
-- **Si el humano interviene por 2-strikes:** registrar en `memory/decisions-log.md` por qué falló el agente, qué pudo haber hecho diferente, y si hay un patrón que evitar.
+- **Si el humano interviene por 2-strikes:** registrar primero en `memory/pending-learnings.md` (`capture_learning.md`); proponer promoción a `decisions-log.md` si el patrón es recurrente.
 - **Si el humano da una pista para resolver:** registrar la heurística de diagnóstico en la regla o skill correspondiente.
 - **Si el humano dice "esto ya lo vimos antes":** registrar el patrón recurrente en `memory/decisions-log.md`.
 

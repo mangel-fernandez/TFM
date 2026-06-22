@@ -22,7 +22,7 @@ harness:
 `proyecto/{carpeta}/`. **Prohibido** escribir en {lista}.
 
 **Variantes:**
-- **Solo informe** (reviewer, security-auditor): no escribe en disco; ver `subagents/reviewer.md`.
+- **Solo informe** (reviewer, security-auditor): escribe solo en `proyecto/progress/review_{name}.md` o `security_{name}.md`; ver subagentes correspondientes.
 - **Sin persistencia** (architect): entrega al Orquestador; `spec-architect` persiste en `docs/`.
 - **Orquestador:** `workspace_state.md`, `pending-learnings.md`, `features.json`, `progress/` operativo — ver `project_ops.md`.
 

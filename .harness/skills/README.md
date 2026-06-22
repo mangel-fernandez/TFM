@@ -117,6 +117,7 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 |---|---|---|---|
 | `run-tests.md` | Varios | Tras cambios de lógica; antes de Gates | Inventar comando si falta en `stack-tecnico.md` |
 | `lint-format.md` | developer, code-auditor, reviewer | Antes de cerrar fase / revisar | Revisión de lógica o arquitectura |
+| `dependency_audit.md` | tech-analyst, Orquestador | Dependencia nueva no en stack | Deps ya aprobadas en stack-tecnico §1 |
 
 ---
 

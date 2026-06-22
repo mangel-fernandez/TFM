@@ -37,6 +37,7 @@ Tras GATE 0 inicial, cualquier cambio de stack (dependencia mayor, BD, framework
 |---|---|---|
 | 1 | `analyze_stack.md` | Sí |
 | 2 | `capture_learning.md` | Si hay rechazo o matización en GATE 0 |
+| 3 | `dependency_audit.md` | Si la feature requiere dependencia nueva no documentada |
 
 ---
 

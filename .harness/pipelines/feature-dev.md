@@ -20,8 +20,8 @@ Flujo obligatorio para features grandes. Para tareas pequeñas, ver `orchestrato
 | `qa-engineer.md` | `proyecto/tests/` | Spec aprobada | `proyecto/src/`, `docs/` |
 | `developer.md` | `proyecto/src/`, `proyecto/infra/` | Test rojo del `R-nnn` activo | `proyecto/docs/`, `tests/` |
 | `code-auditor.md` | `proyecto/src/`, `proyecto/infra/` (refactor) | Código en verde | `proyecto/docs/`, `tests/` |
-| `reviewer.md` | — *(solo reporta)* | Spec + código + salida tests/lint | `src/`, `tests/`, `docs/` |
-| `security-auditor.md` | — *(solo reporta)* | Spec (seguridad) + código + infra | `src/`, `tests/`, `docs/` |
+| `reviewer.md` | `proyecto/progress/review_{name}.md` *(informe + veredicto)* | Spec + código + salida tests/lint | `src/`, `tests/`, `docs/`, `infra/` |
+| `security-auditor.md` | `proyecto/progress/security_{name}.md` *(informe + veredicto)* | Spec (seguridad) + código + infra | `src/`, `tests/`, `docs/`, `infra/` |
 | `docs-writer.md` | `proyecto/docs/` (post-implementación), README de módulo, docstrings en `src/` | Código en `src/` | `proyecto/context.md`, `stack-tecnico.md` sin aprobación |
 | `tester.md` | `proyecto/tests/` (cobertura legacy) | Código existente en `src/` | `proyecto/src/`; tests de negocio nuevo sin Spec |
 
@@ -75,16 +75,21 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 
 6. *"¿Apruebas esta Spec?"*
 7. Si rechaza: capturar aprendizaje en `memory/pending-learnings.md`. Volver al paso 2 con feedback.
-8. Si aprueba: `features.json` → `in_progress`; continúa a Fase B.
+8. Si aprueba GATE 1:
+   1. Contar escenarios `R-nnn` en la Spec aprobada.
+   2. **Si** hay **5+ escenarios `R-nnn`** o el humano pide plan de tests → continuar en «GATE 1.5 opcional» (pasos 8a–8e). **No** pasar a `in_progress` todavía.
+   3. **Si no** aplica GATE 1.5: `features.json` → `in_progress`; `workspace_state`: fase = "Fase B — rojo" (preparación), `gate_pending` = ninguno → continuar al paso 9.
 
 ### GATE 1.5 opcional — Plan de tests
 
-Si la Spec tiene 5+ escenarios o el humano lo pide:
-1. Actualiza `workspace_state.md`: fase = "Esperando GATE 1.5", `gate_pending` = 1.5.
-2. `qa-engineer` propone tabla test ↔ R-nnn con `plan_test_mapping.md` → `progress/plan_{name}.md` (sin escribir tests aún).
-3. Orquestador aplica `gate_checkpoint.md` GATE 1.5 — humano aprueba o matiza.
-4. Si rechaza: capturar aprendizaje; ajustar con `qa-engineer` o volver a Spec.
-5. Si aprueba: `gate_pending` = ninguno; `features.json` → `in_progress`; continúa a Fase B.
+*(Solo tras GATE 1 aprobado y si el paso 8.2 aplicó.)*
+
+8a. Actualiza `features.json`: `status` = `awaiting_gate_1_5`.
+8b. Actualiza `workspace_state.md`: fase = "Esperando GATE 1.5", `gate_pending` = 1.5.
+8c. `qa-engineer` propone tabla test ↔ R-nnn con `plan_test_mapping.md` → `progress/plan_{name}.md` (sin escribir tests aún).
+8d. Orquestador aplica `gate_checkpoint.md` GATE 1.5 — humano aprueba o matiza.
+8e. Si rechaza: capturar aprendizaje; ajustar con `qa-engineer` o volver a Spec (paso 2).
+8f. Si aprueba: `features.json` → `in_progress`; `gate_pending` = ninguno; continúa al paso 9 (Fase B).
 
 ## Fase B — Implementación autónoma (rojo → verde → refactor, por R-nnn)
 

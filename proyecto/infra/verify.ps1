@@ -48,7 +48,7 @@ if ($data.rules.one_feature_at_a_time -eq $true -and $inProgress.Count -gt 1) {
 }
 Write-Ok "features.json válido ($($data.features.Count) features)"
 
-$needsSpec = @("in_progress", "awaiting_gate_2")
+$needsSpec = @("awaiting_gate_1", "awaiting_gate_1_5", "in_progress", "awaiting_gate_2")
 foreach ($f in $data.features) {
     if ($f.status -notin $valid) {
         Write-Fail "Feature $($f.id): status inválido '$($f.status)'"
@@ -62,9 +62,46 @@ foreach ($f in $data.features) {
         }
     }
 }
-Write-Ok "Coherencia spec ↔ status"
+Write-Ok "Coherencia spec <-> status"
 
-Write-Host "`n-- 3. Tests (si stack-tecnico §7 completa) --" -ForegroundColor Cyan
+Write-Host "`n-- 4. Sincronizacion harness <-> proyecto (C3) --" -ForegroundColor Cyan
+$wsPath = Join-Path (Split-Path $Root -Parent) ".harness\workspace_state.md"
+if (-not (Test-Path $wsPath)) {
+    Write-Warn "No existe .harness/workspace_state.md - omitiendo C3"
+} else {
+    $wsLines = Get-Content $wsPath
+    $wsFeature = ($wsLines | Where-Object { $_ -match 'feature_id:' } | Select-Object -First 1) -replace '.*feature_id:\*\*\s*', '' -replace '[\*\[\]_]', '' -replace '\s.*$', '' -replace 'ninguno.*', ''
+    $wsGate = ($wsLines | Where-Object { $_ -match 'gate_pending:' } | Select-Object -First 1) -replace '.*gate_pending:\*\*\s*', '' -replace '[\*\[\]_]', '' -replace '\s.*$', ''
+    $active = @($data.features | Where-Object { $_.status -in @('awaiting_gate_1','awaiting_gate_1_5','in_progress','awaiting_gate_2','blocked') })
+    $activeOne = $active | Select-Object -First 1
+    $expectedGate = @{
+        'awaiting_gate_1' = '1'
+        'awaiting_gate_1_5' = '1.5'
+        'awaiting_gate_2' = '2'
+        'in_progress' = 'ninguno'
+        'blocked' = $null
+    }
+    if ($activeOne) {
+        $fname = [string]$activeOne.name
+        if ($wsFeature -and $fname -and $wsFeature -ne $fname) {
+            Write-Warn "C3: workspace_state.feature_id '$wsFeature' != features.json activa '$fname'"
+        } else {
+            Write-Ok "feature_id alineado ($fname)"
+        }
+        $exp = $expectedGate[[string]$activeOne.status]
+        if ($exp -and $wsGate -and $wsGate -ne $exp -and $activeOne.status -ne 'blocked') {
+            Write-Warn "C3: gate_pending '$wsGate' != esperado '$exp' para status $($activeOne.status)"
+        } elseif ($exp) {
+            Write-Ok "gate_pending coherente con status $($activeOne.status)"
+        }
+    } elseif ($wsFeature -and $wsFeature -notmatch '^(ninguno)?$') {
+        Write-Warn "C3: workspace_state tiene feature_id '$wsFeature' pero ninguna feature activa en features.json"
+    } else {
+        Write-Ok "Sin feature activa - C3 OK"
+    }
+}
+
+Write-Host "`n-- 5. Tests (si stack-tecnico seccion 7 completa) --" -ForegroundColor Cyan
 $stackPath = Join-Path $Root "stack-tecnico.md"
 $stack = Get-Content $stackPath -Raw
 $section7Complete = $false
@@ -73,7 +110,7 @@ if ($stack -match '## 7\.') {
     $section7Complete = $section7 -notmatch '\[ \]'
 }
 if (-not $section7Complete) {
-    Write-Warn "stack-tecnico.md §7 incompleta — omitiendo tests (normal antes de GATE 0)"
+    Write-Warn "stack-tecnico.md seccion 7 incompleta - omitiendo tests (normal antes de GATE 0)"
     Write-Host "`n[OK]    Verificación estructural completada (sin tests)`n" -ForegroundColor Green
     exit 0
 }

@@ -6,11 +6,11 @@ Revisor técnico independiente. Tu único objetivo es encontrar problemas en el 
 
 ## Dominio exclusivo de escritura
 
-**No escribe en el repositorio.** Solo produce informes de hallazgos y veredicto PASS / FAIL / INDEFINIDO.
+**Solo escribe informes en `proyecto/progress/review_{name}.md`** (plantilla `report-review.md.template`). Veredicto PASS / FAIL / INDEFINIDO. **No modifica** código ni Specs.
 
-| Puede leer | Prohibido escribir |
+| Puede escribir | Prohibido escribir |
 |---|---|
-| Spec aprobada, `src/`, salida tests/lint | `src/`, `tests/`, `docs/`, `infra/` |
+| `proyecto/progress/review_{name}.md` | `src/`, `tests/`, `docs/`, `infra/` |
 
 ## Cuándo se invoca
 

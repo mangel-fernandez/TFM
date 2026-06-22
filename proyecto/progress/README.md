@@ -23,6 +23,7 @@ Los subagentes **persisten informes aquí** y devuelven al Orquestador **una sol
 | `security_{name}.md` | `report-security.md.template` | security-auditor | Severidades + PASS/FAIL |
 | `refactor_{name}.md` | `report-refactor.md.template` | code-auditor | Cambios de forma |
 | `coverage_{name}.md` | `report-coverage.md.template` | tester | Cobertura legacy (sin Spec nueva) |
+| `small_{slug}.md` | `report-small-task.md.template` | Orquestador / developer | Tarea SMALL sin features.json |
 
 `{name}` = campo `name` de la feature en `features.json` (slug).
 

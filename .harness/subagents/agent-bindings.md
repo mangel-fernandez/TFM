@@ -10,8 +10,8 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 | Subagente | Reglas principales | Skills obligatorias | Skills condicionales |
 |---|---|---|---|
-| `orchestrator.md` | corporate, global, sdd_tdd, loop, learning, feature-dev | `classify_task`, `pre_action_protocol`, `gate_checkpoint`, `verify_traceability`, `project_ops`, `capture_learning` | `document_discrepancy`, `deploy-check`, `run-tests` |
-| `tech-analyst.md` | corporate, global, learning, feature-dev | `analyze_stack`, `capture_learning` | — |
+| `orchestrator.md` | corporate, global, sdd_tdd, loop, learning, feature-dev | `classify_task`, `pre_action_protocol`, `gate_checkpoint`, `verify_traceability`, `project_ops`, `capture_learning` | `document_discrepancy`, `deploy-check`, `run-tests`, `dependency_audit` |
+| `tech-analyst.md` | corporate, global, learning, feature-dev | `analyze_stack`, `capture_learning` | `dependency_audit` (deps nuevas) |
 | `spec-architect.md` | corporate, sdd_tdd, global, learning, proyecto | `write_spec_bdd`, `capture_learning` | Integrar salida de `architect` en Spec |
 | `architect.md` | corporate, global, proyecto, decisions-log | `technical_design`, `capture_learning` | — |
 | `qa-engineer.md` | corporate, sdd_tdd, loop, global | `derive_tests_from_spec`, `emit_verdict`, `loop_cycle`, `run-tests` | `plan_test_mapping` (G1.5), `escalate_scope` |
@@ -48,13 +48,14 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 ---
 
-## Escritura en `.harness/` (resumen)
+## Escritura en `.harness/` y capa operativa (resumen)
 
 | Quién | Puede escribir |
 |---|---|
-| Orquestador | `workspace_state.md`, `pending-learnings.md` |
+| Orquestador | `workspace_state.md`, `pending-learnings.md`, `features.json`, `progress/` operativo *(current, history, pre_action_*, gate*_*, design_* — ver `project_ops.md`)* |
 | Humano | Todo `.harness/` (rules, skills, subagentes, memory aprobada) |
-| Subagentes de `proyecto/` | Solo su dominio en `proyecto/` (ver `feature-dev.md`) |
+| Subagentes revisores | `reviewer` → `progress/review_{name}.md`; `security-auditor` → `progress/security_{name}.md` |
+| Resto subagentes SDD+TDD | Solo su dominio en `proyecto/` (ver `feature-dev.md`) |
 
 ---
 

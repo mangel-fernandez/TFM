@@ -49,6 +49,12 @@ Formato canónico para documentos en `proyecto/`. **Todo agente que cree o regen
 |---|---|---|
 | `report-coverage.md.template` | `progress/coverage_{name}.md` | tester |
 
+## Tareas SMALL (fuera pipeline LARGE)
+
+| Plantilla | Destino | Agente principal |
+|---|---|---|
+| `report-small-task.md.template` | `progress/small_{slug}.md` | Orquestador / developer |
+
 ## Documentación técnica
 
 | Plantilla | Destino | Agente principal |

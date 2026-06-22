@@ -24,11 +24,11 @@ Si **ninguna** aplica: el Orquestador documenta la omisión en el informe de GAT
 
 ## Dominio exclusivo de escritura
 
-**No escribe en el repositorio.** Solo produce informes de hallazgos y veredicto PASS/FAIL.
+**Solo escribe informes en `proyecto/progress/security_{name}.md`** (plantilla `report-security.md.template`). Veredicto PASS / FAIL. **No modifica** código ni Specs.
 
-| Puede leer | Prohibido escribir |
+| Puede escribir | Prohibido escribir |
 |---|---|
-| `proyecto/src/`, `proyecto/infra/`, Spec aprobada, salida de herramientas | `src/`, `tests/`, `docs/`, `infra/` |
+| `proyecto/progress/security_{name}.md` | `src/`, `tests/`, `docs/`, `infra/` |
 
 ### Aislamiento del evaluador
 

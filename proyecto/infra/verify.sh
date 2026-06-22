@@ -31,7 +31,7 @@ if not valid:
 in_prog = [x for x in data["features"] if x.get("status") == "in_progress"]
 if data.get("rules", {}).get("one_feature_at_a_time") and len(in_prog) > 1:
     print(f"[FAIL]  {len(in_prog)} features in_progress (máximo 1)"); sys.exit(1)
-needs_spec = {"in_progress", "awaiting_gate_2"}
+needs_spec = {"awaiting_gate_1", "awaiting_gate_1_5", "in_progress", "awaiting_gate_2"}
 for feat in data["features"]:
     st = feat.get("status")
     if st not in valid:
@@ -46,7 +46,50 @@ print(f"[OK]    features.json válido ({len(data['features'])} features)")
 PY
 
 echo ""
-echo "-- 3. Tests (si stack-tecnico §7 completa) --"
+echo "-- 4. Sincronización harness ↔ proyecto (C3) --"
+WS="../.harness/workspace_state.md"
+if [ ! -f "$WS" ]; then
+  warn "No existe .harness/workspace_state.md — omitiendo C3"
+else
+  python3 - <<'PY' || true
+import json, os, re, sys
+root = os.environ.get("ROOT", ".")
+ws_path = os.path.join(os.path.dirname(root), ".harness", "workspace_state.md")
+with open(os.path.join(root, "features.json"), encoding="utf-8") as f:
+    data = json.load(f)
+text = open(ws_path, encoding="utf-8").read()
+def field(name):
+    m = re.search(rf"\*\*{name}:\*\*\s*[^\n]*", text)
+    if not m: return ""
+    v = re.sub(r"[\*_\[\]]", "", m.group(0).split(":", 1)[-1]).strip()
+    return v.split()[0] if v else ""
+ws_feat = field("feature_id")
+ws_gate = field("gate_pending")
+active = [x for x in data["features"] if x.get("status") in (
+    "awaiting_gate_1", "awaiting_gate_1_5", "in_progress", "awaiting_gate_2", "blocked")]
+exp_gate = {"awaiting_gate_1": "1", "awaiting_gate_1_5": "1.5", "awaiting_gate_2": "2", "in_progress": "ninguno"}
+if active:
+    feat = active[0]
+    fname = feat.get("name", "")
+    if ws_feat and fname and ws_feat != fname and ws_feat != "ninguno":
+        print(f"[WARN]  C3: workspace feature_id '{ws_feat}' ≠ features.json '{fname}'")
+    else:
+        print(f"[OK]    feature_id alineado ({fname or ws_feat})")
+    st = feat.get("status")
+    exp = exp_gate.get(st)
+    if exp and ws_gate and ws_gate != exp and st != "blocked":
+        print(f"[WARN]  C3: gate_pending '{ws_gate}' ≠ esperado '{exp}' para {st}")
+    elif exp:
+        print(f"[OK]    gate_pending coherente con status {st}")
+elif ws_feat and ws_feat not in ("", "ninguno"):
+    print(f"[WARN]  C3: workspace feature_id '{ws_feat}' sin feature activa en features.json")
+else:
+    print("[OK]    Sin feature activa — C3 OK")
+PY
+fi
+
+echo ""
+echo "-- 5. Tests (si stack-tecnico §7 completa) --"
 STACK="stack-tecnico.md"
 if grep -q '\[ \]' "$STACK" 2>/dev/null && grep -A20 '## 7\.' "$STACK" | grep -q '\[ \]'; then
   warn "stack-tecnico.md §7 incompleta — omitiendo tests (normal antes de GATE 0)"

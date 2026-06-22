@@ -51,8 +51,9 @@ En **cada transición**, actualizar ambos:
 | Acción pipeline | `features.json` status | `workspace_state` |
 |---|---|---|
 | Spec redactada, antes G1 | `awaiting_gate_1` | fase=`Esperando GATE 1`, `gate_pending=1`, `feature_id`, `spec_file` |
+| G1 aprobado, requiere plan tests | `awaiting_gate_1_5` | fase=`Esperando GATE 1.5`, `gate_pending=1.5` |
 | Plan tests (G1.5) | `awaiting_gate_1_5` | fase=`Esperando GATE 1.5`, `gate_pending=1.5` |
-| G1 aprobado, Fase B | `in_progress` | fase=`Fase B — rojo`, `gate_pending=ninguno` |
+| G1 aprobado sin G1.5, o G1.5 aprobado | `in_progress` | fase=`Fase B — rojo`, `gate_pending=ninguno` |
 | Pre-GATE 2 | `awaiting_gate_2` | fase=`Esperando GATE 2`, `gate_pending=2` |
 | G2 aprobado | `done` | fase=`Cerrada`, `gate_pending=ninguno` |
 | Bloqueo humano / 2-strikes | `blocked` | §4 Bloqueos en workspace_state |
@@ -97,7 +98,7 @@ Instruir a subagentes: **copiar plantilla** de `templates/proyecto/`, persistir 
 | security-auditor | `report-security.md.template` |
 | docs-writer | `docs-module-readme.md.template` / `docs-api-endpoint.md.template` |
 | tester | `report-coverage.md.template` |
-| Orquestador | `pre-action-plan.md.template` / `gate-decision.md.template` / `progress-current.md.template` |
+| Orquestador | `pre-action-plan.md.template` / `gate-decision.md.template` / `progress-current.md.template` / `report-small-task.md.template` |
 
 ## Salida esperada
 
