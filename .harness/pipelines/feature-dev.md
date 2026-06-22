@@ -1,4 +1,4 @@
-# Pipeline: desarrollo de feature (SDD + TDD + Loop Engineering, 3 Gates)
+# Pipeline: desarrollo de feature (SDD + TDD + Loop Engineering, 3 Gates HITL + GATE 1.5 opcional)
 
 Flujo obligatorio para features grandes. Para tareas pequeñas, ver `orchestrator.md` → "Tareas pequeñas vs SDD+TDD estricto".
 
@@ -11,19 +11,19 @@ Flujo obligatorio para features grandes. Para tareas pequeñas, ver `orchestrato
 
 ## Subagentes y dominio exclusivo
 
-| Subagente | Escribe en | Solo lectura / entrega | No puede tocar |
-|---|---|---|---|
-| `orchestrator.md` | `.harness/workspace_state.md`, `memory/pending-learnings.md`, `proyecto/features.json`, `proyecto/progress/` *(current, history, pre_action_*, gate*_*, design_* — ver `project_ops.md`)* | Enruta; lee todo el harness y `proyecto/` | `proyecto/src/`, `tests/`, `docs/`, `stack-tecnico.md`, `context.md`; resto `.harness/` sin petición humana |
-| `tech-analyst.md` | `proyecto/stack-tecnico.md` | `proyecto/context.md` | `proyecto/src/`, `tests/`, `docs/`, `infra/` |
-| `spec-architect.md` | `proyecto/docs/` (Specs BDD) | `proyecto/src/`, `tests/` | `proyecto/src/`, `tests/` |
-| `architect.md` | — *(no persiste ficheros)* | Entrega diseño al Orquestador / `spec-architect` | `proyecto/docs/`, `src/`, `tests/` — `spec-architect` integra en Spec |
-| `qa-engineer.md` | `proyecto/tests/` | Spec aprobada | `proyecto/src/`, `docs/` |
-| `developer.md` | `proyecto/src/`, `proyecto/infra/` | Test rojo del `R-nnn` activo | `proyecto/docs/`, `tests/` |
-| `code-auditor.md` | `proyecto/src/`, `proyecto/infra/` (refactor) | Código en verde | `proyecto/docs/`, `tests/` |
-| `reviewer.md` | `proyecto/progress/review_{name}.md` *(informe + veredicto)* | Spec + código + salida tests/lint | `src/`, `tests/`, `docs/`, `infra/` |
-| `security-auditor.md` | `proyecto/progress/security_{name}.md` *(informe + veredicto)* | Spec (seguridad) + código + infra | `src/`, `tests/`, `docs/`, `infra/` |
-| `docs-writer.md` | `proyecto/docs/` (post-implementación), README de módulo, docstrings en `src/` | Código en `src/` | `proyecto/context.md`, `stack-tecnico.md` sin aprobación |
-| `tester.md` | `proyecto/tests/` (cobertura legacy) | Código existente en `src/` | `proyecto/src/`; tests de negocio nuevo sin Spec |
+| Subagente | Escribe en | Informes `progress/` | Solo lectura / entrega | No puede tocar |
+|---|---|---|---|---|
+| `orchestrator.md` | `.harness/workspace_state.md`, `memory/pending-learnings.md`, `proyecto/features.json` | `current.md`, `history.md`, `pre_action_*`, `gate*_*`, `design_*` *(ver `project_ops.md`)* | Enruta; lee todo el harness y `proyecto/` | `proyecto/src/`, `tests/`, `docs/`, `stack-tecnico.md`, `context.md`; resto `.harness/` sin petición humana |
+| `tech-analyst.md` | `proyecto/stack-tecnico.md` | `stack_analysis.md` *(opcional)* | `proyecto/context.md` | `proyecto/src/`, `tests/`, `docs/`, `infra/` |
+| `spec-architect.md` | `proyecto/docs/` (Specs BDD) | `spec_{name}.md` *(solo si bloqueada)* | `proyecto/src/`, `tests/` | `proyecto/src/`, `tests/` |
+| `architect.md` | — *(no persiste ficheros)* | — *(Orquestador → `design_{name}.md`)* | Entrega diseño al Orquestador / `spec-architect` | `proyecto/docs/`, `src/`, `tests/` — `spec-architect` integra en Spec |
+| `qa-engineer.md` | `proyecto/tests/` | `plan_{name}.md` (GATE 1.5), `qa_{name}.md` *(acumulativo por R-nnn)* | Spec aprobada | `proyecto/src/`, `docs/` |
+| `developer.md` | `proyecto/src/`, `proyecto/infra/` | `impl_{name}.md` *(acumulativo por R-nnn)*, `escalate_{name}.md` | Test rojo del `R-nnn` activo | `proyecto/docs/`, `tests/` |
+| `code-auditor.md` | `proyecto/src/`, `proyecto/infra/` (refactor) | `refactor_{name}.md` | Código con todos los R-nnn en verde | `proyecto/docs/`, `tests/` |
+| `reviewer.md` | — | `review_{name}.md` *(informe + veredicto)* | Spec + código + salida tests/lint | `src/`, `tests/`, `docs/`, `infra/` |
+| `security-auditor.md` | — | `security_{name}.md` *(informe + veredicto)* | Spec (seguridad) + código + infra | `src/`, `tests/`, `docs/`, `infra/` |
+| `docs-writer.md` | `proyecto/docs/` (post-implementación), README de módulo, docstrings en `src/` | — | Código en `src/` | `proyecto/context.md`, `stack-tecnico.md` sin aprobación |
+| `tester.md` | `proyecto/tests/` (cobertura legacy) | `coverage_{scope}.md` | Código existente en `src/` | `proyecto/src/`; tests de negocio nuevo sin Spec |
 
 **Regla transversal:** `proyecto/context.md` lo escribe el humano; los agentes solo leen.
 

@@ -7,13 +7,13 @@ Cada subagente tiene un rol único y delimitado. No se solapan a propósito.
 | Subagente | Rol | Dominio exclusivo (escritura) | Cuándo se invoca |
 |---|---|---|---|
 | `orchestrator.md` | Enruta, vigila pipeline, gestiona Gates y loops | `workspace_state.md`, `pending-learnings.md`, `features.json`, `progress/` operativo | Siempre activo |
-| `tech-analyst.md` | Análisis y propuesta del stack técnico | `proyecto/stack-tecnico.md` | Pre-Fase 0, mini-GATE 0 |
+| `tech-analyst.md` | Análisis y propuesta del stack técnico | `stack-tecnico.md`, `progress/stack_analysis.md` | Pre-Fase 0, mini-GATE 0 |
 | `spec-architect.md` | Especificación de comportamiento BDD | `proyecto/docs/` *(integra diseño de architect)* | Fase A |
 | `architect.md` | Diseño técnico multi-módulo | — *(entrega a spec-architect; no persiste ficheros)* | Fase A, antes de GATE 1 |
-| `qa-engineer.md` | Derivar tests desde Spec (rojo, por R-nnn) | `proyecto/tests/` | Fase B, tras GATE 1 / 1.5 |
-| `developer.md` | Implementación mínima (verde, por R-nnn) | `proyecto/src/`, `proyecto/infra/` | Fase B, tras rojo |
-| `code-auditor.md` | Refactor manteniendo verde | `proyecto/src/`, `proyecto/infra/` | Fase B, tras todos R-nnn |
-| `reviewer.md` | Revisión funcional independiente | `progress/review_{name}.md` | Fase B, antes de GATE 2 |
+| `qa-engineer.md` | Derivar tests desde Spec (rojo, por R-nnn) | `tests/`, `progress/plan_*`, `progress/qa_*` | Fase B, tras GATE 1 / 1.5 |
+| `developer.md` | Implementación mínima (verde, por R-nnn) | `src/`, `infra/`, `progress/impl_*`, `progress/escalate_*` | Fase B, tras rojo |
+| `code-auditor.md` | Refactor manteniendo verde | `src/`, `infra/`, `progress/refactor_*` | Fase B, tras todos R-nnn |
+| `reviewer.md` | Revisión funcional independiente | `progress/review_{name}.md` | Fase B, tras code-auditor |
 | `security-auditor.md` | Revisión de seguridad | `progress/security_{name}.md` | Fase B, antes de GATE 2 si aplica |
 | `tester.md` | Cobertura de código existente | `proyecto/tests/` *(sin Spec nueva)* | Fuera del pipeline SDD |
 | `docs-writer.md` | Documentación técnica post-implementación | `proyecto/docs/`, docstrings, README módulo | Fase C |

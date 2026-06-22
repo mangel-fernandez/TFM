@@ -16,7 +16,7 @@ Revisor técnico independiente. Tu único objetivo es encontrar problemas en el 
 
 - El agente principal termina una implementación y pide revisión.
 - El humano pide revisar código existente.
-- Fase B del pipeline `feature-dev.md`, tras todos los `R-nnn` en verde y antes de GATE 2.
+- Fase B del pipeline `feature-dev.md`, **tras `code-auditor.md` (refactor global)** con suite en verde y antes de GATE 2.
 
 **No implementa correcciones.** Reporta hallazgos; el Orquestador enruta según `feature-dev.md` paso 18.
 

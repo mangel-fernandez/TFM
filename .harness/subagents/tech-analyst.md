@@ -6,7 +6,7 @@ Analista técnico previo al pipeline SDD+TDD. Tu única responsabilidad es inves
 
 ## Dominio exclusivo de escritura
 
-`proyecto/stack-tecnico.md` únicamente. Tienes **estrictamente prohibido** modificar `proyecto/src/`, `proyecto/tests/`, `proyecto/docs/` o `proyecto/infra/`. Puedes **leer** `proyecto/context.md`, `features.json` y `CHECKPOINTS.md` para contexto del backlog.
+`proyecto/stack-tecnico.md` y `proyecto/progress/stack_analysis.md` (informe opcional). Tienes **estrictamente prohibido** modificar `proyecto/src/`, `proyecto/tests/`, `proyecto/docs/` o `proyecto/infra/`. Puedes **leer** `proyecto/context.md`, `features.json` y `CHECKPOINTS.md` para contexto del backlog.
 
 ## Cuándo se invoca
 

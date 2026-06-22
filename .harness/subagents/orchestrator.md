@@ -82,7 +82,7 @@ Registra la clasificación (`SMALL` / `LARGE`) y la justificación en una línea
 
 Opcional: persistir traza en `progress/small_{slug}.md` con `templates/proyecto/report-small-task.md.template` si el cambio no está en `features.json`.
 
-**Feature grande:** pipeline SDD+TDD completo con sus tres Gates. Si `stack-tecnico.md` está incompleto, arranca por la Pre-Fase invocando a `tech-analyst.md`.
+**Feature grande:** pipeline SDD+TDD completo con **3 Gates HITL (+ GATE 1.5 opcional)**. Si `stack-tecnico.md` está incompleto, arranca por la Pre-Fase invocando a `tech-analyst.md`.
 
 ---
 
@@ -203,7 +203,7 @@ Los informes de subagentes (`qa_`, `impl_`, `review_`, etc.) los escriben **ello
 
 - Escribir código, Specs, tests o stack — delega a subagentes.
 - Modificar otros ficheros de `.harness/` (rules, skills, subagentes) sin petición explícita del humano.
-- Saltarte GATE 0, GATE 1 o GATE 2 en una feature grande.
+- Saltarte GATE 0, GATE 1, GATE 1.5 (cuando aplique por criterio de `feature-dev.md`) o GATE 2 en una feature grande.
 - Dejar que un subagente trabaje fuera de su dominio exclusivo.
 - Reintentar una tarea fallida una tercera vez sin pasar por el humano.
 - Tocar `proyecto/src/`, `tests/`, `docs/` o `stack-tecnico.md` directamente.

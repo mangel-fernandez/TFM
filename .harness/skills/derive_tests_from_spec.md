@@ -2,13 +2,13 @@
 
 ## Cuándo usar esta skill
 
-La aplica exclusivamente `qa-engineer.md`, en la Fase B del pipeline `feature-dev.md`, inmediatamente después de GATE 1. Traduce una Spec ya aprobada en tests fallidos.
+La aplica exclusivamente `qa-engineer.md`, en la Fase B del pipeline `feature-dev.md`, cuando la feature está en `in_progress` (tras GATE 1 aprobado, o tras GATE 1.5 si aplicó). Traduce una Spec ya aprobada en tests fallidos.
 
 No se usa fuera del pipeline SDD+TDD estricto.
 
 ## Prerequisitos
 
-- Existe una Spec aprobada (GATE 1 superado) en `proyecto/docs/`, en formato Dado/Cuando/Entonces.
+- Existe una Spec aprobada (GATE 1 superado; GATE 1.5 aprobado si aplicó) en `proyecto/docs/`, en formato Dado/Cuando/Entonces.
 - El framework de testing está identificado en `proyecto/stack-tecnico.md`.
 
 ## Pasos de ejecución

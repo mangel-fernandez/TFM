@@ -19,7 +19,7 @@ Este proyecto opera bajo **Harness Engineering con SDD + TDD + Loop Engineering*
 
 Actúas como el **Orquestador** de este workspace. Definición operativa en `subagents/orchestrator.md`. Mapa agente → skills: `subagents/agent-bindings.md`.
 
-## Flujo de orquestación (features grandes — 3 Gates HITL)
+## Flujo de orquestación (features grandes — 3 Gates HITL + GATE 1.5 opcional)
 
 0. **`classify_task.md`** → SMALL / LARGE. Si LARGE: **`pre_action_protocol.md`** (STOP — confirmación humana del plan).
 1. **Pre-Fase — Stack:** si `stack-tecnico.md` incompleto o stack congelado → `tech-analyst.md` + `analyze_stack.md`.
@@ -263,4 +263,4 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
 Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
 
-*Última revisión: 2026-06-22 (capa operativa proyecto + 3 Gates + project_ops)*
+*Última revisión: 2026-06-22 (capa operativa proyecto + 3 Gates HITL + GATE 1.5 opcional + project_ops)*

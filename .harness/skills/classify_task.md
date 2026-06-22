@@ -33,7 +33,7 @@ El Orquestador la ejecuta **siempre** al recibir una petición, antes de enrutar
 ## Clasificación
 - Tipo: SMALL | LARGE
 - Justificación: [una línea]
-- Pipeline: directo | feature-dev.md (3 Gates)
+- Pipeline: directo | feature-dev.md (3 Gates HITL + GATE 1.5 opcional)
 ```
 
 ## Manejo de errores

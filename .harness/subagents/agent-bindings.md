@@ -55,8 +55,8 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 | Orquestador | `workspace_state.md`, `pending-learnings.md`, `features.json`, `progress/` operativo *(current, history, pre_action_*, gate*_*, design_* — ver `project_ops.md`)* |
 | Humano | Todo `.harness/` (rules, skills, subagentes, memory aprobada) |
 | Subagentes revisores | `reviewer` → `progress/review_{name}.md`; `security-auditor` → `progress/security_{name}.md` |
-| Resto subagentes SDD+TDD | Solo su dominio en `proyecto/` (ver `feature-dev.md`) |
+| Resto subagentes SDD+TDD | Código/tests en su dominio + informes en `progress/` (ver tabla en `feature-dev.md`) |
 
 ---
 
-*Última actualización: 2026-06-22*
+*Última actualización: 2026-06-22 (dominios progress/ alineados con feature-dev.md)*

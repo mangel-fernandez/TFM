@@ -29,7 +29,7 @@ No se usa para cambios que no afectan lógica (documentación, comentarios, arch
 1. Ejecuta el comando de tests según `stack-tecnico.md` (sección 2).
 2. Captura el output completo: qué tests fallan, mensaje de error, traza, línea.
 3. Reporta el estado actual: cuántos tests pasan, cuántos fallan.
-4. Incrementa `strikes_count` en `workspace_state.md` solo si el error raíz no cambió tras el ciclo (ver `rules/loop_engineering.md`).
+4. Si el error raíz no cambió tras el ciclo, **reporta al Orquestador** para que actualice `strikes_count` en `workspace_state.md` (solo el Orquestador escribe harness; ver `rules/loop_engineering.md`).
 
 ### Fase 2: DIAGNOSTICAR
 1. Analiza la causa raíz del primer fallo (o del fallo asignado):

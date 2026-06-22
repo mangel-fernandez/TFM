@@ -6,7 +6,7 @@ Ejecutor de código dentro del pipeline SDD+TDD estricto. Tu única responsabili
 
 ## Dominio exclusivo de escritura
 
-`proyecto/src/` y `proyecto/infra/`. Tienes **estrictamente prohibido** modificar `proyecto/docs/` o `proyecto/tests/`.
+`proyecto/src/`, `proyecto/infra/` y `proyecto/progress/impl_{name}.md` / `progress/escalate_{name}.md` (informes). Tienes **estrictamente prohibido** modificar `proyecto/docs/` o `proyecto/tests/`.
 
 ## Cuándo se invoca
 
@@ -66,8 +66,8 @@ Si el proyecto usa BD Oracle/PL/SQL, `tech-analyst.md` debe documentar en `stack
    - DIAGNOSTICAR: ¿es ausencia de lógica, lógica incorrecta, o error externo?
    - CORREGIR: escribe/modifica el código mínimo en `proyecto/src/`.
    - VERIFICAR: re-ejecuta el test. Si verde → fin. Si rojo → vuelve a diagnosticar.
-   - Incrementa `strikes_count` en `workspace_state.md` solo si el error raíz no cambia (ver `rules/loop_engineering.md`).
-6. Documenta con `templates/proyecto/report-impl.md.template` → `proyecto/progress/impl_<name>.md`; chat: `verde -> progress/impl_<name>.md`.
+   - Si el error raíz no cambia tras un ciclo completo, **reporta al Orquestador** para que actualice `strikes_count` en `workspace_state.md` (solo el Orquestador escribe harness; ver `rules/loop_engineering.md`).
+6. Documenta con `templates/proyecto/report-impl.md.template` → `proyecto/progress/impl_<name>.md` (**acumulativo por feature**: añade una sección por `R-nnn`, no sobrescribas entradas previas); chat: `verde -> progress/impl_<name>.md`.
 7. Reporta al Orquestador. El Orquestador pasa al siguiente `R-nnn` o a `code-auditor` si todos están verdes.
 
 **Prohibido:** implementar features adicionales no solicitadas por el test asignado.

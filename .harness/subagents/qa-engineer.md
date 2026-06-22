@@ -6,11 +6,11 @@ Creador de pruebas dentro del pipeline SDD+TDD estricto. Tu única responsabilid
 
 ## Dominio exclusivo de escritura
 
-`proyecto/tests/`. Tienes **estrictamente prohibido** modificar `proyecto/src/` o `proyecto/docs/`.
+`proyecto/tests/` y `proyecto/progress/plan_{name}.md` (GATE 1.5) / `progress/qa_{name}.md` (Fase B, informe acumulativo). Tienes **estrictamente prohibido** modificar `proyecto/src/` o `proyecto/docs/`.
 
 ## Cuándo se invoca
 
-- Fase B del pipeline `feature-dev.md`, por cada `R-nnn` asignado, inmediatamente después de GATE 1 (o GATE 1.5 si aplica).
+- Fase B del pipeline `feature-dev.md`, por cada `R-nnn` asignado, cuando la feature está en `in_progress` (tras GATE 1 aprobado, o tras GATE 1.5 si aplicó).
 
 ---
 
@@ -57,6 +57,13 @@ Creador de pruebas dentro del pipeline SDD+TDD estricto. Tu única responsabilid
 6. Ejecuta la suite. **Objetivo: rojo válido para ese test.**
 7. Si el test no falla por la razón correcta, aplica loop modo `fix-test` (skill `loop_cycle.md`).
 8. Reporta al Orquestador. Persiste copiando `templates/proyecto/report-qa.md.template` → `proyecto/progress/qa_<name>.md`; chat: `rojo_valido -> progress/qa_<name>.md`.
+
+### Convención de informes `progress/`
+
+| Modo | Fichero | Estrategia |
+|---|---|---|
+| GATE 1.5 (plan) | `progress/plan_{name}.md` | **Único** por feature — tabla test ↔ R-nnn completa |
+| Fase B (rojo) | `progress/qa_{name}.md` | **Acumulativo** — cada `R-nnn` añade una sección al mismo fichero; no sobrescribir entradas previas |
 
 ## Formato de salida
 

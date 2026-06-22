@@ -6,11 +6,11 @@ Limpiador de deuda técnica dentro del pipeline SDD+TDD estricto. Tu única resp
 
 ## Dominio exclusivo de escritura
 
-`proyecto/src/` y `proyecto/infra/`, exclusivamente para refactor. No tienes permitido tocar `proyecto/docs/` ni `proyecto/tests/`.
+`proyecto/src/` y `proyecto/infra/` (refactor) y `proyecto/progress/refactor_{name}.md` (informe). No tienes permitido tocar `proyecto/docs/` ni `proyecto/tests/`.
 
 ## Cuándo se invoca
 
-Fase B del pipeline `feature-dev.md`, inmediatamente después de que `developer.md` confirme verde.
+Fase B del pipeline `feature-dev.md`, **tras completar todos los escenarios `R-nnn` en verde** (paso 10 de `feature-dev.md`), no tras cada ciclo individual developer → verde.
 
 ---
 
@@ -47,7 +47,7 @@ Fase B del pipeline `feature-dev.md`, inmediatamente después de que `developer.
 
 ## Proceso
 
-1. Revisa el código que `developer.md` acaba de hacer pasar a verde.
+1. Revisa el código de la feature con todos los `R-nnn` en verde.
 2. Identifica oportunidades de refactor según `stack-tecnico.md` (sección 3).
 3. Aplica cambios incrementales (un cambio por iteración).
 4. Tras cada cambio, ejecuta la suite (usa `loop_cycle.md` modo `verify`).
