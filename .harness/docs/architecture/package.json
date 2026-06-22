@@ -1,11 +1,14 @@
 {
   "name": "harness-architecture-diagrams",
   "private": true,
-  "description": "Regenerar harness-agentes-flujos.png desde fuente Mermaid",
+  "description": "Diagramas harness: póster (HTML) y flujo detallado (Mermaid)",
   "scripts": {
-    "diagram": "mmdc -i harness-agentes-flujos.mmd -o harness-agentes-flujos.png -w 2800 -H 3600 -b white"
+    "diagram": "mmdc -i harness-agentes-flujos.mmd -o harness-agentes-flujos.png -w 3200 -H 4200 -b white",
+    "infografia": "node export-infografia.mjs",
+    "diagrams": "npm run infografia && npm run diagram"
   },
   "devDependencies": {
-    "@mermaid-js/mermaid-cli": "11.4.0"
+    "@mermaid-js/mermaid-cli": "11.4.0",
+    "puppeteer": "24.2.0"
   }
 }

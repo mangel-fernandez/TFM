@@ -1,91 +1,110 @@
-%% Fuente del diagrama maestro — regenerar PNG con:
-%%   npm run diagram   (desde esta carpeta, tras npm install)
-%%   o: npx -p @mermaid-js/mermaid-cli mmdc -i harness-agentes-flujos.mmd -o harness-agentes-flujos.png -w 2800 -H 3600 -b white
+%% Diagrama maestro harness — fuente de verdad visual del pipeline
+%% Regenerar PNG: npm run diagram  (desde esta carpeta, tras npm install)
+%%   o: npx -p @mermaid-js/mermaid-cli mmdc -i harness-agentes-flujos.mmd -o harness-agentes-flujos.png -w 3200 -H 4200 -b white
 flowchart TB
     subgraph CAPAS["Capas del workspace"]
-        H[".harness/<br/>Orquestacion rules skills subagentes"]
-        P["proyecto/<br/>src tests docs features progress verify"]
+        direction LR
+        CAP_H[".harness/<br/>rules · skills · subagents · pipelines<br/>docs · memory · templates"]
+        CAP_P["proyecto/<br/>src · tests · docs/specs · features · progress · verify"]
     end
 
     subgraph ENTRADA["Entrada humana"]
-        REQ[Petición]
-        REQ --> ORQ[Orquestador<br/>classify_task]
+        REQ["Petición"] --> ORQ["Orquestador<br/>classify_task"]
     end
 
-    ORQ -->|SMALL| SMALL["Flujo SMALL<br/>orquesta, no escribe src/tests<br/>test existente → developer → verde"]
-    ORQ -->|LARGE| PRE[pre_action STOP]
+    ORQ -->|"SMALL"| CHK_S{"stack §7<br/>completo?"}
+    CHK_S -->|No| TA0
+    CHK_S -->|Sí| SMALL["Flujo SMALL<br/>orquesta · no escribe src/tests<br/>test existente → developer → verde<br/>sin test → reclasificar LARGE"]
+    ORQ -->|"LARGE"| STOP["pre_action_protocol<br/>STOP humano"]
 
-    PRE --> TA{stack-tecnico OK?}
-    TA -->|No| TA0[tech-analyst]
-    TA0 --> G0["GATE 0 Stack"]
-    TA -->|Si| FA
-    G0 --> FA[Fase A spec-architect<br/>architect opcional]
+    STOP --> CHK_STACK{"stack-tecnico<br/>completo?"}
+    CHK_STACK -->|No| TA0["tech-analyst"]
+    TA0 --> G0["GATE 0 · Stack"]
+    CHK_STACK -->|Sí| FA
+    G0 --> FA
 
-    FA --> MG0{stack congelado<br/>cambio mayor?<br/>cualquier fase}
-    MG0 -->|Si| TA1[tech-analyst delta]
-    TA1 --> MG0G["mini-GATE 0"]
-    MG0G --> FA
-    MG0G -.-> FB
-    MG0 -->|No| G1
-    FB -.->|stack congelado| TA1
+    subgraph FASE_A["Fase A — Especificación"]
+        FA["spec-architect<br/>architect opcional · no persiste"] --> G1["GATE 1 · Spec"]
+        G1 --> CHK_G15{"5+ escenarios R-nnn<br/>o plan pedido?"}
+        CHK_G15 -->|Sí| G15["GATE 1.5 · Plan qa-engineer"]
+        CHK_G15 -->|No| FB_IN
+        G15 --> FB_IN
+    end
 
-    FA --> G1["GATE 1 Spec"]
-    G1 --> G15CHK{5+ R-nnn<br/>o plan pedido?}
-    G15CHK -->|Si| G15["GATE 1.5 Plan qa-engineer"]
-    G15CHK -->|No| FB
-    G15 --> FB
-
-    subgraph FB["Fase B — Orquestador asigna cada R-nnn"]
+    subgraph FASE_B["Fase B — TDD por escenario R-nnn"]
         direction TB
-        QA[qa-engineer ROJO] --> DEV[developer VERDE]
-        DEV --> QA
-        DEV --> ALL{Todos R-nnn<br/>verdes?}
-        ALL -->|No| QA
-        ALL -->|Si| CA[code-auditor REFACTOR]
-        CA --> RV[reviewer PASS?]
-        RV -->|FAIL Bloqueante| FIX1[Corrector<br/>sub-ciclo 12b]
-        FIX1 --> RV
-        RV -->|INDEFINIDO| SPEC[spec-architect<br/>Re-GATE 1]
-        SPEC --> G1
-        RV -->|PASS| SEC{Security<br/>aplica?}
-        SEC -->|Si| SA[security-auditor PASS?]
-        SEC -->|No omitido| VT
-        SA -->|FAIL CRIT/ALTA| FIX2[developer<br/>sub-ciclo 13b]
-        FIX2 --> SA
-        SA -->|PASS| VT[verify_traceability<br/>CHECKPOINTS C1-C6]
+        FB_IN(["Inicio Fase B"])
+        FB_IN --> QA["qa-engineer · ROJO"]
+        QA --> DEV["developer · VERDE"]
+        DEV --> CHK_RNN{"Todos R-nnn<br/>en verde?"}
+        CHK_RNN -->|No| QA
+        CHK_RNN -->|Sí| CA["code-auditor · REFACTOR"]
+        CA --> RV{"reviewer<br/>PASS?"}
+        RV -->|"FAIL Bloqueante"| S12B["Sub-ciclo 12b<br/>developer · qa-engineer"]
+        S12B --> RV
+        RV -->|INDEFINIDO| REGATE["spec-architect<br/>Re-GATE 1"]
+        RV -->|PASS| CHK_SEC{"Security<br/>aplica?"}
+        CHK_SEC -->|"No aplica / omitido doc."| VT
+        CHK_SEC -->|Sí| SEC{"security-auditor<br/>PASS?"}
+        SEC -->|"FAIL CRIT/ALTA"| S13B["Sub-ciclo 13b<br/>developer"]
+        SEC -->|Spec ambigua| REGSEC["spec-architect<br/>ampliar Spec · no 13b"]
+        S13B --> SEC
+        REGSEC --> FA
+        SEC -->|PASS| VT["verify_traceability · project_ops<br/>CHECKPOINTS C1-C6"]
     end
 
-    FB --> G2["GATE 2 Implementacion"]
-    G2 -->|Rechaza| RESET["paso 18: in_progress<br/>retrabajo segun causa"]
-    RESET -->|Spec / INDEFINIDO| FA
-    RESET -->|tests / codigo / estilo / seguridad| FB
-    G2 -->|Aprueba| FC[Fase C docs-writer]
-    FC --> DONE[done / Cerrada]
+    REGATE --> FA
+
+    VT --> G2["GATE 2 · Implementación"]
+
+    G2 -->|Aprueba| FC["docs-writer · Fase C<br/>features.json done · cierre"]
+    FC --> DONE["Cerrada · strikes_count 0"]
+
+    G2 -->|Rechaza| RESET["paso 18 · in_progress<br/>retrabajo según causa"]
+    RESET -->|"Spec · INDEFINIDO"| FA
+    RESET -->|"tests · 9.1"| QA
+    RESET -->|"código · 9.4"| DEV
+    RESET -->|"estilo · 10"| CA
+    RESET -->|"seguridad · 13"| S13B
+
+    subgraph MINI_G0["mini-GATE 0 — stack congelado · cualquier fase"]
+        direction LR
+        TA1["tech-analyst · delta"] --> MG0["mini-GATE 0"]
+    end
+
+    FA -.->|"cambio stack"| TA1
+    FB_IN -.->|"cambio stack"| TA1
+    MG0 -.->|"retoma Fase A"| FA
+    MG0 -.->|"retoma Fase B"| FB_IN
 
     subgraph LOOPS["Loop Engineering transversal"]
-        STR[2-strikes → blocked<br/>Orquestador STOP]
-        UNPAUSE[Humano desbloquea<br/>→ in_progress + retoma]
-        LEARN[pending-learnings → human-preferences]
+        direction TB
+        STR["2-strikes → blocked<br/>Orquestador STOP"]
+        UNPAUSE["Humano desbloquea<br/>→ in_progress + retoma paso"]
+        LEARN["feedback → pending-learnings<br/>→ human-preferences · decisions-log"]
+        STR --> UNPAUSE
     end
 
-    STR -.-> UNPAUSE
-    UNPAUSE -.-> FB
-
     DEV -.-> STR
+    QA -.-> STR
+    UNPAUSE -.-> FB_IN
     ORQ -.-> LEARN
 
     subgraph DOMINIOS["Solo Orquestador invoca subagentes"]
-        INV["Peticiones humanas → classify → delegacion"]
+        INV["Peticiones humanas → classify → delegación"]
     end
 
     ORQ --- INV
 
-    style ORQ fill:#2563eb,color:#fff
-    style G0 fill:#dc2626,color:#fff
-    style G1 fill:#dc2626,color:#fff
-    style G15 fill:#f59e0b,color:#000
-    style G2 fill:#dc2626,color:#fff
-    style MG0G fill:#f59e0b,color:#000
-    style SMALL fill:#16a34a,color:#fff
-    style STR fill:#991b1b,color:#fff
-    style SPEC fill:#7c3aed,color:#fff
+    style ORQ fill:#2563eb,color:#fff,stroke:#1e40af
+    style G0 fill:#dc2626,color:#fff,stroke:#991b1b
+    style G1 fill:#dc2626,color:#fff,stroke:#991b1b
+    style G2 fill:#dc2626,color:#fff,stroke:#991b1b
+    style G15 fill:#f59e0b,color:#000,stroke:#d97706
+    style MG0 fill:#f59e0b,color:#000,stroke:#d97706
+    style SMALL fill:#16a34a,color:#fff,stroke:#15803d
+    style STR fill:#991b1b,color:#fff,stroke:#7f1d1d
+    style REGATE fill:#7c3aed,color:#fff,stroke:#5b21b6
+    style REGSEC fill:#7c3aed,color:#fff,stroke:#5b21b6
+    style DONE fill:#059669,color:#fff,stroke:#047857
+    style VT fill:#0ea5e9,color:#fff,stroke:#0369a1

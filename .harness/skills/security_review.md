@@ -90,4 +90,4 @@ Persistir con `templates/proyecto/report-security.md.template` → `proyecto/pro
 ## Manejo de errores
 
 - **PASS funcional ausente:** no evaluar — devolver al Orquestador
-- **Spec sin criterios de seguridad en feature sensible:** veredicto INDEFINIDO vía Orquestador → ampliar Spec en GATE 1
+- **Spec sin criterios de seguridad en feature sensible:** escalar al Orquestador → `spec-architect.md` amplía Spec → Re-GATE 1 (**no** 13b)

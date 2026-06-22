@@ -8,7 +8,7 @@ Cada subagente tiene un rol único y delimitado. No se solapan a propósito.
 |---|---|---|---|
 | `orchestrator.md` | Enruta, vigila pipeline, gestiona Gates y loops | `workspace_state.md`, `pending-learnings.md`, `features.json`, `progress/` operativo | Siempre activo |
 | `tech-analyst.md` | Análisis y propuesta del stack técnico | `stack-tecnico.md`, `progress/stack_analysis.md` | Pre-Fase 0, mini-GATE 0 |
-| `spec-architect.md` | Especificación de comportamiento BDD | `docs/`, `progress/spec_*` *(bloqueada)* | Fase A — solo Orquestador |
+| `spec-architect.md` | Especificación de comportamiento BDD | `docs/specs/` en `proyecto/docs/` | Fase A — solo Orquestador |
 | `architect.md` | Diseño técnico multi-módulo | — *(entrega a spec-architect; no persiste ficheros)* | Fase A, antes de GATE 1 |
 | `qa-engineer.md` | Derivar tests desde Spec (rojo, por R-nnn) | `tests/`, `progress/plan_*`, `progress/qa_*` | Fase B, tras GATE 1 / 1.5 |
 | `developer.md` | Implementación mínima (verde, por R-nnn) | `src/`, `infra/`, `progress/impl_*`, `progress/escalate_*` | Fase B, tras rojo |
@@ -81,4 +81,4 @@ Captura inmediata en `memory/pending-learnings.md` con `skills/capture_learning.
 
 **Mapa agente → reglas/skills:** `agent-bindings.md`
 
-*Última revisión: 2026-06-22 (invocación centralizada + sub-ciclos pre-GATE 2)*
+*Última revisión: 2026-06-22 (ruta docs/specs, security Spec ambigua, alineación 100%)*

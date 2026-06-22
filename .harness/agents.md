@@ -61,7 +61,9 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 
 ## Diagrama de flujo completo
 
-**Diagrama visual (PNG):** `docs/architecture/harness-agentes-flujos.png` — agentes, capas y Gates.
+**Diagramas visuales:**
+- **Infografía (póster):** `docs/architecture/harness-agentes-infografia.png` — capas, agentes, pipeline resumido.
+- **Flujo detallado (PNG):** `docs/architecture/harness-agentes-flujos.png` — Gates, sub-ciclos 12b/13b, decisiones.
 
 ```
                     HARNESS ENGINEERING — FLUJO COMPLETO

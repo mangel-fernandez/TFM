@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Harness Engineering — Agentes, Estructura y Flujos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0a0e14;
+      color: #e2e8f0;
+      padding: 24px;
+      min-width: 1400px;
+    }
+    .poster {
+      width: 1400px;
+      margin: 0 auto;
+      background: linear-gradient(165deg, #0f172a 0%, #0a0e14 40%, #111827 100%);
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 32px 36px 28px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.5);
+    }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #334155;
+    }
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f97316, #fb923c, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 280px;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+    .panel {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid #334155;
+    }
+    .panel h2 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #64748b;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    /* Harness layer */
+    .harness-panel {
+      background: linear-gradient(145deg, #1e1b4b 0%, #172554 100%);
+      border-color: #3730a3;
+    }
+    .orq-hub {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .orq-hex {
+      width: 88px;
+      height: 88px;
+      background: linear-gradient(135deg, #ea580c, #f97316);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 0 24px rgba(249,115,22,.4);
+    }
+    .orq-label {
+      margin-top: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fdba74;
+    }
+    .orq-skills {
+      font-size: 10px;
+      color: #94a3b8;
+      text-align: center;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .mod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mod {
+      background: rgba(15,23,42,.6);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+    .mod strong { color: #38bdf8; display: block; font-size: 10px; margin-bottom: 2px; }
+    .mod span { color: #cbd5e1; font-size: 10px; line-height: 1.35; }
+    /* Proyecto layer */
+    .proyecto-panel {
+      background: linear-gradient(145deg, #064e3b 0%, #0f766e 40%, #134e4a 100%);
+      border-color: #0d9488;
+    }
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      background: rgba(0,0,0,.25);
+      border-radius: 8px;
+      border-left: 3px solid;
+      font-size: 11px;
+    }
+    .file-row .path { font-family: Consolas, monospace; color: #ecfdf5; flex: 1; }
+    .file-row .agent { font-size: 10px; color: #99f6e4; white-space: nowrap; }
+    .file-row.human { border-color: #a78bfa; }
+    .file-row.tech { border-color: #38bdf8; }
+    .file-row.spec { border-color: #c084fc; }
+    .file-row.qa { border-color: #fb923c; }
+    .file-row.dev { border-color: #4ade80; }
+    .file-row.ops { border-color: #2dd4bf; }
+    .status-bars {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .status-bar {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      background: rgba(0,0,0,.3);
+      border-radius: 6px;
+      font-size: 9px;
+      color: #5eead4;
+    }
+    /* Agents sidebar */
+    .agents-panel {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-color: #475569;
+    }
+    .agent-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.03);
+      font-size: 11px;
+    }
+    .agent-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .agent-item .name { font-weight: 600; color: #f1f5f9; font-size: 10px; }
+    .agent-item .role { color: #64748b; font-size: 9px; }
+    .ai-orq { background: #ea580c; }
+    .ai-tech { background: #0284c7; }
+    .ai-spec { background: #7c3aed; }
+    .ai-arch { background: #db2777; }
+    .ai-qa { background: #ea580c; }
+    .ai-dev { background: #16a34a; }
+    .ai-audit { background: #9333ea; }
+    .ai-rev { background: #0d9488; }
+    .ai-sec { background: #059669; }
+    .ai-docs { background: #2563eb; }
+    .ai-test { background: #64748b; }
+    /* Pipeline */
+    .pipeline-section {
+      background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px 20px 16px;
+      margin-bottom: 16px;
+    }
+    .pipeline-section h2 {
+      font-size: 12px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+    .pipe-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: visible;
+    }
+    .pipe-node {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 8px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.35;
+      border: 1px solid;
+      position: relative;
+    }
+    .pipe-node strong { display: block; font-size: 10px; margin-bottom: 3px; }
+    .pipe-node small { color: inherit; opacity: .85; font-size: 9px; }
+    .pipe-arrow {
+      display: flex;
+      align-items: center;
+      color: #475569;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .n-classify { background: #1e3a5f; border-color: #2563eb; color: #93c5fd; }
+    .n-small { background: #14532d; border-color: #22c55e; color: #86efac; }
+    .n-stop { background: #312e81; border-color: #6366f1; color: #c7d2fe; }
+    .n-pre { background: #0c4a6e; border-color: #0284c7; color: #7dd3fc; }
+    .n-gate { background: #7f1d1d; border-color: #ef4444; color: #fecaca; font-weight: 600; }
+    .n-gate-opt { background: #78350f; border-color: #f59e0b; color: #fde68a; }
+    .n-phase { background: #312e81; border-color: #8b5cf6; color: #ddd6fe; }
+    .n-loop { background: #134e4a; border-color: #14b8a6; color: #99f6e4; }
+    .n-door { background: #1e3a5f; border-color: #38bdf8; color: #bae6fd; }
+    .n-done { background: #14532d; border-color: #22c55e; color: #bbf7d0; }
+    .loop-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(20,184,166,.08);
+      border: 1px dashed #14b8a6;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 10px;
+      color: #5eead4;
+    }
+    .loop-box .cycle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .subcycles {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      font-size: 9px;
+    }
+    .subcycle {
+      flex: 1;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(239,68,68,.08);
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+    }
+    .subcycle.ind { background: rgba(124,58,237,.1); border-color: #6d28d9; color: #c4b5fd; }
+    /* Learning bar */
+    .learning-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 14px 20px;
+      background: linear-gradient(90deg, #422006 0%, #713f12 50%, #422006 100%);
+      border: 1px solid #b45309;
+      border-radius: 10px;
+      font-size: 11px;
+      color: #fed7aa;
+    }
+    .learning-bar .arrow { color: #f97316; font-size: 14px; }
+    footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 9px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster" id="poster">
+    <header>
+      <h1>Harness Engineering — Agentes, Estructura y Flujos</h1>
+      <p>SDD + TDD + Loop Engineering · 3 Gates HITL (+ GATE 1.5 opcional) · Solo Orquestador invoca subagentes</p>
+    </header>
+
+    <div class="top-grid">
+      <!-- CAPA .harness/ -->
+      <div class="panel harness-panel">
+        <h2>Capa .harness/ — Orquestación</h2>
+        <div class="orq-hub">
+          <div class="orq-hex">🤖</div>
+          <div class="orq-label">ORQUESTADOR</div>
+          <div class="orq-skills">classify_task · gate_checkpoint · project_ops · verify_traceability</div>
+        </div>
+        <div class="mod-grid">
+          <div class="mod"><strong>rules/</strong><span>corporate-policies Nivel 0 · global · SDD/TDD · loop</span></div>
+          <div class="mod"><strong>skills/</strong><span>24+ skills especializadas</span></div>
+          <div class="mod"><strong>subagents/</strong><span>11 agentes · dominio exclusivo</span></div>
+          <div class="mod"><strong>pipelines/</strong><span>feature-dev.md</span></div>
+          <div class="mod"><strong>memory/</strong><span>pending-learnings · decisions-log</span></div>
+          <div class="mod"><strong>docs/</strong><span>diagramas y docs del harness</span></div>
+          <div class="mod"><strong>templates/</strong><span>proyecto/ · harness/</span></div>
+        </div>
+      </div>
+
+      <!-- CAPA proyecto/ -->
+      <div class="panel proyecto-panel">
+        <h2>Capa proyecto/ — Producto + Operativa</h2>
+        <div class="file-row human"><span class="path">context.md</span><span class="agent">solo humano</span></div>
+        <div class="file-row tech"><span class="path">stack-tecnico.md</span><span class="agent">tech-analyst</span></div>
+        <div class="file-row ops"><span class="path">features.json</span><span class="agent">↔ workspace_state</span></div>
+        <div class="file-row spec"><span class="path">docs/specs/ · R-nnn</span><span class="agent">spec-architect</span></div>
+        <div class="file-row qa"><span class="path">tests/</span><span class="agent">qa-engineer · tester</span></div>
+        <div class="file-row dev"><span class="path">src/ + infra/</span><span class="agent">developer · code-auditor</span></div>
+        <div class="status-bars">
+          <div class="status-bar">progress/<br/>anti-teléfono</div>
+          <div class="status-bar">CHECKPOINTS<br/>C1–C6</div>
+          <div class="status-bar">infra/verify<br/>.ps1 · .sh</div>
+        </div>
+      </div>
+
+      <!-- 11 AGENTES -->
+      <div class="panel agents-panel">
+        <h2>11 Agentes</h2>
+        <div class="agent-item"><div class="agent-icon ai-orq">🤖</div><div><div class="name">Orquestador</div><div class="role">Enrutado · Gates · loops</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-tech">📊</div><div><div class="name">tech-analyst</div><div class="role">Stack · mini-GATE 0</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-spec">📋</div><div><div class="name">spec-architect</div><div class="role">Spec BDD R-nnn</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-arch">🧭</div><div><div class="name">architect</div><div class="role">Diseño · no persiste</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-qa">🧪</div><div><div class="name">qa-engineer</div><div class="role">Plan GATE 1.5 · Tests ROJO</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-dev">💻</div><div><div class="name">developer</div><div class="role">Código VERDE</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-audit">🔍</div><div><div class="name">code-auditor</div><div class="role">Refactor</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-rev">⭐</div><div><div class="name">reviewer</div><div class="role">PASS funcional</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-sec">🛡️</div><div><div class="name">security-auditor</div><div class="role">PASS seguridad</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-docs">✏️</div><div><div class="name">docs-writer</div><div class="role">Documentación</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-test">⚗️</div><div><div class="name">tester</div><div class="role">Cobertura legacy</div></div></div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="pipeline-section">
+      <h2>Pipeline Feature LARGE</h2>
+      <div class="pipe-row">
+        <div class="pipe-node n-classify"><strong>classify_task</strong><small>SMALL | LARGE</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-small"><strong>SMALL</strong><small>stack §7 · orquesta · developer · sin test → LARGE</small></div>
+        <div class="pipe-arrow">|</div>
+        <div class="pipe-node n-stop"><strong>pre_action_protocol</strong><small>STOP humano</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-pre"><strong>tech-analyst</strong><small>stack-tecnico.md</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-gate"><strong>🛑 GATE 0</strong><small>Stack</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-phase"><strong>Fase A</strong><small>spec-architect · architect? no persiste</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-gate"><strong>🛑 GATE 1</strong><small>Spec</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-gate-opt"><strong>GATE 1.5?</strong><small>plan qa-engineer</small></div>
+      </div>
+
+      <div class="pipe-row" style="margin-top:10px">
+        <div class="pipe-node n-loop" style="flex:2"><strong>Fase B · LOOP por R-nnn</strong><small>qa-engineer ROJO → developer VERDE → (repetir) → code-auditor REFACTOR</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-door"><strong>Doble puerta</strong><small>reviewer PASS → security? PASS</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-door"><strong>verify</strong><small>traceability · project_ops · C1–C6</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-gate"><strong>🛑 GATE 2</strong><small>Implementación</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-phase"><strong>Fase C</strong><small>docs-writer · cierre sesión</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-done"><strong>done</strong><small>features.json · Cerrada</small></div>
+      </div>
+
+      <div class="loop-box">
+        <span class="cycle">loop_cycle: detectar → diagnosticar → corregir → verificar</span>
+        <span>|</span>
+        <span><strong>2-strikes</strong> → blocked → humano desbloquea</span>
+        <span>|</span>
+        <span><strong>mini-GATE 0</strong> stack congelado (cualquier fase)</span>
+      </div>
+
+      <div class="subcycles">
+        <div class="subcycle"><strong>12b</strong> reviewer FAIL Bloqueante → developer · qa-engineer → re-review</div>
+        <div class="subcycle"><strong>13b</strong> security FAIL CRIT/ALTA → developer → re-audit</div>
+        <div class="subcycle ind"><strong>INDEFINIDO</strong> → spec-architect Re-GATE 1 (≠ 12b)</div>
+        <div class="subcycle ind"><strong>Security Spec ambigua</strong> → spec-architect ampliar Spec (≠ 13b)</div>
+        <div class="subcycle"><strong>G2 rechazo</strong> paso 18 → in_progress + retrabajo</div>
+      </div>
+    </div>
+
+    <div class="learning-bar">
+      <span>feedback humano</span>
+      <span class="arrow">→</span>
+      <span>pending-learnings</span>
+      <span class="arrow">→</span>
+      <span>promoción (aprobación)</span>
+      <span class="arrow">→</span>
+      <span>human-preferences · decisions-log</span>
+    </div>
+
+    <footer>Fuente: harness-agentes-infografia.html · Pipeline canónico: pipelines/feature-dev.md · 2026-06-22 (rev. 100%)</footer>
+  </div>
+</body>
+</html>

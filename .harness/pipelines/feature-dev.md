@@ -4,7 +4,7 @@ Flujo obligatorio para features grandes. Para tareas pequeñas, ver `orchestrato
 
 ## Paradigma
 
-- **SDD:** toda funcionalidad nace como Spec en `proyecto/docs/`, formato BDD.
+- **SDD:** toda funcionalidad nace como Spec en `proyecto/docs/`, formato BDD. **Ruta canónica:** `proyecto/docs/specs/{name}.md` (plantilla `templates/proyecto/spec-bdd.md.template`; skill `write_spec_bdd.md`).
 - **TDD:** toda Spec genera tests fallidos antes de código.
 - **Implementación:** código solo para satisfacer tests, **un escenario R-nnn a la vez**.
 - **Loop Engineering:** cada corrección sigue el ciclo detectar → diagnosticar → corregir → verificar (skill `loop_cycle.md`).
@@ -68,7 +68,7 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 
 2. Invoca `spec-architect.md` con la petición original y `proyecto/context.md`.
 3. **Si la feature tiene impacto multi-módulo:** invoca `architect.md` tras la Spec preliminar. `architect` entrega el diseño en su formato de salida; **`spec-architect` integra** la sección "Notas de diseño" en el doc de Spec en `proyecto/docs/` (el architect no escribe en `docs/` directamente).
-4. `spec-architect` genera o actualiza la Spec en `proyecto/docs/`.
+4. `spec-architect` genera o actualiza la Spec en `proyecto/docs/specs/{name}.md` (dominio `proyecto/docs/`).
 4.1. Actualiza `features.json`: `status` = `awaiting_gate_1`, `spec_path` = ruta del doc.
 5. Actualiza `workspace_state.md`: fase = "Esperando GATE 1", `gate_pending` = 1, `spec_file` = ruta del doc.
 
@@ -107,7 +107,7 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 12. Invoca `reviewer.md` → debe emitir **PASS** (`emit_verdict.md`).
 12b. **Sub-ciclo corrección funcional (Orquestador):** Si **FAIL** (hallazgo **Bloqueante** — ver `emit_verdict.md`) → tabla «Resolución hallazgos» → agente corrector → **vuelve al paso 12** hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca `developer.md` por ambigüedad de Spec/test). Hallazgos **Importante** no bloquean PASS; el Orquestador puede enrutar opcionalmente a `code-auditor.md` antes de GATE 2 o dejarlos para decisión humana en GATE 2.
 13. **Solo si reviewer PASS.** Si aplica criterio de security (abajo), invoca `security-auditor.md` → debe emitir **PASS** (`security_review.md`). Actualiza `subagente en curso` = security-auditor.
-13b. **Sub-ciclo corrección seguridad (Orquestador):** Si **FAIL** por CRÍTICA/ALTA → `developer.md` corrige → **reinvoca security-auditor** (paso 13) hasta PASS.
+13b. **Sub-ciclo corrección seguridad (Orquestador):** Si **FAIL** por CRÍTICA/ALTA → `developer.md` corrige → **reinvoca security-auditor** (paso 13) hasta PASS. Si **criterios de seguridad ausentes o ambiguos en Spec** (no es fallo de código) → `spec-architect.md` amplía Spec → Re-GATE 1 — **no** entra en 13b.
 14. **Doble puerta:** Avanzar solo si reviewer **PASS** + (security **PASS** o security omitido documentado según criterios abajo).
 15. Orquestador aplica `verify_traceability.md` y `project_ops.md` (verify + `CHECKPOINTS.md` C1–C6) — **checklist de trazabilidad R-nnn** (obligatorio antes de GATE 2):
     - [ ] Cada `R-nnn` en Spec tiene test con ese ID en el nombre.
@@ -137,6 +137,7 @@ Si **ninguna** aplica y el humano no pide revisión: documentar omisión en el i
 | Lógica incorrecta | Bloqueante | `developer.md` | `run-tests.md` + `reviewer.md` |
 | Test insuficiente o incorrecto | Bloqueante | `qa-engineer.md` | rojo → verde + `reviewer.md` |
 | INDEFINIDO (Spec/test ambiguo) | Veredicto INDEFINIDO | `spec-architect.md` | Re-GATE 1 |
+| Spec ambigua (criterios seguridad) | security: requisitos ausentes en Spec | `spec-architect.md` | Re-GATE 1 — no 13b |
 | Estilo / refactor / deuda | Importante | `code-auditor.md` | `loop_cycle.md` modo `verify` |
 | Vulnerabilidad explotable | Crítico | `developer.md` | `security-auditor.md` obligatorio antes de GATE 2 |
 | Sugerencia | Opcional | — | Registrar para backlog |
