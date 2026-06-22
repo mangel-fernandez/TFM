@@ -12,7 +12,7 @@ Cada subagente tiene un rol único y delimitado. No se solapan a propósito.
 | `architect.md` | Diseño técnico multi-módulo | — *(entrega a spec-architect; no persiste ficheros)* | Fase A, antes de GATE 1 |
 | `qa-engineer.md` | Derivar tests desde Spec (rojo, por R-nnn) | `tests/`, `progress/plan_*`, `progress/qa_*` | Fase B, tras GATE 1 / 1.5 |
 | `developer.md` | Implementación mínima (verde, por R-nnn) | `src/`, `infra/`, `progress/impl_*`, `progress/escalate_*` | Fase B, tras rojo |
-| `code-auditor.md` | Refactor manteniendo verde | `src/`, `infra/`, `progress/refactor_*` | Fase B, tras todos R-nnn |
+| `code-auditor.md` | Refactor manteniendo verde | `src/`, `infra/`, `progress/refactor_*` | Fase B paso 10; opcional pre-GATE 2 (Importante) |
 | `reviewer.md` | Revisión funcional independiente | `progress/review_{name}.md` | Fase B, tras code-auditor |
 | `security-auditor.md` | Revisión de seguridad | `progress/security_{name}.md` | Fase B, antes de GATE 2 si aplica |
 | `tester.md` | Cobertura de código existente | `proyecto/tests/` *(sin Spec nueva)* | Fuera del pipeline SDD |
@@ -39,7 +39,8 @@ classify_task → pre_action_protocol (STOP)
   → tech-analyst* → 🛑 GATE 0 (+ verificar comandos)
   → spec-architect → architect* → 🛑 GATE 1 → [🛑 GATE 1.5*]
   → por cada R-nnn: qa-engineer (rojo) → developer (verde)
-  → code-auditor → reviewer (PASS) ⇄ corrección → security-auditor* (PASS) ⇄ corrección
+  → code-auditor → reviewer (PASS; FAIL→12b; INDEFINIDO→spec-architect)
+  → security-auditor* (PASS; FAIL CRIT/ALTA→13b) ⇄ corrección
   → verify_traceability → 🛑 GATE 2 → docs-writer*
 
 * opcional según contexto (ver feature-dev.md)
@@ -53,7 +54,15 @@ classify_task → pre_action_protocol (STOP)
 | 0 | *¿Apruebas el stack técnico propuesto?* | `stack-tecnico.md` + `progress/stack_analysis.md` | `tech-analyst` |
 | 1 | *¿Apruebas esta Spec?* | Spec BDD `R-nnn` | `spec-architect` |
 | 1.5 | *¿Apruebas este plan de tests?* | `progress/plan_{name}.md` | `qa-engineer` / Spec |
-| 2 | *¿Apruebas la implementación final?* | Código + tests + informes `progress/*` | Routing paso 18 + sub-ciclos 12b/13b `feature-dev.md` |
+| 2 | *¿Apruebas la implementación final?* | Código + tests + informes `progress/*` | Reset `in_progress` + routing paso 18 (`feature-dev.md`) |
+
+## Sub-ciclos pre-GATE 2 (automáticos, Orquestador)
+
+| Sub-ciclo | Cuándo | Acción |
+|---|---|---|
+| **12b** | reviewer **FAIL** (Bloqueante) | Agente corrector → reinvocar reviewer |
+| **13b** | security **FAIL** CRÍTICA/ALTA | developer → reinvocar security |
+| **INDEFINIDO** | reviewer o security | `spec-architect` → Re-GATE 1 — **no** entra en 12b/13b |
 
 ## Resolución de hallazgos (reviewer / security)
 

@@ -55,6 +55,7 @@ En **cada transición**, actualizar ambos:
 | Plan tests (G1.5) | `awaiting_gate_1_5` | fase=`Esperando GATE 1.5`, `gate_pending=1.5` |
 | G1 aprobado sin G1.5, o G1.5 aprobado | `in_progress` | fase=`Fase B — rojo`, `gate_pending=ninguno` |
 | Pre-GATE 2 | `awaiting_gate_2` | fase=`Esperando GATE 2`, `gate_pending=2` |
+| G2 rechazado (paso 18) | `in_progress` | fase según retrabajo (Fase A/B); `gate_pending=ninguno`; limpiar §4 si aplica |
 | G2 aprobado | `done` | fase=`Cerrada`, `gate_pending=ninguno` |
 | Bloqueo humano / 2-strikes | `blocked` | §4 Bloqueos en workspace_state; Orquestador STOP pipeline |
 | Humano desbloquea tras 2-strikes | `in_progress` | fase = punto de retoma acordado; `strikes_count=0`; §4 limpio; `subagente en curso` según paso |

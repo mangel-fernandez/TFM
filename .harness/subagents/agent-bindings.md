@@ -39,7 +39,8 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 ```
 ... → minimal_refactor
   → reviewer (code_review + emit_verdict) → PASS funcional
-      ⇄ sub-ciclo 12b si FAIL/INDEFINIDO (Orquestador enruta)
+      ⇄ sub-ciclo 12b si FAIL Bloqueante (Orquestador enruta)
+      → INDEFINIDO → spec-architect (Re-GATE 1), no 12b
   → security-auditor (security_review) → PASS seguridad [si aplica]
       ⇄ sub-ciclo 13b si FAIL CRÍTICA/ALTA (developer → re-audit)
   → verify_traceability (solo Orquestador)
@@ -62,4 +63,4 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 ---
 
-*Última actualización: 2026-06-22 (sub-ciclos 12b/13b, blocked/unpause, invocación centralizada)*
+*Última actualización: 2026-06-22 (INDEFINIDO→spec-architect, G2 reset, pulido Tanda D)*

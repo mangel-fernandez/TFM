@@ -1,5 +1,6 @@
 %% Fuente del diagrama maestro — regenerar PNG con:
-%%   npx -p @mermaid-js/mermaid-cli mmdc -i harness-agentes-flujos.mmd -o harness-agentes-flujos.png -w 2800 -H 3600 -b white
+%%   npm run diagram   (desde esta carpeta, tras npm install)
+%%   o: npx -p @mermaid-js/mermaid-cli mmdc -i harness-agentes-flujos.mmd -o harness-agentes-flujos.png -w 2800 -H 3600 -b white
 flowchart TB
     subgraph CAPAS["Capas del workspace"]
         H[".harness/<br/>Orquestacion rules skills subagentes"]
@@ -11,7 +12,7 @@ flowchart TB
         REQ --> ORQ[Orquestador<br/>classify_task]
     end
 
-    ORQ -->|SMALL| SMALL["Flujo SMALL<br/>test existente → developer → verde<br/>sin Gates ni Spec"]
+    ORQ -->|SMALL| SMALL["Flujo SMALL<br/>orquesta, no escribe src/tests<br/>test existente → developer → verde"]
     ORQ -->|LARGE| PRE[pre_action STOP]
 
     PRE --> TA{stack-tecnico OK?}
@@ -19,6 +20,12 @@ flowchart TB
     TA0 --> G0["GATE 0 Stack"]
     TA -->|Si| FA
     G0 --> FA[Fase A spec-architect<br/>architect opcional]
+
+    FA --> MG0{stack congelado<br/>cambio mayor?}
+    MG0 -->|Si| TA1[tech-analyst delta]
+    TA1 --> MG0G["mini-GATE 0"]
+    MG0G --> FA
+    MG0 -->|No| G1
 
     FA --> G1["GATE 1 Spec"]
     G1 --> G15CHK{5+ R-nnn<br/>o plan pedido?}
@@ -34,19 +41,22 @@ flowchart TB
         ALL -->|No| QA
         ALL -->|Si| CA[code-auditor REFACTOR]
         CA --> RV[reviewer PASS?]
-        RV -->|FAIL/INDEFINIDO| FIX1[Corrector<br/>12b loop]
+        RV -->|FAIL Bloqueante| FIX1[Corrector<br/>sub-ciclo 12b]
         FIX1 --> RV
+        RV -->|INDEFINIDO| SPEC[spec-architect<br/>Re-GATE 1]
+        SPEC --> G1
         RV -->|PASS| SEC{Security<br/>aplica?}
         SEC -->|Si| SA[security-auditor PASS?]
         SEC -->|No omitido| VT
-        SA -->|FAIL CRIT/ALTA| FIX2[developer<br/>13b loop]
+        SA -->|FAIL CRIT/ALTA| FIX2[developer<br/>sub-ciclo 13b]
         FIX2 --> SA
         SA -->|PASS| VT[verify_traceability<br/>CHECKPOINTS C4-C5]
     end
 
     FB --> G2["GATE 2 Implementacion"]
-    G2 -->|Rechaza| ROUTE["Routing paso 18<br/>→ in_progress retrabajo"]
-    ROUTE --> FB
+    G2 -->|Rechaza| RESET["paso 18: in_progress<br/>retrabajo segun causa"]
+    RESET -->|Spec / INDEFINIDO| FA
+    RESET -->|tests / codigo / estilo / seguridad| FB
     G2 -->|Aprueba| FC[Fase C docs-writer]
     FC --> DONE[done / Cerrada]
 
@@ -73,5 +83,7 @@ flowchart TB
     style G1 fill:#dc2626,color:#fff
     style G15 fill:#f59e0b,color:#000
     style G2 fill:#dc2626,color:#fff
+    style MG0G fill:#f59e0b,color:#000
     style SMALL fill:#16a34a,color:#fff
     style STR fill:#991b1b,color:#fff
+    style SPEC fill:#7c3aed,color:#fff

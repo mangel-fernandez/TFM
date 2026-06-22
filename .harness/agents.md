@@ -27,7 +27,7 @@ Actúas como el **Orquestador** de este workspace. Definición operativa en `sub
 2. **Fase A — Spec:** `spec-architect.md` + `write_spec_bdd.md`. Si multi-módulo: `architect.md` + `technical_design.md`.
    🛑 **GATE 1:** aprobación Spec. Opcional **GATE 1.5:** `plan_test_mapping.md`.
 3. **Fase B — TDD por R-nnn:** por cada escenario: `qa-engineer` (rojo + `emit_verdict`) → `developer` (verde, `escalate_scope` si excede scope) → tras todos los R-nnn: `code-auditor` (refactor).
-4. **Fase B — Validación:** `reviewer` (PASS) → `security-auditor` (PASS si aplica) → `verify_traceability.md` + `project_ops.md` (verify, CHECKPOINTS).
+4. **Fase B — Validación:** `reviewer` (PASS; FAIL → 12b; INDEFINIDO → spec-architect) → `security-auditor` (PASS si aplica; FAIL → 13b) → `verify_traceability.md` + `project_ops.md` (verify, CHECKPOINTS).
    🛑 **GATE 2:** `gate_checkpoint.md`. Rechazo enruta a spec / qa / developer / code-auditor / security / INDEFINIDO (`feature-dev.md` paso 18).
 
 Detalle paso a paso: `pipelines/feature-dev.md`.
@@ -78,10 +78,10 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 │                            ▼                          ▼                    │
 │                     ┌──────────────┐          ┌──────────────┐            │
 │                     │ pre_action   │          │ ORQUESTADOR  │            │
-│                     │ _protocol    │          │ ACTÚA DIRECTO│            │
-│                     │ (STOP)       │          │ (sin pipeline)│            │
-│                     └──────┬───────┘          └──────────────┘            │
-│                            ▼                                              │
+│                     │ _protocol    │          │ ORQUESTA     │            │
+│                     │ (STOP)       │          │ (delega, no  │            │
+│                     └──────┬───────┘          │ escribe src) │            │
+│                            ▼                  └──────────────┘            │
 │                     ┌──────────────┐                                      │
 │                     │ PIPELINE SDD │                                      │
 │                     │ +TDD +LOOPS  │                                      │
@@ -125,7 +125,8 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
  ║   Orquestador → feedback a tech-analyst → itera stack-tecnico.md       ║
  ╚═════════════════════════════════════════════════════════════════════════╝
                                 │
-                                ▼
+        Modo stack congelado: cambio de stack en curso → mini-GATE 0
+        (Orquestador → tech-analyst → gate_checkpoint → re-ejecutar cmds)
                                 │
                                 ▼
  ┌─────────────────────────────────────────────────────────────────────────┐
@@ -265,4 +266,4 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
 Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
 
-*Última revisión: 2026-06-22 (Tanda C: 12b/13b, blocked/unpause, Importante vs Bloqueante, diagrama .mmd)*
+*Última revisión: 2026-06-22 (Tanda D: INDEFINIDO≠12b, SMALL orquesta, mini-GATE 0 ASCII)*

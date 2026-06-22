@@ -1,6 +1,6 @@
 # CHECKPOINTS — Evaluación objetiva del proyecto
 
-> Complementa el harness (Gates, `verify_traceability.md`). Un revisor o el Orquestador recorre estos criterios **antes de GATE 2** y al **cierre de sesión**.
+> Complementa el harness (Gates, `verify_traceability.md`). El **reviewer** marca C1–C6 en `progress/review_<name>.md`; el **Orquestador** consolida C4–C5 con `verify_traceability.md` antes de GATE 2. Recorrer también al **cierre de sesión**.
 > Plantilla canónica: `.harness/templates/proyecto/CHECKPOINTS.md.template`
 
 ## C1 — Estructura operativa del proyecto

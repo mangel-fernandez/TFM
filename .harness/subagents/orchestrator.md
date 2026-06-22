@@ -104,13 +104,15 @@ Petición → classify_task → [tech-analyst?] → 🛑 GATE 0
   → [spec-architect] → [architect?] → 🛑 GATE 1 → [🛑 GATE 1.5?]
   → por cada R-nnn: [qa-engineer] (rojo) → [developer] (verde)
   → [code-auditor] (refactor)
-  → [reviewer] (PASS) ⇄ sub-ciclo corrección si FAIL/INDEFINIDO
+  → [reviewer] (PASS); FAIL → sub-ciclo 12b ⇄ reviewer; INDEFINIDO → spec-architect (Re-GATE 1)
   → [security-auditor?] (PASS) ⇄ sub-ciclo si FAIL CRÍTICA/ALTA
   → verify_traceability → 🛑 GATE 2 → Cierre
 ```
 
 - **PRE-FASE — Análisis técnico:** si `stack-tecnico.md` no existe o está incompleto, invoca `tech-analyst.md`.
   🛑 **GATE 0:** *"¿Apruebas el stack técnico propuesto?"* Si rechaza, captura el aprendizaje y vuelve a tech-analyst con feedback.
+
+- **Modo stack congelado (mini-GATE 0):** tras GATE 0 inicial, cualquier cambio de stack (dependencia mayor, BD, framework) → Orquestador invoca `tech-analyst.md` con el delta → mini-GATE 0 (`gate_checkpoint.md`) → re-ejecutar comandos afectados. Ver `feature-dev.md` §59–65.
 
 - **FASE A — Especificación:** invoca `spec-architect.md`.
   🛑 **GATE 1:** *"¿Apruebas esta Spec?"* Si rechaza, captura el aprendizaje y vuelve a spec-architect. No avances sin aprobación explícita.
@@ -120,12 +122,12 @@ Petición → classify_task → [tech-analyst?] → 🛑 GATE 0
   2. `developer.md` (skill `implement_to_pass.md` + `loop_cycle`) — verde.
   3. Repetir 1–2 hasta completar todos los `R-nnn`.
   4. `code-auditor.md` — refactor manteniendo verde.
-  5. `reviewer.md` — PASS funcional (`emit_verdict.md`). Si FAIL/INDEFINIDO → **sub-ciclo corrección** (tabla en `feature-dev.md`) → reinvocar reviewer hasta PASS.
+  5. `reviewer.md` — PASS funcional (`emit_verdict.md`). Si **FAIL** (Bloqueante) → sub-ciclo **12b** (tabla en `feature-dev.md`) → reinvocar reviewer hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca developer). Hallazgos **Importante** no bloquean PASS; puedes enrutar opcionalmente a `code-auditor.md`.
   6. `security-auditor.md` — PASS seguridad si aplica. Si FAIL (CRÍTICA/ALTA) → developer → reinvocar security hasta PASS.
   7. `verify_traceability.md` — checklist R-nnn antes de GATE 2 (solo Orquestador).
 
 - **FASE C — Validación y cierre:**
-  🛑 **GATE 2:** *"¿Apruebas la implementación final?"* Si rechaza, captura en `pending-learnings.md` y enruta según `feature-dev.md` paso 18 (Spec / tests / código / estilo / seguridad / INDEFINIDO).
+  🛑 **GATE 2:** *"¿Apruebas la implementación final?"* Si rechaza: reset `features.json` → `in_progress` (paso 18) y enruta según causa (Spec / tests / código / estilo / seguridad / INDEFINIDO). Captura en `pending-learnings.md`.
 
 ---
 
@@ -239,4 +241,4 @@ Los informes de subagentes (`qa_`, `impl_`, `review_`, etc.) los escriben **ello
 - Reintentar una tarea fallida una tercera vez sin pasar por el humano.
 - Tocar `proyecto/src/`, `tests/`, `docs/` o `stack-tecnico.md` directamente.
 
-*Última revisión: 2026-06-22 (invocación centralizada + SMALL + sub-ciclos pre-GATE 2 + 2-strikes blocked)*
+*Última revisión: 2026-06-22 (INDEFINIDO≠12b, mini-GATE 0, pulido Tanda D)*
