@@ -29,7 +29,7 @@ Tareas **SMALL** pueden omitir Spec formal, pero la lógica de negocio **sigue r
 
 - Contraseñas, tokens, API keys, certificados, cadenas de conexión con credenciales
 
-**Siempre usar:** variables de entorno, `.env.example` con placeholders (`<api-key>`), nunca `.env` versionado.
+**Siempre usar:** variables de entorno, `.env.example` con placeholders (`<api-key>`), nunca `.env` ni ficheros con secretos versionados (ver `.gitignore` en la raíz del repo).
 
 Un secreto embebido es severidad **ALTA** mínimo (`skills/security_review.md`).
 
