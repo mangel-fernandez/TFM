@@ -47,6 +47,7 @@ Evaluar **solo** código, Spec (requisitos de seguridad) y salida de herramienta
 ### Skills
 | Orden | Skill | Obligatorio |
 |---|---|---|
+| 0 | Escaneos Tanda B ya ejecutados (`security_scan.md` / `verify_security.py`) | Sí — sin FAIL bloqueante |
 | 1 | `security_review.md` | Sí — tras PASS funcional del reviewer |
 | 2 | `oracle_plsql/references/security.md` | Consulta si hay SQL/PL/SQL en el diff |
 | 3 | `run-tests.md` | Contexto de suite |

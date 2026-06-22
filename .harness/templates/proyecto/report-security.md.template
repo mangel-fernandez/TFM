@@ -4,7 +4,22 @@
 > Plantilla: `.harness/templates/proyecto/report-security.md.template`
 > Chat: `PASS -> progress/security_{name}.md` | `FAIL -> …`
 
-**Veredicto:** PASS | FAIL
+---
+feature_id: {id}
+evaluator: security-auditor
+verdict: PASS
+spec_file: proyecto/docs/specs/{name}.md
+---
+
+**Veredicto:** PASS
+
+## Escaneos Tanda B (automáticos)
+
+| Escaneo | Resultado | Notas |
+|---|---|---|
+| Secretos | LIMPIO | {comando §2 o baseline verify_security.py} |
+| Audit deps | LIMPIO / N/A | {…} |
+| SAST | LIMPIO / N/A | {…} |
 
 ## Hallazgos
 
@@ -16,4 +31,4 @@
 
 - Críticos: {0}
 - Altos: {0}
-- Bloquea GATE 2: {Sí — FAIL | No — PASS}
+- Bloquea GATE 2: {No — PASS}

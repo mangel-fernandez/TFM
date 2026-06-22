@@ -36,6 +36,9 @@
 | Build de producción | `{comando}` |
 | Comprobar tipos | `{comando o N/A}` |
 | Compilar BD (si aplica) | `{comando o N/A}` |
+| **Escaneo secretos (Tanda B)** | `{npx --yes @secretlint/secretlint src tests}` o `N/A` + baseline en verify |
+| **Audit dependencias (Tanda B)** | `{npm audit --audit-level=high}` o `pip audit` o `N/A` |
+| **Análisis estático SAST (Tanda B)** | `{comando del stack}` o `N/A` |
 
 ## 3. Convenciones de código
 
@@ -93,6 +96,7 @@
 ## 7. Checklist de completitud
 
 - [ ] Comandos §2 probados en GATE 0
+- [ ] Comandos **Tanda B** §2 definidos (secretos / audit / SAST) o `N/A` con justificación
 - [ ] Convenciones de nombrado claras
 - [ ] Estado actual refleja la realidad
 - [ ] Restricciones con el «por qué»

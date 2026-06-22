@@ -106,10 +106,11 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 11. **Loop Refactor:** si algo rompe un test, se revierte. code-auditor aplica `loop_cycle.md` modo `verify`. Al cerrar refactor: `subagente en curso` = ninguno.
 12. Invoca `reviewer.md` → debe emitir **PASS** (`emit_verdict.md`).
 12b. **Sub-ciclo corrección funcional (Orquestador):** Si **FAIL** (hallazgo **Bloqueante** — ver `emit_verdict.md`) → tabla «Resolución hallazgos» → agente corrector → **vuelve al paso 12** hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca `developer.md` por ambigüedad de Spec/test). Hallazgos **Importante** no bloquean PASS; el Orquestador puede enrutar opcionalmente a `code-auditor.md` antes de GATE 2 o dejarlos para decisión humana en GATE 2.
-13. **Solo si reviewer PASS.** Si aplica criterio de security (abajo), invoca `security-auditor.md` → debe emitir **PASS** (`security_review.md`). Actualiza `subagente en curso` = security-auditor.
+12c. **Tanda B — escaneos automatizados:** Orquestador aplica `security_scan.md` → ejecuta `proyecto/infra/verify_security.py` (o `verify.*` paso 6). Si falla → corregir antes de security-auditor (secretos/deps) o documentar `N/A` en stack §2.
+13. **Solo si reviewer PASS.** Orquestador fija en `features.json`: `security_applies: true` si aplica criterio de security (abajo); `security_applies: false` + `security_omission_reason` si no aplica. Luego, si `security_applies: true`, invoca `security-auditor.md` → debe emitir **PASS** (`security_review.md`). Actualiza `subagente en curso` = security-auditor.
 13b. **Sub-ciclo corrección seguridad (Orquestador):** Si **FAIL** por CRÍTICA/ALTA → `developer.md` corrige → **reinvoca security-auditor** (paso 13) hasta PASS. Si **criterios de seguridad ausentes o ambiguos en Spec** (no es fallo de código) → `spec-architect.md` amplía Spec → Re-GATE 1 — **no** entra en 13b.
 14. **Doble puerta:** Avanzar solo si reviewer **PASS** + (security **PASS** o security omitido documentado según criterios abajo).
-15. Orquestador aplica `verify_traceability.md` y `project_ops.md` (verify + `CHECKPOINTS.md` C1–C6) — **checklist de trazabilidad R-nnn** (obligatorio antes de GATE 2):
+15. Orquestador aplica `verify_traceability.md`, `security_scan.md` y `project_ops.md` (verify incluye paso 6 Tanda B + `CHECKPOINTS.md` C1–C6) — **checklist de trazabilidad R-nnn** (obligatorio antes de GATE 2):
     - [ ] Cada `R-nnn` en Spec tiene test con ese ID en el nombre.
     - [ ] Cada test `R-nnn` tiene al menos un assert por cada "Entonces".
     - [ ] Suite completa en verde.

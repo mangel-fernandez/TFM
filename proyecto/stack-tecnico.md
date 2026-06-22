@@ -35,6 +35,9 @@
 | Formateador | |
 | Build de producción | |
 | Comprobar tipos (si aplica) | |
+| **Escaneo secretos (Tanda B)** | `N/A` — definir en GATE 0 (ej. secretlint, gitleaks) |
+| **Audit dependencias (Tanda B)** | `N/A` — definir en GATE 0 (ej. npm audit, pip audit) |
+| **Análisis estático SAST (Tanda B)** | `N/A` — definir en GATE 0 o omitir |
 
 ---
 
@@ -94,6 +97,7 @@
 ## 7. Checklist de completitud
 
 - [ ] Los comandos de la sección 2 se han probado y funcionan
+- [ ] Comandos **Tanda B** §2 definidos o marcados `N/A` con justificación
 - [ ] Las convenciones de nombrado están claras
 - [ ] El estado actual refleja la realidad, no el plan
 - [ ] Las restricciones incluyen el "por qué"

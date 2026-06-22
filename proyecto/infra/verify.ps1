@@ -137,5 +137,26 @@ try {
     Pop-Location
 }
 
+Write-Host "`n-- 6. Seguridad Tanda B --" -ForegroundColor Cyan
+$secScript = Join-Path $PSScriptRoot "verify_security.py"
+if (Test-Path $secScript) {
+    $py = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+    if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
+    if ($py) {
+        $env:ROOT = $Root
+        if ($py.Name -eq 'py') {
+            & py -3 $secScript
+        } else {
+            & $py.Source $secScript
+        }
+        if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad falló (verify_security.py)" }
+    } else {
+        Write-Warn "Python no encontrado — omitiendo verify_security.py"
+    }
+} else {
+    Write-Warn "No existe infra/verify_security.py — omitiendo Tanda B"
+}
+
 Write-Host "`n[OK]    Entorno proyecto listo`n" -ForegroundColor Green
 exit 0

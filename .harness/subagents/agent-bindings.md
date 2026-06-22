@@ -10,7 +10,7 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 | Subagente | Reglas principales | Skills obligatorias | Skills condicionales |
 |---|---|---|---|
-| `orchestrator.md` | corporate, global, sdd_tdd, loop, learning, feature-dev | `classify_task`, `pre_action_protocol`, `gate_checkpoint`, `verify_traceability`, `project_ops`, `capture_learning` | `document_discrepancy`, `deploy-check`, `run-tests`, `dependency_audit` |
+| `orchestrator.md` | corporate, global, sdd_tdd, loop, learning, feature-dev | `classify_task`, `pre_action_protocol`, `gate_checkpoint`, `verify_traceability`, `security_scan`, `project_ops`, `capture_learning` | `document_discrepancy`, `deploy-check`, `run-tests`, `dependency_audit` |
 | `tech-analyst.md` | corporate, global, learning, feature-dev | `analyze_stack`, `capture_learning` | `dependency_audit` (deps nuevas) |
 | `spec-architect.md` | corporate, sdd_tdd, global, learning, proyecto | `write_spec_bdd`, `capture_learning` | Integrar salida de `architect` en Spec |
 | `architect.md` | corporate, global, proyecto, decisions-log | `technical_design`, `capture_learning` | — |
@@ -41,8 +41,9 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
   → reviewer (code_review + emit_verdict) → PASS funcional
       ⇄ sub-ciclo 12b si FAIL Bloqueante (Orquestador enruta)
       → INDEFINIDO → spec-architect (Re-GATE 1), no 12b
-  → security-auditor (security_review) → PASS seguridad [si aplica]
+  → security-auditor (security_review) → PASS seguridad [si security_applies]
       ⇄ sub-ciclo 13b si FAIL CRÍTICA/ALTA (developer → re-audit)
+  → security_scan (verify_security.py — Tanda B)
   → verify_traceability (solo Orquestador)
   → gate_checkpoint (GATE 2)
       → rechazo paso 18: features.json in_progress + retrabajo
@@ -63,4 +64,4 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 ---
 
-*Última actualización: 2026-06-22 (INDEFINIDO→spec-architect, G2 reset, pulido Tanda D)*
+*Última actualización: 2026-06-22 (Tanda B seguridad: security_scan + verify_security)*

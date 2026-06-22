@@ -41,6 +41,7 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `pre_action_protocol.md` | Orquestador (+ developer si riesgo) |
 | `run-tests.md` | Varios |
 | `security_review.md` | security-auditor |
+| `security_scan.md` | Orquestador |
 | `technical_design.md` | architect |
 | `verify_traceability.md` | Orquestador |
 | `write_coverage_tests.md` | tester |

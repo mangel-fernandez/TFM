@@ -36,3 +36,11 @@
 ## Fuera de alcance
 
 - {Qué no cubre esta Spec}
+
+## Implicaciones de seguridad (Tanda B — completar si auth, PII, pagos, infra o tokens)
+
+| R-nnn | Superficie | Comportamiento / restricción esperada |
+|---|---|---|
+| R-001 | {auth / input / datos / infra} | {ej. solo usuarios autenticados; input sanitizado} |
+
+*Si no aplica ninguna superficie sensible: escribir «N/A — sin implicaciones de seguridad en esta feature».*

@@ -15,7 +15,7 @@ No avanza el pipeline sin aprobación explícita del humano.
 
 ### GATE 0 — Stack
 1. Presentar resumen de `stack-tecnico.md` y alternativas descartadas.
-2. Ejecutar install + test + lint según sección 2; ejecutar `infra/verify` si los scripts existen.
+2. Ejecutar install + test + lint según sección 2; definir o marcar `N/A` filas **Tanda B** (secretos, audit deps, SAST); ejecutar `infra/verify` si los scripts existen.
 3. Preguntar literalmente: *"¿Apruebas el stack técnico propuesto?"*
 4. Si rechaza → `capture_learning.md` y volver a `tech-analyst.md`.
 5. Tras aprobación: marcar `stack-tecnico.md` §7 y registrar en `project_ops.md` si aplica.
@@ -47,9 +47,9 @@ Tras GATE 0 inicial, cuando la feature requiere cambio de stack (dependencia may
 4. Si rechaza → `capture_learning.md`; ajustar con `qa-engineer.md` o volver a Spec.
 
 ### GATE 2 — Implementación
-1. Ejecutar `verify_traceability.md`, `project_ops.md` (verify + `CHECKPOINTS.md` C1–C6) y `run-tests.md`.
-2. Confirmar informes en `proyecto/progress/review_<name>.md` y `security_<name>.md` si aplica.
-3. Confirmar **PASS** de `reviewer.md` (`emit_verdict.md`) y `security-auditor.md` si aplica (`security_review.md`).
+1. Ejecutar `verify_traceability.md`, `security_scan.md`, `project_ops.md` (verify + paso 6 Tanda B + `CHECKPOINTS.md` C1–C6) y `run-tests.md`.
+2. Confirmar `features.json`: `security_applies` fijado; informes `review_<name>.md` y `security_<name>.md` si aplica.
+3. Confirmar **PASS** de `reviewer.md` (`emit_verdict.md`) y `security-auditor.md` si `security_applies: true` (`security_review.md`).
 4. Confirmar `features.json` → `awaiting_gate_2` alineado con `workspace_state`.
 5. Resumir cambios, checklist R-nnn y hallazgos abiertos.
 6. Preguntar literalmente: *"¿Apruebas la implementación final?"*

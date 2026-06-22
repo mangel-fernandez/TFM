@@ -36,13 +36,16 @@ Evaluar **solo:**
 
 Un secreto embebido es **ALTA** mínimo (`corporate-policies.md` §2.1).
 
-## Orden de análisis (cuando existan herramientas en Tanda B)
+## Orden de análisis (Tanda B — automatizado + manual)
 
-1. Secretos — fallo inmediato independiente del resto
-2. SAST / análisis estático
-3. Dependencias / CVEs
+1. **Automatizado** (`security_scan.md` → `proyecto/infra/verify_security.py`):
+   - Secretos (comando §2 o baseline grep)
+   - Audit dependencias (si §2 no es `N/A`)
+   - SAST (si §2 no es `N/A`)
+2. **Manual** (`security-auditor.md` checklist): clasificación CRIT/ALTA/MEDIA/BAJA
+3. Consolidar ambos en `progress/security_{name}.md` (plantilla incluye tabla «Escaneos Tanda B»)
 
-Sin herramientas: checklist manual de `security-auditor.md` en el mismo orden lógico.
+Sin herramientas externas: `verify_security.py` ejecuta baseline de secretos; audit/SAST omitidos si `N/A` en stack §2.
 
 ## Pasos de ejecución
 

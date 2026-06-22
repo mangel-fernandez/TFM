@@ -78,6 +78,13 @@ Ninguna dependencia nueva sin verificar (ver `skills/dependency_audit.md` cuando
 - Código del proyecto: solo `proyecto/` (cada subagente en su dominio)
 - Harness: Orquestador escribe `workspace_state.md`, `pending-learnings.md` y capa operativa en `proyecto/` (`features.json`, `progress/` — ver `project_ops.md`); resto de `.harness/` solo con petición explícita del humano
 
+### 4.4 Seguridad Tanda B (automatizada)
+
+Antes de GATE 2 en features con `security_applies: true`:
+
+- Ejecutar escaneos definidos en `stack-tecnico.md` §2 (secretos, audit deps, SAST) vía `security_scan.md` / `proyecto/infra/verify_security.py`
+- Sin PASS de `security-auditor.md` + verify Tanda B en verde → no avanzar a GATE 2
+
 ---
 
 ## 5. Si el humano pide violar una política

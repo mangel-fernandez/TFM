@@ -18,7 +18,7 @@ No se usa para implementar código, escribir Specs ni ejecutar el pipeline SDD+T
 3. Si el proyecto usa base de datos: documentar motor (p. ej. Oracle), esquema, herramienta de tests (utPLSQL, etc.), comando de compilación/despliegue y convenciones de nombrado. Sin capa BD documentada, `developer.md` no puede aplicar `oracle_plsql/SKILL.md`.
 4. Por cada capa del stack, evaluar 1–3 opciones con ventaja, desventaja y esfuerzo.
 5. Seleccionar recomendación con justificación explícita.
-6. Rellenar `proyecto/stack-tecnico.md` desde `templates/proyecto/stack-tecnico.md.template` si aplica; secciones 1, 2, 3, 5, 6. En §2 incluir comando **Verificar proyecto** (`.\infra\verify.ps1` o `./infra/verify.sh`). Dejar sección 4 vacía y sección 7 con `[ ]`.
+6. Rellenar `proyecto/stack-tecnico.md` desde `templates/proyecto/stack-tecnico.md.template` si aplica; secciones 1, 2, 3, 5, 6. En §2 incluir: **Verificar proyecto**; filas **Tanda B** (escaneo secretos, audit deps, SAST) con comando real o `N/A` justificado. Dejar sección 4 vacía y sección 7 con `[ ]`.
 7. Documentar alternativas descartadas y riesgos con mitigación.
 8. Reportar al Orquestador para GATE 0. **No marcar sección 7 como completa** — eso ocurre tras verificación de comandos.
 

@@ -108,6 +108,16 @@ fi
 echo "Ejecutando: $TEST_CMD"
 eval "$TEST_CMD" || fail "Tests en rojo"
 ok "Suite en verde"
+
+echo ""
+echo "-- 6. Seguridad Tanda B --"
+if [ -f "infra/verify_security.py" ]; then
+  export ROOT="$ROOT"
+  python3 infra/verify_security.py || fail "Tanda B seguridad falló (verify_security.py)"
+else
+  warn "No existe infra/verify_security.py — omitiendo Tanda B"
+fi
+
 echo ""
 ok "Entorno proyecto listo"
 echo ""

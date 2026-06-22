@@ -22,7 +22,8 @@ Artefactos visuales y de referencia sobre **cómo opera el harness** (no del pro
 | Bloqueos | 2-strikes → `blocked` + STOP; reanudación vía `project_ops.md` / `orchestrator.md` |
 | GATE 2 rechazo | Paso 18: `in_progress` + retrabajo según causa |
 | Informes | `progress/review_*`, `progress/security_*`, `progress/plan_*`, etc. |
-| Verify | `infra/verify` incluye sync C3 (`features.json` ↔ `workspace_state`) |
+| Verify | `infra/verify` paso 6 Tanda B + sync C3 (`features.json` ↔ `workspace_state`) |
+| Seguridad Tanda B | Escaneos §2 + `security_applies` + informe PASS u omisión documentada |
 
 Documentación detallada:
 
@@ -35,7 +36,7 @@ Documentación detallada:
 
 **Regla:** la documentación del **producto** (Specs BDD, APIs, guías de módulo) vive en `proyecto/docs/`. Esta carpeta es solo harness.
 
-*Última revisión diagrama: 2026-06-22 (100% alineación flujos + subagentes)*
+*Última revisión diagrama: 2026-06-22 (Tanda B seguridad automatizada)*
 
 **Regenerar assets:** desde `.harness/docs/architecture/`:
 - Infografía póster: `npm run infografia` (fuente `harness-agentes-infografia.html`)

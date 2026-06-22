@@ -19,7 +19,7 @@ No se usa para escribir tests, código ni diseño técnico detallado (eso es `ar
 4. Incluir casos límite relevantes (vacío, error, input inválido) como escenarios o sección dedicada.
 5. Definir explícitamente **Fuera de alcance**.
 6. Si extiende código existente, leer `src/` y `tests/` en solo lectura para no contradecir comportamiento actual.
-7. Guardar copiando `templates/proyecto/spec-bdd.md.template` → `proyecto/docs/specs/{name}.md`. Reportar ruta al Orquestador para `features.json` y GATE 1.
+7. Guardar copiando `templates/proyecto/spec-bdd.md.template` → `proyecto/docs/specs/{name}.md`. Completar sección **Implicaciones de seguridad** si aplica. Reportar ruta al Orquestador para `features.json` y GATE 1.
 
 ## Salida esperada
 

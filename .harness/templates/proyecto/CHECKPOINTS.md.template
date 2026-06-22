@@ -33,8 +33,10 @@
 ## C5 — Verificación ejecutable
 
 - [ ] Comando de tests de `stack-tecnico.md` §2 ejecutado — suite **verde**
+- [ ] Escaneos **Tanda B** §2 ejecutados o `N/A` documentado (`infra/verify_security.py` paso 6)
+- [ ] `security_applies` fijado en `features.json`; si `true`: PASS en `progress/security_<name>.md`
+- [ ] Si `security_applies: false`: `security_omission_reason` en `features.json` (≥10 caracteres)
 - [ ] PASS de `reviewer.md` documentado en `progress/review_<name>.md`
-- [ ] Si aplica security: PASS en `progress/security_<name>.md` (criterios en `feature-dev.md`)
 - [ ] Linter ejecutado si está definido en stack §2 (o documentada omisión)
 
 ## C6 — Cierre de sesión

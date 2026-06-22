@@ -57,7 +57,7 @@ En **cada transición**, actualizar ambos:
 | G1 aprobado, requiere plan tests | `awaiting_gate_1_5` | fase=`Esperando GATE 1.5`, `gate_pending=1.5` |
 | Plan tests (G1.5) | `awaiting_gate_1_5` | fase=`Esperando GATE 1.5`, `gate_pending=1.5` |
 | G1 aprobado sin G1.5, o G1.5 aprobado | `in_progress` | fase=`Fase B — rojo`, `gate_pending=ninguno` |
-| Pre-GATE 2 | `awaiting_gate_2` | fase=`Esperando GATE 2`, `gate_pending=2` |
+| Pre-GATE 2 | `awaiting_gate_2` | fase=`Esperando GATE 2`, `gate_pending=2`; **`security_applies` fijado** (true/false + reason) |
 | G2 rechazado (paso 18) | `in_progress` | fase según retrabajo (Fase A/B); `gate_pending=ninguno`; limpiar §4 si aplica |
 | G2 aprobado | `done` | fase=`Cerrada`, `gate_pending=ninguno` |
 | Bloqueo humano / 2-strikes | `blocked` | §4 Bloqueos en workspace_state; Orquestador STOP pipeline |
@@ -85,9 +85,11 @@ Tras intervención humana en 2-strikes o Spec bloqueada:
 ## Pasos — antes de GATE 2
 
 1. Ejecutar `verify_traceability.md` (R-nnn).
-2. Ejecutar verify (tests verdes).
-3. Recorrer `CHECKPOINTS.md` C1–C6; registrar en mensaje de GATE 2.
-4. Confirmar informes: `progress/review_<name>.md`, `progress/security_<name>.md` si aplica.
+2. Confirmar `features.json`: `security_applies` (`true` | `false` + `security_omission_reason`).
+3. Ejecutar `security_scan.md` / `infra/verify_security.py` (Tanda B).
+4. Ejecutar verify completo (tests + paso 6 Tanda B).
+5. Recorrer `CHECKPOINTS.md` C1–C6; registrar en mensaje de GATE 2.
+6. Confirmar informes: `progress/review_<name>.md`, `progress/security_<name>.md` si `security_applies: true`.
 
 ## Pasos — cierre de sesión / feature `done`
 

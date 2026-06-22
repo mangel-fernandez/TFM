@@ -44,6 +44,13 @@ Capa de aplicación separada del harness (`.harness/`). Los agentes SDD+TDD escr
 
 **Regla:** el Orquestador mantiene `features.json` y `workspace_state.md` **alineados** en cada transición (skill `project_ops.md`).
 
+### Campos de seguridad (Tanda B) por feature
+
+| Campo | Valores | Cuándo |
+|---|---|---|
+| `security_applies` | `null` → `true` \| `false` | Orquestador fija en paso 13 (`feature-dev.md`) |
+| `security_omission_reason` | Texto ≥10 chars si `false` | Obligatorio antes de `awaiting_gate_2` |
+
 ## Flujo por feature (resumen)
 
 ```
