@@ -1,0 +1,27 @@
+# Referencia: {Categoría}
+
+> Parte de la skill `{nombre_skill}`. Reglas con código de regla único (ej. `EXC-001`).
+
+## Reglas por severidad
+
+### BLOCKER / CRITICAL
+
+### [{CODIGO}] {Título corto}
+
+- **Severidad:** {nivel} | **Tipo:** {tipo}
+- **Descripción:** {por qué es problema}
+- **Incorrecto:**
+
+```sql
+-- ejemplo
+```
+
+- **Correcto:**
+
+```sql
+-- ejemplo
+```
+
+---
+
+*Plantilla: `templates/skill/reference.md.template`*

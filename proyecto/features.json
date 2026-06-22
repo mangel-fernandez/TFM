@@ -1,0 +1,20 @@
+{
+  "project": "{NOMBRE_PROYECTO}",
+  "description": "Backlog de features. Una feature activa en Fase B a la vez si one_feature_at_a_time es true.",
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_approved_spec_to_implement": true,
+    "require_tests_to_close": true,
+    "valid_status": [
+      "pending",
+      "awaiting_gate_1",
+      "awaiting_gate_1_5",
+      "in_progress",
+      "awaiting_gate_2",
+      "done",
+      "blocked"
+    ],
+    "sdd_required_when": "feature has \"sdd\": true"
+  },
+  "features": []
+}

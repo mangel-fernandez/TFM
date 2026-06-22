@@ -1,0 +1,104 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+  Verificación operativa del proyecto (estructura + features.json + tests opcionales).
+  Ejecutar desde la carpeta proyecto/:  .\infra\verify.ps1
+#>
+$ErrorActionPreference = "Stop"
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
+
+function Write-Ok($msg)   { Write-Host "[OK]    $msg" -ForegroundColor Green }
+function Write-Fail($msg) { Write-Host "[FAIL]  $msg" -ForegroundColor Red; exit 1 }
+function Write-Warn($msg) { Write-Host "[WARN]  $msg" -ForegroundColor Yellow }
+
+$exitCode = 0
+
+Write-Host "`n-- 1. Ficheros base del proyecto --" -ForegroundColor Cyan
+$required = @(
+    "context.md",
+    "stack-tecnico.md",
+    "features.json",
+    "progress/current.md",
+    "CHECKPOINTS.md"
+)
+foreach ($f in $required) {
+    if (-not (Test-Path (Join-Path $Root $f))) {
+        Write-Fail "Falta: $f"
+    }
+    Write-Ok "Existe $f"
+}
+
+Write-Host "`n-- 2. Validando features.json --" -ForegroundColor Cyan
+$featuresPath = Join-Path $Root "features.json"
+try {
+    $data = Get-Content $featuresPath -Raw | ConvertFrom-Json
+} catch {
+    Write-Fail "features.json no es JSON válido: $_"
+}
+
+$valid = @($data.rules.valid_status)
+if (-not $valid -or $valid.Count -eq 0) {
+    Write-Fail "features.json: rules.valid_status vacío"
+}
+
+$inProgress = @($data.features | Where-Object { $_.status -eq "in_progress" })
+if ($data.rules.one_feature_at_a_time -eq $true -and $inProgress.Count -gt 1) {
+    Write-Fail "Hay $($inProgress.Count) features in_progress (máximo 1)"
+}
+Write-Ok "features.json válido ($($data.features.Count) features)"
+
+$needsSpec = @("in_progress", "awaiting_gate_2")
+foreach ($f in $data.features) {
+    if ($f.status -notin $valid) {
+        Write-Fail "Feature $($f.id): status inválido '$($f.status)'"
+    }
+    if ($f.sdd -eq $true -and ($f.status -in $needsSpec)) {
+        $specRel = $f.spec_path
+        if (-not $specRel) { Write-Fail "Feature $($f.id): falta spec_path" }
+        $specFull = Join-Path $Root ($specRel -replace '/', '\')
+        if (-not (Test-Path $specFull)) {
+            Write-Fail "Feature $($f.id) ($($f.name)) en $($f.status) sin spec: $specRel"
+        }
+    }
+}
+Write-Ok "Coherencia spec ↔ status"
+
+Write-Host "`n-- 3. Tests (si stack-tecnico §7 completa) --" -ForegroundColor Cyan
+$stackPath = Join-Path $Root "stack-tecnico.md"
+$stack = Get-Content $stackPath -Raw
+$section7Complete = $false
+if ($stack -match '## 7\.') {
+    $section7 = ($stack -split '## 7\.', 2)[1]
+    $section7Complete = $section7 -notmatch '\[ \]'
+}
+if (-not $section7Complete) {
+    Write-Warn "stack-tecnico.md §7 incompleta — omitiendo tests (normal antes de GATE 0)"
+    Write-Host "`n[OK]    Verificación estructural completada (sin tests)`n" -ForegroundColor Green
+    exit 0
+}
+
+# Extraer comando de tests de la tabla §2 (fila "Ejecutar tests")
+$testCmd = $null
+if ($stack -match '\|\s*Ejecutar tests\s*\|\s*([^|]+)\|') {
+    $testCmd = $Matches[1].Trim()
+}
+if ([string]::IsNullOrWhiteSpace($testCmd) -or $testCmd -match '^\s*$') {
+    Write-Warn "No hay comando de tests en stack-tecnico.md §2"
+    exit $exitCode
+}
+
+Write-Host "Ejecutando: $testCmd"
+Push-Location $Root
+try {
+    Invoke-Expression $testCmd
+    if ($LASTEXITCODE -ne 0) { Write-Fail "Tests en rojo (exit $LASTEXITCODE)" }
+    Write-Ok "Suite en verde"
+} catch {
+    Write-Fail "Error ejecutando tests: $_"
+} finally {
+    Pop-Location
+}
+
+Write-Host "`n[OK]    Entorno proyecto listo`n" -ForegroundColor Green
+exit 0

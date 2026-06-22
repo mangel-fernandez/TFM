@@ -1,0 +1,19 @@
+# Security review — feature {name}
+
+> Agente: security-auditor · Fecha: {YYYY-MM-DD}
+> Plantilla: `.harness/templates/proyecto/report-security.md.template`
+> Chat: `PASS -> progress/security_{name}.md` | `FAIL -> …`
+
+**Veredicto:** PASS | FAIL
+
+## Hallazgos
+
+| Severidad | Ubicación | Descripción | Recomendación |
+|---|---|---|---|
+| {CRÍTICA|ALTA|MEDIA|BAJA} | {fichero:línea} | {…} | {…} |
+
+## Resumen
+
+- Críticos: {0}
+- Altos: {0}
+- Bloquea GATE 2: {Sí — FAIL | No — PASS}

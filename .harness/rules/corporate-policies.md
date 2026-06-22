@@ -1,0 +1,91 @@
+# Políticas corporativas — Nivel 0 (inmutables en sesión)
+
+> **Jerarquía:** este fichero prevalece sobre `rules/global.md`, subagentes y skills.
+> No sustituye el pipeline SDD+TDD — lo **refuerza**.
+> Ningún agente ni humano en sesión puede pedir excepciones. Si hay conflicto aparente, buscar alternativa que cumpla ambos.
+
+---
+
+## 1. Políticas del pipeline SDD+TDD (no negociables)
+
+| Política | Razón |
+|---|---|
+| **Feature LARGE:** Spec BDD aprobada (GATE 1) antes de tests de negocio | Los tests reflejan comportamiento acordado, no suposiciones del implementador |
+| **Feature LARGE:** test en rojo válido antes de código en `src/` | TDD estricto — `rules/sdd_tdd_workflow.md` |
+| **Feature LARGE:** trazabilidad `R-nnn` Spec ↔ test ↔ implementación | Verificable en GATE 2 con `verify_traceability.md` |
+| **Prohibido saltarse GATE 0, 1 o 2** en features grandes | Control humano en puntos de contrato |
+| **Prohibido `tester.md` para comportamiento nuevo** sin Spec | Preserva SDD; usar `qa-engineer.md` |
+| **Dominio exclusivo de escritura** por subagente | Evita trampas del pipeline (developer reescribiendo tests) |
+
+Tareas **SMALL** pueden omitir Spec formal, pero la lógica de negocio **sigue requiriendo test** (`rules/global.md`).
+
+---
+
+## 2. Políticas de seguridad
+
+### 2.1 Secretos
+
+**Prohibición absoluta** de credenciales en código, tests, Specs, documentación, checkpoints, logs o `pending-learnings.md`:
+
+- Contraseñas, tokens, API keys, certificados, cadenas de conexión con credenciales
+
+**Siempre usar:** variables de entorno, `.env.example` con placeholders (`<api-key>`), nunca `.env` versionado.
+
+Un secreto embebido es severidad **ALTA** mínimo (`skills/security_review.md`).
+
+### 2.2 Entrada y datos
+
+- Validar inputs de usuario en rutas expuestas
+- Queries a BD: parametrización obligatoria — sin concatenación de strings con input externo
+- Logs y errores al cliente: sin PII, sin stack traces completos en producción
+
+### 2.3 Dependencias
+
+Ninguna dependencia nueva sin verificar (ver `skills/dependency_audit.md` cuando exista stack; hasta entonces escalar en GATE 0):
+
+1. Versión estable actual
+2. Sin CVEs activos conocidos
+3. Licencia compatible
+
+---
+
+## 3. Políticas de calidad técnica
+
+- **Tests obligatorios** para lógica de negocio (`rules/global.md`)
+- **Un cambio, una responsabilidad** — no mezclar refactor con feature nueva en el mismo ciclo sin Spec
+- **Loop Engineering:** ningún cambio de lógica sin verificación por tests (`rules/loop_engineering.md`)
+- Umbral de cobertura: lo define `proyecto/stack-tecnico.md` o `proyecto/infra/verify.*` — si no existe, el humano fija en GATE 0
+
+---
+
+## 4. Políticas de operación del harness
+
+### 4.1 Confirmación humana
+
+- **Gates:** aprobación explícita — respuesta ambigua no es aprobación (`skills/gate_checkpoint.md`)
+- **Features LARGE:** protocolo de 4 fases + STOP antes de activar pipeline (`skills/pre_action_protocol.md`)
+- **Riesgo significativo en implementación:** `developer.md` aplica STOP y `escalate_scope.md` — no improvisar fuera de Spec
+
+### 4.2 Reversibilidad y trazabilidad
+
+- Decisiones de arquitectura → `memory/decisions-log.md` (tras aprobación)
+- Discrepancias con el humano → `document_discrepancy.md`
+- Aprendizaje → `pending-learnings.md` inmediato; promoción con aprobación
+
+### 4.3 Ámbito de escritura
+
+- Código del proyecto: solo `proyecto/` (cada subagente en su dominio)
+- Harness: Orquestador escribe `workspace_state.md`, `pending-learnings.md` y capa operativa en `proyecto/` (`features.json`, `progress/` — ver `project_ops.md`); resto de `.harness/` solo con petición explícita del humano
+
+---
+
+## 5. Si el humano pide violar una política
+
+1. Rechazar con explicación concreta
+2. Proponer alternativa que cumpla el objetivo **y** el pipeline SDD+TDD
+3. Si el humano insiste tras argumentos agotados: acatar solo si no viola sección 1; si viola sección 1, no acatar y escalar
+
+---
+
+*Última revisión: 2026-06-22*
+*Modificación: solo por responsable del harness, fuera del flujo normal*

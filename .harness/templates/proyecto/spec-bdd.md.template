@@ -1,0 +1,38 @@
+# Spec: {TITULO_FEATURE}
+
+> Feature: `{name}` · `features.json` id {id}
+> Plantilla: `.harness/templates/proyecto/spec-bdd.md.template`
+> Estado: borrador → GATE 1
+
+## Contexto
+
+{Problema que resuelve en 2–4 frases. Comportamiento observable, no implementación.}
+
+## Requerimientos
+
+- **R-001:** {descripción del requerimiento}
+- **R-002:** {descripción}
+
+## Escenario: R-001 — {nombre corto}
+
+**Dado** {estado inicial}
+**Cuando** {acción del usuario o del sistema}
+**Entonces** {resultado esperado verificable}
+
+## Escenario: R-002 — {nombre corto}
+
+**Dado** {estado inicial}
+**Cuando** {acción}
+**Entonces** {resultado}
+
+## Notas de diseño
+
+{Opcional: contenido integrado por spec-architect desde architect.md}
+
+## Casos límite considerados
+
+- {vacío, error, input inválido, …}
+
+## Fuera de alcance
+
+- {Qué no cubre esta Spec}

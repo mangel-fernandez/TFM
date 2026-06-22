@@ -1,0 +1,21 @@
+# Secretos y entorno local
+.env
+.env.local
+*.pem
+*.key
+credentials.json
+
+# Dependencias y builds
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

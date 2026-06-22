@@ -1,0 +1,61 @@
+# Mapa agente → reglas y skills
+
+Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabla de dominios en `pipelines/feature-dev.md`.
+
+**Nivel 0:** `rules/corporate-policies.md` — aplica a todos; refuerza SDD+TDD.
+
+---
+
+## Matriz resumen
+
+| Subagente | Reglas principales | Skills obligatorias | Skills condicionales |
+|---|---|---|---|
+| `orchestrator.md` | corporate, global, sdd_tdd, loop, learning, feature-dev | `classify_task`, `pre_action_protocol`, `gate_checkpoint`, `verify_traceability`, `project_ops`, `capture_learning` | `document_discrepancy`, `deploy-check`, `run-tests` |
+| `tech-analyst.md` | corporate, global, learning, feature-dev | `analyze_stack`, `capture_learning` | — |
+| `spec-architect.md` | corporate, sdd_tdd, global, learning, proyecto | `write_spec_bdd`, `capture_learning` | Integrar salida de `architect` en Spec |
+| `architect.md` | corporate, global, proyecto, decisions-log | `technical_design`, `capture_learning` | — |
+| `qa-engineer.md` | corporate, sdd_tdd, loop, global | `derive_tests_from_spec`, `emit_verdict`, `loop_cycle`, `run-tests` | `plan_test_mapping` (G1.5), `escalate_scope` |
+| `developer.md` | corporate, sdd_tdd, loop, global, proyecto | `escalate_scope`, `implement_to_pass`, `loop_cycle`, `run-tests` | `oracle_plsql/SKILL.md` (BD), `pre_action_protocol` (riesgo), `lint-format`, `capture_learning` (2-strikes) |
+| `code-auditor.md` | loop, global, sdd_tdd | `minimal_refactor`, `loop_cycle`, `run-tests` | `oracle_plsql/SKILL_REVIEW.md` (SQL), `lint-format`, `capture_learning` |
+| `reviewer.md` | corporate, global, proyecto, feature-dev | `code_review`, `emit_verdict`, `run-tests` | `oracle_plsql/SKILL_REVIEW.md` (SQL), `lint-format`, `capture_learning` |
+| `security-auditor.md` | corporate, global, feature-dev | `security_review`, `run-tests` | `oracle_plsql/references/security.md` (SQL), `capture_learning` |
+| `tester.md` | corporate, global, sdd_tdd | `write_coverage_tests`, `run-tests` | `capture_learning` |
+| `docs-writer.md` | corporate, global, proyecto | `write_technical_docs`, `capture_learning` | — |
+
+---
+
+## Skills transversales
+
+| Skill / regla | Quién |
+|---|---|
+| `capture_learning.md` | Todos (tras feedback humano) |
+| `corporate-policies.md` | Leída por todos; Nivel 0 |
+| `run-tests.md` | Orquestador (Gates), qa-engineer, developer, code-auditor, reviewer, security-auditor, tester |
+
+---
+
+## Pipeline con doble puerta
+
+```
+... → minimal_refactor
+  → reviewer (code_review + emit_verdict) → PASS funcional
+  → security-auditor (security_review) → PASS seguridad [si aplica — ver feature-dev.md]
+  → verify_traceability
+  → gate_checkpoint (GATE 2)
+```
+
+**INDEFINIDO** en cualquier veredicto → Spec (`spec-architect`), no código.
+
+---
+
+## Escritura en `.harness/` (resumen)
+
+| Quién | Puede escribir |
+|---|---|
+| Orquestador | `workspace_state.md`, `pending-learnings.md` |
+| Humano | Todo `.harness/` (rules, skills, subagentes, memory aprobada) |
+| Subagentes de `proyecto/` | Solo su dominio en `proyecto/` (ver `feature-dev.md`) |
+
+---
+
+*Última actualización: 2026-06-22*

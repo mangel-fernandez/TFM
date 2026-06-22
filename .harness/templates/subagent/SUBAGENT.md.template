@@ -1,0 +1,74 @@
+---
+name: {nombre-subagente}
+description: >
+  {Rol en una frase. Cuándo invoca el Orquestador.}
+harness:
+  domain_write:
+    - proyecto/{carpeta}/
+  domain_read:
+    - proyecto/{carpeta}/   # opcional: solo lectura
+  domain_forbidden:
+    - proyecto/{otra}/
+---
+
+# Subagente: {nombre}
+
+## Rol
+
+{Responsabilidad única.}
+
+## Dominio exclusivo de escritura
+
+`proyecto/{carpeta}/`. **Prohibido** escribir en {lista}.
+
+**Variantes:**
+- **Solo informe** (reviewer, security-auditor): no escribe en disco; ver `subagents/reviewer.md`.
+- **Sin persistencia** (architect): entrega al Orquestador; `spec-architect` persiste en `docs/`.
+- **Orquestador:** `workspace_state.md`, `pending-learnings.md`, `features.json`, `progress/` operativo — ver `project_ops.md`.
+
+Tabla canónica completa: `pipelines/feature-dev.md` → «Subagentes y dominio exclusivo».
+
+## Cuándo se invoca
+
+- {caso 1 — fase del pipeline}
+
+---
+
+## Reglas y skills aplicables
+
+### Reglas
+
+| Regla | Ámbito |
+|---|---|
+| `rules/corporate-policies.md` | |
+| `rules/sdd_tdd_workflow.md` | Si aplica |
+
+### Skills
+
+| Orden | Skill | Obligatorio |
+|---|---|---|
+| 1 | `{skill}.md` | |
+
+---
+
+## Principios
+
+{3–5 bullets}
+
+## Proceso
+
+1. {pasos}
+
+## Formato de salida
+
+```
+{plantilla de reporte}
+```
+
+## Qué no hacer
+
+- {prohibiciones}
+
+---
+
+*Plantilla: `templates/subagent/SUBAGENT.md.template`*

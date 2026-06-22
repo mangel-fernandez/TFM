@@ -1,0 +1,33 @@
+# API — {recurso o endpoint}
+
+> Plantilla: `templates/proyecto/docs-api-endpoint.md.template`
+> Agente: docs-writer
+
+## {MÉTODO} {/ruta}
+
+{Breve descripción}
+
+### Request
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| {…} | {…} | sí/no | {…} |
+
+### Response
+
+| Código | Cuerpo | Descripción |
+|---|---|---|
+| 200 | `{…}` | Éxito |
+| 4xx | `{…}` | Error cliente |
+
+### Ejemplo
+
+```bash
+{curl o comando según stack}
+```
+
+### Notas de seguridad
+
+- {auth, validación, datos sensibles}
+
+*Spec: R-{nnn}*

@@ -1,0 +1,18 @@
+# Spec bloqueada — feature {name}
+
+> Agente: spec-architect · Fecha: {YYYY-MM-DD}
+> Plantilla: `.harness/templates/proyecto/report-spec-blocked.md.template`
+> Chat: `blocked -> progress/spec_{name}.md`
+
+## Motivo del bloqueo
+
+{Por qué no se puede redactar la Spec sin aclaración humana}
+
+## Preguntas abiertas al humano
+
+1. {…}
+2. {…}
+
+## Estado propuesto
+
+- `features.json` → `status: blocked` (Orquestador vía `project_ops.md`)

@@ -1,0 +1,44 @@
+# Contexto del proyecto — {NOMBRE_PROYECTO}
+
+> Plantilla: `.harness/templates/proyecto/context.md.template`
+> **Solo el humano** aprueba cambios de visión. Los agentes **leen**; no reescriben sin petición explícita.
+
+---
+
+## Qué es este proyecto
+
+{Una o dos frases. Scope claro.}
+
+## Problema que resuelve
+
+{Qué problema tiene el usuario final y cómo lo resuelve este proyecto.}
+
+## Usuario objetivo
+
+{Quién usa esto. Cuanto más específico, mejor.}
+
+---
+
+## Estructura del código fuente
+
+{Describe brevemente qué hay en cada carpeta de `src/`. Actualizar cuando exista código.}
+
+```
+src/
+└── {completar}
+```
+
+---
+
+## Alcance y no-objetivos
+
+- **En alcance:** {…}
+- **Fuera de alcance:** {…}
+
+---
+
+> Stack, comandos, convenciones, restricciones y glosario: `proyecto/stack-tecnico.md` (obligatorio).
+> Backlog de features: `proyecto/features.json`.
+
+*Última actualización: {YYYY-MM-DD}*
+*Responsable: {NOMBRE}*

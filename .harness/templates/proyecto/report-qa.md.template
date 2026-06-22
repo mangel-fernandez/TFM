@@ -1,0 +1,26 @@
+# QA — rojo válido — feature {name}
+
+> Agente: qa-engineer · Fecha: {YYYY-MM-DD}
+> Plantilla: `.harness/templates/proyecto/report-qa.md.template`
+> Chat: `rojo_valido -> progress/qa_{name}.md`
+
+## Tests creados
+
+| ID Spec | Test | Archivo | Error esperado (rojo válido) |
+|---|---|---|---|
+| R-001 | {nombre_test} | tests/{ruta}.py | {tipo de error por ausencia de lógica} |
+
+## Estado de la suite
+
+- Tests ejecutados: {N}
+- En rojo válido: {M}
+- En rojo inválido: {0}
+- Iteraciones loop (fix-test): {X}
+
+## Trazabilidad
+
+- R-001 → `{nombre_test}`
+
+## Veredicto
+
+**ROJO_VÁLIDO** — listo para developer.

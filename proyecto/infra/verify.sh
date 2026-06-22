@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# verify.sh — Verificación operativa del proyecto
+# Ejecutar desde proyecto/: ./infra/verify.sh
+
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+export ROOT
+
+ok()   { printf '\033[0;32m[OK]\033[0m    %s\n' "$1"; }
+fail() { printf '\033[0;31m[FAIL]\033[0m  %s\n' "$1"; exit 1; }
+warn() { printf '\033[0;33m[WARN]\033[0m  %s\n' "$1"; }
+
+echo ""
+echo "-- 1. Ficheros base del proyecto --"
+for f in context.md stack-tecnico.md features.json progress/current.md CHECKPOINTS.md; do
+  [ -f "$f" ] || fail "Falta: $f"
+  ok "Existe $f"
+done
+
+echo ""
+echo "-- 2. Validando features.json --"
+python3 - <<'PY' || fail "Validación features.json"
+import json, os, sys
+root = os.environ.get("ROOT", ".")
+with open(os.path.join(root, "features.json"), encoding="utf-8") as f:
+    data = json.load(f)
+valid = set(data.get("rules", {}).get("valid_status", []))
+if not valid:
+    print("[FAIL]  rules.valid_status vacío"); sys.exit(1)
+in_prog = [x for x in data["features"] if x.get("status") == "in_progress"]
+if data.get("rules", {}).get("one_feature_at_a_time") and len(in_prog) > 1:
+    print(f"[FAIL]  {len(in_prog)} features in_progress (máximo 1)"); sys.exit(1)
+needs_spec = {"in_progress", "awaiting_gate_2"}
+for feat in data["features"]:
+    st = feat.get("status")
+    if st not in valid:
+        print(f"[FAIL]  Feature {feat.get('id')}: status inválido '{st}'"); sys.exit(1)
+    if feat.get("sdd") and st in needs_spec:
+        sp = feat.get("spec_path")
+        if not sp:
+            print(f"[FAIL]  Feature {feat.get('id')}: falta spec_path"); sys.exit(1)
+        if not os.path.isfile(os.path.join(root, sp.replace("/", os.sep))):
+            print(f"[FAIL]  Feature {feat.get('id')} sin spec: {sp}"); sys.exit(1)
+print(f"[OK]    features.json válido ({len(data['features'])} features)")
+PY
+
+echo ""
+echo "-- 3. Tests (si stack-tecnico §7 completa) --"
+STACK="stack-tecnico.md"
+if grep -q '\[ \]' "$STACK" 2>/dev/null && grep -A20 '## 7\.' "$STACK" | grep -q '\[ \]'; then
+  warn "stack-tecnico.md §7 incompleta — omitiendo tests (normal antes de GATE 0)"
+  echo ""
+  ok "Verificación estructural completada (sin tests)"
+  echo ""
+  exit 0
+fi
+
+TEST_CMD=$(grep -E '^\|\s*Ejecutar tests\s*\|' "$STACK" | head -1 | sed 's/^|[^|]*|//;s/|.*$//' | xargs)
+if [ -z "$TEST_CMD" ]; then
+  warn "No hay comando de tests en stack-tecnico.md §2"
+  exit 0
+fi
+
+echo "Ejecutando: $TEST_CMD"
+eval "$TEST_CMD" || fail "Tests en rojo"
+ok "Suite en verde"
+echo ""
+ok "Entorno proyecto listo"
+echo ""

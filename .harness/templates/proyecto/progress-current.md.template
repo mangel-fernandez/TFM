@@ -1,0 +1,30 @@
+# Sesión actual — proyecto
+
+> Bitácora **viva** de la sesión en curso. Actualizar en tiempo real, no al cerrar.
+> Plantilla: `.harness/templates/proyecto/progress-current.md.template`
+>
+> Estado formal del pipeline: `.harness/workspace_state.md`
+> Backlog de features: `features.json`
+
+- **Feature en curso:** {name} (id {id}) | _ninguna_
+- **feature_id (harness):** {slug} | _ninguno_
+- **Inicio sesión:** {YYYY-MM-DD HH:MM}
+- **Agente activo:** {orchestrator | spec-architect | …}
+
+## Plan
+
+{Plan de la sesión en 2–5 líneas}
+
+## Bitácora
+
+| Hora | Agente | Acción |
+|---|---|---|
+| {HH:MM} | {agente} | {acción breve} |
+
+## Próximo paso
+
+{Una línea: qué ocurre a continuación}
+
+## Bloqueos
+
+{Ninguno | descripción del bloqueo}

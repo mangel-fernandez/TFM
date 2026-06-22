@@ -1,0 +1,40 @@
+# Estado actual del espacio de trabajo
+
+> Plantilla: `.harness/templates/harness/workspace-state.md.template`
+> **Solo el Orquestador** escribe en `.harness/workspace_state.md`.
+
+---
+
+## 1. Objetivo general activo
+
+{Descripción breve o «ninguno»}
+
+## 2. Clasificación de la tarea actual
+
+- **task_classification:** SMALL | LARGE | ninguna
+- **classification_reason:** {una línea}
+
+## 3. Estado de la tarea actual
+
+Valores de `gate_pending`: `ninguno` | `0` | `1` | `1.5` | `2`
+
+- **Fase actual:** {Ninguna | Esperando GATE 0 | … | Cerrada}
+- **Subagente en curso:** {… | ninguno}
+- **feature_id:** {slug en features.json | ninguno}
+- **features_json_status:** {pending | awaiting_gate_1 | …}
+- **spec_file:** {ruta | ninguno}
+- **rnn_active:** {R-nnn | ninguno}
+- **rnn_completed:** {R-001, … | ninguno}
+- **gate_pending:** {ninguno | 0 | 1 | 1.5 | 2}
+- **loop_mode:** {ninguno | fix-code | fix-test | verify}
+- **strikes_count:** 0
+- **Últimos cambios:** {…}
+- **Aprendizajes pendientes:** {ninguno | ver pending-learnings.md}
+
+## 4. Bloqueos / dudas para el humano
+
+{Ninguno | descripción}
+
+---
+
+*Sincronizar con `proyecto/features.json` vía `project_ops.md`.*

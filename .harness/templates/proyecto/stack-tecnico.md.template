@@ -1,0 +1,104 @@
+# Stack técnico — {NOMBRE_PROYECTO}
+
+> Plantilla: `.harness/templates/proyecto/stack-tecnico.md.template`
+> **Obligatorio** antes de subagentes de implementación. Lo completa `tech-analyst.md` → GATE 0.
+
+---
+
+## 1. Stack técnico
+
+| Capa | Tecnología | Versión | Notas |
+|---|---|---|---|
+| Lenguaje principal | {…} | {…} | |
+| Lenguaje(s) secundario(s) | {…} | | |
+| Framework principal | {…} | | |
+| **Framework de testing** | {…} | | **Crítico** — qa-engineer, tester |
+| Base de datos | {Oracle / PostgreSQL / ninguna} | | Esquema, tests BD (utPLSQL, etc.) |
+| Cache / cola | | | |
+| Frontend | | | |
+| Infraestructura / hosting | | | |
+| CI/CD | | | |
+| Gestor de paquetes | | | |
+
+## 2. Comandos esenciales
+
+*Ejecutables desde la raíz de `proyecto/`.*
+
+| Acción | Comando |
+|---|---|
+| Instalar dependencias | `{comando}` |
+| Ejecutar en local | `{comando}` |
+| Ejecutar tests | `{comando}` |
+| Ejecutar tests de un fichero | `{comando} {ruta}` |
+| Verificar proyecto | `.\infra\verify.ps1` o `./infra/verify.sh` |
+| Linter | `{comando}` |
+| Formateador | `{comando}` |
+| Build de producción | `{comando}` |
+| Comprobar tipos | `{comando o N/A}` |
+| Compilar BD (si aplica) | `{comando o N/A}` |
+
+## 3. Convenciones de código
+
+### Nombrado
+{Ficheros, variables, funciones, clases. SQL: SP_, SF_, PKG_, …}
+
+### Estructura de carpetas
+{Organización de `src/`, `tests/`, `infra/`}
+
+### Estilo de tests
+{Ubicación, patrón, convención `R-nnn` en nombre de test}
+
+### Manejo de errores
+{Excepciones, códigos, logging}
+
+### Test utilities
+{Fixtures, factories, mocks — ubicación}
+
+---
+
+## 4. Estado actual
+
+**Fase:** {exploración | MVP | producción | mantenimiento}
+
+**Funcionando:**
+- {…}
+
+**En progreso:**
+- {…}
+
+**Pendiente / backlog:**
+- Ver `features.json`
+
+**Deuda técnica:**
+- {…}
+
+---
+
+## 5. Restricciones
+
+| Restricción | Razón |
+|---|---|
+| {…} | {…} |
+
+---
+
+## 6. Glosario de dominio
+
+| Término | Definición |
+|---|---|
+| {…} | {…} |
+
+---
+
+## 7. Checklist de completitud
+
+- [ ] Comandos §2 probados en GATE 0
+- [ ] Convenciones de nombrado claras
+- [ ] Estado actual refleja la realidad
+- [ ] Restricciones con el «por qué»
+- [ ] Glosario cubre términos no obvios
+
+---
+
+*Última actualización: {YYYY-MM-DD}*
+*Responsable: {NOMBRE}*

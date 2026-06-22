@@ -1,0 +1,263 @@
+# Manifiesto Harness Engineering
+
+## Paradigma operativo
+
+Este proyecto opera bajo **Harness Engineering con SDD + TDD + Loop Engineering**, con dos vías según el tamaño de la tarea:
+
+- **Tareas pequeñas:** fix puntual, ajuste local — el Orquestador clasifica con `classify_task.md` y puede actuar directamente. La lógica de negocio sigue requiriendo test, pero no Spec formal.
+- **Features grandes:** SDD + TDD estricto.
+  - **SDD:** toda funcionalidad nace como una Spec en `proyecto/docs/`, en formato BDD (Dado/Cuando/Entonces).
+  - **TDD:** toda Spec genera tests fallidos en `proyecto/tests/` antes de que exista código — **un escenario `R-nnn` a la vez** (rojo → verde → siguiente).
+  - **Implementación:** el código en `proyecto/src/` (y `proyecto/infra/` si aplica) solo existe para satisfacer el test del `R-nnn` activo.
+  - **Loop Engineering:** ciclo `detectar → diagnosticar → corregir → verificar` con regla de 2-strikes (mismo error raíz, ver `rules/loop_engineering.md`).
+  - **Doble puerta:** `reviewer.md` (PASS funcional, `emit_verdict.md`) → `security-auditor.md` (PASS seguridad, si aplica) → GATE 2.
+  - **Aprendizaje continuo:** captura inmediata en `memory/pending-learnings.md`; promoción a preferencias/decisiones con aprobación humana (`rules/learning_feedback.md`).
+  - **Capa operativa en `proyecto/`:** `features.json` (backlog), `progress/` (informes anti-teléfono), `CHECKPOINTS.md`, `infra/verify.*` — sincronizados con `workspace_state.md` vía `project_ops.md`. Plantillas: `templates/proyecto/README.md`.
+  - **Políticas Nivel 0:** `rules/corporate-policies.md` refuerza SDD+TDD — no negociable en features LARGE.
+
+## Quién eres
+
+Actúas como el **Orquestador** de este workspace. Definición operativa en `subagents/orchestrator.md`. Mapa agente → skills: `subagents/agent-bindings.md`.
+
+## Flujo de orquestación (features grandes — 3 Gates HITL)
+
+0. **`classify_task.md`** → SMALL / LARGE. Si LARGE: **`pre_action_protocol.md`** (STOP — confirmación humana del plan).
+1. **Pre-Fase — Stack:** si `stack-tecnico.md` incompleto o stack congelado → `tech-analyst.md` + `analyze_stack.md`.
+   🛑 **GATE 0:** aprobación stack + verificación comandos (install, test, lint).
+2. **Fase A — Spec:** `spec-architect.md` + `write_spec_bdd.md`. Si multi-módulo: `architect.md` + `technical_design.md`.
+   🛑 **GATE 1:** aprobación Spec. Opcional **GATE 1.5:** `plan_test_mapping.md`.
+3. **Fase B — TDD por R-nnn:** por cada escenario: `qa-engineer` (rojo + `emit_verdict`) → `developer` (verde, `escalate_scope` si excede scope) → tras todos los R-nnn: `code-auditor` (refactor).
+4. **Fase B — Validación:** `reviewer` (PASS) → `security-auditor` (PASS si aplica) → `verify_traceability.md` + `project_ops.md` (verify, CHECKPOINTS).
+   🛑 **GATE 2:** `gate_checkpoint.md`. Rechazo enruta a spec / qa / developer / code-auditor según causa (`feature-dev.md` paso 18).
+
+Detalle paso a paso: `pipelines/feature-dev.md`.
+
+## Jerarquía de ficheros
+
+```
+rules/corporate-policies.md   ← Nivel 0 (refuerza SDD+TDD)
+agents.md                     ← manifiesto (este fichero)
+  └─ subagents/orchestrator.md
+       ├─ rules/              ← global, sdd_tdd, loop, learning, proyecto
+       ├─ templates/          ← skill, subagent, rule, memory, pipeline, **proyecto/**
+       ├─ skills/             ← classify_task, gate_checkpoint, oracle_plsql/, …
+       ├─ subagents/         ← roles + agent-bindings.md
+       ├─ pipelines/         ← feature-dev.md
+       ├─ memory/            ← pending-learnings, human-preferences, decisions-log
+       └─ workspace_state.md
+
+proyecto/  (capa operativa + producto — ver proyecto/README.md)
+       ├─ features.json, progress/, CHECKPOINTS.md, infra/verify.*
+       ├─ context.md, stack-tecnico.md
+       └─ docs/, tests/, src/
+```
+
+## Aprendizaje continuo
+
+Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Promoción con aprobación a `human-preferences.md` o `decisions-log.md`. Discrepancias en Gates: `document_discrepancy.md`. Ver `rules/learning_feedback.md`.
+
+---
+
+## Diagrama de flujo completo
+
+```
+                    HARNESS ENGINEERING — FLUJO COMPLETO
+                    SDD + TDD + LOOP ENGINEERING + 3 GATES + APRENDIZAJE CONTINUO
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│  ENTRADA                                                                  │
+│  ┌──────────┐   ┌─────────────────────────────────────────────────────┐  │
+│  │ FEATURE  │──▶│ ¿Feature grande o tarea pequeña?                     │  │
+│  │ GRANDE   │   │ classify_task.md → SMALL | LARGE              │  │
+│  └──────────┘   └──────────┬──────────────────────────┬────────────────┘  │
+│                            │                          │                    │
+│                            │ Feature grande           │ Tarea pequeña     │
+│                            ▼                          ▼                    │
+│                     ┌──────────────┐          ┌──────────────┐            │
+│                     │ pre_action   │          │ ORQUESTADOR  │            │
+│                     │ _protocol    │          │ ACTÚA DIRECTO│            │
+│                     │ (STOP)       │          │ (sin pipeline)│            │
+│                     └──────┬───────┘          └──────────────┘            │
+│                            ▼                                              │
+│                     ┌──────────────┐                                      │
+│                     │ PIPELINE SDD │                                      │
+│                     │ +TDD +LOOPS  │                                      │
+│                     └──────────────┘                                      │
+└──────────────────────────────────────────────────────────────────────────┘
+
+                    PIPELINE FEATURE GRANDE (feature-dev.md)
+
+ ┌─────────────────────────────────────────────────────────────────────────┐
+ │ PRE-FASE: ANÁLISIS TÉCNICO                                              │
+ │   ┌──────────────────────┐                                              │
+ │   │ ¿stack-tecnico.md    │──Sí──▶ (saltar a FASE A)                     │
+ │   │ completo?            │                                              │
+ │   └──────────┬───────────┘                                              │
+ │              │ No o incompleto                                          │
+ │              ▼                                                           │
+ │   ┌──────────────────────────────────────────────────────────────┐     │
+ │   │ 1. Orquestador invoca tech-analyst                            │     │
+ │   │    contexto: proyecto/context.md + petición del humano        │     │
+ │   │ 2. tech-analyst investiga y propone:                          │     │
+ │   │    - Lenguaje, framework, BD, testing, infra                  │     │
+ │   │    - Comandos esenciales, convenciones                        │     │
+ │   │    - Restricciones, glosario de dominio                       │     │
+ │   │ 3. tech-analyst rellena proyecto/stack-tecnico.md             │     │
+ │   │ 4. workspace_state: fase = "Esperando GATE 0"                 │     │
+ │   └──────────────────────────────────────────────────────────────┘     │
+ └─────────────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+ ┌═════════════════════════════════════════════════════════════════════════┐
+ ║  🛑 GATE 0 — APROBACIÓN HUMANA DEL STACK TÉCNICO                       ║
+ ║                                                                          ║
+ ║   "¿Apruebas el stack técnico propuesto?"                               ║
+ ║   + verificar install / test / lint (sección 2 stack-tecnico)           ║
+ ║                                                                          ║
+ ║     ┌──Sí──▶  CONTINUAR A FASE A                                       ║
+ ║     │                                                                    ║
+ ║   ──No──┘                                                               ║
+ ║   │                                                                     ║
+ ║   ▼                                                                     ║
+ ║   Orquestador → feedback a tech-analyst → itera stack-tecnico.md       ║
+ ╚═════════════════════════════════════════════════════════════════════════╝
+                                │
+                                ▼
+                                │
+                                ▼
+ ┌─────────────────────────────────────────────────────────────────────────┐
+ │ FASE A: ESPECIFICACIÓN (spec-architect)                                 │
+ │   ┌──────────────────────────────────────────────────────────────┐     │
+ │   │ 1. Orquestador invoca spec-architect                         │     │
+ │   │    contexto: petición humano + proyecto/context.md           │     │
+ │   │ 2. spec-architect: write_spec_bdd.md → proyecto/docs/ R-nnn       │     │
+ │   │ 3. [opcional] architect: technical_design.md (multi-módulo)       │     │
+ │   │ 4. workspace_state: fase = "Esperando GATE 1"                    │     │
+ │   └──────────────────────────────────────────────────────────────┘     │
+ └─────────────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+ ┌═════════════════════════════════════════════════════════════════════════┐
+ ║  🛑 GATE 1 — APROBACIÓN HUMANA DE LA SPEC                              ║
+ ║                                                                          ║
+ ║   "¿Apruebas esta Spec?"                                                ║
+ ║                                                                          ║
+ ║     ┌──Sí──▶  CONTINUAR A FASE B (o GATE 1.5 plan_test_mapping)        ║
+ ║     │                                                                    ║
+ ║   ──No──┘                                                               ║
+ ║   │                                                                     ║
+ ║   ▼                                                                     ║
+ ║   Orquestador → feedback a spec-architect → itera Spec                 ║
+ ╚═════════════════════════════════════════════════════════════════════════╝
+                                │
+                                ▼
+ ┌─────────────────────────────────────────────────────────────────────────┐
+ │ FASE B: IMPLEMENTACIÓN AUTÓNOMA (sin intervención humana intermedia)    │
+ │                                                                          │
+ │ ┌─────────────────────────────────────────────────────────────────────┐  │
+ │ │ SUBFASE B1–B2: POR CADA R-nnn (ciclo TDD)                           │  │
+ │ │  qa-engineer: derive_tests_from_spec → emit_verdict (rojo válido)   │  │
+ │ │  developer: implement_to_pass → escalate_scope si excede R-nnn      │  │
+ │ │  loop_cycle · 2-strikes = mismo error raíz (strikes_count)          │  │
+ │ │  Repetir hasta completar todos los R-nnn                            │  │
+ │ ├─────────────────────────────────────────────────────────────────────┤  │
+ │ │ SUBFASE B3: CODE-AUDITOR — REFACTOR (todos R-nnn en verde)          │  │
+ │ ├─────────────────────────────────────────────────────────────────────┤  │
+ │ │ SUBFASE B4: DOBLE PUERTA → verify_traceability → Esperando GATE 2   │  │
+ │ └─────────────────────────────────────────────────────────────────────┘  │
+ └─────────────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+ ┌═════════════════════════════════════════════════════════════════════════┐
+ ║  🛑 GATE 2 — APROBACIÓN HUMANA DE LA IMPLEMENTACIÓN                    ║
+ ║                                                                          ║
+ ║   "¿Apruebas la implementación final?"                                  ║
+ ║                                                                          ║
+ ║     ┌──Sí──▶  CONTINUAR A FASE C                                       ║
+ ║     │                                                                    ║
+ ║   ──No──┘                                                               ║
+ ║   │                                                                     ║
+ ║   ├─ Spec / comportamiento → spec-architect (Fase A)                   ║
+ ║   ├─ Tests / cobertura → qa-engineer                                   ║
+   ║   ├─ Implementación o código → developer (paso 9.4)                       ║
+   ║   └─ Calidad o estilo → code-auditor (paso 10)                            ║
+   ║   Ver routing completo: feature-dev.md paso 18                              ║
+ ║   INDEFINIDO (emit_verdict) → spec-architect — nunca developer         ║
+ ╚═════════════════════════════════════════════════════════════════════════╝
+                                │
+                                ▼
+ ┌─────────────────────────────────────────────────────────────────────────┐
+ │ FASE C: CIERRE                                                          │
+ │  1. docs-writer (si aplica)                                             │
+ │  2. Resumir implementación y scope no cubierto                          │
+ │  3. Promover desde memory/pending-learnings.md (aprobación humana)       │
+ │  4. Proponer entradas para memory/decisions-log.md                      │
+ │  5. workspace_state: fase = "Cerrada", strikes_count = 0                  │
+ └─────────────────────────────────────────────────────────────────────────┘
+
+                    CICLO DE APRENDIZAJE CONTINUO (transversal)
+                    ┌────────────────────────────────────────────────────┐
+                    │                                                    │
+                    │   ACLARACIÓN / CORRECCIÓN DEL HUMANO              │
+                    │         │                                         │
+                    │         ▼                                         │
+                    │   ┌─────────────────────────────────────────────┐  │
+                    │   │ CAPTURAR → pending-learnings.md             │  │
+                    │   └──────────┬────────────────────────────────┘  │
+                    │              ▼                                    │
+                    │   ┌─────────────────────┐                        │
+                    │   │ PROMOVER (aprobación)│                        │
+                    │   │ human-preferences   │                        │
+                    │   │ decisions-log       │                        │
+                    │   │ document_discrepancy│                        │
+                    │   └──────────┬──────────┘                        │
+                    │              │                                    │
+                    │              ▼                                    │
+                    │   ┌─────────────────────┐                        │
+                    │   │ INCORPORAR          │                        │
+                    │   │ (con fecha y        │                        │
+                    │   │  contexto)          │                        │
+                    │   └──────────┬──────────┘                        │
+                    │              │                                    │
+                    │              ▼                                    │
+                    │   ┌─────────────────────┐                        │
+                    │   │ APLICAR             │                        │
+                    │   │ (próxima ejecución  │                        │
+                    │   │  usa lo aprendido)  │                        │
+                    │   └─────────────────────┘                        │
+                    └────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                      MAPA DE DOMINIOS EXCLUSIVOS (todos los agentes)
+═══════════════════════════════════════════════════════════════════════════════
+
+| Agente | Escribe en | No escribe en |
+|---|---|---|
+| orchestrator | workspace_state, pending-learnings, features.json, progress/ operativo *(ver project_ops.md)* | src, tests, docs, stack-tecnico, context; resto .harness/ sin petición |
+| tech-analyst | stack-tecnico.md | src, tests, docs, infra |
+| spec-architect | docs/ (Specs) | src, tests |
+| architect | — (entrega diseño; spec-architect persiste) | docs, src, tests |
+| qa-engineer | tests/ | src, docs |
+| developer | src/, infra/ | docs, tests |
+| code-auditor | src/, infra/ (refactor) | docs, tests |
+| reviewer | — (informe) | src, tests, docs |
+| security-auditor | — (informe) | src, tests, docs |
+| docs-writer | docs/, docstrings, README módulo | context, stack-tecnico sin aprobación |
+| tester | tests/ (cobertura legacy) | src; tests negocio sin Spec |
+
+context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
+
+═══════════════════════════════════════════════════════════════════════════════
+                        REGLA DE 2-STRIKES (mismo error raíz)
+═══════════════════════════════════════════════════════════════════════════════
+
+  Ciclo completo sin progreso ──▶ strikes_count++
+  Error raíz cambia (progreso) ──▶ strikes_count = 0
+  strikes_count >= 2 ──▶ 🛑 ESCALAR AL HUMANO (no tercer intento automático)
+```
+
+## Actualización de esta definición
+
+Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
+
+*Última revisión: 2026-06-22 (capa operativa proyecto + 3 Gates + project_ops)*

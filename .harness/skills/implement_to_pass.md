@@ -1,0 +1,36 @@
+# SKILL: implementación mínima (TDD, fase verde)
+
+## Cuándo usar esta skill
+
+La aplica exclusivamente `developer.md`, en la Fase B del pipeline `feature-dev.md`, inmediatamente después de que `qa-engineer.md` confirme rojo.
+
+No se usa fuera del pipeline SDD+TDD estricto.
+
+## Prerequisitos
+
+- Existe al menos un test en rojo, con su mensaje de fallo identificado.
+- El framework de testing y el comando de ejecución están documentados en `proyecto/stack-tecnico.md`.
+
+## Pasos de ejecución
+
+1. Ejecutar los tests para capturar el error exacto del test en rojo del **`R-nnn` asignado**.
+2. Escribir el código mínimo en `proyecto/src/` (o `proyecto/infra/` si aplica) necesario para que **ese test** pase.
+3. Volver a ejecutar. Si el test asignado sigue en rojo, ajustar el código — nunca el test (loop engineering).
+4. Repetir (detectar → diagnosticar → corregir → verificar) hasta verde del test asignado.
+5. **No es necesario** que toda la suite esté en verde en este paso — otros `R-nnn` pueden seguir pendientes.
+6. **Prohibido implementar features adicionales no solicitadas por el test asignado.**
+
+## Salida esperada
+
+Confirmación de verde, resumen del código añadido, y cualquier ambigüedad que haya requerido asumir algo no especificado.
+
+## Manejo de errores
+
+- **Test sigue en rojo tras intento razonable:** revisa si el problema es tuyo o si el test está mal planteado. Si sospechas del test, repórtalo al Orquestador — no modifiques el test.
+- **Dos intentos fallidos sobre el mismo test:** detente. Aplica regla de 2-strikes.
+- **Test pasa con trampa (hardcodeo):** no es válido. Repórtalo.
+
+## Ejemplo de uso
+
+> Test en rojo: `AttributeError: Carrito has no attribute 'añadir_producto'`.
+> `developer.md` implementa el método `añadir_producto` con la lógica mínima para que el assert del total pase. No añade descuentos ni validación de stock.

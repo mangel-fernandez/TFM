@@ -1,0 +1,31 @@
+# Gate {0|1|1.5|2} — decisión humana — feature {name}
+
+> Plantilla: `templates/proyecto/gate-decision.md.template`
+> Destino: `proyecto/progress/gate{N}_{name}.md`
+> Skill: `gate_checkpoint.md` + `capture_learning.md` si rechazo
+
+## Artefacto presentado
+
+| Gate | Artefacto |
+|---|---|
+| 0 | `stack-tecnico.md` |
+| 1 | `docs/specs/{name}.md` |
+| 1.5 | `progress/plan_{name}.md` |
+| 2 | Implementación + informes review/security |
+
+## Decisión
+
+- **Resultado:** APROBADO | RECHAZADO | MATIZADO
+- **Fecha:** {YYYY-MM-DD}
+- **Feedback humano:** {texto literal o resumen}
+
+## Acción siguiente
+
+| Resultado | Acción |
+|---|---|
+| APROBADO | {siguiente fase — actualizar features.json + workspace_state} |
+| RECHAZADO | {subagente destino — ver feature-dev.md} |
+
+## Aprendizaje capturado
+
+- [ ] Entrada en `pending-learnings.md` (si hubo feedback)

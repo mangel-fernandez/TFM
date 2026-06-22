@@ -1,0 +1,25 @@
+# Refactor — feature {name}
+
+> Agente: code-auditor · Fecha: {YYYY-MM-DD}
+> Plantilla: `.harness/templates/proyecto/report-refactor.md.template`
+> Chat: `refactor_ok -> progress/refactor_{name}.md`
+
+## Refactor aplicado
+
+| Fichero | Cambio | Motivo |
+|---|---|---|
+| src/{modulo}.py | {ej. extraída constante} | {eliminar duplicación / magic number} |
+
+## Estado de la suite
+
+- Tests pasados: {N} (sin cambios respecto al estado previo)
+- Reversiones durante refactor: {0}
+
+## Mejoras detectadas (fuera de alcance)
+
+- [ ] Ninguna
+- [ ] {propuesta para futura Spec}
+
+## Veredicto
+
+**REFACTOR_OK** — suite en verde, comportamiento invariante.

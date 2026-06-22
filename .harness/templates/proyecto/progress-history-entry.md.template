@@ -1,0 +1,8 @@
+### {YYYY-MM-DD} — {feature_id o "sesión general"}
+
+- **Feature:** {name} (id {id}) — status final: {done|blocked|…}
+- **Gates:** G0 {✓|—} / G1 {✓|—} / G2 {✓|—}
+- **R-nnn completados:** {R-001, R-002, …}
+- **Resumen:** {2–4 frases}
+- **Informes:** progress/impl_{name}.md, progress/review_{name}.md, …
+- **Pendiente para siguiente sesión:** {ninguno | …}

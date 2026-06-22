@@ -1,0 +1,32 @@
+# SKILL: verificar trazabilidad R-nnn
+
+## Cuándo usar esta skill
+
+La aplica el **Orquestador** (o `qa-engineer.md` bajo supervisión) inmediatamente antes de GATE 2.
+
+Bloquea GATE 2 si algún ítem del checklist falla.
+
+## Prerequisitos
+
+- Spec aprobada en `proyecto/docs/`.
+- Tests en `proyecto/tests/` y suite en verde.
+
+## Pasos de ejecución
+
+1. Extraer todos los `R-nnn` de la Spec.
+2. Por cada `R-nnn`, buscar test en `proyecto/tests/` cuyo nombre contenga ese ID.
+3. Verificar al menos un assert por cada "Entonces" del escenario (revisión estática o ejecutando test con cobertura de asserts).
+4. Detectar tests huérfanos (sin `R-nnn` en Spec) y `R-nnn` sin test.
+5. Ejecutar `run-tests.md` — suite completa en verde.
+6. Ejecutar `project_ops.md` (verify + `proyecto/CHECKPOINTS.md` C4–C5).
+7. Registrar resultado del checklist en el mensaje de GATE 2 y en `progress/review_<name>.md` si aplica.
+
+## Salida esperada
+
+Checklist completado (pass/fail por ítem). Si fail → enrutar a `qa-engineer` o `spec-architect` según causa.
+
+## Manejo de errores
+
+- **R-nnn sin test:** bloquear GATE 2, invocar `qa-engineer.md`.
+- **Test sin R-nnn en Spec:** bloquear o pedir actualización de Spec al humano.
+- **Suite en rojo:** bloquear GATE 2, invocar `developer.md`.

@@ -1,0 +1,31 @@
+# {Nombre del módulo}
+
+> Feature: `{name}` · Plantilla: `templates/proyecto/docs-module-readme.md.template`
+> Agente: docs-writer · Audiencia: {desarrolladores | operadores | …}
+
+## Propósito
+
+{Qué hace este módulo y por qué existe — el código cubre el «qué».}
+
+## Uso rápido
+
+```{lenguaje}
+{ejemplo mínimo ejecutable o copiable}
+```
+
+## API / puntos de entrada
+
+| Símbolo | Descripción |
+|---|---|
+| `{funcion/clase}` | {…} |
+
+## Decisiones no obvias
+
+- {Por qué se eligió X sobre Y}
+
+## Relación con Spec
+
+- Escenarios cubiertos: R-001, R-002, …
+- Spec: `docs/specs/{name}.md`
+
+*Última actualización: {YYYY-MM-DD}*

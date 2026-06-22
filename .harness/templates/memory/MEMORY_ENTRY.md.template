@@ -1,0 +1,13 @@
+### [{FECHA}] {Título descriptivo}
+
+**Estado:** Pendiente | Promovido | Descartado | Activa | Obsoleta
+**Origen:** GATE {0|1|2} | loop | aclaración | discrepancia
+**Contexto:** {qué se hacía}
+**Feedback / Decisión:** {qué dijo o decidió el humano}
+**Aprendizaje:** {implicación para futuras iteraciones}
+**Destino:** pending-learnings | human-preferences | decisions-log | rules/ | skills/
+**Impacto SDD+TDD:** {ninguno | nuevo R-nnn | reclasificar | ...}
+
+---
+
+*Plantilla: `templates/memory/MEMORY_ENTRY.md.template`*

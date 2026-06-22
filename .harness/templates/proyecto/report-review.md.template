@@ -1,0 +1,43 @@
+# Review — feature {name}
+
+> Agente: reviewer · Fecha: {YYYY-MM-DD}
+> Plantilla: `.harness/templates/proyecto/report-review.md.template`
+> Chat: `PASS -> progress/review_{name}.md` | `INDEFINIDO -> …` | `CHANGES_REQUESTED -> …`
+
+**Veredicto:** PASS | FAIL | INDEFINIDO
+
+## Trazabilidad R-nnn ↔ tests
+
+| R-nnn | Cubierto | Test |
+|---|---|---|
+| R-001 | [x] | `{nombre_test}` |
+| R-002 | [ ] | _Sin test_ |
+
+## Hallazgos
+
+### Bloqueante
+
+- {ninguno | fichero:línea — descripción}
+
+### Importante
+
+- {…}
+
+### Sugerencia
+
+- {…}
+
+## Checkpoints (`CHECKPOINTS.md`)
+
+| Sección | Estado |
+|---|---|
+| C1 Estructura | [x] |
+| C2 Backlog | [x] |
+| C3 Sync harness | [x] |
+| C4 R-nnn | [x] |
+| C5 Verificación | [x] |
+| C6 Cierre | [ ] |
+
+## Cambios requeridos (si aplica)
+
+1. {…}

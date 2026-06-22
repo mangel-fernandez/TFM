@@ -1,0 +1,13 @@
+{
+  "id": {ID_NUMERICO},
+  "name": "{slug-feature}",
+  "title": "{Título legible}",
+  "description": "{Descripción breve del comportamiento esperado}",
+  "sdd": true,
+  "status": "pending",
+  "spec_path": "docs/specs/{slug-feature}.md",
+  "acceptance": [
+    "{Criterio observable 1 — cubierto por R-001 en la Spec}",
+    "{Criterio observable 2 — cubierto por R-002 en la Spec}"
+  ]
+}

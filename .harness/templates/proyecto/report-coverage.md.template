@@ -1,0 +1,28 @@
+# Cobertura de tests — {modulo o scope}
+
+> Agente: tester · Fecha: {YYYY-MM-DD}
+> Plantilla: `templates/proyecto/report-coverage.md.template`
+> Destino: `proyecto/progress/coverage_{name}.md`
+> Chat: `coverage -> progress/coverage_{name}.md`
+> **Fuera del pipeline SDD** — no sustituye tests `R-nnn` de qa-engineer.
+
+## Scope
+
+- Módulo / ficheros: `{ruta}`
+- Motivo: {regresión | legacy | petición humana}
+
+## Tests añadidos
+
+| Test | Comportamiento cubierto | Tipo |
+|---|---|---|
+| `{nombre_test}` | {descripción} | feliz / límite / error |
+
+## Estado suite
+
+- Tests ejecutados: {N}
+- Verdes: {N}
+- Bugs detectados (no corregidos): {ninguno | listar}
+
+## Notas
+
+{Observaciones para el Orquestador o humano}

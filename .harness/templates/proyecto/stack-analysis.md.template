@@ -1,0 +1,36 @@
+# Análisis de stack — GATE 0
+
+> Agente: tech-analyst · Fecha: {YYYY-MM-DD}
+> Plantilla: `templates/proyecto/stack-analysis.md.template`
+> Destino: `proyecto/progress/stack_analysis.md` (informe; persistencia en `stack-tecnico.md`)
+> Chat: `stack_proposed -> stack-tecnico.md` (+ este informe si aplica)
+
+## Stack recomendado
+
+| Capa | Elección | Justificación breve |
+|---|---|---|
+| {…} | {…} | {…} |
+
+## Alternativas descartadas
+
+| Opción | Motivo descarte |
+|---|---|
+| {…} | {…} |
+
+## Riesgos y mitigación
+
+| Riesgo | Mitigación |
+|---|---|
+| {…} | {…} |
+
+## Pendientes de validación en GATE 0
+
+- [ ] Comando install
+- [ ] Comando test
+- [ ] Comando lint
+- [ ] `infra/verify`
+
+## Cambios propuestos en `stack-tecnico.md`
+
+- Secciones actualizadas: 1, 2, 3, 5, 6
+- Sección 7: **sin marcar** hasta aprobación humana

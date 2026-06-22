@@ -1,0 +1,153 @@
+# Pipeline: desarrollo de feature (SDD + TDD + Loop Engineering, 3 Gates)
+
+Flujo obligatorio para features grandes. Para tareas pequeñas, ver `orchestrator.md` → "Tareas pequeñas vs SDD+TDD estricto".
+
+## Paradigma
+
+- **SDD:** toda funcionalidad nace como Spec en `proyecto/docs/`, formato BDD.
+- **TDD:** toda Spec genera tests fallidos antes de código.
+- **Implementación:** código solo para satisfacer tests, **un escenario R-nnn a la vez**.
+- **Loop Engineering:** cada corrección sigue el ciclo detectar → diagnosticar → corregir → verificar (skill `loop_cycle.md`).
+
+## Subagentes y dominio exclusivo
+
+| Subagente | Escribe en | Solo lectura / entrega | No puede tocar |
+|---|---|---|---|
+| `orchestrator.md` | `.harness/workspace_state.md`, `memory/pending-learnings.md`, `proyecto/features.json`, `proyecto/progress/` *(current, history, pre_action_*, gate*_*, design_* — ver `project_ops.md`)* | Enruta; lee todo el harness y `proyecto/` | `proyecto/src/`, `tests/`, `docs/`, `stack-tecnico.md`, `context.md`; resto `.harness/` sin petición humana |
+| `tech-analyst.md` | `proyecto/stack-tecnico.md` | `proyecto/context.md` | `proyecto/src/`, `tests/`, `docs/`, `infra/` |
+| `spec-architect.md` | `proyecto/docs/` (Specs BDD) | `proyecto/src/`, `tests/` | `proyecto/src/`, `tests/` |
+| `architect.md` | — *(no persiste ficheros)* | Entrega diseño al Orquestador / `spec-architect` | `proyecto/docs/`, `src/`, `tests/` — `spec-architect` integra en Spec |
+| `qa-engineer.md` | `proyecto/tests/` | Spec aprobada | `proyecto/src/`, `docs/` |
+| `developer.md` | `proyecto/src/`, `proyecto/infra/` | Test rojo del `R-nnn` activo | `proyecto/docs/`, `tests/` |
+| `code-auditor.md` | `proyecto/src/`, `proyecto/infra/` (refactor) | Código en verde | `proyecto/docs/`, `tests/` |
+| `reviewer.md` | — *(solo reporta)* | Spec + código + salida tests/lint | `src/`, `tests/`, `docs/` |
+| `security-auditor.md` | — *(solo reporta)* | Spec (seguridad) + código + infra | `src/`, `tests/`, `docs/` |
+| `docs-writer.md` | `proyecto/docs/` (post-implementación), README de módulo, docstrings en `src/` | Código en `src/` | `proyecto/context.md`, `stack-tecnico.md` sin aprobación |
+| `tester.md` | `proyecto/tests/` (cobertura legacy) | Código existente en `src/` | `proyecto/src/`; tests de negocio nuevo sin Spec |
+
+**Regla transversal:** `proyecto/context.md` lo escribe el humano; los agentes solo leen.
+
+### Capa operativa en `proyecto/` (complemento Harness-sdd)
+
+| Artefacto | Rol |
+|---|---|
+| `features.json` | Backlog; estados sincronizados con `workspace_state.md` |
+| `progress/` | Bitácora + informes por agente (anti-teléfono) |
+| `CHECKPOINTS.md` | Criterios C1–C6 antes de GATE 2 |
+| `infra/verify.ps1` / `verify.sh` | Validación estructural + tests |
+
+Plantillas canónicas: `.harness/templates/proyecto/README.md`. Skill: `project_ops.md`. Mapa: `proyecto/README.md`.
+
+---
+
+## Pre-Fase 0 — Análisis técnico (tech-analyst + GATE 0)
+
+0. Verifica que `proyecto/stack-tecnico.md` existe y tiene la sección 7 completa.
+   - **Si está completo y el stack no cambia:** salta a Fase A.
+   - **Si falta, está incompleto o la feature requiere cambio de stack (modo stack congelado):**
+     1. Invoca `tech-analyst.md` con `proyecto/context.md` y la petición original.
+     2. `tech-analyst` investiga y rellena `proyecto/stack-tecnico.md` (secciones 1, 2, 3, 5, 6). Sección 7 marcada como `[ ]`.
+     3. Actualiza `workspace_state.md`: fase = "Esperando GATE 0", `gate_pending` = 0.
+
+🛑 **GATE 0** — Capturar aprendizaje del feedback
+
+0.1. *"¿Apruebas el stack técnico propuesto?"*
+0.2. **Verificación de comandos (obligatoria antes de aprobar):** ejecutar `install`, `test` y `lint` según sección 2 de `stack-tecnico.md`. Si alguno falla por configuración, no marcar sección 7 como completa.
+0.3. Si rechaza: capturar aprendizaje en `memory/pending-learnings.md`. Volver al paso 1 de Pre-Fase 0 con feedback.
+0.4. Si aprueba: marca sección 7 completa, continúa.
+
+### Modo stack congelado
+
+Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio de BD, framework) requiere mini-GATE 0:
+1. `tech-analyst` propone delta en `stack-tecnico.md`.
+2. Humano aprueba.
+3. Se re-ejecutan comandos afectados antes de continuar.
+
+## Fase A — Especificación
+
+2. Invoca `spec-architect.md` con la petición original y `proyecto/context.md`.
+3. **Si la feature tiene impacto multi-módulo:** invoca `architect.md` tras la Spec preliminar. `architect` entrega el diseño en su formato de salida; **`spec-architect` integra** la sección "Notas de diseño" en el doc de Spec en `proyecto/docs/` (el architect no escribe en `docs/` directamente).
+4. `spec-architect` genera o actualiza la Spec en `proyecto/docs/`.
+4.1. Actualiza `features.json`: `status` = `awaiting_gate_1`, `spec_path` = ruta del doc.
+5. Actualiza `workspace_state.md`: fase = "Esperando GATE 1", `gate_pending` = 1, `spec_file` = ruta del doc.
+
+🛑 **GATE 1** — Capturar aprendizaje del feedback
+
+6. *"¿Apruebas esta Spec?"*
+7. Si rechaza: capturar aprendizaje en `memory/pending-learnings.md`. Volver al paso 2 con feedback.
+8. Si aprueba: `features.json` → `in_progress`; continúa a Fase B.
+
+### GATE 1.5 opcional — Plan de tests
+
+Si la Spec tiene 5+ escenarios o el humano lo pide:
+1. Actualiza `workspace_state.md`: fase = "Esperando GATE 1.5", `gate_pending` = 1.5.
+2. `qa-engineer` propone tabla test ↔ R-nnn con `plan_test_mapping.md` → `progress/plan_{name}.md` (sin escribir tests aún).
+3. Orquestador aplica `gate_checkpoint.md` GATE 1.5 — humano aprueba o matiza.
+4. Si rechaza: capturar aprendizaje; ajustar con `qa-engineer` o volver a Spec.
+5. Si aprueba: `gate_pending` = ninguno; `features.json` → `in_progress`; continúa a Fase B.
+
+## Fase B — Implementación autónoma (rojo → verde → refactor, por R-nnn)
+
+9. Por cada `R-nnn` pendiente en la Spec aprobada:
+   1. Invoca `qa-engineer.md` con Spec aprobada + `stack-tecnico.md` + `R-nnn` activo. Aplica `derive_tests_from_spec.md` **solo para ese ID**.
+   2. **Loop QA:** confirma rojo válido. Si no, qa-engineer aplica `loop_cycle.md` modo `fix-test` (máx 2-strikes).
+   3. Actualiza `workspace_state.md`: fase = "Fase B — rojo", `rnn_active` = R-nnn.
+   4. Invoca `developer.md` con el test en rojo de ese `R-nnn`. Aplica `implement_to_pass.md` + `loop_cycle.md`.
+   5. **Loop Dev:** developer itera hasta verde de ese `R-nnn` o 2-strikes.
+   6. Actualiza `workspace_state.md`: fase = "Fase B — verde", marca `R-nnn` como completado.
+   7. Si quedan `R-nnn` pendientes → vuelve al paso 9.1.
+10. Invoca `code-auditor.md` para refactor global de la feature. Verifica suite tras cada cambio.
+11. **Loop Refactor:** si algo rompe un test, se revierte. code-auditor aplica `loop_cycle.md` modo `verify`.
+12. Invoca `reviewer.md` → debe emitir **PASS** (`emit_verdict.md`). Resuelve hallazgos bloqueantes.
+13. Si aplica, invoca `security-auditor.md` → debe emitir **PASS** (`security_review.md`) tras PASS funcional.
+14. **Doble puerta:** GATE 2 solo si reviewer PASS + security PASS (o security omitido según criterios en `security-auditor.md`).
+15. Orquestador aplica `verify_traceability.md` y `project_ops.md` (verify + `CHECKPOINTS.md` C1–C6) — **checklist de trazabilidad R-nnn** (obligatorio antes de GATE 2):
+    - [ ] Cada `R-nnn` en Spec tiene test con ese ID en el nombre.
+    - [ ] Cada test `R-nnn` tiene al menos un assert por cada "Entonces".
+    - [ ] Suite completa en verde.
+    - [ ] Sin `R-nnn` huérfanos (tests sin Spec o Spec sin test).
+16. Actualiza `workspace_state.md` y `features.json`: fase = "Esperando GATE 2", `status` = `awaiting_gate_2`, `gate_pending` = 2.
+
+### Cuándo invocar security-auditor (criterio unificado)
+
+Invocar **siempre** antes de GATE 2 si **cualquiera** de estas condiciones se cumple:
+
+- Auth, sesiones, permisos o roles nuevos o modificados
+- Datos personales, pagos o información regulada
+- Integración con servicio externo con credenciales o tokens
+- Dependencia nueva con privilegios elevados o acceso a red/BD
+- Cambios en `proyecto/infra/` (SQL, grants, secrets, despliegue)
+- El humano lo solicita explícitamente
+
+Si **ninguna** aplica y el humano no pide revisión: documentar omisión en el informe de GATE 2 y continuar solo con PASS de `reviewer.md`.
+
+### Tabla de resolución — hallazgos de reviewer y security-auditor
+
+| Tipo de hallazgo | Severidad | Quién corrige | Verificación |
+|---|---|---|---|
+| Lógica incorrecta | Bloqueante | `developer.md` | `run-tests.md` + `reviewer.md` |
+| Test insuficiente o incorrecto | Bloqueante | `qa-engineer.md` | rojo → verde + `reviewer.md` |
+| INDEFINIDO (Spec/test ambiguo) | Bloqueante | `spec-architect.md` | Re-GATE 1 |
+| Estilo / refactor / deuda | Importante | `code-auditor.md` | `loop_cycle.md` modo `verify` |
+| Vulnerabilidad explotable | Crítico | `developer.md` | `security-auditor.md` obligatorio antes de GATE 2 |
+| Sugerencia | Opcional | — | Registrar para backlog |
+
+🛑 **GATE 2** — Capturar aprendizaje del feedback
+
+17. *"¿Apruebas la implementación final?"*
+18. Si rechaza — routing según causa:
+    - **Spec o comportamiento** (falta escenario, comportamiento incorrecto) → paso 2 (`spec-architect.md`).
+    - **Tests o cobertura** (test insuficiente, assert incorrecto) → paso 9.1 (`qa-engineer.md`).
+    - **Implementación o código** (lógica incorrecta, bug) → paso 9.4 (`developer.md`).
+    - **Calidad o estilo** (nombres, duplicación, refactor) → paso 10 (`code-auditor.md`).
+    - Capturar aprendizaje en `memory/pending-learnings.md` en todos los casos.
+19. Si aprueba: `features.json` → `done`; continúa al cierre.
+
+## Fase C — Cierre
+
+20. Invoca `docs-writer.md` si aplica.
+21. Resume implementación y scope no cubierto.
+22. Revisa aprendizajes en `memory/pending-learnings.md` y propón promoción a `human-preferences.md` o `decisions-log.md`.
+23. Propón entradas para `memory/decisions-log.md`.
+24. Actualiza `workspace_state.md` y `features.json`: fase = "Cerrada", `strikes_count` = 0, `gate_pending` = ninguno, `rnn_active` = ninguno.
+25. Aplica `project_ops.md` cierre: entrada en `progress/history.md`, reset `progress/current.md`.

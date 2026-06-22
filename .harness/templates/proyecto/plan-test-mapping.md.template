@@ -1,0 +1,31 @@
+# Plan de tests — feature {name} (GATE 1.5)
+
+> Agente: qa-engineer · Fecha: {YYYY-MM-DD}
+> Plantilla: `.harness/templates/proyecto/plan-test-mapping.md.template`
+> Destino: `proyecto/progress/plan_{name}.md` o adjunto a Spec
+> Chat: `plan_tests -> progress/plan_{name}.md`
+> **No escribe tests** — solo mapeo Spec ↔ tests. Espera aprobación humana.
+
+## Spec de referencia
+
+- Ruta: `docs/specs/{name}.md`
+- Escenarios: {N}
+
+## Mapeo R-nnn → test
+
+| R-nnn | Nombre test propuesto | Archivo destino | Asserts (por «Entonces») | Fallo rojo esperado |
+|---|---|---|---|---|
+| R-001 | test_{slug}_R001_{descripcion} | tests/{ruta}.py | {assert 1; assert 2} | AttributeError / … |
+| R-002 | {…} | {…} | {…} | {…} |
+
+## Fixtures / helpers necesarios
+
+- {ninguno | descripción}
+
+## Escenarios ambiguos
+
+- {ninguno | R-00X — escalar a spec-architect}
+
+## Veredicto qa-engineer
+
+**LISTO_PARA_GATE_1_5** — pendiente aprobación humana.

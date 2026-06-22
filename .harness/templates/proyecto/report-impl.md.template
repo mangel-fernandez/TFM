@@ -1,0 +1,28 @@
+# Implementación — feature {name}
+
+> Agente: developer · Fecha: {YYYY-MM-DD}
+> Plantilla: `.harness/templates/proyecto/report-impl.md.template`
+> Chat: `verde -> progress/impl_{name}.md`
+
+## Implementación por R-nnn
+
+| ID Spec | Fichero(s) | Cambio aplicado |
+|---|---|---|
+| R-001 | src/{modulo}.py | {cambio mínimo} |
+
+## Trazabilidad R-nnn → test
+
+| R-nnn | Test |
+|---|---|
+| R-001 | `{nombre_test}` |
+| R-002 | `{nombre_test}` |
+
+## Estado de la suite
+
+- Tests pasados: {N} / {total}
+- R-nnn completados en esta sesión: {lista}
+- Iteraciones loop (fix-code): {X}
+
+## Veredicto
+
+**VERDE** — {todos los R-nnn asignados en verde | pendiente siguiente R-nnn}

@@ -1,0 +1,34 @@
+# Plan pre-acción — {feature_id o sesión}
+
+> Agente: orchestrator · Skill: `pre_action_protocol.md`
+> Plantilla: `templates/proyecto/pre-action-plan.md.template`
+> Destino: `proyecto/progress/pre_action_{name}.md`
+> **STOP** — esperar confirmación humana antes de ejecutar.
+
+## Clasificación
+
+- **task_classification:** SMALL | LARGE
+- **Justificación:** {una línea}
+
+## Diagnóstico
+
+- Fase actual: {workspace_state}
+- Feature activa: {name | ninguna}
+- Gates pendientes: {0 | 1 | 1.5 | 2 | ninguno}
+
+## Plan propuesto
+
+1. {Subagente / skill — orden}
+2. {…}
+
+### Gates que se alcanzarán
+
+- [ ] GATE 0 | GATE 1 | GATE 1.5 | GATE 2
+
+### R-nnn previstos
+
+{lista o «a definir en Spec»}
+
+## Pregunta al humano
+
+¿Confirmas este plan? (sí / no / matizar)

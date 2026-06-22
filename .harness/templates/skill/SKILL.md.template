@@ -1,0 +1,68 @@
+---
+name: {nombre-skill}
+description: >
+  {Una o dos frases: qué hace la skill y cuándo debe activarse el agente.
+  Incluir palabras clave que ayuden al Orquestador a enrutar.}
+harness:
+  version: 2
+  agents: [{orquestador | developer | ...}]
+  pipeline_phase: [{entrada | Pre-Fase-0 | Fase-A | Fase-B | Fase-C | transversal}]
+  mandatory: {true | false}
+  when:
+    - {condición 1, ej. "stack-tecnico.md indica Oracle"}
+  not_when:
+    - {condición que prohibe usar la skill}
+  requires:
+    rules: [{corporate-policies.md | sdd_tdd_workflow.md | ...}]
+    skills: [{implement_to_pass.md | ...}]
+  complements_sdd_tdd: true
+---
+
+# {Título de la skill}
+
+## Cuándo usar esta skill
+
+{Triggers exactos. Tabla si ayuda.}
+
+**No usar cuando:**
+
+- {caso 1}
+
+## Prerequisitos
+
+- {stack-tecnico.md, Spec aprobada, R-nnn activo, etc.}
+
+## Relación con el pipeline SDD+TDD
+
+{Esta skill NO sustituye Spec → rojo → verde. Aplica dentro de {fase}.}
+
+## Pasos de ejecución
+
+1. {paso verificable}
+2. {paso}
+
+## Referencias detalladas
+
+| Categoría | Fichero |
+|---|---|
+| {nombre} | `references/{fichero}.md` |
+
+Cargar referencias solo cuando se necesite profundizar en una categoría.
+
+## Salida esperada
+
+{Formato de informe o artefacto.}
+
+## Manejo de errores
+
+| Situación | Acción |
+|---|---|
+| {error} | {escalar a Orquestador / emit_verdict INDEFINIDO / ...} |
+
+## Ejemplo
+
+{Escenario concreto en el contexto del pipeline.}
+
+---
+
+*Creada: {FECHA} · Plantilla: `templates/skill/SKILL.md.template`*

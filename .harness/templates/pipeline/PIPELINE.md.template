@@ -1,0 +1,22 @@
+# Pipeline: {nombre}
+
+Flujo para {tipo de trabajo}. Tareas pequeñas: ver `orchestrator.md`.
+
+## Paradigma
+
+- Alineado con SDD + TDD + Loop Engineering + Gates HITL.
+
+## Subagentes y dominio exclusivo
+
+| Subagente | Escribe en | No puede tocar |
+|---|---|---|
+
+## Fases
+
+### Pre-Fase / Fase A / Fase B / Cierre
+
+{Pasos numerados con skills y Gates.}
+
+---
+
+*Plantilla: `templates/pipeline/PIPELINE.md.template`*

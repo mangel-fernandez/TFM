@@ -1,0 +1,70 @@
+# subagents/ — Agentes especializados
+
+Cada subagente tiene un rol único y delimitado. No se solapan a propósito.
+
+## Subagentes disponibles
+
+| Subagente | Rol | Dominio exclusivo (escritura) | Cuándo se invoca |
+|---|---|---|---|
+| `orchestrator.md` | Enruta, vigila pipeline, gestiona Gates y loops | `workspace_state.md`, `pending-learnings.md`, `features.json`, `progress/` operativo | Siempre activo |
+| `tech-analyst.md` | Análisis y propuesta del stack técnico | `proyecto/stack-tecnico.md` | Pre-Fase 0, mini-GATE 0 |
+| `spec-architect.md` | Especificación de comportamiento BDD | `proyecto/docs/` *(integra diseño de architect)* | Fase A |
+| `architect.md` | Diseño técnico multi-módulo | — *(entrega a spec-architect; no persiste ficheros)* | Fase A, antes de GATE 1 |
+| `qa-engineer.md` | Derivar tests desde Spec (rojo, por R-nnn) | `proyecto/tests/` | Fase B, tras GATE 1 / 1.5 |
+| `developer.md` | Implementación mínima (verde, por R-nnn) | `proyecto/src/`, `proyecto/infra/` | Fase B, tras rojo |
+| `code-auditor.md` | Refactor manteniendo verde | `proyecto/src/`, `proyecto/infra/` | Fase B, tras todos R-nnn |
+| `reviewer.md` | Revisión funcional independiente | — *(solo informe + veredicto)* | Fase B, antes de GATE 2 |
+| `security-auditor.md` | Revisión de seguridad | — *(solo informe + veredicto)* | Fase B, antes de GATE 2 si aplica |
+| `tester.md` | Cobertura de código existente | `proyecto/tests/` *(sin Spec nueva)* | Fuera del pipeline SDD |
+| `docs-writer.md` | Documentación técnica post-implementación | `proyecto/docs/`, docstrings, README módulo | Fase C |
+
+**`proyecto/context.md`:** solo el humano escribe; todos los agentes leen.
+
+Tabla detallada con prohibiciones: `pipelines/feature-dev.md` → «Subagentes y dominio exclusivo».
+
+## Tres familias
+
+**Orquestador** (`orchestrator.md`): agente principal, siempre activo. Clasifica tareas con `skills/classify_task.md`.
+
+**Familia técnica** (`tech-analyst`): análisis del stack antes del pipeline.
+
+**Familia SDD+TDD** (`spec-architect`, `architect`, `qa-engineer`, `developer`, `code-auditor`): cadena obligatoria del pipeline, **un R-nnn a la vez**.
+
+**Familia de soporte** (`tester`, `reviewer`, `security-auditor`, `docs-writer`): consulta/revisión. `tester` no crea tests de negocio nuevo sin Spec.
+
+## Orden típico — feature grande
+
+```
+classify_task → pre_action_protocol (STOP)
+  → tech-analyst* → 🛑 GATE 0 (+ verificar comandos)
+  → spec-architect → architect* → 🛑 GATE 1 → [🛑 GATE 1.5*]
+  → por cada R-nnn: qa-engineer (rojo) → developer (verde)
+  → code-auditor → reviewer (PASS) → security-auditor* (PASS)
+  → verify_traceability → 🛑 GATE 2 → docs-writer*
+
+* opcional según contexto (ver feature-dev.md)
+```
+
+## Gates humanos (HITL)
+
+| Gate | Pregunta | Artefacto | Si rechaza |
+|---|---|---|---|
+| Pre-LARGE | Confirmación plan (`pre_action_protocol`) | `progress/pre_action_{name}.md` | Ajustar alcance |
+| 0 | *¿Apruebas el stack técnico propuesto?* | `stack-tecnico.md` + `progress/stack_analysis.md` | `tech-analyst` |
+| 1 | *¿Apruebas esta Spec?* | Spec BDD `R-nnn` | `spec-architect` |
+| 1.5 | *¿Apruebas este plan de tests?* | `progress/plan_{name}.md` | `qa-engineer` / Spec |
+| 2 | *¿Apruebas la implementación final?* | Código + tests + informes `progress/*` | Routing paso 18 `feature-dev.md` |
+
+## Resolución de hallazgos (reviewer / security)
+
+Ver tabla en `pipelines/feature-dev.md`. El Orquestador enruta; los revisores no corrigen.
+
+## Aprendizaje continuo
+
+Captura inmediata en `memory/pending-learnings.md` con `skills/capture_learning.md`. Promoción a `human-preferences.md` o `decisions-log.md` **solo con aprobación humana**.
+
+**Capa operativa:** `proyecto/features.json`, `progress/`, `CHECKPOINTS.md` — ver `project_ops.md`, `proyecto/README.md` y plantillas en `templates/proyecto/README.md`.
+
+**Mapa agente → reglas/skills:** `agent-bindings.md`
+
+*Última revisión: 2026-06-22*

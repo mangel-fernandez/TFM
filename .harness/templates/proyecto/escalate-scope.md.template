@@ -1,0 +1,32 @@
+# Escalado de alcance — feature {name}
+
+> Agente: {developer | qa-engineer | orchestrator}
+> Plantilla: `templates/proyecto/escalate-scope.md.template`
+> Skill: `escalate_scope.md`
+> Destino: `proyecto/progress/escalate_{name}.md`
+> Chat: `ESCALATE -> progress/escalate_{name}.md`
+
+## R-nnn activo
+
+{R-00X}
+
+## Qué se detectó fuera de alcance
+
+{Comportamiento, dependencia o ambigüedad no cubierta por Spec aprobada}
+
+## Evidencia
+
+- Spec: {cita R-nnn o «falta escenario»}
+- Test: {si aplica}
+
+## Propuesta de resolución
+
+| Opción | Acción |
+|---|---|
+| A | Ampliar Spec → spec-architect → re-GATE 1 |
+| B | Mini-GATE 0 (stack) → tech-analyst |
+| C | Humano aclara en chat |
+
+## Veredicto solicitado
+
+**STOP** — no continuar implementación hasta decisión.

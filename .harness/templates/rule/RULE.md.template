@@ -1,0 +1,24 @@
+# Regla: {título}
+
+> **Jerarquía:** prevalece sobre `global.md` solo si es más específica. Nunca sobre `corporate-policies.md` §1 SDD+TDD.
+
+## Ámbito
+
+{A qué fases, agentes o tipos de tarea aplica.}
+
+## Límites / obligaciones
+
+1. {regla concreta}
+2. {regla}
+
+## Por qué existe
+
+{Un párrafo.}
+
+## Relación con el pipeline
+
+{Cómo interactúa con Spec, R-nnn, Gates.}
+
+---
+
+*Plantilla: `templates/rule/RULE.md.template`*

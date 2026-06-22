@@ -1,0 +1,48 @@
+# Diseño técnico — feature {name}
+
+> Agente: architect · Fecha: {YYYY-MM-DD}
+> Plantilla: `.harness/templates/proyecto/technical-design.md.template`
+> Destino entrega: `proyecto/progress/design_{name}.md` (Orquestador → spec-architect integra en Spec § Notas de diseño)
+> Chat: `design -> progress/design_{name}.md`
+
+## Problema
+
+{Una frase}
+
+## Enfoques considerados
+
+### Opción A — {nombre}
+- Resuelve: {…}
+- Compromete: {…}
+- Esfuerzo: bajo | medio | alto
+
+### Opción B — {nombre}
+- Resuelve: {…}
+- Compromete: {…}
+- Esfuerzo: {…}
+
+## Recomendación
+
+{Opción elegida + por qué, alineado con `stack-tecnico.md` y `decisions-log.md`}
+
+## Plan de implementación
+
+1. {Paso — archivos a tocar}
+2. {…}
+
+## Archivos afectados
+
+| Acción | Ruta | Notas |
+|---|---|---|
+| crear | src/{…} | |
+| modificar | src/{…} | |
+
+## Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| {…} | {…} |
+
+## Alternativa descartada
+
+{Mínimo una, con justificación}
