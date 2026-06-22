@@ -78,7 +78,7 @@ Tras intervención humana en 2-strikes o Spec bloqueada:
 ## Pasos — arranque de sesión
 
 1. Leer `proyecto/features.json` y `proyecto/progress/current.md`.
-2. Ejecutar verify si stack §7 completa: `.\infra\verify.ps1` o `./infra/verify.sh`.
+2. Ejecutar verify si stack §7 completa: `.\infra\verify.ps1` o `./infra/verify.sh`. Tras cambios en infra o bootstrap: `.\infra\smoke_bootstrap.ps1` o `./infra/smoke_bootstrap.sh`.
 3. Alinear `workspace_state` con la feature activa (`in_progress` o gate pendiente).
 4. Si hay desincronización, corregir y documentar en `progress/current.md`.
 

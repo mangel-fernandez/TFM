@@ -10,6 +10,8 @@ Emite veredictos **objetivos** alineados con Spec y tests — núcleo del cierre
 | `reviewer.md` | ¿Implementación cumple Spec + tests + estándares? | GATE 2 |
 | `security-auditor.md` | Usar `security_review.md` (PASS/FAIL seguridad) | GATE 2 |
 
+**Alcance reviewer:** solo funcionalidad, trazabilidad R-nnn y estándares de código. **No** emitir FAIL por vulnerabilidades — el Orquestador enruta a `security-auditor.md` tras paso **12c**.
+
 El Orquestador consolida veredictos antes de `gate_checkpoint.md` (GATE 2).
 
 ## Prerequisitos

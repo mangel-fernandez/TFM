@@ -31,6 +31,7 @@
 | Ejecutar tests | |
 | Ejecutar tests de un único fichero | |
 | Verificar proyecto (estructura + tests) | `.\infra\verify.ps1` o `./infra/verify.sh` |
+| Smoke bootstrap (validación runtime) | `.\infra\smoke_bootstrap.ps1` o `./infra/smoke_bootstrap.sh` |
 | Linter | |
 | Formateador | |
 | Build de producción | |

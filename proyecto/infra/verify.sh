@@ -46,6 +46,18 @@ print(f"[OK]    features.json válido ({len(data['features'])} features)")
 PY
 
 echo ""
+echo "-- 3. stack-tecnico.md §7 (checklist GATE 0) --"
+if grep -q '## 7\.' stack-tecnico.md 2>/dev/null; then
+  if grep -A30 '## 7\.' stack-tecnico.md | grep -q '\[ \]'; then
+    warn "stack-tecnico.md §7 incompleta — normal antes de GATE 0"
+  else
+    ok "stack-tecnico.md §7 completa"
+  fi
+else
+  warn "stack-tecnico.md sin sección 7"
+fi
+
+echo ""
 echo "-- 4. Sincronización harness ↔ proyecto (C3) --"
 WS="../.harness/workspace_state.md"
 if [ ! -f "$WS" ]; then
@@ -91,23 +103,22 @@ fi
 echo ""
 echo "-- 5. Tests (si stack-tecnico §7 completa) --"
 STACK="stack-tecnico.md"
-if grep -q '\[ \]' "$STACK" 2>/dev/null && grep -A20 '## 7\.' "$STACK" | grep -q '\[ \]'; then
+SECTION7_OK=0
+if grep -q '## 7\.' "$STACK" 2>/dev/null && ! grep -A20 '## 7\.' "$STACK" | grep -q '\[ \]'; then
+  SECTION7_OK=1
+fi
+if [ "$SECTION7_OK" -eq 0 ]; then
   warn "stack-tecnico.md §7 incompleta — omitiendo tests (normal antes de GATE 0)"
-  echo ""
-  ok "Verificación estructural completada (sin tests)"
-  echo ""
-  exit 0
+else
+  TEST_CMD=$(grep -E '^\|\s*Ejecutar tests\s*\|' "$STACK" | head -1 | sed 's/^|[^|]*|//;s/|.*$//' | xargs)
+  if [ -z "$TEST_CMD" ]; then
+    warn "No hay comando de tests en stack-tecnico.md §2"
+  else
+    echo "Ejecutando: $TEST_CMD"
+    eval "$TEST_CMD" || fail "Tests en rojo"
+    ok "Suite en verde"
+  fi
 fi
-
-TEST_CMD=$(grep -E '^\|\s*Ejecutar tests\s*\|' "$STACK" | head -1 | sed 's/^|[^|]*|//;s/|.*$//' | xargs)
-if [ -z "$TEST_CMD" ]; then
-  warn "No hay comando de tests en stack-tecnico.md §2"
-  exit 0
-fi
-
-echo "Ejecutando: $TEST_CMD"
-eval "$TEST_CMD" || fail "Tests en rojo"
-ok "Suite en verde"
 
 echo ""
 echo "-- 6. Seguridad Tanda B --"

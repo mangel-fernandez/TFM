@@ -62,9 +62,25 @@ foreach ($f in $data.features) {
         }
     }
 }
-Write-Ok "Coherencia spec <-> status"
+Write-Ok 'Coherencia spec <-> status'
 
-Write-Host "`n-- 4. Sincronizacion harness <-> proyecto (C3) --" -ForegroundColor Cyan
+$stackPath = Join-Path $Root "stack-tecnico.md"
+$stack = Get-Content $stackPath -Raw
+
+Write-Host "`n-- 3. stack-tecnico.md §7 (checklist GATE 0) --" -ForegroundColor Cyan
+if ($stack -match '## 7\.') {
+    $section7 = ($stack -split '## 7\.', 2)[1]
+    if ($section7 -match '\[ \]') {
+        Write-Warn "stack-tecnico.md seccion 7 incompleta - normal antes de GATE 0 (tests/Tanda B omitidos en pasos 5-6)"
+    } else {
+        Write-Ok "stack-tecnico.md §7 completa"
+    }
+} else {
+    Write-Warn "stack-tecnico.md sin sección 7"
+}
+
+Write-Host ""
+Write-Host '-- 4. Sincronizacion harness <-> proyecto (C3) --' -ForegroundColor Cyan
 $wsPath = Join-Path (Split-Path $Root -Parent) ".harness\workspace_state.md"
 if (-not (Test-Path $wsPath)) {
     Write-Warn "No existe .harness/workspace_state.md - omitiendo C3"
@@ -102,8 +118,6 @@ if (-not (Test-Path $wsPath)) {
 }
 
 Write-Host "`n-- 5. Tests (si stack-tecnico seccion 7 completa) --" -ForegroundColor Cyan
-$stackPath = Join-Path $Root "stack-tecnico.md"
-$stack = Get-Content $stackPath -Raw
 $section7Complete = $false
 if ($stack -match '## 7\.') {
     $section7 = ($stack -split '## 7\.', 2)[1]
@@ -111,51 +125,56 @@ if ($stack -match '## 7\.') {
 }
 if (-not $section7Complete) {
     Write-Warn "stack-tecnico.md seccion 7 incompleta - omitiendo tests (normal antes de GATE 0)"
-    Write-Host "`n[OK]    Verificación estructural completada (sin tests)`n" -ForegroundColor Green
-    exit 0
-}
-
-# Extraer comando de tests de la tabla §2 (fila "Ejecutar tests")
-$testCmd = $null
-if ($stack -match '\|\s*Ejecutar tests\s*\|\s*([^|]+)\|') {
-    $testCmd = $Matches[1].Trim()
-}
-if ([string]::IsNullOrWhiteSpace($testCmd) -or $testCmd -match '^\s*$') {
-    Write-Warn "No hay comando de tests en stack-tecnico.md §2"
-    exit $exitCode
-}
-
-Write-Host "Ejecutando: $testCmd"
-Push-Location $Root
-try {
-    Invoke-Expression $testCmd
-    if ($LASTEXITCODE -ne 0) { Write-Fail "Tests en rojo (exit $LASTEXITCODE)" }
-    Write-Ok "Suite en verde"
-} catch {
-    Write-Fail "Error ejecutando tests: $_"
-} finally {
-    Pop-Location
+} else {
+    $testCmd = $null
+    if ($stack -match '\|\s*Ejecutar tests\s*\|\s*([^|]+)\|') {
+        $testCmd = $Matches[1].Trim()
+    }
+    if ([string]::IsNullOrWhiteSpace($testCmd) -or $testCmd -match '^\s*$') {
+        Write-Warn "No hay comando de tests en stack-tecnico.md §2"
+    } else {
+        Write-Host "Ejecutando: $testCmd"
+        Push-Location $Root
+        try {
+            Invoke-Expression $testCmd
+            if ($LASTEXITCODE -ne 0) { Write-Fail "Tests en rojo (exit $LASTEXITCODE)" }
+            Write-Ok "Suite en verde"
+        } catch {
+            Write-Fail "Error ejecutando tests: $_"
+        } finally {
+            Pop-Location
+        }
+    }
 }
 
 Write-Host "`n-- 6. Seguridad Tanda B --" -ForegroundColor Cyan
 $secScript = Join-Path $PSScriptRoot "verify_security.py"
 if (Test-Path $secScript) {
-    $py = Get-Command python -ErrorAction SilentlyContinue
-    if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
-    if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
-    if ($py) {
+    $ran = $false
+    if (Get-Command py -ErrorAction SilentlyContinue) {
         $env:ROOT = $Root
-        if ($py.Name -eq 'py') {
-            & py -3 $secScript
-        } else {
-            & $py.Source $secScript
-        }
-        if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad falló (verify_security.py)" }
+        & py -3 $secScript
+        if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad fallo (verify_security.py)" }
+        $ran = $true
+    } elseif (Get-Command python3 -ErrorAction SilentlyContinue) {
+        $env:ROOT = $Root
+        & python3 $secScript
+        if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad fallo (verify_security.py)" }
+        $ran = $true
     } else {
-        Write-Warn "Python no encontrado — omitiendo verify_security.py"
+        $python = Get-Command python -ErrorAction SilentlyContinue
+        if ($python -and $python.Source -notmatch 'WindowsApps') {
+            $env:ROOT = $Root
+            & python $secScript
+            if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad fallo (verify_security.py)" }
+            $ran = $true
+        }
+    }
+    if (-not $ran) {
+        Write-Warn "Python 3 no encontrado (py -3 / python3) - omitiendo verify_security.py"
     }
 } else {
-    Write-Warn "No existe infra/verify_security.py — omitiendo Tanda B"
+    Write-Warn "No existe infra/verify_security.py - omitiendo Tanda B"
 }
 
 Write-Host "`n[OK]    Entorno proyecto listo`n" -ForegroundColor Green

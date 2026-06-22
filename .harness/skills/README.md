@@ -98,8 +98,9 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 |---|---|---|---|
 | `code_review.md` | reviewer | Primera puerta — PASS funcional | Corregir código |
 | `oracle_plsql/SKILL_REVIEW.md` | reviewer, code-auditor | Revisión SQL/PL/SQL Oracle | Sin cambios SQL en diff |
-| `emit_verdict.md` | reviewer | PASS / FAIL / **INDEFINIDO** | FAIL por seguridad (→ security) |
-| `security_review.md` | security-auditor | Segunda puerta — PASS seguridad | Sin PASS funcional previo |
+| `emit_verdict.md` | reviewer | PASS / FAIL / **INDEFINIDO** (solo alcance funcional) | Seguridad — escalar vía Orquestador a `security-auditor` |
+| `security_scan.md` | Orquestador | Paso **12c** — escaneos Tanda B (`verify_security.py`) | Sustituir `security_review.md` |
+| `security_review.md` | security-auditor | Segunda puerta — PASS seguridad | Sin PASS funcional previo ni scan 12c |
 | `verify_traceability.md` | Orquestador | Checklist R-nnn ↔ tests | GATE 2 si checklist falla |
 | `gate_checkpoint.md` | Orquestador | GATE 2 | Sin doble puerta PASS |
 | `project_ops.md` | Orquestador | Sync features.json ↔ workspace_state, verify, CHECKPOINTS, cierre | Sin sustituir `gate_checkpoint.md` |

@@ -20,7 +20,7 @@ Valores de `gate_pending`: `ninguno` | `0` | `1` | `1.5` | `2` — deben coincid
 
 - **Fase actual:** *[Ninguna / Esperando GATE 0 / Pre-Fase activa / Esperando GATE 1 / Esperando GATE 1.5 / Fase B — rojo / Fase B — verde / Fase B — refactor / Loop activo / Esperando GATE 2 / Cerrada]*
 - **Subagente en curso:** *[tech-analyst / spec-architect / architect / qa-engineer / developer / code-auditor / reviewer / security-auditor / ninguno]*
-- **feature_id:** *[identificador corto — slug en `features.json`, ej. cli-checkout]*
+- **feature_id:** *ninguno*
 - **features_json_status:** *[pending / awaiting_gate_1 / … — debe coincidir con `features.json`]*
 - **spec_file:** *[ruta a proyecto/docs/..., o ninguno]*
 - **rnn_active:** *[R-nnn en curso, o ninguno]*

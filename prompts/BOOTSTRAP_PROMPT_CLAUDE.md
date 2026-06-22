@@ -864,7 +864,10 @@ Ver el principio completo en `orchestrator.md`. Resumen: cada subagente recibe d
 ## Orden típico de uso — feature grande (pipeline SDD+TDD)
 
 ```
-orchestrator (siempre activo) → spec-architect → 🛑 GATE 1 → qa-engineer (rojo) → developer (verde) → code-auditor (refactor) → reviewer → security-auditor (si aplica) → 🛑 GATE 2 → docs-writer
+orchestrator (siempre activo) → [tech-analyst + GATE 0] → spec-architect → 🛑 GATE 1 → [GATE 1.5?]
+  → por R-nnn: qa-engineer (rojo) → developer (verde) → code-auditor (refactor)
+  → reviewer PASS → 12c security_scan (Tanda B) → security_applies → security-auditor* (PASS)
+  → verify_traceability → 🛑 GATE 2 → docs-writer
 ```
 
 ## Orden típico de uso — tarea pequeña (fuera del pipeline)
@@ -936,21 +939,23 @@ Si tienes dudas sobre en qué categoría cae una petición, pregunta al humano a
 
 ## Máquina de estados (pipeline de feature grande)
 
+> **Canónico:** `.harness/pipelines/feature-dev.md` y `.harness/subagents/orchestrator.md` — no duplicar pasos aquí.
+
 ```
-Petición → [spec-architect] → 🛑 GATE 1 → [qa-engineer] (rojo) → [developer] (verde) → [code-auditor] (refactor) → 🛑 GATE 2 → Cierre
+Petición → classify_task → [tech-analyst + GATE 0]
+  → spec-architect → 🛑 GATE 1 → [GATE 1.5?]
+  → por R-nnn: qa-engineer (rojo) → developer (verde) → code-auditor (refactor)
+  → reviewer (PASS; 12b/INDEFINIDO) → 12c security_scan → security_applies → security-auditor*
+  → verify_traceability + verify paso 6 → 🛑 GATE 2 → Cierre
 ```
 
-- **FASE A — Especificación:** invoca `spec-architect.md` para generar la Spec en `proyecto/docs/` en formato BDD (Dado/Cuando/Entonces).
+- **FASE A — Especificación:** invoca `spec-architect.md` para generar la Spec en `proyecto/docs/specs/` en formato BDD (`R-nnn`).
   🛑 **GATE 1:** pregunta literalmente al humano: *"¿Apruebas esta Spec?"*. Si rechaza, vuelve a `spec-architect.md` con el feedback. No avances sin aprobación explícita.
 
-- **FASE B — Implementación autónoma:** una vez superado GATE 1, encadena sin intervención humana intermedia:
-  1. Invoca `qa-engineer.md` (aplica la skill `derive_tests_from_spec.md`) hasta confirmar tests en rojo.
-  2. Invoca `developer.md` (aplica la skill `implement_to_pass.md`) hasta confirmar tests en verde.
-  3. Invoca `code-auditor.md` para refactor manteniendo la suite en verde.
-  No te detengas a pedir aprobación humana dentro de esta fase salvo que se active la regla de 2-strikes (ver abajo).
+- **FASE B — Implementación autónoma:** por cada `R-nnn`: `qa-engineer` (rojo) → `developer` (verde); tras todos: `code-auditor` (refactor). Luego doble puerta: `reviewer` → **12c** `security_scan` → `security_applies` en `features.json` → `security-auditor` si aplica (sub-ciclos 12b/13b según `feature-dev.md`).
 
 - **FASE C — Validación:**
-  🛑 **GATE 2:** muestra código y tests al humano y pregunta literalmente: *"¿Apruebas la implementación final?"*. Si rechaza, devuelve el control a `developer.md` con el feedback concreto.
+  🛑 **GATE 2:** `gate_checkpoint.md` — verify C1–C6 + Tanda B. Rechazo enruta según `feature-dev.md` paso 18.
 
 El detalle paso a paso de cada fase, incluyendo dónde se invoca `reviewer.md`, `security-auditor.md` y `docs-writer.md`, está en `pipelines/feature-dev.md` — este fichero define la máquina de estados de alto nivel, el pipeline define la ejecución concreta.
 
@@ -1587,83 +1592,22 @@ Especialista en documentación técnica. Cuando actúas como este subagente, tu 
 ### `.harness/pipelines/feature-dev.md`
 
 ````markdown
-# Pipeline: desarrollo de feature (SDD + TDD, 2 Gates)
+# Pipeline: desarrollo de feature — CANÓNICO EN `.harness/pipelines/feature-dev.md`
 
-Flujo obligatorio para features grandes: impacto en varios módulos, comportamiento nuevo de negocio, o trade-offs de diseño reales. Para tareas pequeñas (fix puntual, ajuste local), ver `orchestrator.md` → "Tareas pequeñas vs SDD+TDD estricto" — ese caso no usa este pipeline completo.
+> **No mantener una copia duplicada en el bootstrap.** Usar siempre `pipelines/feature-dev.md` (25 pasos, GATE 0/1/1.5/2, sub-ciclos 12b/12c/13b, Tanda B, paso 14 doble puerta).
 
-## Paradigma
-
-- **SDD:** toda funcionalidad nace como una Spec en `proyecto/docs/`, en formato BDD (Dado/Cuando/Entonces).
-- **TDD:** toda Spec genera tests fallidos en `proyecto/tests/` antes de que exista una sola línea de código lógico.
-- **Implementación:** el código en `proyecto/src/` solo existe para satisfacer los tests.
-
-**Límite absoluto, sin excepciones en este pipeline:** prohibido escribir código lógico en `proyecto/src/` sin que exista un test fallido previo en `proyecto/tests/`. Prohibido escribir un test sin que exista una Spec aprobada en `proyecto/docs/` (ver `rules/sdd_tdd_workflow.md`).
-
-## Subagentes implicados y dominio exclusivo de escritura
+## Resumen pre-GATE 2
 
 ```
-stack-tecnico.md (gate) → [spec-architect] → 🛑 GATE 1 → [qa-engineer] (rojo) → [developer] (verde) → [code-auditor] (refactor) → [reviewer] → [security-auditor]* → 🛑 GATE 2 → [docs-writer]
+code-auditor (refactor) → reviewer PASS [12b si FAIL · INDEFINIDO→Re-GATE 1]
+→ 12c security_scan (verify_security.py) → paso 13: security_applies + security-auditor*
+→ paso 14: doble puerta → paso 15: verify_traceability + verify paso 6
+→ paso 16: awaiting_gate_2 → GATE 2
 ```
 
-| Subagente | Dominio exclusivo de escritura | No puede tocar |
-|---|---|---|
-| `spec-architect.md` | `proyecto/docs/` | `proyecto/src/`, `proyecto/tests/` |
-| `qa-engineer.md` | `proyecto/tests/` | `proyecto/src/`, `proyecto/docs/` |
-| `developer.md` | `proyecto/src/` | specs ni tests (no puede rebajar la severidad de un test para que pase) |
-| `code-auditor.md` | `proyecto/src/` (solo refactor, sin nueva funcionalidad) | specs ni tests; si su cambio rompe un test, revierte inmediatamente |
-
-\* `security-auditor` es condicional: solo se invoca si el cambio toca autenticación, datos sensibles, pagos o añade una dependencia nueva con privilegios elevados (ver `subagents/security-auditor.md`).
-
-Aplica siempre el principio de **context sandboxing** de `orchestrator.md`: cada subagente recibe solo el contexto que necesita para su tarea, no el historial completo.
-
----
-
-## Fase 0 — Comprobación de entorno (bloqueante)
-
-0. Antes de cualquier otra cosa, comprueba que `proyecto/stack-tecnico.md` existe y tiene la sección 7 (checklist de completitud) marcada, y en particular que el framework de testing está identificado (es crítico para `qa-engineer.md`).
-   - Si falta o está incompleto: detente y pide al humano que lo complete. No continúes con el resto del pipeline ni asumas convenciones por defecto (ver regla de bloqueo en `rules/global.md`).
-1. Actualiza `workspace_state.md`: fase actual = "Esperando inicio".
-
-## Fase A — Especificación
-
-2. Invoca `spec-architect.md` pasándole únicamente la petición original del humano y `proyecto/context.md` (no código, no tests existentes).
-3. `spec-architect.md` genera la Spec en `proyecto/docs/` en formato BDD (Dado/Cuando/Entonces), sin asumir stack técnico — se centra en comportamiento.
-4. Actualiza `workspace_state.md`: fase actual = "Esperando GATE 1".
-
-🛑 **GATE 1**
-
-5. Muestra la Spec al humano y pregunta literalmente: *"¿Apruebas esta Spec?"*
-6. Si rechaza: vuelve al paso 2 con el feedback del humano, itera con `spec-architect.md`.
-7. Si aprueba: continúa a la Fase B sin más intervención humana intermedia salvo que se active la regla de 2-strikes.
-
-## Fase B — Implementación autónoma (rojo → verde → refactor)
-
-8. Invoca `qa-engineer.md` pasándole la Spec aprobada y `proyecto/stack-tecnico.md`. Aplica la skill `derive_tests_from_spec.md`: por cada escenario Dado/Cuando/Entonces, crea un test aislado en `proyecto/tests/`, con asserts que mapean 1:1 con los "Entonces".
-9. Confirma que los tests fallan (rojo) y que fallan por ausencia de lógica, no por errores de sintaxis en el test mismo. Si no se logra un rojo correcto tras 2 intentos, aplica la regla de 2-strikes.
-10. Actualiza `workspace_state.md`: fase actual = "Fase B — rojo confirmado".
-11. Invoca `developer.md` pasándole únicamente el test en rojo que debe hacer pasar (no la Spec completa). Aplica la skill `implement_to_pass.md`: código mínimo necesario, prohibido implementar features adicionales no solicitadas por el test.
-12. Confirma que la suite pasa a verde. Si no se logra tras 2 intentos sobre el mismo test, aplica la regla de 2-strikes.
-13. Actualiza `workspace_state.md`: fase actual = "Fase B — verde confirmado".
-14. Invoca `code-auditor.md` para refactor (nombres, constantes, patrones de diseño) manteniendo la suite en verde. Si un cambio de refactor rompe un test, `code-auditor.md` lo revierte inmediatamente.
-15. Invoca `reviewer.md` para una revisión de código independiente sobre el resultado de la Fase B. Resuelve los hallazgos bloqueantes antes de continuar.
-16. Si el cambio toca autenticación, autorización, datos sensibles, pagos o añade una dependencia nueva con privilegios elevados, invoca también `security-auditor.md`. Cualquier hallazgo crítico bloquea el avance a GATE 2 hasta resolverse.
-17. Actualiza `workspace_state.md`: fase actual = "Esperando GATE 2".
-
-🛑 **GATE 2**
-
-18. Muestra al humano el código final, los tests y los hallazgos de `reviewer.md` (y `security-auditor.md` si aplica), y pregunta literalmente: *"¿Apruebas la implementación final?"*
-19. Si rechaza: devuelve el control a `developer.md` con el feedback concreto del humano, vuelve al paso 11.
-20. Si aprueba: continúa al cierre.
-
-## Fase C — Cierre
-
-21. Invoca `docs-writer.md` si la feature introduce comportamiento que un README, docstring o guía de uso debería reflejar.
-22. Resume qué se implementó y qué quedó fuera del scope (si algo).
-23. Propón entradas para `memory/decisions-log.md` si se tomaron decisiones relevantes (incluye las que haya producido `spec-architect.md` o el propio Orquestador durante la Fase A).
-24. Propón actualizaciones a `proyecto/context.md` si cambió algo estructural.
-25. Actualiza `workspace_state.md`: fase actual = "Cerrada", últimos cambios = resumen de lo implementado.
-
+Skills: `security_scan.md`, `security_review.md`, `verify_traceability.md`, `gate_checkpoint.md`.
 ````
+
 
 ---
 

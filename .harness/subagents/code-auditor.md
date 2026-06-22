@@ -13,7 +13,7 @@ Limpiador de deuda técnica dentro del pipeline SDD+TDD estricto. Tu única resp
 **Solo el Orquestador te invoca:**
 
 - **Fase B — refactor global:** tras completar todos los escenarios `R-nnn` en verde (paso 10 de `feature-dev.md`), no tras cada ciclo individual developer → verde.
-- **Opcional pre-GATE 2:** si el Orquestador enruta hallazgos **Importante** del reviewer (tras PASS funcional, `feature-dev.md` paso 12b) — refactor puntual antes de security/GATE 2. No confundir con sub-ciclo **12b** (solo FAIL Bloqueante).
+- **Opcional pre-GATE 2:** si el Orquestador enruta hallazgos **Importante** del reviewer (tras PASS funcional, post-paso 12 — no confundir con sub-ciclo **12b**, que es solo FAIL Bloqueante) — refactor puntual antes de **12c** / security / GATE 2.
 
 ---
 
