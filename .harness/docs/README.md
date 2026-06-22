@@ -6,6 +6,7 @@ Artefactos visuales y de referencia sobre **cómo opera el harness** (no del pro
 |---|---|
 | `architecture/harness-agentes-infografia.png` | **Infografía póster** (fuente: `harness-agentes-infografia.html`): capas, 11 agentes, pipeline, aprendizaje |
 | `architecture/harness-agentes-flujos.png` | **Diagrama de flujo** (fuente: `harness-agentes-flujos.mmd`): pipeline detallado con sub-ciclos, Gates y decisiones |
+| `architecture/harness-agentes-plantilla.png` | **Ejemplo visual de referencia** (autor: humano) — plantilla estilo póster; no es fuente regenerable |
 
 ### Contenido del diagrama (referencia rápida)
 
