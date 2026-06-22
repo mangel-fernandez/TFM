@@ -51,7 +51,8 @@ classify_task → pre_action_protocol (STOP)
   → spec-architect + [architect] → GATE 1 → [GATE 1.5 opcional]
   → por cada R-nnn: qa-engineer (rojo) → developer (verde)
   → code-auditor (refactor)
-  → reviewer (PASS) → security-auditor (PASS si aplica)
+  → reviewer (PASS) → 12c security_scan (Tanda B)
+  → security_applies (features.json) → security-auditor (PASS si aplica)
   → verify_traceability → GATE 2 → docs-writer
 ```
 
@@ -89,7 +90,7 @@ workspace-root/
 │   │   ├── implement_to_pass.md · minimal_refactor.md
 │   │   ├── emit_verdict.md          ← PASS / FAIL / INDEFINIDO
 │   │   ├── escalate_scope.md · document_discrepancy.md
-│   │   ├── code_review.md · security_review.md · verify_traceability.md
+│   │   ├── code_review.md · security_scan.md · security_review.md · verify_traceability.md
 │   │   ├── loop_cycle.md · run-tests.md · lint-format.md · deploy-check.md
 │   │   ├── capture_learning.md · write_coverage_tests.md · write_technical_docs.md
 │   │   └── README.md
@@ -140,7 +141,7 @@ workspace-root/
 | **Separación** | `.harness/` agnóstico · `proyecto/` es el producto |
 | **3 Gates** | 0 stack · 1 Spec · 2 implementación (+ 1.5 plan de tests opcional) |
 | **TDD por R-nnn** | Un escenario a la vez: rojo → verde → siguiente |
-| **Doble puerta** | PASS funcional (`reviewer`) + PASS seguridad (`security-auditor`) antes de GATE 2 |
+| **Doble puerta** | PASS funcional (`reviewer`) → **12c** `security_scan` → `security_applies` → PASS seguridad (`security-auditor`) u omisión documentada antes de GATE 2 |
 | **Veredictos** | `INDEFINIDO` → Spec — nunca código (`emit_verdict.md`) |
 | **Dominios exclusivos** | Cada subagente escribe solo en su carpeta — sin trampas del pipeline |
 | **Loop Engineering** | detectar → diagnosticar → corregir → verificar |

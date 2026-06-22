@@ -18,7 +18,7 @@ Invocar **siempre** antes de GATE 2 si **cualquiera** de estas condiciones se cu
 - Despliegue a producción solicitado por el humano (Orquestador clasifica y activa revisión)
 - El humano lo solicita explícitamente
 
-Si **ninguna** aplica: el Orquestador documenta la omisión en el informe de GATE 2 y continúa solo con PASS de `reviewer.md`.
+Si **ninguna** aplica: el Orquestador fija `security_applies: false` y `security_omission_reason` (≥10 caracteres) en `features.json`; continúa solo con PASS de `reviewer.md` (sin invocar este subagente).
 
 **No corrige vulnerabilidades.** Reporta hallazgos; el Orquestador enruta a `developer.md` y exige re-auditoría (sub-ciclo pasos 13–13b en `feature-dev.md`) si hay hallazgos CRÍTICA/ALTA.
 

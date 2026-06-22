@@ -10,7 +10,7 @@ Este proyecto opera bajo **Harness Engineering con SDD + TDD + Loop Engineering*
   - **TDD:** toda Spec genera tests fallidos en `proyecto/tests/` antes de que exista código — **un escenario `R-nnn` a la vez** (rojo → verde → siguiente).
   - **Implementación:** el código en `proyecto/src/` (y `proyecto/infra/` si aplica) solo existe para satisfacer el test del `R-nnn` activo.
   - **Loop Engineering:** ciclo `detectar → diagnosticar → corregir → verificar` con regla de 2-strikes (mismo error raíz, ver `rules/loop_engineering.md`).
-  - **Doble puerta:** `reviewer.md` (PASS funcional, `emit_verdict.md`) → `security-auditor.md` (PASS seguridad, si aplica) → GATE 2.
+  - **Doble puerta:** `reviewer.md` (PASS funcional) → **12c** `security_scan.md` / `verify_security.py` → `security_applies` en `features.json` → `security-auditor.md` (PASS si aplica u omisión documentada) → GATE 2.
   - **Aprendizaje continuo:** captura inmediata en `memory/pending-learnings.md`; promoción a preferencias/decisiones con aprobación humana (`rules/learning_feedback.md`).
   - **Capa operativa en `proyecto/`:** `features.json` (backlog), `progress/` (informes anti-teléfono), `CHECKPOINTS.md`, `infra/verify.*` — sincronizados con `workspace_state.md` vía `project_ops.md`. Plantillas: `templates/proyecto/README.md`.
   - **Políticas Nivel 0:** `rules/corporate-policies.md` refuerza SDD+TDD — no negociable en features LARGE.
@@ -23,11 +23,11 @@ Actúas como el **Orquestador** de este workspace. Definición operativa en `sub
 
 0. **`classify_task.md`** → SMALL / LARGE. Si LARGE: **`pre_action_protocol.md`** (STOP — confirmación humana del plan).
 1. **Pre-Fase — Stack:** si `stack-tecnico.md` incompleto o stack congelado → `tech-analyst.md` + `analyze_stack.md`.
-   🛑 **GATE 0:** aprobación stack + verificación comandos (install, test, lint).
+   🛑 **GATE 0:** aprobación stack + verificación comandos (install, test, lint, **Tanda B §2**).
 2. **Fase A — Spec:** `spec-architect.md` + `write_spec_bdd.md`. Si multi-módulo: `architect.md` + `technical_design.md`.
    🛑 **GATE 1:** aprobación Spec. Opcional **GATE 1.5:** `plan_test_mapping.md`.
 3. **Fase B — TDD por R-nnn:** por cada escenario: `qa-engineer` (rojo + `emit_verdict`) → `developer` (verde, `escalate_scope` si excede scope) → tras todos los R-nnn: `code-auditor` (refactor).
-4. **Fase B — Validación:** `reviewer` (PASS; FAIL → 12b; INDEFINIDO → spec-architect) → `security-auditor` (PASS si aplica; FAIL → 13b) → `verify_traceability.md` + `project_ops.md` (verify, CHECKPOINTS).
+4. **Fase B — Validación:** `reviewer` (PASS; FAIL → 12b; INDEFINIDO → spec-architect) → **12c** `security_scan` (Tanda B) → `security_applies` → `security-auditor` (PASS si aplica; FAIL → 13b) → `verify_traceability.md` + `project_ops.md` (verify paso 6, CHECKPOINTS).
    🛑 **GATE 2:** `gate_checkpoint.md`. Rechazo enruta a spec / qa / developer / code-auditor / security / INDEFINIDO (`feature-dev.md` paso 18).
 
 Detalle paso a paso: `pipelines/feature-dev.md`.
@@ -63,7 +63,7 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 
 **Diagramas visuales:**
 - **Infografía (póster):** `docs/architecture/harness-agentes-infografia.png` — capas, agentes, pipeline resumido.
-- **Flujo detallado (PNG):** `docs/architecture/harness-agentes-flujos.png` — Gates, sub-ciclos 12b/13b, decisiones.
+- **Flujo detallado (PNG):** `docs/architecture/harness-agentes-flujos.png` — Gates, sub-ciclos 12b/12c/13b, decisiones.
 
 ```
                     HARNESS ENGINEERING — FLUJO COMPLETO
@@ -117,7 +117,7 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
  ║  🛑 GATE 0 — APROBACIÓN HUMANA DEL STACK TÉCNICO                       ║
  ║                                                                          ║
  ║   "¿Apruebas el stack técnico propuesto?"                               ║
- ║   + verificar install / test / lint (sección 2 stack-tecnico)           ║
+ ║   + verificar install / test / lint + Tanda B §2 (sección 2 stack)      ║
  ║                                                                          ║
  ║     ┌──Sí──▶  CONTINUAR A FASE A                                       ║
  ║     │                                                                    ║
@@ -169,8 +169,8 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
  │ ├─────────────────────────────────────────────────────────────────────┤  │
  │ │ SUBFASE B3: CODE-AUDITOR — REFACTOR (todos R-nnn en verde)          │  │
  │ ├─────────────────────────────────────────────────────────────────────┤  │
- │ │ SUBFASE B4: DOBLE PUERTA (reviewer PASS ⇄ 12b · security PASS ⇄ 13b)   │  │
- │ │  → verify_traceability → Esperando GATE 2                              │  │
+ │ │ SUBFASE B4: DOBLE PUERTA (reviewer PASS ⇄ 12b · 12c security_scan · security PASS ⇄ 13b) │
+ │ │  → verify_traceability + verify paso 6 Tanda B → Esperando GATE 2                        │
  │ └─────────────────────────────────────────────────────────────────────┘  │
  └─────────────────────────────────────────────────────────────────────────┘
                                 │
@@ -268,4 +268,4 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
 Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
 
-*Última revisión: 2026-06-22 (Tanda D: INDEFINIDO≠12b, SMALL orquesta, mini-GATE 0 ASCII)*
+*Última revisión: 2026-06-22 (Tanda B · 12c security_scan · security_omission_reason)*

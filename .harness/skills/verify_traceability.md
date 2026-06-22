@@ -18,8 +18,8 @@ Bloquea GATE 2 si algún ítem del checklist falla. **No delegar** en `qa-engine
 3. Verificar al menos un assert por cada "Entonces" del escenario (revisión estática o ejecutando test con cobertura de asserts).
 4. Detectar tests huérfanos (sin `R-nnn` en Spec) y `R-nnn` sin test.
 5. Ejecutar `run-tests.md` — suite completa en verde.
-6. Ejecutar `security_scan.md` — `proyecto/infra/verify_security.py` (Tanda B); confirmar `security_applies` en `features.json`.
-7. Ejecutar `project_ops.md` (verify completo + `proyecto/CHECKPOINTS.md` C4–C5).
+6. Ejecutar `security_scan.md` — re-ejecutar `proyecto/infra/verify_security.py` (Tanda B); confirmar que Orquestador ya fijó `security_applies` en paso 13.
+7. Ejecutar `project_ops.md` (verify completo + `proyecto/CHECKPOINTS.md` **C1–C6**).
 8. Registrar resultado del checklist en el mensaje de GATE 2 y en `progress/review_<name>.md` si aplica.
 
 ## Salida esperada

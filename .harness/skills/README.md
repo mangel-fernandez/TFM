@@ -134,8 +134,9 @@ classify_task
       → implement_to_pass + escalate_scope? + loop_cycle
   → minimal_refactor + loop_cycle (verify)
   → code_review + emit_verdict (PASS)
-  → security_review (PASS)
-  → verify_traceability + project_ops (verify, CHECKPOINTS)
+  → security_scan (12c · Tanda B)
+  → security_review (PASS) [si security_applies]
+  → verify_traceability + project_ops (verify paso 6, CHECKPOINTS C1–C6)
   → gate_checkpoint [G2]
   → write_technical_docs
 

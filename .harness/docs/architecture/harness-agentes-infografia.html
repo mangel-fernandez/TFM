@@ -307,11 +307,11 @@
         <div class="orq-hub">
           <div class="orq-hex">🤖</div>
           <div class="orq-label">ORQUESTADOR</div>
-          <div class="orq-skills">classify_task · gate_checkpoint · project_ops · verify_traceability</div>
+          <div class="orq-skills">classify_task · gate_checkpoint · security_scan · verify_traceability · project_ops</div>
         </div>
         <div class="mod-grid">
           <div class="mod"><strong>rules/</strong><span>corporate-policies Nivel 0 · global · SDD/TDD · loop</span></div>
-          <div class="mod"><strong>skills/</strong><span>24+ skills especializadas</span></div>
+          <div class="mod"><strong>skills/</strong><span>26+ skills especializadas</span></div>
           <div class="mod"><strong>subagents/</strong><span>11 agentes · dominio exclusivo</span></div>
           <div class="mod"><strong>pipelines/</strong><span>feature-dev.md</span></div>
           <div class="mod"><strong>memory/</strong><span>pending-learnings · decisions-log</span></div>
@@ -332,7 +332,7 @@
         <div class="status-bars">
           <div class="status-bar">progress/<br/>anti-teléfono</div>
           <div class="status-bar">CHECKPOINTS<br/>C1–C6</div>
-          <div class="status-bar">infra/verify<br/>.ps1 · .sh</div>
+          <div class="status-bar">infra/verify<br/>+ Tanda B paso 6</div>
         </div>
       </div>
 
@@ -365,7 +365,7 @@
         <div class="pipe-arrow">→</div>
         <div class="pipe-node n-pre"><strong>tech-analyst</strong><small>stack-tecnico.md</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-gate"><strong>🛑 GATE 0</strong><small>Stack</small></div>
+        <div class="pipe-node n-gate"><strong>🛑 GATE 0</strong><small>Stack · Tanda B §2</small></div>
         <div class="pipe-arrow">→</div>
         <div class="pipe-node n-phase"><strong>Fase A</strong><small>spec-architect · architect? no persiste</small></div>
         <div class="pipe-arrow">→</div>
@@ -377,9 +377,13 @@
       <div class="pipe-row" style="margin-top:10px">
         <div class="pipe-node n-loop" style="flex:2"><strong>Fase B · LOOP por R-nnn</strong><small>qa-engineer ROJO → developer VERDE → (repetir) → code-auditor REFACTOR</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-door"><strong>Doble puerta</strong><small>reviewer PASS → security? PASS</small></div>
+        <div class="pipe-node n-door"><strong>reviewer</strong><small>PASS · FAIL→12b · INDEFINIDO→Re-GATE 1</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-door"><strong>verify</strong><small>traceability · project_ops · C1–C6</small></div>
+        <div class="pipe-node n-door" style="border-color:#0ea5e9;background:#0c4a6e;color:#bae6fd"><strong>12c security_scan</strong><small>verify_security.py · Tanda B</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-door"><strong>Doble puerta</strong><small>security_applies · security-auditor PASS</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-door"><strong>verify</strong><small>traceability · paso 6 Tanda B · C1–C6</small></div>
         <div class="pipe-arrow">→</div>
         <div class="pipe-node n-gate"><strong>🛑 GATE 2</strong><small>Implementación</small></div>
         <div class="pipe-arrow">→</div>
@@ -397,6 +401,7 @@
       </div>
 
       <div class="subcycles">
+        <div class="subcycle"><strong>12c</strong> security_scan · verify_security.py (escaneos Tanda B)</div>
         <div class="subcycle"><strong>12b</strong> reviewer FAIL Bloqueante → developer · qa-engineer → re-review</div>
         <div class="subcycle"><strong>13b</strong> security FAIL CRIT/ALTA → developer → re-audit</div>
         <div class="subcycle ind"><strong>INDEFINIDO</strong> → spec-architect Re-GATE 1 (≠ 12b)</div>
@@ -415,7 +420,7 @@
       <span>human-preferences · decisions-log</span>
     </div>
 
-    <footer>Fuente: harness-agentes-infografia.html · Pipeline canónico: pipelines/feature-dev.md · 2026-06-22 (rev. 100%)</footer>
+    <footer>Fuente: harness-agentes-infografia.html · Pipeline canónico: pipelines/feature-dev.md · 2026-06-22 (Tanda B · 12c)</footer>
   </div>
 </body>
 </html>

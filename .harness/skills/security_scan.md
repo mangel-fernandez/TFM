@@ -28,15 +28,16 @@ Valores `N/A` o vacíos: omitir ese escaneo; el Orquestador documenta en `progre
 
 ## Pasos de ejecución
 
-1. Confirmar `security_applies` en `features.json` para la feature activa (`true` | `false` + `security_omission_reason`).
-2. Ejecutar desde raíz de `proyecto/`:
+1. Confirmar **PASS** previo de `reviewer.md` (paso 12).
+2. Ejecutar escaneos desde raíz de `proyecto/`:
    ```powershell
    python infra/verify_security.py
    ```
    o vía `.\infra\verify.ps1` / `./infra/verify.sh` (incluye paso 6 Tanda B).
-3. Si `verify_security.py` falla → enrutar a `developer.md` (secretos/deps) o `tech-analyst.md` (deps nuevas → mini-GATE 0).
-4. Adjuntar resumen de salida en el informe de `security-auditor` o en mensaje pre-GATE 2.
-5. Invocar `security-auditor.md` solo si `security_applies: true`.
+   *(En paso 12c la feature suele estar `in_progress`: el script ejecuta escaneos; la validación de informe `security_*` y `security_omission_reason` ocurre al pasar a `awaiting_gate_2` — paso 16 + `gate_checkpoint` GATE 2.)*
+3. Si `verify_security.py` falla en escaneos → enrutar a `developer.md` (secretos/deps) o `tech-analyst.md` (deps nuevas → mini-GATE 0).
+4. **Paso 13 (Orquestador):** evaluar criterios de `feature-dev.md` y fijar `security_applies: true` | `false` + `security_omission_reason` en `features.json`.
+5. Invocar `security-auditor.md` solo si `security_applies: true`; adjuntar resumen de escaneos en `progress/security_{name}.md`.
 
 ## Salida esperada
 

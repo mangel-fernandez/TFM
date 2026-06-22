@@ -41,10 +41,12 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
   → reviewer (code_review + emit_verdict) → PASS funcional
       ⇄ sub-ciclo 12b si FAIL Bloqueante (Orquestador enruta)
       → INDEFINIDO → spec-architect (Re-GATE 1), no 12b
-  → security-auditor (security_review) → PASS seguridad [si security_applies]
+  → 12c security_scan (verify_security.py — Tanda B)
+  → fijar security_applies en features.json
+  → security-auditor (security_review) → PASS seguridad [si security_applies: true]
       ⇄ sub-ciclo 13b si FAIL CRÍTICA/ALTA (developer → re-audit)
-  → security_scan (verify_security.py — Tanda B)
-  → verify_traceability (solo Orquestador)
+      → Spec ambigua (security) → spec-architect, no 13b
+  → verify_traceability + verify paso 6 (solo Orquestador)
   → gate_checkpoint (GATE 2)
       → rechazo paso 18: features.json in_progress + retrabajo
 ```
@@ -64,4 +66,4 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 ---
 
-*Última actualización: 2026-06-22 (Tanda B seguridad: security_scan + verify_security)*
+*Última actualización: 2026-06-22 (12c security_scan antes de security-auditor · Tanda B)*

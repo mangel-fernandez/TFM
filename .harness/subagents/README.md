@@ -40,8 +40,10 @@ classify_task → pre_action_protocol (STOP)
   → spec-architect → architect* → 🛑 GATE 1 → [🛑 GATE 1.5*]
   → por cada R-nnn: qa-engineer (rojo) → developer (verde)
   → code-auditor → reviewer (PASS; FAIL→12b; INDEFINIDO→spec-architect)
+  → 12c security_scan (verify_security.py · Tanda B)
+  → security_applies en features.json
   → security-auditor* (PASS; FAIL CRIT/ALTA→13b) ⇄ corrección
-  → verify_traceability → 🛑 GATE 2 → docs-writer*
+  → verify_traceability + security_scan + project_ops → 🛑 GATE 2 → docs-writer*
 
 * opcional según contexto (ver feature-dev.md)
 ```
@@ -60,6 +62,7 @@ classify_task → pre_action_protocol (STOP)
 
 | Sub-ciclo | Cuándo | Acción |
 |---|---|---|
+| **12c** | reviewer **PASS** (pre-security) | `security_scan.md` → `verify_security.py` (escaneos Tanda B) |
 | **12b** | reviewer **FAIL** (Bloqueante) | Agente corrector → reinvocar reviewer |
 | **13b** | security **FAIL** CRÍTICA/ALTA | developer → reinvocar security |
 | **INDEFINIDO** | reviewer (**FAIL** → 12b es distinto) | `spec-architect` → Re-GATE 1 — **no** entra en 12b/13b |
@@ -81,4 +84,4 @@ Captura inmediata en `memory/pending-learnings.md` con `skills/capture_learning.
 
 **Mapa agente → reglas/skills:** `agent-bindings.md`
 
-*Última revisión: 2026-06-22 (ruta docs/specs, security Spec ambigua, alineación 100%)*
+*Última revisión: 2026-06-22 (12c security_scan · Tanda B · security_omission_reason)*

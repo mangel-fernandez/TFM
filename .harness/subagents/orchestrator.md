@@ -106,8 +106,9 @@ Petición → classify_task → [tech-analyst?] → 🛑 GATE 0
   → por cada R-nnn: [qa-engineer] (rojo) → [developer] (verde)
   → [code-auditor] (refactor)
   → [reviewer] (PASS); FAIL → sub-ciclo 12b ⇄ reviewer; INDEFINIDO → spec-architect (Re-GATE 1)
-  → [security-auditor?] (PASS) ⇄ sub-ciclo si FAIL CRÍTICA/ALTA
-  → verify_traceability → 🛑 GATE 2 → Cierre
+  → [12c security_scan] (Tanda B · verify_security.py)
+  → fijar security_applies (paso 13) → [security-auditor?] (PASS) ⇄ sub-ciclo 13b
+  → verify_traceability + verify paso 6 → 🛑 GATE 2 → Cierre
 ```
 
 - **PRE-FASE — Análisis técnico:** si `stack-tecnico.md` no existe o está incompleto, invoca `tech-analyst.md`.
@@ -124,9 +125,9 @@ Petición → classify_task → [tech-analyst?] → 🛑 GATE 0
   3. Repetir 1–2 hasta completar todos los `R-nnn`.
   4. `code-auditor.md` — refactor manteniendo verde.
   5. `reviewer.md` — PASS funcional (`emit_verdict.md`). Si **FAIL** (Bloqueante) → sub-ciclo **12b** → reinvocar reviewer hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca developer).
-  6. `security_scan.md` (Tanda B) — `infra/verify_security.py`; fijar `security_applies` en `features.json`.
-  7. `security-auditor.md` — PASS seguridad si `security_applies: true`. Si FAIL (CRÍTICA/ALTA) → developer → reinvocar security hasta PASS.
-  8. `verify_traceability.md` + verify completo — checklist R-nnn y Tanda B antes de GATE 2 (solo Orquestador).
+  6. `security_scan.md` (Tanda B — paso **12c**) — `infra/verify_security.py` (escaneos §2).
+  7. Fijar `security_applies` + `security_omission_reason` en `features.json` (paso **13**); invocar `security-auditor.md` si `true` — PASS seguridad. Si FAIL (CRÍTICA/ALTA) → developer → sub-ciclo **13b** → reinvocar security hasta PASS.
+  8. `verify_traceability.md` + verify completo (re-ejecuta Tanda B paso 6; valida informe security al estar en `awaiting_gate_2`) — checklist R-nnn y CHECKPOINTS C1–C6 antes de GATE 2 (solo Orquestador).
 
 - **FASE C — Validación y cierre:**
   🛑 **GATE 2:** *"¿Apruebas la implementación final?"* Si rechaza: reset `features.json` → `in_progress` (paso 18) y enruta según causa (Spec / tests / código / estilo / seguridad / INDEFINIDO). Captura en `pending-learnings.md`.

@@ -52,7 +52,7 @@ Plantillas canónicas: `.harness/templates/proyecto/README.md`. Skill: `project_
 🛑 **GATE 0** — Capturar aprendizaje del feedback
 
 0.1. *"¿Apruebas el stack técnico propuesto?"*
-0.2. **Verificación de comandos (obligatoria antes de aprobar):** ejecutar `install`, `test` y `lint` según sección 2 de `stack-tecnico.md`. Si alguno falla por configuración, no marcar sección 7 como completa.
+0.2. **Verificación de comandos (obligatoria antes de aprobar):** ejecutar `install`, `test` y `lint` según sección 2 de `stack-tecnico.md`; definir filas **Tanda B** (secretos, audit deps, SAST) o `N/A` justificado. Confirmar **Python 3** disponible (`py -3` / `python3`) para `infra/verify_security.py` — si falta, documentar en §2 y acordar en GATE 0 (verify omite Tanda B con WARN). Si algún comando falla por configuración, no marcar sección 7 como completa.
 0.3. Si rechaza: capturar aprendizaje en `memory/pending-learnings.md`. Volver al paso 1 de Pre-Fase 0 con feedback.
 0.4. Si aprueba: marca sección 7 completa, continúa.
 
@@ -110,7 +110,7 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 13. **Solo si reviewer PASS.** Orquestador fija en `features.json`: `security_applies: true` si aplica criterio de security (abajo); `security_applies: false` + `security_omission_reason` si no aplica. Luego, si `security_applies: true`, invoca `security-auditor.md` → debe emitir **PASS** (`security_review.md`). Actualiza `subagente en curso` = security-auditor.
 13b. **Sub-ciclo corrección seguridad (Orquestador):** Si **FAIL** por CRÍTICA/ALTA → `developer.md` corrige → **reinvoca security-auditor** (paso 13) hasta PASS. Si **criterios de seguridad ausentes o ambiguos en Spec** (no es fallo de código) → `spec-architect.md` amplía Spec → Re-GATE 1 — **no** entra en 13b.
 14. **Doble puerta:** Avanzar solo si reviewer **PASS** + (security **PASS** o security omitido documentado según criterios abajo).
-15. Orquestador aplica `verify_traceability.md`, `security_scan.md` y `project_ops.md` (verify incluye paso 6 Tanda B + `CHECKPOINTS.md` C1–C6) — **checklist de trazabilidad R-nnn** (obligatorio antes de GATE 2):
+15. Orquestador aplica `verify_traceability.md`, `security_scan.md` y `project_ops.md` (verify incluye paso 6 Tanda B + `CHECKPOINTS.md` C1–C6) — **checklist de trazabilidad R-nnn** (obligatorio antes de GATE 2). *Nota:* en este paso la feature sigue `in_progress`; `verify_security.py` ejecuta escaneos §2. La validación de `progress/security_{name}.md` y `security_omission_reason` ocurre cuando `status` = `awaiting_gate_2` (paso 16 + `gate_checkpoint` GATE 2).
     - [ ] Cada `R-nnn` en Spec tiene test con ese ID en el nombre.
     - [ ] Cada test `R-nnn` tiene al menos un assert por cada "Entonces".
     - [ ] Suite completa en verde.
@@ -129,7 +129,7 @@ Invocar **siempre** antes de GATE 2 si **cualquiera** de estas condiciones se cu
 - Despliegue a producción solicitado por el humano
 - El humano lo solicita explícitamente
 
-Si **ninguna** aplica y el humano no pide revisión: documentar omisión en el informe de GATE 2 y continuar solo con PASS de `reviewer.md`.
+Si **ninguna** aplica y el humano no pide revisión: Orquestador fija `security_applies: false` y `security_omission_reason` (≥10 caracteres) en `features.json`; continuar solo con PASS de `reviewer.md` (sin invocar `security-auditor.md`).
 
 ### Tabla de resolución — hallazgos de reviewer y security-auditor
 

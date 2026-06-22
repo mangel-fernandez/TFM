@@ -80,10 +80,11 @@ Ninguna dependencia nueva sin verificar (ver `skills/dependency_audit.md` cuando
 
 ### 4.4 Seguridad Tanda B (automatizada)
 
-Antes de GATE 2 en features con `security_applies: true`:
+Antes de GATE 2 en **toda feature LARGE** (tras reviewer PASS):
 
-- Ejecutar escaneos definidos en `stack-tecnico.md` §2 (secretos, audit deps, SAST) vía `security_scan.md` / `proyecto/infra/verify_security.py`
-- Sin PASS de `security-auditor.md` + verify Tanda B en verde → no avanzar a GATE 2
+- Ejecutar escaneos §2 (secretos, audit deps, SAST) en paso **12c** vía `security_scan.md` / `verify_security.py` — **independiente** de `security_applies`
+- Orquestador fija `security_applies` + `security_omission_reason` (paso 13); invocar `security-auditor.md` solo si `true`
+- Sin PASS de `security-auditor` (cuando aplica) + verify Tanda B en verde + trazabilidad → no avanzar a GATE 2
 
 ---
 

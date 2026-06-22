@@ -38,7 +38,7 @@ Un secreto embebido es **ALTA** mínimo (`corporate-policies.md` §2.1).
 
 ## Orden de análisis (Tanda B — automatizado + manual)
 
-1. **Automatizado** (`security_scan.md` → `proyecto/infra/verify_security.py`):
+1. **Automatizado** (Orquestador ya ejecutó en paso **12c** vía `security_scan.md` / `verify_security.py` — **consolidar salida**, no re-ejecutar salvo sub-ciclo 13b):
    - Secretos (comando §2 o baseline grep)
    - Audit dependencias (si §2 no es `N/A`)
    - SAST (si §2 no es `N/A`)

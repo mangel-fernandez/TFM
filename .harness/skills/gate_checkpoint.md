@@ -15,7 +15,7 @@ No avanza el pipeline sin aprobación explícita del humano.
 
 ### GATE 0 — Stack
 1. Presentar resumen de `stack-tecnico.md` y alternativas descartadas.
-2. Ejecutar install + test + lint según sección 2; definir o marcar `N/A` filas **Tanda B** (secretos, audit deps, SAST); ejecutar `infra/verify` si los scripts existen.
+2. Ejecutar install + test + lint según sección 2; definir o marcar `N/A` filas **Tanda B** (secretos, audit deps, SAST); confirmar **Python 3** para `infra/verify_security.py` (si falta, documentar — verify omite Tanda B con WARN); ejecutar `infra/verify` si los scripts existen.
 3. Preguntar literalmente: *"¿Apruebas el stack técnico propuesto?"*
 4. Si rechaza → `capture_learning.md` y volver a `tech-analyst.md`.
 5. Tras aprobación: marcar `stack-tecnico.md` §7 y registrar en `project_ops.md` si aplica.

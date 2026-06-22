@@ -19,7 +19,7 @@ flowchart TB
 
     STOP --> CHK_STACK{"stack-tecnico<br/>completo?"}
     CHK_STACK -->|No| TA0["tech-analyst"]
-    TA0 --> G0["GATE 0 · Stack"]
+    TA0 --> G0["GATE 0 · Stack<br/>install · test · lint · Tanda B §2"]
     CHK_STACK -->|Sí| FA
     G0 --> FA
 
@@ -43,14 +43,15 @@ flowchart TB
         RV -->|"FAIL Bloqueante"| S12B["Sub-ciclo 12b<br/>developer · qa-engineer"]
         S12B --> RV
         RV -->|INDEFINIDO| REGATE["spec-architect<br/>Re-GATE 1"]
-        RV -->|PASS| CHK_SEC{"Security<br/>aplica?"}
-        CHK_SEC -->|"No aplica / omitido doc."| VT
-        CHK_SEC -->|Sí| SEC{"security-auditor<br/>PASS?"}
+        RV -->|PASS| S12C["12c · security_scan<br/>verify_security.py · Tanda B"]
+        S12C --> CHK_SEC{"security_applies<br/>en features.json?"}
+        CHK_SEC -->|"false + omission_reason"| VT
+        CHK_SEC -->|true| SEC{"security-auditor<br/>PASS?"}
         SEC -->|"FAIL CRIT/ALTA"| S13B["Sub-ciclo 13b<br/>developer"]
         SEC -->|Spec ambigua| REGSEC["spec-architect<br/>ampliar Spec · no 13b"]
         S13B --> SEC
         REGSEC --> FA
-        SEC -->|PASS| VT["verify_traceability · project_ops<br/>CHECKPOINTS C1-C6"]
+        SEC -->|PASS| VT["verify_traceability · security_scan<br/>verify paso 6 · CHECKPOINTS C1-C6"]
     end
 
     REGATE --> FA
@@ -107,4 +108,5 @@ flowchart TB
     style REGATE fill:#7c3aed,color:#fff,stroke:#5b21b6
     style REGSEC fill:#7c3aed,color:#fff,stroke:#5b21b6
     style DONE fill:#059669,color:#fff,stroke:#047857
+    style S12C fill:#0ea5e9,color:#fff,stroke:#0369a1
     style VT fill:#0ea5e9,color:#fff,stroke:#0369a1
