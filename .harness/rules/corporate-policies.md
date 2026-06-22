@@ -13,8 +13,9 @@
 | **Feature LARGE:** Spec BDD aprobada (GATE 1) antes de tests de negocio | Los tests reflejan comportamiento acordado, no suposiciones del implementador |
 | **Feature LARGE:** test en rojo válido antes de código en `src/` | TDD estricto — `rules/sdd_tdd_workflow.md` |
 | **Feature LARGE:** trazabilidad `R-nnn` Spec ↔ test ↔ implementación | Verificable en GATE 2 con `verify_traceability.md` |
-| **Prohibido saltarse GATE 0, 1 o 2** en features grandes | Control humano en puntos de contrato |
+| **Prohibido saltarse GATE 0, 1, 1.5 (cuando aplique) o 2** en features grandes | Control humano en puntos de contrato |
 | **Prohibido `tester.md` para comportamiento nuevo** sin Spec | Preserva SDD; usar `qa-engineer.md` |
+| **Solo el Orquestador invoca subagentes** | Peticiones del humano se enrutan vía Orquestador + `classify_task.md` |
 | **Dominio exclusivo de escritura** por subagente | Evita trampas del pipeline (developer reescribiendo tests) |
 
 Tareas **SMALL** pueden omitir Spec formal, pero la lógica de negocio **sigue requiriendo test** (`rules/global.md`).

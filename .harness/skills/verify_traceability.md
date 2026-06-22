@@ -2,9 +2,9 @@
 
 ## Cuándo usar esta skill
 
-La aplica el **Orquestador** (o `qa-engineer.md` bajo supervisión) inmediatamente antes de GATE 2.
+La aplica exclusivamente el **Orquestador** inmediatamente antes de GATE 2 (paso 15 de `feature-dev.md`).
 
-Bloquea GATE 2 si algún ítem del checklist falla.
+Bloquea GATE 2 si algún ítem del checklist falla. **No delegar** en `qa-engineer.md` — el Orquestador consolida el resultado.
 
 ## Prerequisitos
 

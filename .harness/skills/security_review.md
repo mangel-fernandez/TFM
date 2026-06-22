@@ -2,7 +2,7 @@
 
 ## Cuándo usar esta skill
 
-La aplica `security-auditor.md` antes de GATE 2 si el cambio toca auth, datos sensibles, pagos o dependencias privilegiadas; o antes de deploy.
+La aplica `security-auditor.md` antes de GATE 2 si el cambio toca auth, datos sensibles, pagos, infra o deploy solicitado por el humano (criterios en `feature-dev.md`).
 
 **Solo reporta** — no corrige. El Orquestador enruta a `developer.md` según `feature-dev.md`.
 

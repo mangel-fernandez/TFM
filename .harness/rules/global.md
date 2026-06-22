@@ -30,7 +30,7 @@ Ningún subagente puede empezar a trabajar sobre un proyecto sin que `proyecto/s
 
 **Sin dependencias innecesarias.** Antes de añadir una librería externa, comprueba si la funcionalidad puede implementarse con lo ya disponible.
 
-**Dos intentos, no más (2-strikes).** Dos ciclos completos sin progreso sobre el mismo error raíz → el Orquestador detiene el pipeline y escala al humano. Ver definición en `rules/loop_engineering.md`.
+**Dos intentos, no más (2-strikes).** Dos ciclos completos sin progreso sobre el mismo error raíz → el Orquestador detiene el pipeline, marca `features.json` → `blocked` si aplica (`project_ops.md`) y escala al humano. Ver `rules/loop_engineering.md`.
 
 **Aprendizaje continuo.** Todo feedback del humano —Gates, correcciones, aclaraciones— se captura inmediatamente siguiendo `rules/learning_feedback.md` y retroalimenta el sistema.
 

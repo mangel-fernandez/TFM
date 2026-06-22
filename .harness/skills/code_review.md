@@ -2,13 +2,13 @@
 
 ## Cuándo usar esta skill
 
-La aplica `reviewer.md` tras Fase B del pipeline — **primera puerta** antes de `security-auditor.md` (segunda puerta). Ambas deben PASS antes de GATE 2.
+La aplica `reviewer.md` tras **refactor global** de `code-auditor.md` — **primera puerta** antes de `security-auditor.md` (segunda puerta). Ambas deben PASS antes de GATE 2.
 
 **Solo reporta** — no corrige. Contrasta implementación con **Spec aprobada** y tests, no con intenciones del developer.
 
 ## Prerequisitos
 
-- Todos los `R-nnn` en verde
+- Todos los `R-nnn` en verde y refactor de `code-auditor.md` cerrado
 - Spec aprobada en `proyecto/docs/`
 - `proyecto/stack-tecnico.md`, `rules/corporate-policies.md`
 - Recomendado: `lint-format.md` ejecutado

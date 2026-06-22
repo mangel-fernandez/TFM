@@ -15,7 +15,7 @@ Flujo obligatorio para features grandes. Para tareas pequeñas, ver `orchestrato
 |---|---|---|---|---|
 | `orchestrator.md` | `.harness/workspace_state.md`, `memory/pending-learnings.md`, `proyecto/features.json` | `current.md`, `history.md`, `pre_action_*`, `gate*_*`, `design_*` *(ver `project_ops.md`)* | Enruta; lee todo el harness y `proyecto/` | `proyecto/src/`, `tests/`, `docs/`, `stack-tecnico.md`, `context.md`; resto `.harness/` sin petición humana |
 | `tech-analyst.md` | `proyecto/stack-tecnico.md` | `stack_analysis.md` *(opcional)* | `proyecto/context.md` | `proyecto/src/`, `tests/`, `docs/`, `infra/` |
-| `spec-architect.md` | `proyecto/docs/` (Specs BDD) | `spec_{name}.md` *(solo si bloqueada)* | `proyecto/src/`, `tests/` | `proyecto/src/`, `tests/` |
+| `spec-architect.md` | `proyecto/docs/` (Specs BDD) | `spec_{name}.md` *(solo si bloqueada)* | `proyecto/src/`, `tests/` *(lectura)* | `proyecto/src/`, `tests/` |
 | `architect.md` | — *(no persiste ficheros)* | — *(Orquestador → `design_{name}.md`)* | Entrega diseño al Orquestador / `spec-architect` | `proyecto/docs/`, `src/`, `tests/` — `spec-architect` integra en Spec |
 | `qa-engineer.md` | `proyecto/tests/` | `plan_{name}.md` (GATE 1.5), `qa_{name}.md` *(acumulativo por R-nnn)* | Spec aprobada | `proyecto/src/`, `docs/` |
 | `developer.md` | `proyecto/src/`, `proyecto/infra/` | `impl_{name}.md` *(acumulativo por R-nnn)*, `escalate_{name}.md` | Test rojo del `R-nnn` activo | `proyecto/docs/`, `tests/` |
@@ -86,7 +86,7 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 
 8a. Actualiza `features.json`: `status` = `awaiting_gate_1_5`.
 8b. Actualiza `workspace_state.md`: fase = "Esperando GATE 1.5", `gate_pending` = 1.5.
-8c. `qa-engineer` propone tabla test ↔ R-nnn con `plan_test_mapping.md` → `progress/plan_{name}.md` (sin escribir tests aún).
+8c. Orquestador invoca `qa-engineer.md` con `plan_test_mapping.md` → `progress/plan_{name}.md` (sin escribir tests aún).
 8d. Orquestador aplica `gate_checkpoint.md` GATE 1.5 — humano aprueba o matiza.
 8e. Si rechaza: capturar aprendizaje; ajustar con `qa-engineer` o volver a Spec (paso 2).
 8f. Si aprueba: `features.json` → `in_progress`; `gate_pending` = ninguno; continúa al paso 9 (Fase B).
@@ -96,16 +96,18 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 9. Por cada `R-nnn` pendiente en la Spec aprobada:
    1. Invoca `qa-engineer.md` con Spec aprobada + `stack-tecnico.md` + `R-nnn` activo. Aplica `derive_tests_from_spec.md` **solo para ese ID**.
    2. **Loop QA:** confirma rojo válido. Si no, qa-engineer aplica `loop_cycle.md` modo `fix-test` (máx 2-strikes).
-   3. Actualiza `workspace_state.md`: fase = "Fase B — rojo", `rnn_active` = R-nnn.
-   4. Invoca `developer.md` con el test en rojo de ese `R-nnn`. Aplica `implement_to_pass.md` + `loop_cycle.md`.
-   5. **Loop Dev:** developer itera hasta verde de ese `R-nnn` o 2-strikes.
-   6. Actualiza `workspace_state.md`: fase = "Fase B — verde", marca `R-nnn` como completado.
+   3. Actualiza `workspace_state.md`: fase = "Fase B — rojo", `subagente en curso` = qa-engineer, `rnn_active` = R-nnn, `loop_mode` = fix-test si aplica.
+   4. Invoca `developer.md` con el test en rojo de ese `R-nnn`. Actualiza `subagente en curso` = developer, `loop_mode` = fix-code.
+   5. **Loop Dev:** developer itera hasta verde de ese `R-nnn` o 2-strikes (Orquestador → `blocked` si escala).
+   6. Actualiza `workspace_state.md`: fase = "Fase B — verde", añade `R-nnn` a `rnn_completed`, `rnn_active` = ninguno, `subagente en curso` = ninguno.
    7. Si quedan `R-nnn` pendientes → vuelve al paso 9.1.
-10. Invoca `code-auditor.md` para refactor global de la feature. Verifica suite tras cada cambio.
-11. **Loop Refactor:** si algo rompe un test, se revierte. code-auditor aplica `loop_cycle.md` modo `verify`.
-12. Invoca `reviewer.md` → debe emitir **PASS** (`emit_verdict.md`). Resuelve hallazgos bloqueantes.
-13. Si aplica, invoca `security-auditor.md` → debe emitir **PASS** (`security_review.md`) tras PASS funcional.
-14. **Doble puerta:** GATE 2 solo si reviewer PASS + security PASS (o security omitido según criterios en `security-auditor.md`).
+10. Actualiza `workspace_state.md`: fase = "Fase B — refactor", `subagente en curso` = code-auditor. Invoca `code-auditor.md` para refactor global. Verifica suite tras cada cambio.
+11. **Loop Refactor:** si algo rompe un test, se revierte. code-auditor aplica `loop_cycle.md` modo `verify`. Al cerrar refactor: `subagente en curso` = ninguno.
+12. Invoca `reviewer.md` → debe emitir **PASS** (`emit_verdict.md`).
+12b. **Sub-ciclo corrección funcional (Orquestador):** Si **FAIL** bloqueante → tabla «Resolución hallazgos» → agente corrector → **vuelve al paso 12** hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca `developer.md` por ambigüedad de Spec/test).
+13. **Solo si reviewer PASS.** Si aplica criterio de security (abajo), invoca `security-auditor.md` → debe emitir **PASS** (`security_review.md`). Actualiza `subagente en curso` = security-auditor.
+13b. **Sub-ciclo corrección seguridad (Orquestador):** Si **FAIL** por CRÍTICA/ALTA → `developer.md` corrige → **reinvoca security-auditor** (paso 13) hasta PASS.
+14. **Doble puerta:** Avanzar solo si reviewer **PASS** + (security **PASS** o security omitido documentado según criterios abajo).
 15. Orquestador aplica `verify_traceability.md` y `project_ops.md` (verify + `CHECKPOINTS.md` C1–C6) — **checklist de trazabilidad R-nnn** (obligatorio antes de GATE 2):
     - [ ] Cada `R-nnn` en Spec tiene test con ese ID en el nombre.
     - [ ] Cada test `R-nnn` tiene al menos un assert por cada "Entonces".
@@ -122,6 +124,7 @@ Invocar **siempre** antes de GATE 2 si **cualquiera** de estas condiciones se cu
 - Integración con servicio externo con credenciales o tokens
 - Dependencia nueva con privilegios elevados o acceso a red/BD
 - Cambios en `proyecto/infra/` (SQL, grants, secrets, despliegue)
+- Despliegue a producción solicitado por el humano
 - El humano lo solicita explícitamente
 
 Si **ninguna** aplica y el humano no pide revisión: documentar omisión en el informe de GATE 2 y continuar solo con PASS de `reviewer.md`.
@@ -145,6 +148,8 @@ Si **ninguna** aplica y el humano no pide revisión: documentar omisión en el i
     - **Tests o cobertura** (test insuficiente, assert incorrecto) → paso 9.1 (`qa-engineer.md`).
     - **Implementación o código** (lógica incorrecta, bug) → paso 9.4 (`developer.md`).
     - **Calidad o estilo** (nombres, duplicación, refactor) → paso 10 (`code-auditor.md`).
+    - **Seguridad** (CRÍTICA/ALTA pendiente o rechazo por riesgo) → paso 9.4 (`developer.md`) + paso 13 (`security-auditor.md`).
+    - **INDEFINIDO** (Spec/test ambiguo detectado en revisión) → paso 2 (`spec-architect.md`) → Re-GATE 1.
     - Capturar aprendizaje en `memory/pending-learnings.md` en todos los casos.
 19. Si aprueba: `features.json` → `done`; continúa al cierre.
 

@@ -61,7 +61,7 @@ Persistir plan con `templates/proyecto/pre-action-plan.md.template` → `proyect
 - Clasificación: SMALL | LARGE
 - Fase pipeline: [Pre-Fase 0 | Fase A | Fase B — R-nnn | ...]
 - Plan: [pasos numerados]
-- Gates previstos: [0 | 1 | 2]
+- Gates previstos: [0 | 1 | 1.5 | 2]
 - Confirmación humana: pendiente | recibida
 ```
 

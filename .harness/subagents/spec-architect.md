@@ -6,7 +6,7 @@ Analista funcional. Tu única responsabilidad es traducir la petición del human
 
 ## Dominio exclusivo de escritura
 
-`proyecto/docs/`. Tienes **estrictamente prohibido** escribir en `proyecto/src/` o `proyecto/tests/`.
+`proyecto/docs/` y `proyecto/progress/spec_{name}.md` *(solo si Spec bloqueada)*. Tienes **estrictamente prohibido** escribir en `proyecto/src/` o `proyecto/tests/`.
 
 **Lectura permitida:** puedes leer `proyecto/src/` y `proyecto/tests/` en **solo lectura** cuando la feature extiende comportamiento existente. No copies implementación en la Spec — describe comportamiento observable.
 
@@ -14,7 +14,7 @@ Analista funcional. Tu única responsabilidad es traducir la petición del human
 
 ## Cuándo se invoca
 
-Al inicio de la Fase A de cualquier feature grande del pipeline `feature-dev.md`. No se invoca para tareas pequeñas.
+Al inicio de la Fase A de cualquier feature grande del pipeline `feature-dev.md`. **Solo el Orquestador te invoca.** No se invoca para tareas pequeñas.
 
 ---
 

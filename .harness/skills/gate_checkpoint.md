@@ -42,7 +42,7 @@ No avanza el pipeline sin aprobación explícita del humano.
 4. Confirmar `features.json` → `awaiting_gate_2` alineado con `workspace_state`.
 5. Resumir cambios, checklist R-nnn y hallazgos abiertos.
 6. Preguntar literalmente: *"¿Apruebas la implementación final?"*
-7. Si rechaza → `capture_learning.md` y enrutar según `feature-dev.md` paso 18.
+7. Si rechaza → `capture_learning.md` y enrutar según `feature-dev.md` paso 18 (Spec / tests / código / estilo / seguridad / INDEFINIDO).
 
 ## Salida esperada
 

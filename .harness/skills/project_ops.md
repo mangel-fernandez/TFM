@@ -56,7 +56,7 @@ En **cada transición**, actualizar ambos:
 | G1 aprobado sin G1.5, o G1.5 aprobado | `in_progress` | fase=`Fase B — rojo`, `gate_pending=ninguno` |
 | Pre-GATE 2 | `awaiting_gate_2` | fase=`Esperando GATE 2`, `gate_pending=2` |
 | G2 aprobado | `done` | fase=`Cerrada`, `gate_pending=ninguno` |
-| Bloqueo humano / 2-strikes | `blocked` | §4 Bloqueos en workspace_state |
+| Bloqueo humano / 2-strikes | `blocked` | §4 Bloqueos en workspace_state; Orquestador STOP pipeline |
 
 `feature_id` en workspace = `name` (slug) de la feature activa en `features.json`.
 

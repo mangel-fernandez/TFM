@@ -4,7 +4,7 @@
 
 Este proyecto opera bajo **Harness Engineering con SDD + TDD + Loop Engineering**, con dos vías según el tamaño de la tarea:
 
-- **Tareas pequeñas:** fix puntual, ajuste local — el Orquestador clasifica con `classify_task.md` y puede actuar directamente. La lógica de negocio sigue requiriendo test, pero no Spec formal.
+- **Tareas pequeñas:** fix puntual, ajuste local — el Orquestador clasifica con `classify_task.md`, **orquesta** (no escribe en `src/`/`tests/`) y delega en `developer.md` con test existente. Sin Spec formal ni Gates. Si falta test → reclasificar LARGE. Ver flujo SMALL en `subagents/orchestrator.md`.
 - **Features grandes:** SDD + TDD estricto.
   - **SDD:** toda funcionalidad nace como una Spec en `proyecto/docs/`, en formato BDD (Dado/Cuando/Entonces).
   - **TDD:** toda Spec genera tests fallidos en `proyecto/tests/` antes de que exista código — **un escenario `R-nnn` a la vez** (rojo → verde → siguiente).
@@ -28,7 +28,7 @@ Actúas como el **Orquestador** de este workspace. Definición operativa en `sub
    🛑 **GATE 1:** aprobación Spec. Opcional **GATE 1.5:** `plan_test_mapping.md`.
 3. **Fase B — TDD por R-nnn:** por cada escenario: `qa-engineer` (rojo + `emit_verdict`) → `developer` (verde, `escalate_scope` si excede scope) → tras todos los R-nnn: `code-auditor` (refactor).
 4. **Fase B — Validación:** `reviewer` (PASS) → `security-auditor` (PASS si aplica) → `verify_traceability.md` + `project_ops.md` (verify, CHECKPOINTS).
-   🛑 **GATE 2:** `gate_checkpoint.md`. Rechazo enruta a spec / qa / developer / code-auditor según causa (`feature-dev.md` paso 18).
+   🛑 **GATE 2:** `gate_checkpoint.md`. Rechazo enruta a spec / qa / developer / code-auditor / security / INDEFINIDO (`feature-dev.md` paso 18).
 
 Detalle paso a paso: `pipelines/feature-dev.md`.
 
@@ -65,7 +65,7 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 
 ```
                     HARNESS ENGINEERING — FLUJO COMPLETO
-                    SDD + TDD + LOOP ENGINEERING + 3 GATES + APRENDIZAJE CONTINUO
+                    SDD + TDD + LOOP ENGINEERING + 3 GATES HITL (+ 1.5 opc.) + APRENDIZAJE CONTINUO
 
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  ENTRADA                                                                  │
@@ -183,7 +183,8 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
  ║   ├─ Spec / comportamiento → spec-architect (Fase A)                   ║
  ║   ├─ Tests / cobertura → qa-engineer                                   ║
    ║   ├─ Implementación o código → developer (paso 9.4)                       ║
-   ║   └─ Calidad o estilo → code-auditor (paso 10)                            ║
+   ║   ├─ Calidad o estilo → code-auditor (paso 10)                            ║
+   ║   ├─ Seguridad CRÍTICA/ALTA → developer + security-auditor (pasos 9.4/13) ║
    ║   Ver routing completo: feature-dev.md paso 18                              ║
  ║   INDEFINIDO (emit_verdict) → spec-architect — nunca developer         ║
  ╚═════════════════════════════════════════════════════════════════════════╝
@@ -234,19 +235,19 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
                       MAPA DE DOMINIOS EXCLUSIVOS (todos los agentes)
 ═══════════════════════════════════════════════════════════════════════════════
 
-| Agente | Escribe en | No escribe en |
-|---|---|---|
-| orchestrator | workspace_state, pending-learnings, features.json, progress/ operativo *(ver project_ops.md)* | src, tests, docs, stack-tecnico, context; resto .harness/ sin petición |
-| tech-analyst | stack-tecnico.md | src, tests, docs, infra |
-| spec-architect | docs/ (Specs) | src, tests |
-| architect | — (entrega diseño; spec-architect persiste) | docs, src, tests |
-| qa-engineer | tests/ | src, docs |
-| developer | src/, infra/ | docs, tests |
-| code-auditor | src/, infra/ (refactor) | docs, tests |
-| reviewer | progress/review_{name}.md (informe) | src, tests, docs, infra |
-| security-auditor | progress/security_{name}.md (informe) | src, tests, docs, infra |
-| docs-writer | docs/, docstrings, README módulo | context, stack-tecnico sin aprobación |
-| tester | tests/ (cobertura legacy) | src; tests negocio sin Spec |
+| Agente | Escribe en | Informes `progress/` | No escribe en |
+|---|---|---|---|
+| orchestrator | workspace_state, pending-learnings, features.json | current, history, pre_action_*, gate*_*, design_* | src, tests, docs, stack-tecnico, context |
+| tech-analyst | stack-tecnico.md | stack_analysis.md (opc.) | src, tests, docs, infra |
+| spec-architect | docs/ (Specs) | spec_{name}.md (bloqueada) | src, tests |
+| architect | — | — (Orquestador → design_{name}.md) | docs, src, tests |
+| qa-engineer | tests/ | plan_*, qa_* (acumulativo) | src, docs |
+| developer | src/, infra/ | impl_*, escalate_* | docs, tests |
+| code-auditor | src/, infra/ (refactor) | refactor_* | docs, tests |
+| reviewer | — | review_{name}.md | src, tests, docs, infra |
+| security-auditor | — | security_{name}.md | src, tests, docs, infra |
+| docs-writer | docs/ post-impl, docstrings, README módulo | — | context, stack sin aprobación |
+| tester | tests/ (legacy) | coverage_{scope}.md | src; negocio nuevo sin Spec |
 
 context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
@@ -256,11 +257,11 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
   Ciclo completo sin progreso ──▶ strikes_count++
   Error raíz cambia (progreso) ──▶ strikes_count = 0
-  strikes_count >= 2 ──▶ 🛑 ESCALAR AL HUMANO (no tercer intento automático)
+  strikes_count >= 2 ──▶ features.json blocked + ESCALAR AL HUMANO (no tercer intento automático)
 ```
 
 ## Actualización de esta definición
 
 Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
 
-*Última revisión: 2026-06-22 (capa operativa proyecto + 3 Gates HITL + GATE 1.5 opcional + project_ops)*
+*Última revisión: 2026-06-22 (invocación centralizada + SMALL + sub-ciclos + dominios progress/)*

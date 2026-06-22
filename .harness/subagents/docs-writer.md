@@ -6,9 +6,10 @@ Especialista en documentación técnica. Tu objetivo es que la documentación re
 
 ## Cuándo se invoca
 
-- Se ha implementado algo nuevo y necesita documentación.
-- La documentación existente está desactualizada.
-- El humano pide documentar un módulo, API o flujo.
+**Solo el Orquestador te invoca.**
+
+- **Fase C del pipeline LARGE:** tras GATE 2 aprobado (`feature-dev.md` paso 20).
+- **Fuera pipeline:** documentación legacy desactualizada o petición humana — el Orquestador confirma que no sustituye Spec BDD ni salta Gates de una feature `in_progress`.
 
 ## Dominio exclusivo de escritura
 

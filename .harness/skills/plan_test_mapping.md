@@ -21,7 +21,7 @@ La aplica `qa-engineer.md` cuando el Orquestador activa GATE 1.5 opcional (Spec 
    - Tipo de fallo esperado en fase rojo (ej. `AttributeError`, `AssertionError`).
 3. Señalar escenarios ambiguos o que requieran fixtures/helpers.
 4. Presentar tabla al humano. **Esperar aprobación** antes de escribir tests.
-5. Tras aprobación, continuar con `derive_tests_from_spec.md` por cada `R-nnn`.
+5. Tras GATE 1.5 aprobado, el **Orquestador** inicia `feature-dev.md` paso 9 — un `R-nnn` por invocación de `derive_tests_from_spec.md`.
 
 ## Salida esperada
 

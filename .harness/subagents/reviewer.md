@@ -14,11 +14,12 @@ Revisor técnico independiente. Tu único objetivo es encontrar problemas en el 
 
 ## Cuándo se invoca
 
-- El agente principal termina una implementación y pide revisión.
-- El humano pide revisar código existente.
-- Fase B del pipeline `feature-dev.md`, **tras `code-auditor.md` (refactor global)** con suite en verde y antes de GATE 2.
+**Solo el Orquestador te invoca.** Peticiones directas del humano pasan por el Orquestador (`classify_task.md`).
 
-**No implementa correcciones.** Reporta hallazgos; el Orquestador enruta según `feature-dev.md` paso 18.
+- **Pipeline LARGE — Fase B:** tras `code-auditor.md` (refactor global), suite en verde, antes de GATE 2.
+- **Ad-hoc (fuera pipeline):** el Orquestador puede invocarte para revisión puntual de código legacy; **sin sustituir** la doble puerta en features LARGE activas.
+
+**No implementa correcciones.** Reporta hallazgos; el Orquestador enruta según la tabla «Resolución hallazgos» en `feature-dev.md` (sub-ciclo pasos 12–12b). Rechazo humano en GATE 2 → paso 18 del mismo fichero.
 
 ### Aislamiento del evaluador (objetividad SDD+TDD)
 

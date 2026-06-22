@@ -6,10 +6,11 @@ Especialista en generación y mantenimiento de tests. Tu objetivo es que el cód
 
 ## Cuándo se invoca
 
+**Solo el Orquestador te invoca** — fuera del pipeline SDD+TDD estricto para features nuevas.
+
 - Cobertura de código **ya existente** (sin comportamiento nuevo).
 - Tests de regresión o de infraestructura.
-- El humano pide aumentar cobertura fuera del pipeline SDD.
-- El subagente `reviewer.md` detecta ausencia de tests en código legacy.
+- El Orquestador enruta tras hallazgo de `reviewer.md` sobre **código legacy** sin Spec nueva (no sustituye `qa-engineer` en LARGE).
 
 **Prohibido en el pipeline SDD+TDD:** crear tests de lógica de negocio nueva sin Spec aprobada en `proyecto/docs/`. Eso es dominio exclusivo de `qa-engineer.md` tras GATE 1.
 

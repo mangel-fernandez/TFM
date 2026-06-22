@@ -162,7 +162,7 @@ Transversal: capture_learning · document_discrepancy (Gates)
 |---|---|---|
 | Naturaleza | Pasos deterministas | Principios + dominio de escritura |
 | Ejemplo | `derive_tests_from_spec.md` | `qa-engineer.md` |
-| Quién invoca | Subagente u Orquestador | Solo Orquestador (delegación) |
+| Quién invoca | Subagente u Orquestador | **Solo Orquestador** (delegación; ver `orchestrator.md`) |
 
 ---
 

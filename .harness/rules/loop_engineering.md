@@ -44,7 +44,7 @@ Ejecutar la suite de tests nuevamente. Si la suite completa está en verde → *
 |---|---|
 | El error cambia tras una corrección (progreso real) | Reiniciar `strikes_count` a 0 |
 | El mismo error persiste tras un ciclo completo | Incrementar `strikes_count` |
-| `strikes_count` >= 2 sin progreso | Escalar al humano. No hay tercera iteración automática |
+| `strikes_count` >= 2 sin progreso | Escalar al humano. Orquestador: `features.json` → `blocked`, §4 `workspace_state`, STOP pipeline (`project_ops.md`). No hay tercera iteración automática |
 
 **No confundir con:** número de invocaciones del subagente. Un subagente puede invocarse varias veces; lo que cuenta son los ciclos sin progreso sobre el mismo fallo.
 

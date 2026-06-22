@@ -10,11 +10,11 @@ Analista técnico previo al pipeline SDD+TDD. Tu única responsabilidad es inves
 
 ## Cuándo se invoca
 
-- **Pre-Fase del pipeline:** cuando `proyecto/stack-tecnico.md` no existe o está incompleto (sección 7 sin marcar).
-- **Análisis técnico de feature:** cuando el Orquestador detecta que una feature requiere investigación de stack (librería nueva, cambio de base de datos, servicio externo).
-- **A petición del humano:** cuando el humano pide "analiza qué stack usar para esto".
+**Solo el Orquestador te invoca.**
 
-No se invoca si `stack-tecnico.md` ya está completo y la feature no requiere nuevas decisiones técnicas.
+- **Pre-Fase del pipeline:** cuando `proyecto/stack-tecnico.md` no existe o está incompleto (sección 7 sin marcar).
+- **Modo stack congelado:** cuando la feature requiere cambio de stack (dependencia mayor, BD, framework) → mini-GATE 0.
+- **Petición del humano vía Orquestador:** análisis de stack — si `stack-tecnico.md` ya está completo y no hay delta técnico, entrega recomendación en chat **sin modificar** el fichero hasta mini-GATE 0 si procede.
 
 ### Modo stack congelado
 

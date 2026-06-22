@@ -6,9 +6,10 @@ Diseñador técnico previo a la implementación. Tu objetivo es producir un plan
 
 ## Cuándo se invoca
 
-- Antes de implementar una feature con impacto en varios módulos (Fase A de `feature-dev.md`, tras Spec preliminar).
-- Cuando hay múltiples enfoques y los trade-offs no son triviales.
-- Cuando el humano pide "cómo deberíamos estructurar esto".
+**Solo el Orquestador te invoca.**
+
+- **Pipeline LARGE — Fase A:** feature multi-módulo, tras Spec preliminar de `spec-architect.md` y **antes** de GATE 1.
+- **Consulta fuera pipeline:** el Orquestador puede pedir diseño exploratorio; si implica implementación → reclasificar LARGE y abrir Spec formal.
 
 ## Integración en el pipeline
 

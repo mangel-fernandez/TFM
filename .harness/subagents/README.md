@@ -8,7 +8,7 @@ Cada subagente tiene un rol único y delimitado. No se solapan a propósito.
 |---|---|---|---|
 | `orchestrator.md` | Enruta, vigila pipeline, gestiona Gates y loops | `workspace_state.md`, `pending-learnings.md`, `features.json`, `progress/` operativo | Siempre activo |
 | `tech-analyst.md` | Análisis y propuesta del stack técnico | `stack-tecnico.md`, `progress/stack_analysis.md` | Pre-Fase 0, mini-GATE 0 |
-| `spec-architect.md` | Especificación de comportamiento BDD | `proyecto/docs/` *(integra diseño de architect)* | Fase A |
+| `spec-architect.md` | Especificación de comportamiento BDD | `docs/`, `progress/spec_*` *(bloqueada)* | Fase A — solo Orquestador |
 | `architect.md` | Diseño técnico multi-módulo | — *(entrega a spec-architect; no persiste ficheros)* | Fase A, antes de GATE 1 |
 | `qa-engineer.md` | Derivar tests desde Spec (rojo, por R-nnn) | `tests/`, `progress/plan_*`, `progress/qa_*` | Fase B, tras GATE 1 / 1.5 |
 | `developer.md` | Implementación mínima (verde, por R-nnn) | `src/`, `infra/`, `progress/impl_*`, `progress/escalate_*` | Fase B, tras rojo |
@@ -39,7 +39,7 @@ classify_task → pre_action_protocol (STOP)
   → tech-analyst* → 🛑 GATE 0 (+ verificar comandos)
   → spec-architect → architect* → 🛑 GATE 1 → [🛑 GATE 1.5*]
   → por cada R-nnn: qa-engineer (rojo) → developer (verde)
-  → code-auditor → reviewer (PASS) → security-auditor* (PASS)
+  → code-auditor → reviewer (PASS) ⇄ corrección → security-auditor* (PASS) ⇄ corrección
   → verify_traceability → 🛑 GATE 2 → docs-writer*
 
 * opcional según contexto (ver feature-dev.md)
@@ -53,11 +53,15 @@ classify_task → pre_action_protocol (STOP)
 | 0 | *¿Apruebas el stack técnico propuesto?* | `stack-tecnico.md` + `progress/stack_analysis.md` | `tech-analyst` |
 | 1 | *¿Apruebas esta Spec?* | Spec BDD `R-nnn` | `spec-architect` |
 | 1.5 | *¿Apruebas este plan de tests?* | `progress/plan_{name}.md` | `qa-engineer` / Spec |
-| 2 | *¿Apruebas la implementación final?* | Código + tests + informes `progress/*` | Routing paso 18 `feature-dev.md` |
+| 2 | *¿Apruebas la implementación final?* | Código + tests + informes `progress/*` | Routing paso 18 + sub-ciclos 12b/13b `feature-dev.md` |
 
 ## Resolución de hallazgos (reviewer / security)
 
-Ver tabla en `pipelines/feature-dev.md`. El Orquestador enruta; los revisores no corrigen.
+Ver tabla en `pipelines/feature-dev.md`. El Orquestador enruta en **sub-ciclos** 12b y 13b hasta PASS; los revisores no corrigen.
+
+## Invocación de subagentes
+
+**Solo el Orquestador invoca subagentes.** Peticiones directas del humano → Orquestador aplica `classify_task.md` y enruta. Ver `subagents/orchestrator.md` → «Regla de invocación».
 
 ## Aprendizaje continuo
 
@@ -67,4 +71,4 @@ Captura inmediata en `memory/pending-learnings.md` con `skills/capture_learning.
 
 **Mapa agente → reglas/skills:** `agent-bindings.md`
 
-*Última revisión: 2026-06-22*
+*Última revisión: 2026-06-22 (invocación centralizada + sub-ciclos pre-GATE 2)*

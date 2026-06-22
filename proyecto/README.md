@@ -73,4 +73,4 @@ Registrar el comando en `stack-tecnico.md` §2 tras GATE 0.
 
 ---
 
-*Complemento operativo inspirado en Harness-sdd; integrado con harness SDD+TDD de 3 Gates.*
+*Complemento operativo inspirado en Harness-sdd; integrado con harness SDD+TDD de 3 Gates HITL (+ GATE 1.5 opcional).*
