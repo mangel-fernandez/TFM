@@ -114,9 +114,12 @@ def baseline_secret_scan() -> None:
         return
     hits: list[str] = []
     skip_ext = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".pdf", ".zip"}
+    skip_dirs = {"node_modules", ".next", "__pycache__", ".git", ".venv", "venv"}
     for base in dirs:
         for path in base.rglob("*"):
             if not path.is_file():
+                continue
+            if any(part in skip_dirs for part in path.relative_to(ROOT).parts):
                 continue
             if path.suffix.lower() in skip_ext:
                 continue

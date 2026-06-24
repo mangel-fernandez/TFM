@@ -150,28 +150,17 @@ if (-not $section7Complete) {
 Write-Host "`n-- 6. Seguridad Tanda B --" -ForegroundColor Cyan
 $secScript = Join-Path $PSScriptRoot "verify_security.py"
 if (Test-Path $secScript) {
-    $ran = $false
-    if (Get-Command py -ErrorAction SilentlyContinue) {
-        $env:ROOT = $Root
-        & py -3 $secScript
-        if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad fallo (verify_security.py)" }
-        $ran = $true
-    } elseif (Get-Command python3 -ErrorAction SilentlyContinue) {
-        $env:ROOT = $Root
-        & python3 $secScript
-        if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad fallo (verify_security.py)" }
-        $ran = $true
-    } else {
-        $python = Get-Command python -ErrorAction SilentlyContinue
-        if ($python -and $python.Source -notmatch 'WindowsApps') {
-            $env:ROOT = $Root
-            & python $secScript
-            if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad fallo (verify_security.py)" }
-            $ran = $true
-        }
+    $secPy = $null
+    foreach ($cand in @(@{Cmd="python"}, @{Cmd="python3"})) {
+        $test = & $cand.Cmd -c "import re,json; print('ok')" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $test -match 'ok') { $secPy = $cand.Cmd; break }
     }
-    if (-not $ran) {
-        Write-Warn "Python 3 no encontrado (py -3 / python3) - omitiendo verify_security.py"
+    if ($secPy) {
+        $env:ROOT = $Root
+        & $secPy $secScript
+        if ($LASTEXITCODE -ne 0) { Write-Fail "Tanda B seguridad fallo (verify_security.py)" }
+    } else {
+        Write-Warn "Python 3 no disponible - omitiendo verify_security.py"
     }
 } else {
     Write-Warn "No existe infra/verify_security.py - omitiendo Tanda B"

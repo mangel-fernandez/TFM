@@ -1,28 +1,26 @@
-# Sesión actual — proyecto
+# Sesión actual — AI Portfolio Analyzer
 
-> Bitácora **viva** de la sesión en curso. Actualizar en tiempo real, no al cerrar.
-> Plantilla: `.harness/templates/proyecto/progress-current.md.template`
-> Estado pipeline: `.harness/workspace_state.md` · Backlog: `features.json`
-
-- **Feature en curso:** _ninguna_ (`features.json` → `name` / `id`)
-- **feature_id (harness):** _ninguno_ — sincronizado con `workspace_state.feature_id`
-- **Inicio sesión:** _—_
-- **Agente activo:** _—_
+- **Feature en curso:** F-001 — base-technical-setup
+- **feature_id (harness):** F-001
+- **Inicio sesión:** 2026-06-22
+- **Agente activo:** developer
 
 ## Plan
-
-_—_
+Setup inicial del monorepo: estructura backend (FastAPI), frontend (Next.js), Docker Compose, scripts verify.
 
 ## Bitácora
 
 | Hora | Agente | Acción |
 |---|---|---|
-| — | — | — |
+| 23:58 | developer | Creada estructura de carpetas backend y frontend |
+| 23:58 | developer | Creado FastAPI skeleton (main, config, db, routes, health) |
+| 23:58 | developer | Creado Next.js skeleton (layout, page, tailwind, api client) |
+| 23:58 | developer | Creado Docker Compose (backend + frontend + PostgreSQL + pgvector) |
+| 23:58 | developer | Actualizado .env.example con vars del proyecto |
+| 23:58 | developer | Creados tests básicos (health endpoint + home page) |
 
 ## Próximo paso
-
-_—_
+Verificar que el proyecto compila y los servicios arrancan con Docker Compose.
 
 ## Bloqueos
-
-_—_
+Ninguno.

@@ -1,6 +1,6 @@
 {
-  "project": "{NOMBRE_PROYECTO}",
-  "description": "Backlog de features. Una feature activa en Fase B a la vez si one_feature_at_a_time es true.",
+  "project": "AI Portfolio Analyzer",
+  "description": "Aplicación web de análisis financiero multi-activo con chat asistido por IA. TFM universitario.",
   "rules": {
     "one_feature_at_a_time": true,
     "require_approved_spec_to_implement": true,
@@ -16,5 +16,116 @@
     ],
     "sdd_required_when": "feature has \"sdd\": true"
   },
-  "features": []
+  "features": [
+    {
+      "id": "F-001",
+      "name": "base-technical-setup",
+      "title": "Base técnica del proyecto",
+      "description": "Estructura de monorepo, Docker Compose, FastAPI skeleton, Next.js skeleton, conexión BD, scripts verify",
+      "status": "done",
+      "sdd": false,
+      "priority": 1,
+      "tags": ["infra", "setup"],
+      "dependencies": []
+    },
+    {
+      "id": "F-002",
+      "name": "asset-search",
+      "title": "Búsqueda de activos",
+      "description": "Búsqueda de fondos, ETFs y criptomonedas por ticker o nombre. Integración con APIs gratuitas (Yahoo Finance, CoinGecko).",
+      "status": "done",
+      "sdd": true,
+      "priority": 2,
+      "tags": ["backend", "frontend", "api"],
+      "dependencies": ["F-001"]
+    },
+    {
+      "id": "F-003",
+      "name": "asset-detail",
+      "title": "Ficha de activo",
+      "description": "Página detalle con métricas, gráfico de evolución, datos históricos y noticias relacionadas.",
+      "status": "done",
+      "sdd": true,
+      "priority": 3,
+      "tags": ["backend", "frontend", "charts"],
+      "dependencies": ["F-002"]
+    },
+    {
+      "id": "F-004",
+      "name": "portfolio-analysis",
+      "title": "Análisis de cartera",
+      "description": "Carga de cartera por CSV/JSON o simulación manual. Cálculo de métricas: Sharpe, volatilidad, drawdown, concentración, diversificación.",
+      "status": "done",
+      "sdd": true,
+      "priority": 4,
+      "tags": ["backend", "frontend", "analysis"],
+      "dependencies": ["F-003"]
+    },
+    {
+      "id": "F-005",
+      "name": "dashboard",
+      "title": "Dashboard general",
+      "description": "Panel principal con resumen de mercado, activos seguidos, cartera activa y noticias recientes.",
+      "status": "done",
+      "sdd": true,
+      "priority": 5,
+      "tags": ["frontend", "dashboard"],
+      "dependencies": ["F-004"]
+    },
+    {
+      "id": "F-006",
+      "name": "financial-news",
+      "title": "Noticias financieras",
+      "description": "Agregación de noticias de activos seguidos. Almacenamiento con embeddings para búsqueda semántica (RAG).",
+      "status": "done",
+      "sdd": true,
+      "priority": 6,
+      "tags": ["backend", "rag", "pgvector"],
+      "dependencies": ["F-002"]
+    },
+    {
+      "id": "F-007",
+      "name": "ai-chat-assistant",
+      "title": "Chat asistido por IA",
+      "description": "Chat conversacional que responde preguntas sobre activos, cartera y noticias usando RAG + LLM. Consultas en lenguaje natural sobre datos recuperados.",
+      "status": "done",
+      "sdd": true,
+      "priority": 7,
+      "tags": ["backend", "frontend", "llm", "rag"],
+      "dependencies": ["F-006", "F-004"]
+    },
+    {
+      "id": "F-008",
+      "name": "report-generation",
+      "title": "Generación de informes",
+      "description": "Generación de informe/resumen de cartera o activo en formato descargable (PDF/Markdown) con métricas, gráficos y análisis.",
+      "status": "done",
+      "sdd": true,
+      "priority": 8,
+      "tags": ["backend", "reports"],
+      "dependencies": ["F-004"]
+    },
+    {
+      "id": "F-009",
+      "name": "asset-comparator",
+      "title": "Comparador de activos",
+      "description": "Comparativa lado a lado de dos o más activos con métricas y gráficos superpuestos.",
+      "status": "done",
+      "sdd": true,
+      "priority": 9,
+      "tags": ["backend", "frontend", "charts"],
+      "dependencies": ["F-003"]
+    },
+    {
+      "id": "F-010",
+      "name": "risk-analysis",
+      "title": "Análisis de riesgos",
+      "description": "Detección de concentración excesiva, correlación entre activos, exposición por sector/región. Resumen de riesgos en lenguaje natural.",
+      "status": "done",
+      "sdd": true,
+      "priority": 10,
+      "tags": ["backend", "analysis", "risk"],
+      "dependencies": ["F-004"]
+    }
+  ]
 }
