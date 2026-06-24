@@ -79,6 +79,7 @@ connectionstrings.config
 # DEPENDENCIAS Y BUILDS
 # =============================================================================
 node_modules/
+.next/
 dist/
 build/
 __pycache__/
