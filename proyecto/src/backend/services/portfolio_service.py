@@ -1,12 +1,7 @@
 import yfinance as yf
-import requests
 import numpy as np
 import pandas as pd
 from schemas.portfolio import PortfolioResponse, HoldingResult
-
-_session = requests.Session()
-_session.headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-yf.set_session(_session)
 
 
 async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:

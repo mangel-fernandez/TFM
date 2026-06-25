@@ -1,11 +1,6 @@
 import asyncio
 
 import yfinance as yf
-import requests
-
-_session = requests.Session()
-_session.headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-yf.set_session(_session)
 from schemas.asset import AssetResult, AssetDetail, HistoryPoint, NewsItem
 
 ASSET_TYPE_MAP = {
