@@ -32,11 +32,20 @@ def _info_to_result(info: dict) -> AssetResult | None:
 
 async def search_by_ticker(query: str) -> list[AssetResult]:
     ticker = get_ticker(query)
-    info = ticker.info
-    if not info or not info.get("symbol"):
-        return []
-    result = _info_to_result(info)
-    return [result] if result else []
+    try:
+        info = ticker.info
+        if info and info.get("symbol"):
+            result = _info_to_result(info)
+            return [result] if result else []
+    except Exception:
+        pass
+    try:
+        df = ticker.history(period="1mo")
+        if not df.empty:
+            return [AssetResult(ticker=query.upper(), name=query.upper(), type="stock", price=None, currency=None, change_pct=None)]
+    except Exception:
+        pass
+    return []
 
 
 async def search_by_name(query: str) -> list[AssetResult]:
@@ -73,10 +82,19 @@ async def search_assets(query: str) -> list[AssetResult]:
 
 def _validate_ticker(ticker_symbol: str):
     ticker = get_ticker(ticker_symbol)
-    info = ticker.info
-    if not info or not info.get("symbol"):
-        return None, None
-    return ticker, info
+    try:
+        info = ticker.info
+        if info and info.get("symbol"):
+            return ticker, info
+    except Exception:
+        pass
+    try:
+        df = ticker.history(period="1mo")
+        if not df.empty:
+            return ticker, {"symbol": ticker_symbol}
+    except Exception:
+        pass
+    return None, None
 
 
 async def get_asset_detail_batch(tickers: list[str]) -> list[AssetDetail | None]:
@@ -88,6 +106,17 @@ async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
     ticker, info = _validate_ticker(ticker_symbol)
     if not info:
         return None
+
+    price_data = None
+    try:
+        df = ticker.history(period="1mo")
+        if not df.empty:
+            price_data = {
+                "price": float(df["Close"].iloc[-1]),
+                "currency": "USD",
+            }
+    except Exception:
+        pass
 
     news_list: list[NewsItem] | None = None
     try:
@@ -120,19 +149,19 @@ async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
         volume=info.get("volume"),
         week_52_low=info.get("fiftyTwoWeekLow"),
         week_52_high=info.get("fiftyTwoWeekHigh"),
-        price=info.get("regularMarketPrice"),
-        currency=info.get("currency"),
+        price=price_data["price"] if price_data else info.get("regularMarketPrice"),
+        currency=price_data["currency"] if price_data else (info.get("currency") or "USD"),
         change_pct=info.get("regularMarketChangePercent"),
         news=news_list,
     )
 
 
 async def get_asset_history(ticker_symbol: str, period: str = "1y") -> list[HistoryPoint]:
-    ticker, info = _validate_ticker(ticker_symbol)
-    if not info:
+    ticker = get_ticker(ticker_symbol)
+    try:
+        df = ticker.history(period=period)
+    except Exception:
         return []
-
-    df = ticker.history(period=period)
     if df.empty:
         return []
 
