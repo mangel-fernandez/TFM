@@ -13,14 +13,18 @@ async def analyze_risk(holdings: list[dict]) -> RiskResponse:
     price_data = {}
     for t in tickers:
         ticker = get_ticker(t)
-        info = ticker.info
-        if info and info.get("symbol"):
+        try:
+            raw_info = ticker.info
+            info = raw_info if raw_info and raw_info.get("symbol") else None
+        except Exception:
+            info = None
+        if info:
             info_list.append(info)
-            df = ticker.history(period="1y")
-            if not df.empty:
-                price_data[t] = df["Close"]
         else:
             info_list.append({"symbol": t, "sector": None})
+        df = ticker.history(period="1y")
+        if not df.empty:
+            price_data[t] = df["Close"]
 
     sector_map: dict[str, float] = {}
     for info, w in zip(info_list, weights):

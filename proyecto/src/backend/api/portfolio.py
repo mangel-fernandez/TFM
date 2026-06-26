@@ -13,25 +13,23 @@ router = APIRouter(prefix="/portfolio", tags=["portfolio"])
 
 @router.get("/yfinance-test")
 async def yfinance_test():
-    import yfinance as yf
-    errors = {}
+    t = get_ticker("AAPL")
+    result = {"curl_cffi": True, "info": None, "history": None}
     try:
-        t = get_ticker("AAPL")
-        info = t.info
-        errors["info"] = {"symbol": info.get("symbol"), "name": info.get("longName")}
-    except Exception as e:
-        errors["info"] = {"error": str(e), "traceback": traceback.format_exc()}
+        import curl_cffi  # noqa: F401
+    except ImportError:
+        result["curl_cffi"] = False
     try:
-        t = get_ticker("AAPL")
         df = t.history(period="5d")
-        errors["history"] = {"rows": len(df), "columns": list(df.columns) if not df.empty else "empty"}
+        result["history"] = {"rows": len(df)}
     except Exception as e:
-        errors["history"] = {"error": str(e), "traceback": traceback.format_exc()}
+        result["history"] = {"error": str(e)}
     try:
-        errors["curl_cffi"] = str(__import__("importlib").import_module("curl_cffi"))
+        finfo = t.fast_info
+        result["fast_info"] = {"name": finfo.get("shortName") or finfo.get("longName")}
     except Exception as e:
-        errors["curl_cffi"] = f"not available: {e}"
-    return errors
+        result["fast_info"] = {"error": str(e)}
+    return result
 
 
 @router.post("/analyze")

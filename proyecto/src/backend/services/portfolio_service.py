@@ -13,10 +13,14 @@ async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
     names = {}
     for t in tickers:
         ticker = get_ticker(t)
-        info = ticker.info
-        if not info or not info.get("symbol"):
-            raise ValueError(f"Ticker inválido: {t}")
-        names[t] = info.get("longName") or info.get("shortName") or t
+        try:
+            info = ticker.info
+            if info and info.get("symbol"):
+                names[t] = info.get("longName") or info.get("shortName") or t
+            else:
+                names[t] = t
+        except Exception:
+            names[t] = t
         df = ticker.history(period="1y")
         if df.empty:
             raise ValueError(f"Sin datos históricos para: {t}")
