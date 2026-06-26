@@ -1,8 +1,7 @@
 import numpy as np
-import yfinance as yf
 import pandas as pd
-
 from schemas.risk import RiskResponse, SectorExposure, CorrelationPair
+from .yfinance_setup import get_ticker
 
 
 async def analyze_risk(holdings: list[dict]) -> RiskResponse:
@@ -13,7 +12,7 @@ async def analyze_risk(holdings: list[dict]) -> RiskResponse:
     info_list = []
     price_data = {}
     for t in tickers:
-        ticker = yf.Ticker(t)
+        ticker = get_ticker(t)
         info = ticker.info
         if info and info.get("symbol"):
             info_list.append(info)

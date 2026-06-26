@@ -1,5 +1,5 @@
-import yfinance as yf
 from datetime import datetime
+from .yfinance_setup import get_ticker
 from sqlalchemy import select, desc, func as sa_func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import OperationalError
@@ -11,7 +11,7 @@ from services.embedding_service import get_embedding, get_embeddings
 
 def _yf_news(ticker: str) -> list[dict]:
     try:
-        t = yf.Ticker(ticker)
+        t = get_ticker(ticker)
         raw = (t.news or [])[:10]
         return [{
             "url": item.get("content", {}).get("canonicalUrl", {}).get("url", "")
@@ -73,7 +73,7 @@ async def fetch_news_for_tickers(tickers: list[str], db: AsyncSession | None) ->
     imported = 0
     for ticker in tickers:
         try:
-            t = yf.Ticker(ticker)
+            t = get_ticker(ticker)
             raw = (t.news or [])[:10]
         except Exception:
             continue

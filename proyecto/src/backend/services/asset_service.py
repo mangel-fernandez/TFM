@@ -1,7 +1,7 @@
 import asyncio
 
-import yfinance as yf
 from schemas.asset import AssetResult, AssetDetail, HistoryPoint, NewsItem
+from .yfinance_setup import get_ticker
 
 ASSET_TYPE_MAP = {
     "EQUITY": "stock",
@@ -31,7 +31,7 @@ def _info_to_result(info: dict) -> AssetResult | None:
 
 
 async def search_by_ticker(query: str) -> list[AssetResult]:
-    ticker = yf.Ticker(query)
+    ticker = get_ticker(query)
     info = ticker.info
     if not info or not info.get("symbol"):
         return []
@@ -40,6 +40,7 @@ async def search_by_ticker(query: str) -> list[AssetResult]:
 
 
 async def search_by_name(query: str) -> list[AssetResult]:
+    import yfinance as yf
     search = yf.Search(query, max_results=10)
     if not search.quotes:
         return []
@@ -71,7 +72,7 @@ async def search_assets(query: str) -> list[AssetResult]:
 
 
 def _validate_ticker(ticker_symbol: str):
-    ticker = yf.Ticker(ticker_symbol)
+    ticker = get_ticker(ticker_symbol)
     info = ticker.info
     if not info or not info.get("symbol"):
         return None, None

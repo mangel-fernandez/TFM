@@ -1,7 +1,7 @@
-import yfinance as yf
 import numpy as np
 import pandas as pd
 from schemas.portfolio import PortfolioResponse, HoldingResult
+from .yfinance_setup import get_ticker
 
 
 async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
@@ -12,7 +12,7 @@ async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
     price_data = {}
     names = {}
     for t in tickers:
-        ticker = yf.Ticker(t)
+        ticker = get_ticker(t)
         info = ticker.info
         if not info or not info.get("symbol"):
             raise ValueError(f"Ticker inválido: {t}")
