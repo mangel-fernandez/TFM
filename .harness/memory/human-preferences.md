@@ -14,18 +14,18 @@
 
 ## Identidad
 
-- **Nombre / referencia:** [completar en primera sesión]
-- **Perfil técnico:** [nivel de detalle que maneja y espera]
-- **Dominio principal:** [área relevante para el proyecto]
+- **Nombre / referencia:** [por confirmar]
+- **Perfil técnico:** Desarrollador con capacidad técnica, valora estructura y metodología
+- **Dominio principal:** TFM universitario — AI Portfolio Analyzer
 
 ---
 
 ## Estilo de comunicación
 
 - **Idioma:** español
-- **Longitud:** [conciso / detallado]
-- **Formato preferido:** [texto / listas / tablas]
-- **Formalidad:** [técnico directo / otro]
+- **Longitud:** conciso
+- **Formato preferido:** listas / tablas
+- **Formalidad:** técnico directo
 
 <!--
 - [fecha] Prefiere respuestas directas sin preámbulo.

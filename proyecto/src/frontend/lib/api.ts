@@ -130,16 +130,39 @@ export interface PortfolioResponse {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
 
-async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...init?.headers },
-    ...init,
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new Error(err.detail || `API error: ${res.status}`)
+const RETRY_MAX = 3
+const RETRY_DELAY = 2000
+
+async function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function fetchApi<T>(path: string, init?: RequestInit, retries = RETRY_MAX): Promise<T> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(`${API_BASE}${path}`, {
+        headers: { "Content-Type": "application/json", ...init?.headers },
+        ...init,
+        signal: init?.signal,
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }))
+        throw new Error(err.detail || `API error: ${res.status}`)
+      }
+      return res.json()
+    } catch (e) {
+      const isNetwork = e instanceof TypeError
+      if (attempt < retries && isNetwork) {
+        await sleep(RETRY_DELAY * (attempt + 1))
+        continue
+      }
+      if (isNetwork) {
+        throw new Error("El servidor está iniciando, inténtalo de nuevo en unos segundos")
+      }
+      throw e
+    }
   }
-  return res.json()
+  throw new Error("Error de conexión con el servidor")
 }
 
 export const api = {

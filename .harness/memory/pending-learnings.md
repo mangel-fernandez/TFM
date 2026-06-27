@@ -13,7 +13,23 @@
 
 ## Entradas pendientes
 
-> *Este fichero empieza vacío.*
+### 2026-06-25 Orquestador omitió el pipeline harness
+
+**Estado:** Pendiente
+**Origen:** aclaración (humano señaló que no se siguió la estructura harness)
+**Contexto:** Sesión completa de frontend redesign + deploy + fixes. El Orquestador actuó como implementador directo sin clasificar tareas, sin Gates, sin subagentes, sin actualizar workspace_state/memory.
+**Feedback:** "Porque en estas modificaciones no se aplica la estructura y flujo de harness"
+**Aprendizaje:** El Orquestador debe aplicar `classify_task.md` al inicio de cada sesión. Para LARGE tasks: `pre_action_protocol.md`, pipeline SDD+TDD, Gates, subagentes. Siempre actualizar `workspace_state.md` y capturar aprendizaje en `pending-learnings.md`. No saltarse la capa de orquestación.
+**Destino propuesto:** human-preferences.md
+
+### 2026-06-25 Preferencia: el humano quiere registro escrito de sesión
+
+**Estado:** Pendiente
+**Origen:** aclaración
+**Contexto:** El humano pidió guardar un resumen de todos los cambios, tests y despliegues en la carpeta del proyecto.
+**Feedback:** "Estas guardando resumen en carpeta proyecto de todos los test y modificaciones" / "Guarda en carpeta de proyecto y con formato que pueda interpretar cualquier agente"
+**Aprendizaje:** Al finalizar cada sesión o tras cambios significativos, generar `SESSION_LOG.md` en `proyecto/` con formato estructurado. Incluir: URLs, cambios, fixes, tests, estado, decisiones.
+**Destino propuesto:** human-preferences.md
 
 <!-- Plantilla de entrada:
 
