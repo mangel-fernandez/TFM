@@ -1,16 +1,13 @@
 # =============================================================================
 # SECRETOS Y CREDENCIALES — NUNCA SUBIR A GIT
 # Valores reales van en .env (local) o en el gestor de secretos del entorno.
-# Solo versionar plantillas con placeholders: .env.example, env.example.template
+# Solo versionar plantillas con placeholders: .env.template
 # =============================================================================
 
 # --- Variables de entorno (valores reales) ---
 .env
 .env.*
-!.env.example
-!.env.sample
 !.env.template
-!.env.*.example
 
 # Copias locales / backups de env con secretos
 .env.local
