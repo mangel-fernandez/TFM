@@ -23,6 +23,10 @@ SECRET_GREP = [
     (re.compile(r"(?i)(password|passwd|api[_-]?key|secret|token)\s*=\s*['\"][^'\"]{8,}['\"]"), "literal tipo credencial"),
     (re.compile(r"-----BEGIN (?:RSA )?PRIVATE KEY-----"), "clave privada PEM"),
     (re.compile(r"(?i)aws[_-]?secret[_-]?access[_-]?key\s*=\s*['\"][A-Za-z0-9/+=]{20,}"), "AWS secret pattern"),
+    (re.compile(r"rnd_[a-zA-Z0-9]{20,}"), "Render API key"),
+    (re.compile(r"vcp_[a-zA-Z0-9]{20,}"), "Vercel token"),
+    (re.compile(r"sbp_[a-zA-Z0-9]{20,}"), "Supabase publishable key"),
+    (re.compile(r"sk-[a-zA-Z0-9]{20,}"), "Anthropic/OpenAI API key"),
 ]
 
 SCAN_ROWS = (

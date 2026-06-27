@@ -30,7 +30,16 @@ Tareas **SMALL** pueden omitir Spec formal, pero la lógica de negocio **sigue r
 
 - Contraseñas, tokens, API keys, certificados, cadenas de conexión con credenciales
 
-**Siempre usar:** variables de entorno, `.env.example` con placeholders (`<api-key>`), nunca `.env` ni ficheros con secretos versionados (ver `.gitignore` en la raíz del repo).
+**Siempre usar:** variables de entorno (local: `.env` en `.gitignore`, prod: dashboard de la plataforma). **Nunca versionar** ficheros con secretos ni plantillas con valores reales.
+
+Política de ficheros `.env.*` en el repositorio:
+
+| Fichero | Permitido | Notas |
+|---------|-----------|-------|
+| `.env` | No — en `.gitignore` | Solo local |
+| `.env.example` | No — en `.gitignore`, eliminar si existe en repo | Riesgo de valores reales olvidados |
+| `.env.template` | Sí — solo si usa placeholders (`<api-key>`) | Alternativa documentada |
+| Cualquier otro `.env.*` | No — en `.gitignore` por defecto | |
 
 Un secreto embebido es severidad **ALTA** mínimo (`skills/security_review.md`).
 

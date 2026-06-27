@@ -71,7 +71,8 @@ No escribir en `src/` ni `tests/`. Requiere PASS funcional previo.
 ## Checklist
 
 ### Gestión de secretos
-- ¿Credenciales hardcodeadas? ¿`.env` en `.gitignore`?
+- ¿Credenciales hardcodeadas? ¿`.env` y `.env.*` en `.gitignore`?
+- ¿Existe `.env.example` en el repo? Debe estar en `.gitignore` y eliminado del tracking
 
 ### Validación de entrada
 - ¿Inputs validados? ¿Riesgo de inyección?

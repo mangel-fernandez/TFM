@@ -13,7 +13,7 @@ La aplica `security-auditor.md` antes de GATE 2 si el cambio toca auth, datos se
 - Veredicto funcional **PASS** de `reviewer.md` (`emit_verdict.md`)
 - Suite en verde (`run-tests.md`)
 - Spec aprobada disponible para contrastar requisitos de seguridad explícitos en escenarios
-- `proyecto/stack-tecnico.md`, `.env.example` si aplica
+- `proyecto/stack-tecnico.md`, `.gitignore` (verificar que `.env` y `.env.*` están ignorados)
 
 ## Aislamiento del evaluador (objetividad)
 
