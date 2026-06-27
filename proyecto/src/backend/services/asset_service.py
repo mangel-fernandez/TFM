@@ -1,7 +1,16 @@
 import asyncio
+import math
 
 from schemas.asset import AssetResult, AssetDetail, HistoryPoint, NewsItem
 from .yfinance_setup import get_ticker
+
+def _clean(val: float | None) -> float | None:
+    if val is None:
+        return None
+    if isinstance(val, float) and math.isnan(val):
+        return None
+    return val
+
 
 ASSET_TYPE_MAP = {
     "EQUITY": "stock",
@@ -24,9 +33,9 @@ def _info_to_result(info: dict) -> AssetResult | None:
         ticker=symbol,
         name=name,
         type=_map_quote_type(info.get("quoteType")),
-        price=info.get("regularMarketPrice"),
+        price=_clean(info.get("regularMarketPrice")),
         currency=info.get("currency"),
-        change_pct=info.get("regularMarketChangePercent"),
+        change_pct=_clean(info.get("regularMarketChangePercent")),
     )
 
 
@@ -111,8 +120,9 @@ async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
     try:
         df = ticker.history(period="1mo")
         if not df.empty:
+            close_val = float(df["Close"].iloc[-1])
             price_data = {
-                "price": float(df["Close"].iloc[-1]),
+                "price": close_val if not math.isnan(close_val) else None,
                 "currency": "USD",
             }
     except Exception:
@@ -144,14 +154,14 @@ async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
         type=_map_quote_type(info.get("quoteType")),
         sector=info.get("sector"),
         industry=info.get("industry"),
-        market_cap=info.get("marketCap"),
-        pe_ratio=info.get("trailingPE"),
+        market_cap=_clean(info.get("marketCap")),
+        pe_ratio=_clean(info.get("trailingPE")),
         volume=info.get("volume"),
-        week_52_low=info.get("fiftyTwoWeekLow"),
-        week_52_high=info.get("fiftyTwoWeekHigh"),
-        price=price_data["price"] if price_data else info.get("regularMarketPrice"),
+        week_52_low=_clean(info.get("fiftyTwoWeekLow")),
+        week_52_high=_clean(info.get("fiftyTwoWeekHigh")),
+        price=_clean(price_data["price"]) if price_data else _clean(info.get("regularMarketPrice")),
         currency=price_data["currency"] if price_data else (info.get("currency") or "USD"),
-        change_pct=info.get("regularMarketChangePercent"),
+        change_pct=_clean(info.get("regularMarketChangePercent")),
         news=news_list,
     )
 
@@ -167,13 +177,20 @@ async def get_asset_history(ticker_symbol: str, period: str = "1y") -> list[Hist
 
     points = []
     for idx, row in df.iterrows():
+        o = float(row["Open"])
+        h = float(row["High"])
+        l = float(row["Low"])
+        c = float(row["Close"])
+        v = int(row["Volume"])
+        if any(math.isnan(x) for x in (o, h, l, c)):
+            continue
         date_str = idx.isoformat() if hasattr(idx, "isoformat") else str(idx)
         points.append(HistoryPoint(
             date=date_str,
-            open=float(row["Open"]),
-            high=float(row["High"]),
-            low=float(row["Low"]),
-            close=float(row["Close"]),
-            volume=int(row["Volume"]),
+            open=o,
+            high=h,
+            low=l,
+            close=c,
+            volume=v,
         ))
     return points
