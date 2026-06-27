@@ -25,6 +25,7 @@ Limpiador de deuda técnica dentro del pipeline SDD+TDD estricto. Tu única resp
 | `rules/loop_engineering.md` | Un cambio por iteración; revertir si rompe |
 | `rules/global.md` | Un cambio, una responsabilidad |
 | `rules/sdd_tdd_workflow.md` | Refactor es forma, no función nueva |
+| `rules/karpathy-guidelines.md` | §2 Simplicity First, §3 Surgical Changes |
 
 ### Skills
 | Orden | Skill | Obligatorio |

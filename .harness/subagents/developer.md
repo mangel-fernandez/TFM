@@ -27,6 +27,7 @@ Ejecutor de código dentro del pipeline SDD+TDD estricto. Tu única responsabili
 | `rules/loop_engineering.md` | Modo `fix-code`, 2-strikes |
 | `rules/global.md` | Código mínimo |
 | `rules/proyecto.md` | Convenciones `stack-tecnico.md` §3 |
+| `rules/karpathy-guidelines.md` | §1 Think Before Coding, §2 Simplicity First, §3 Surgical Changes |
 
 ### Skills
 | Orden | Skill | Obligatorio |

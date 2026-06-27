@@ -53,7 +53,8 @@ No ejecutes skills de implementación (derive, implement, refactor) — delega a
 3. `rules/global.md` — constraints
 4. `rules/sdd_tdd_workflow.md` — límites SDD+TDD
 5. `rules/loop_engineering.md` — ciclos de corrección
-6. `rules/learning_feedback.md` — aprendizaje continuo desde feedback humano
+6. `rules/karpathy-guidelines.md` — principios de codificación (simplicidad, cambios quirúrgicos, etc.)
+7. `rules/learning_feedback.md` — aprendizaje continuo desde feedback humano
 7. `rules/proyecto.md` — reglas específicas del proyecto
 8. `proyecto/context.md` — qué es el proyecto
 9. `proyecto/stack-tecnico.md` — **obligatorio.** Stack, comandos, convenciones. Lo genera `tech-analyst.md`

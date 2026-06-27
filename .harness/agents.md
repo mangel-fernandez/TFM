@@ -35,10 +35,10 @@ Detalle paso a paso: `pipelines/feature-dev.md`.
 ## Jerarquía de ficheros
 
 ```
-rules/corporate-policies.md   ← Nivel 0 (refuerza SDD+TDD)
-agents.md                     ← manifiesto (este fichero)
+rules/corporate-policies.md      ← Nivel 0 (refuerza SDD+TDD)
+agents.md                        ← manifiesto (este fichero)
   └─ subagents/orchestrator.md
-       ├─ rules/              ← global, sdd_tdd, loop, learning, proyecto
+       ├─ rules/                 ← global, sdd_tdd, loop, learning, proyecto, karpathy-guidelines
        ├─ templates/          ← skill, subagent, rule, memory, pipeline, **proyecto/**
        ├─ skills/             ← classify_task, gate_checkpoint, oracle_plsql/, …
        ├─ subagents/         ← roles + agent-bindings.md

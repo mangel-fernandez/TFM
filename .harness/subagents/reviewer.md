@@ -36,6 +36,7 @@ Evaluar **solo** Spec aprobada + código + salida de tests/lint. **No leer** el 
 | `rules/global.md` | Claridad, seguridad básica |
 | `rules/sdd_tdd_workflow.md` | Implementación debe satisfacer Spec vía tests |
 | `rules/proyecto.md` | Convenciones del proyecto |
+| `rules/karpathy-guidelines.md` | §1 Think Before Coding, §4 Goal-Driven Execution |
 | `pipelines/feature-dev.md` | Tabla de resolución de hallazgos |
 
 ### Skills
