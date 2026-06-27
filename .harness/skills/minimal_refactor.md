@@ -14,12 +14,13 @@ No agrega funcionalidad ni modifica tests ni Specs.
 ## Pasos de ejecución
 
 1. Revisar código nuevo en `src/` e `infra/` buscando: magic numbers, nombres pobres, duplicación, funciones largas.
-2. Priorizar cambios de **mayor legibilidad / menor riesgo**.
-3. Aplicar **un cambio por iteración**.
-4. Tras cada cambio, ejecutar `loop_cycle.md` modo `verify` (o `run-tests.md`).
-5. Si un test falla → revertir ese cambio inmediatamente.
-6. Registrar mejoras fuera de alcance para futuras Specs.
-7. Opcional: aplicar `lint-format.md` al final si está en `stack-tecnico.md`.
+2. **Limitar el alcance (Karpathy §3):** solo refactoriza código que la feature actual tocó. No "mejores" código adyacente, no refactorices cosas que no están rotas. Si detectas dead code no relacionado, menciónalo en el informe — no lo borres.
+3. Priorizar cambios de **mayor legibilidad / menor riesgo**.
+4. Aplicar **un cambio por iteración**.
+5. Tras cada cambio, ejecutar `loop_cycle.md` modo `verify` (o `run-tests.md`).
+6. Si un test falla → revertir ese cambio inmediatamente.
+7. Registrar mejoras fuera de alcance para futuras Specs.
+8. Opcional: aplicar `lint-format.md` al final si está en `stack-tecnico.md`.
 
 ## Salida esperada
 

@@ -15,10 +15,11 @@ No se usa fuera del pipeline SDD+TDD estricto.
 
 1. Leer la Spec en `proyecto/docs/` y el **`R-nnn` activo** asignado por el Orquestador.
 2. Leer la herramienta de testing en `stack-tecnico.md`.
-3. Crear un test aislado para ese escenario en `proyecto/tests/`, con el ID en el nombre.
-4. Asegurar que los asserts mapean 1:1 con los "Entonces" de ese escenario.
-5. Ejecutar la suite. **Objetivo:** confirmar rojo válido para ese test.
-6. Si el test no falla por la razón correcta, aplicar loop modo `fix-test`.
+3. **Explicitar suposiciones (Karpathy §1):** antes de escribir el test, identifica los bordes del escenario — qué datos de entrada cubre, qué no cubre, y qué supuestos estás haciendo sobre el comportamiento esperado. Si el escenario es ambiguo, preséntalo al Orquestador.
+4. Crear un test aislado para ese escenario en `proyecto/tests/`, con el ID en el nombre.
+5. Asegurar que los asserts mapean 1:1 con los "Entonces" de ese escenario.
+6. Ejecutar la suite. **Objetivo:** confirmar rojo válido para ese test.
+7. Si el test no falla por la razón correcta, aplicar loop modo `fix-test`.
 
 ## Salida esperada
 

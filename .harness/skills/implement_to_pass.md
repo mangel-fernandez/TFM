@@ -19,11 +19,12 @@ No la ejecuta el Orquestador directamente; delega en `developer.md`.
 ## Pasos de ejecución
 
 1. Ejecutar los tests para capturar el error exacto del test en rojo (**`R-nnn` asignado** en LARGE, o test identificado en SMALL).
-2. Escribir el código mínimo en `proyecto/src/` (o `proyecto/infra/` si aplica) necesario para que **ese test** pase.
-3. Volver a ejecutar. Si el test asignado sigue en rojo, ajustar el código — nunca el test (loop engineering).
-4. Repetir (detectar → diagnosticar → corregir → verificar) hasta verde del test asignado.
-5. **No es necesario** que toda la suite esté en verde en este paso — otros `R-nnn` pueden seguir pendientes.
-6. **Prohibido implementar features adicionales no solicitadas por el test asignado.**
+2. **Analizar antes de codificar (Karpathy §1):** interpreta el mensaje de fallo. Explicita qué suposición haces sobre la causa raíz. Si hay múltiples enfoques para resolverlo, preséntalos. Si el fallo no es claro, detente y pregunta.
+3. Escribir el **código mínimo** en `proyecto/src/` (o `proyecto/infra/` si aplica) necesario para que **ese test** pase, **respetando el estilo existente** del fichero (Karpathy §3).
+4. Volver a ejecutar. Si el test asignado sigue en rojo, ajustar el código — nunca el test (loop engineering).
+5. Repetir (detectar → diagnosticar → corregir → verificar) hasta verde del test asignado.
+6. **No es necesario** que toda la suite esté en verde en este paso — otros `R-nnn` pueden seguir pendientes.
+7. **Prohibido implementar features adicionales no solicitadas por el test asignado.**
 
 ## Salida esperada
 
