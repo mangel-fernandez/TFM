@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     app_name: str = "AI Portfolio Analyzer"
     debug: bool = True
 
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/portfolio_analyzer"
-    database_url_sync: str = "postgresql://postgres:postgres@localhost:5432/portfolio_analyzer"
+    database_url: str = "postgresql+asyncpg://localhost:5432/portfolio_analyzer"
+    database_url_sync: str = "postgresql://localhost:5432/portfolio_analyzer"
 
     supabase_url: str = ""
     supabase_key: str = ""
