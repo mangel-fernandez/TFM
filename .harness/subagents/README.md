@@ -32,10 +32,21 @@ Tabla detallada con prohibiciones: `pipelines/feature-dev.md` → «Subagentes y
 
 **Familia de soporte** (`tester`, `reviewer`, `security-auditor`, `docs-writer`): consulta/revisión. `tester` no crea tests de negocio nuevo sin Spec.
 
-## Orden típico — feature grande
+## Routing según clasificación
 
 ```
-classify_task → pre_action_protocol (STOP)
+classify_task (multi-ruta)
+  ├── HOTFIX  → pipelines/hotfix.md  (test repro → fix → deploy → docs post-hoc)
+  ├── LARGE   → pipelines/feature-dev.md  (SDD+TDD completo, 3 Gates HITL)
+  ├── SMALL   → flujo directo (delegar a developer con test existente)
+  ├── REFACTOR → skills/minimal_refactor.md → code-auditor
+  └── DOCS    → skills/write_technical_docs.md → docs-writer
+```
+
+## Orden típico — feature grande (LARGE)
+
+```
+classify_task (LARGE) → pre_action_protocol (STOP)
   → tech-analyst* → 🛑 GATE 0 (+ verificar comandos)
   → spec-architect → architect* → 🛑 GATE 1 → [🛑 GATE 1.5*]
   → por cada R-nnn: qa-engineer (rojo) → developer (verde)
@@ -84,4 +95,4 @@ Captura inmediata en `memory/pending-learnings.md` con `skills/capture_learning.
 
 **Mapa agente → reglas/skills:** `agent-bindings.md`
 
-*Última revisión: 2026-06-22 (12c security_scan · Tanda B · security_omission_reason)*
+*Última revisión: 2026-06-28 (multi-ruta classify_task · hotfix pipeline · REFACTOR/DOCS routing)*

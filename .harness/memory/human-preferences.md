@@ -50,6 +50,14 @@
 - [Opciones concretas vs discusión abierta]
 - [Argumentos que convencen: técnico / riesgo / coste]
 
+### Preferencias confirmadas
+
+#### 2026-06-25 Registro escrito de sesión
+Generar `SESSION_LOG.md` en `proyecto/` al finalizar cada sesión o tras cambios significativos. Formato estructurado: URLs, cambios, fixes, tests, estado, decisiones. Debe ser interpretable por cualquier agente en futuras sesiones.
+
+#### 2026-06-25 El Orquestador debe seguir el pipeline siempre
+Aplicar `classify_task.md` al inicio de cada sesión. Para LARGE tasks: `pre_action_protocol.md`, pipeline SDD+TDD, Gates, subagentes. Actualizar `workspace_state.md` y capturar aprendizaje. No saltarse la capa de orquestación bajo ningún concepto.
+
 ---
 
 ## Preferencias técnicas

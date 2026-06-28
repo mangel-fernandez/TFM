@@ -16,10 +16,14 @@ Mapa completo: `proyecto/README.md`
 
 ## Reglas específicas de dominio
 
-*Añadir filas copiando `templates/proyecto/project-rule-entry.md.template`.*
-
 | Regla | Razón |
 |---|---|
+| Backend desplegado en Render (free tier) — se duerme tras 15 min de inactividad | Hosting gratuito; primer request tras sueño tarda ~30s. Mitigado con retry wrapper en frontend |
+| Frontend desplegado en Vercel (free tier) — build minutes limitados a 6000/mes | Hosting gratuito con SSR |
+| CORS_ORIGINS configurable vía env var con lista explícita de orígenes | Seguridad: permitir solo orígenes conocidos (localhost + Vercel) |
+| yfinance requiere curl_cffi para evitar bloqueo de Yahoo Finance en Render | Yahoo bloquea requests desde IPs de cloud; curl_cffi usa Chrome TLS fingerprinting |
+| Conexión a Supabase vía variables de entorno (SUPABASE_URL, SUPABASE_KEY) | Sin hardcodeo de credenciales; configurado en dashboard de Render |
+| Chat IA con Claude requiere ANTHROPIC_API_KEY configurada en Render | No disponible actualmente — el humano debe proporcionarla |
 
 ## Excepciones a reglas globales
 
@@ -27,4 +31,4 @@ Mapa completo: `proyecto/README.md`
 
 ---
 
-*Última actualización: 2026-06-22*
+*Última actualización: 2026-06-28 (reglas de dominio pobladas desde decisions-log.md)*

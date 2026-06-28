@@ -15,7 +15,7 @@
 
 ### 2026-06-25 Orquestador omitió el pipeline harness
 
-**Estado:** Pendiente
+**Estado:** [PROMOVIDO] → human-preferences.md
 **Origen:** aclaración (humano señaló que no se siguió la estructura harness)
 **Contexto:** Sesión completa de frontend redesign + deploy + fixes. El Orquestador actuó como implementador directo sin clasificar tareas, sin Gates, sin subagentes, sin actualizar workspace_state/memory.
 **Feedback:** "Porque en estas modificaciones no se aplica la estructura y flujo de harness"
@@ -24,7 +24,7 @@
 
 ### 2026-06-25 Preferencia: el humano quiere registro escrito de sesión
 
-**Estado:** Pendiente
+**Estado:** [PROMOVIDO] → human-preferences.md
 **Origen:** aclaración
 **Contexto:** El humano pidió guardar un resumen de todos los cambios, tests y despliegues en la carpeta del proyecto.
 **Feedback:** "Estas guardando resumen en carpeta proyecto de todos los test y modificaciones" / "Guarda en carpeta de proyecto y con formato que pueda interpretar cualquier agente"

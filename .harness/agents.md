@@ -21,7 +21,12 @@ Actúas como el **Orquestador** de este workspace. Definición operativa en `sub
 
 ## Flujo de orquestación (features grandes — 3 Gates HITL + GATE 1.5 opcional)
 
-0. **`classify_task.md`** → SMALL / LARGE. Si LARGE: **`pre_action_protocol.md`** (STOP — confirmación humana del plan).
+0. **`classify_task.md`** → HOTFIX / SMALL / LARGE / REFACTOR / DOCS. Según ruta:
+   - HOTFIX → `pipelines/hotfix.md`
+   - LARGE → **`pre_action_protocol.md`** (STOP — confirmación humana del plan) → `pipelines/feature-dev.md`
+   - SMALL → flujo directo (ver `subagents/orchestrator.md`)
+   - REFACTOR → `skills/minimal_refactor.md` → `code-auditor`
+   - DOCS → `skills/write_technical_docs.md` → `docs-writer`
 1. **Pre-Fase — Stack:** si `stack-tecnico.md` incompleto o stack congelado → `tech-analyst.md` + `analyze_stack.md`.
    🛑 **GATE 0:** aprobación stack + verificación comandos (install, test, lint, **Tanda B §2**).
 2. **Fase A — Spec:** `spec-architect.md` + `write_spec_bdd.md`. Si multi-módulo: `architect.md` + `technical_design.md`.
@@ -39,13 +44,14 @@ rules/corporate-policies.md      ← Nivel 0 (refuerza SDD+TDD)
 agents.md                        ← manifiesto (este fichero)
   └─ subagents/orchestrator.md
        ├─ rules/                 ← global, sdd_tdd, loop, learning, proyecto, karpathy-guidelines
-       ├─ templates/          ← skill, subagent, rule, memory, pipeline, **proyecto/**
-       ├─ skills/             ← classify_task, gate_checkpoint, oracle_plsql/, …
-       ├─ subagents/         ← roles + agent-bindings.md
-       ├─ pipelines/         ← feature-dev.md
-       ├─ docs/               ← diagramas y docs del harness (no del producto)
-       ├─ memory/            ← pending-learnings, human-preferences, decisions-log
-       └─ workspace_state.md
+        ├─ templates/          ← skill, subagent, rule, memory, pipeline, **proyecto/**
+        ├─ skills/             ← classify_task, gate_checkpoint, schema_design, track_metrics, ci_cd_setup, oracle_plsql/, …
+        ├─ subagents/         ← roles + agent-bindings.md
+        ├─ pipelines/         ← feature-dev.md, hotfix.md
+        ├─ metrics/           ← track_metrics (sesiones)
+        ├─ docs/               ← diagramas y docs del harness (no del producto)
+        ├─ memory/            ← pending-learnings, human-preferences, decisions-log
+        └─ workspace_state.md
 
 proyecto/  (capa operativa + producto — ver proyecto/README.md)
        ├─ features.json, progress/, CHECKPOINTS.md, infra/verify.*
@@ -72,17 +78,20 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  ENTRADA                                                                  │
 │  ┌──────────┐   ┌─────────────────────────────────────────────────────┐  │
-│  │ FEATURE  │──▶│ ¿Feature grande o tarea pequeña?                     │  │
-│  │ GRANDE   │   │ classify_task.md → SMALL | LARGE              │  │
+│  │ PETICIÓN │──▶│ ¿Qué tipo de tarea?                                 │  │
+│  │          │   │ classify_task.md → HOTFIX | SMALL | LARGE |     │  │
+│  │          │   │                    REFACTOR | DOCS               │  │
 │  └──────────┘   └──────────┬──────────────────────────┬────────────────┘  │
 │                            │                          │                    │
-│                            │ Feature grande           │ Tarea pequeña     │
-│                            ▼                          ▼                    │
-│                     ┌──────────────┐          ┌──────────────┐            │
-│                     │ pre_action   │          │ ORQUESTADOR  │            │
-│                     │ _protocol    │          │ ORQUESTA     │            │
-│                     │ (STOP)       │          │ (delega, no  │            │
-│                     └──────┬───────┘          │ escribe src) │            │
+│                            │                          │                    │
+│          ┌─────────────────┼──────────────────────┐   │                    │
+│          ▼                 ▼                      ▼   ▼                    │
+│   ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                    │
+│   │ HOTFIX       │  │ LARGE        │  │ SMALL /      │                    │
+│   │ hotfix.md    │  │ pre_action   │  │ REFACTOR /   │                    │
+│   │ (sin Gates)  │  │ _protocol    │  │ DOCS         │                    │
+│   └──────────────┘  │ (STOP)       │  │ (directo)    │                    │
+│                     └──────┬───────┘  └──────────────┘                    │
 │                            ▼                  └──────────────┘            │
 │                     ┌──────────────┐                                      │
 │                     │ PIPELINE SDD │                                      │
@@ -268,4 +277,4 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
 Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
 
-*Última revisión: 2026-06-22 (Tanda B · 12c security_scan · security_omission_reason)*
+*Última revisión: 2026-06-28 (multi-ruta classify_task · hotfix pipeline · 3 nuevas skills)*

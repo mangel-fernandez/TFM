@@ -41,10 +41,6 @@ Ejecutor de código dentro del pipeline SDD+TDD estricto. Tu única responsabili
 | 6 | `lint-format.md` | Opcional al cerrar R-nnn |
 | 7 | `capture_learning.md` | En 2-strikes |
 
-### Capa base de datos
-
-Si el proyecto usa BD Oracle/PL/SQL, `tech-analyst.md` debe documentar en `stack-tecnico.md`: motor, esquema, herramienta de tests (utPLSQL, etc.), comando de compilación y convenciones de nombrado (`SP_`, `SF_`, `PKG_`, …). Sin esto, escalar en GATE 0 antes de implementar SQL.
-
 ---
 
 ## Principios
@@ -81,7 +77,7 @@ Si el proyecto usa BD Oracle/PL/SQL, `tech-analyst.md` debe documentar en `stack
 ```
 ## Implementación
 | ID Test | Fichero modificado | Cambio aplicado |
-|---|---|---|
+|---------|-------------------|----------------|
 | R-001 | src/carrito.py | Añadido método `añadir_producto` |
 
 ## Estado de la suite
