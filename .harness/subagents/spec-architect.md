@@ -31,9 +31,10 @@ Al inicio de la Fase A de cualquier feature grande del pipeline `feature-dev.md`
 
 ### Skills
 | Orden | Skill | Obligatorio |
-|---|---|---|
+|---|---|---|---|
 | 1 | `write_spec_bdd.md` | Sí |
-| 2 | `capture_learning.md` | Si hay rechazo o matización en GATE 1 |
+| 2 | `schema_design.md` | Si la feature introduce nuevos modelos, endpoints o tablas |
+| 3 | `capture_learning.md` | Si hay rechazo o matización en GATE 1 |
 
 ### Lectura permitida
 `proyecto/src/` y `proyecto/tests/` en solo lectura al extender comportamiento existente.

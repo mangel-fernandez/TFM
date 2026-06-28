@@ -24,6 +24,7 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 |---|---|
 | `analyze_stack.md` | tech-analyst |
 | `capture_learning.md` | Todos |
+| `ci_cd_setup.md` | Orquestador, tech-analyst |
 | `classify_task.md` | Orquestador |
 | `code_review.md` | reviewer |
 | `deploy-check.md` | Orquestador |
@@ -40,9 +41,11 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `project_ops.md` | Orquestador |
 | `pre_action_protocol.md` | Orquestador (+ developer si riesgo) |
 | `run-tests.md` | Varios |
+| `schema_design.md` | spec-architect, architect |
 | `security_review.md` | security-auditor |
 | `security_scan.md` | Orquestador |
 | `technical_design.md` | architect |
+| `track_metrics.md` | Orquestador |
 | `verify_traceability.md` | Orquestador |
 | `write_coverage_tests.md` | tester |
 | `write_spec_bdd.md` | spec-architect |
@@ -120,6 +123,9 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `run-tests.md` | Varios | Tras cambios de lógica; antes de Gates | Inventar comando si falta en `stack-tecnico.md` |
 | `lint-format.md` | developer, code-auditor, reviewer | Antes de cerrar fase / revisar | Revisión de lógica o arquitectura |
 | `dependency_audit.md` | tech-analyst, Orquestador | Dependencia nueva no en stack | Deps ya aprobadas en stack-tecnico §1 |
+| `track_metrics.md` | Orquestador | Cierre de sesión o pipeline | Sesiones exploratorias sin cambios |
+| `ci_cd_setup.md` | Orquestador, tech-analyst | Setup inicial, nuevo servicio en stack | Proyecto con CI/CD funcional y stack estable |
+| `schema_design.md` | spec-architect, architect | Fase A — tras escenarios BDD y antes de tests | Feature sin modelos nuevos |
 
 ---
 

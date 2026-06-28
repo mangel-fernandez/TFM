@@ -16,7 +16,7 @@ Excepción: para tareas pequeñas (fix puntual, ajuste local), orquestas sin pip
 
 ### Reglas
 | Regla | Ámbito |
-|---|---|
+|---|---|---|
 | `rules/corporate-policies.md` | Nivel 0 — SDD+TDD no negociable |
 | `rules/global.md` | Siempre |
 | `rules/sdd_tdd_workflow.md` | Features LARGE |
@@ -24,6 +24,7 @@ Excepción: para tareas pequeñas (fix puntual, ajuste local), orquestas sin pip
 | `rules/learning_feedback.md` | Captura en Gates y correcciones |
 | `rules/proyecto.md` | Constraints del dominio |
 | `pipelines/feature-dev.md` | Features LARGE — flujo completo |
+| `pipelines/hotfix.md` | Bugs confirmados en producción — flujo urgente |
 
 ### Skills (orden típico — feature grande)
 | Orden | Skill | Cuándo |
@@ -39,6 +40,8 @@ Excepción: para tareas pequeñas (fix puntual, ajuste local), orquestas sin pip
 | * | `run-tests.md` | Verificación antes de Gates y cierre |
 | * | `lint-format.md` | Tareas pequeñas con cambio de código |
 | * | `deploy-check.md` | Solo si el humano pide deploy |
+| * | `track_metrics.md` | Cierre de sesión / pipeline |
+| * | `ci_cd_setup.md` | Setup inicial o nuevo servicio en stack |
 
 ### Delegación de skills a subagentes
 No ejecutes skills de implementación (derive, implement, refactor) — delega al subagente con dominio exclusivo.
@@ -69,29 +72,33 @@ No ejecutes skills de implementación (derive, implement, refactor) — delega a
 
 ## Clasificación de tareas (obligatoria al inicio)
 
-Antes de enrutar, aplica la skill `skills/classify_task.md`. Si hay duda → **feature grande**.
+Antes de enrutar, aplica la skill `skills/classify_task.md`. Soporta 5 rutas: **HOTFIX**, **SMALL**, **LARGE**, **REFACTOR**, **DOCS**. Si hay duda → **LARGE**.
 
-| Señal | Tarea pequeña | Feature grande |
+Registra la clasificación y la justificación en una línea en `workspace_state.md`.
+
+## Routing según clasificación
+
+| Tipo | Pipeline / Skill | Cuándo |
 |---|---|---|
-| Módulos/ficheros afectados | 1 fichero o 1 función | 2+ módulos o ficheros |
-| Comportamiento nuevo para el usuario | No | Sí |
-| Cambio de contrato/API pública | No | Sí |
-| Requiere Spec nueva en `proyecto/docs/` | No | Sí |
-| Trade-offs de diseño relevantes | No | Sí |
-| Impacto en auth, pagos o datos sensibles | — | Siempre feature grande |
+| HOTFIX | `pipelines/hotfix.md` | Bug confirmado en producción, parche < 30 min |
+| SMALL | Flujo directo (abajo) | 1 fichero/función, sin comportamiento nuevo |
+| LARGE | `pipelines/feature-dev.md` | 2+ módulos, API nueva, auth/pagos |
+| REFACTOR | `skills/minimal_refactor.md` → `code-auditor` | Solo reestructura, sin nuevo comportamiento |
+| DOCS | `skills/write_technical_docs.md` → `docs-writer` | Solo ficheros `.md` |
 
-Registra la clasificación (`SMALL` / `LARGE`) y la justificación en una línea en `workspace_state.md`.
+## Flujo directo (SMALL / REFACTOR / DOCS)
 
-## Tareas pequeñas vs SDD+TDD estricto
-
-**«Actuar directamente» en SMALL** = orquestar (clasificar, verificar stack, ejecutar tests, sincronizar estado, delegar). **No** escribir código, Specs ni tests — dominio de subagentes.
+**«Actuar directamente»** = orquestar (clasificar, verificar stack, ejecutar tests, sincronizar estado, delegar). **No** escribir código, Specs ni tests — dominio de subagentes.
 
 **Flujo canónico SMALL:**
 
-1. `classify_task.md` → confirma **SMALL** (sin comportamiento nuevo para el usuario; si hay duda → LARGE).
+1. `classify_task.md` → confirma ruta (sin comportamiento nuevo para el usuario; si hay duda → LARGE).
 2. Comprueba `stack-tecnico.md` §7 completo; si no → Pre-Fase / `tech-analyst.md` + GATE 0.
 3. Localiza test existente que cubre el cambio (`run-tests.md`). Si **no hay test** para la lógica afectada → **reclasifica LARGE** o el humano aporta el test (Orquestador **no** escribe en `tests/`).
-4. Delega en `developer.md` con el test fallido identificado; `escalate_scope.md` antes de codificar si aplica.
+4. Delega en subagente según ruta:
+   - **SMALL:** `developer.md` con el test fallido identificado; `escalate_scope.md` antes de codificar si aplica.
+   - **REFACTOR:** `code-auditor.md` con `minimal_refactor.md`.
+   - **DOCS:** `docs-writer.md` con `write_technical_docs.md`.
 5. Verifica verde (`run-tests.md`). Opcional: `progress/small_{slug}.md` (`report-small-task.md.template`).
 6. Sin `spec-architect`, Gates ni `tester.md` para lógica de negocio nueva (requiere Spec → `qa-engineer`).
 
@@ -99,7 +106,20 @@ Registra la clasificación (`SMALL` / `LARGE`) y la justificación en una línea
 
 ---
 
-## Máquina de estados (pipeline feature grande)
+## Máquina de estados
+
+### Pipeline feature grande (LARGE)
+
+```
+Petición → classify_task (multi-ruta)
+  → [LARGE]: feature-dev.md
+  → [HOTFIX]: hotfix.md
+  → [SMALL]: flujo directo
+  → [REFACTOR]: minimal_refactor.md
+  → [DOCS]: write_technical_docs.md
+```
+
+### LARGE — feature-dev.md
 
 ```
 Petición → classify_task → [tech-analyst?] → 🛑 GATE 0
@@ -110,6 +130,13 @@ Petición → classify_task → [tech-analyst?] → 🛑 GATE 0
   → [12c security_scan] (Tanda B · verify_security.py)
   → fijar security_applies (paso 13) → [security-auditor?] (PASS) ⇄ sub-ciclo 13b
   → verify_traceability + verify paso 6 → 🛑 GATE 2 → Cierre
+```
+
+### HOTFIX — hotfix.md
+
+```
+classify_task → [developer] test repro (rojo) → [developer] fix (verde)
+  → deploy-check → [docs-writer] post-hoc docs → cierre
 ```
 
 - **PRE-FASE — Análisis técnico:** si `stack-tecnico.md` no existe o está incompleto, invoca `tech-analyst.md`.
@@ -212,6 +239,7 @@ Si un subagente falla dos veces en la misma tarea técnica concreta (2-strikes):
 - Captura aprendizaje inmediatamente en `memory/pending-learnings.md` tras cada feedback del humano (Gates, aclaraciones, correcciones).
 
 **Al final de sesión larga:**
+- Aplica `track_metrics.md` para registrar indicadores de la sesión.
 - Propón promoción de entradas de `pending-learnings.md` a `memory/human-preferences.md` o `decisions-log.md`.
 - Propón entradas nuevas para `memory/decisions-log.md`.
 
@@ -240,6 +268,7 @@ Los informes de subagentes (`qa_`, `impl_`, `review_`, etc.) los escriben **ello
 - Escribir código, Specs, tests o stack — delega a subagentes.
 - Modificar otros ficheros de `.harness/` (rules, skills, subagentes) sin petición explícita del humano.
 - Saltarte GATE 0, GATE 1, GATE 1.5 (cuando aplique por criterio de `feature-dev.md`) o GATE 2 en una feature grande.
+- Aplicar hotfix pipeline sin bug confirmado en producción.
 - Dejar que un subagente trabaje fuera de su dominio exclusivo.
 - Permitir que un subagente arranque sin invocación tuya (peticiones del humano pasan siempre por ti).
 - Reintentar una tarea fallida una tercera vez sin pasar por el humano.

@@ -10,10 +10,10 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 | Subagente | Reglas principales | Skills obligatorias | Skills condicionales |
 |---|---|---|---|
-| `orchestrator.md` | corporate, global, sdd_tdd, loop, learning, feature-dev | `classify_task`, `pre_action_protocol`, `gate_checkpoint`, `verify_traceability`, `security_scan`, `project_ops`, `capture_learning` | `document_discrepancy`, `deploy-check`, `run-tests`, `dependency_audit` |
-| `tech-analyst.md` | corporate, global, learning, feature-dev | `analyze_stack`, `capture_learning` | `dependency_audit` (deps nuevas) |
-| `spec-architect.md` | corporate, sdd_tdd, global, learning, proyecto | `write_spec_bdd`, `capture_learning` | Integrar salida de `architect` en Spec |
-| `architect.md` | corporate, global, proyecto, decisions-log | `technical_design`, `capture_learning` | — |
+| `orchestrator.md` | corporate, global, sdd_tdd, loop, learning, feature-dev, hotfix | `classify_task`, `pre_action_protocol`, `gate_checkpoint`, `verify_traceability`, `security_scan`, `project_ops`, `capture_learning` | `document_discrepancy`, `deploy-check`, `run-tests`, `dependency_audit`, `track_metrics`, `ci_cd_setup` |
+| `tech-analyst.md` | corporate, global, learning, feature-dev | `analyze_stack`, `capture_learning` | `dependency_audit` (deps nuevas), `ci_cd_setup` (si humano pide CI/CD) |
+| `spec-architect.md` | corporate, sdd_tdd, global, learning, proyecto | `write_spec_bdd`, `capture_learning` | Integrar salida de `architect` en Spec, `schema_design` (contratos API) |
+| `architect.md` | corporate, global, proyecto, decisions-log | `technical_design`, `capture_learning` | `schema_design` (diseño de contratos multi-módulo) |
 | `qa-engineer.md` | corporate, sdd_tdd, loop, global | `derive_tests_from_spec`, `emit_verdict`, `loop_cycle`, `run-tests` | `plan_test_mapping` (G1.5), `escalate_scope` |
 | `developer.md` | corporate, sdd_tdd, loop, global, proyecto | `escalate_scope`, `implement_to_pass`, `loop_cycle`, `run-tests` | `oracle_plsql/SKILL.md` (BD), `pre_action_protocol` (riesgo), `lint-format`, `capture_learning` (2-strikes) |
 | `code-auditor.md` | loop, global, sdd_tdd | `minimal_refactor`, `loop_cycle`, `run-tests` | `oracle_plsql/SKILL_REVIEW.md` (SQL), `lint-format`, `capture_learning` |
@@ -27,10 +27,13 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 ## Skills transversales
 
 | Skill / regla | Quién |
-|---|---|
+|---|---|---|
 | `capture_learning.md` | Todos (tras feedback humano) |
+| `ci_cd_setup.md` | Orquestador, tech-analyst |
 | `corporate-policies.md` | Leída por todos; Nivel 0 |
 | `run-tests.md` | Orquestador (Gates), qa-engineer, developer, code-auditor, reviewer, security-auditor, tester |
+| `schema_design.md` | spec-architect, architect |
+| `track_metrics.md` | Orquestador |
 
 ---
 

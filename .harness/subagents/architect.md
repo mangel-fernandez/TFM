@@ -34,9 +34,10 @@ En features grandes multi-módulo, el Orquestador invoca `architect.md` **despu�
 
 ### Skills
 | Orden | Skill | Obligatorio |
-|---|---|---|
+|---|---|---|---|
 | 1 | `technical_design.md` | Sí |
-| 2 | `capture_learning.md` | Si el humano matiza el diseño en GATE 1 |
+| 2 | `schema_design.md` | Si el diseño incluye contratos entre módulos (API, modelos, BD) |
+| 3 | `capture_learning.md` | Si el humano matiza el diseño en GATE 1 |
 
 ### Prohibiciones
 No escribir en `src/`, `tests/`, `docs/` ni `infra/`. No implementar código. La persistencia en `docs/` la hace exclusivamente `spec-architect.md`.
