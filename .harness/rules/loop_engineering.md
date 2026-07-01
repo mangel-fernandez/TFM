@@ -72,4 +72,4 @@ Ver `rules/learning_feedback.md` para el protocolo completo.
 
 - En cambios puramente cosméticos o de documentación que no tocan lógica.
 - En tareas de exploración o diseño donde no hay tests que ejecutar.
-- Cuando el humano indica explícitamente que no se requiere verificación.
+- Cuando el humano indica explícitamente que no se requiere verificación — **solo para tareas de análisis o diseño**, nunca para código de producción con lógica de negocio (los tests son obligatorios según `rules/global.md` y `rules/corporate-policies.md`).

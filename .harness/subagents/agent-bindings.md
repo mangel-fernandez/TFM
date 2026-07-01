@@ -8,17 +8,19 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 ## Matriz resumen
 
-| Subagente | Reglas principales | Skills obligatorias | Skills condicionales |
-|---|---|---|---|
+| Subagente | Reglas y pipelines | Skills obligatorias | Skills condicionales |
+|---|---|---|---|---|---|
 | `orchestrator.md` | corporate, global, sdd_tdd, loop, learning, feature-dev, hotfix | `classify_task`, `pre_action_protocol`, `gate_checkpoint`, `verify_traceability`, `security_scan`, `project_ops`, `capture_learning` | `document_discrepancy`, `deploy-check`, `run-tests`, `dependency_audit`, `track_metrics`, `ci_cd_setup` |
 | `tech-analyst.md` | corporate, global, learning, feature-dev | `analyze_stack`, `capture_learning` | `dependency_audit` (deps nuevas), `ci_cd_setup` (si humano pide CI/CD) |
-| `spec-architect.md` | corporate, sdd_tdd, global, learning, proyecto | `write_spec_bdd`, `capture_learning` | Integrar salida de `architect` en Spec, `schema_design` (contratos API) |
-| `architect.md` | corporate, global, proyecto, decisions-log | `technical_design`, `capture_learning` | `schema_design` (diseño de contratos multi-módulo) |
+| `database-reviewer.md` | global, proyecto, sdd_tdd, corporate, memory/decisions-log | — | `supabase` (PostgreSQL/Supabase), `database-migrations` (Alembic), `oracle_plsql/SKILL_REVIEW.md` (Oracle), `oracle_plsql/references/security.md` (seguridad Oracle), `capture_learning` |
+| `spec-architect.md` | corporate, sdd_tdd, global, learning, proyecto | `write_spec_bdd`, `capture_learning` | Integrar salida de `architect` en Spec, `schema_design` (contratos API), `supabase` (esquema BD), `database-migrations` (estrategia de migración) |
+| `frontend-designer.md` | global, proyecto, sdd_tdd, memory/decisions-log | `frontend_design`, `capture_learning` | — |
+| `architect.md` | corporate, global, proyecto, memory/decisions-log | `technical_design`, `capture_learning` | `schema_design` (diseño de contratos multi-módulo), `supabase` (esquema BD), `database-migrations` (estrategia de migración) |
 | `qa-engineer.md` | corporate, sdd_tdd, loop, global | `derive_tests_from_spec`, `emit_verdict`, `loop_cycle`, `run-tests` | `plan_test_mapping` (G1.5), `escalate_scope` |
-| `developer.md` | corporate, sdd_tdd, loop, global, proyecto | `escalate_scope`, `implement_to_pass`, `loop_cycle`, `run-tests` | `oracle_plsql/SKILL.md` (BD), `pre_action_protocol` (riesgo), `lint-format`, `capture_learning` (2-strikes) |
-| `code-auditor.md` | loop, global, sdd_tdd | `minimal_refactor`, `loop_cycle`, `run-tests` | `oracle_plsql/SKILL_REVIEW.md` (SQL), `lint-format`, `capture_learning` |
-| `reviewer.md` | corporate, global, proyecto, feature-dev | `code_review`, `emit_verdict`, `run-tests` | `oracle_plsql/SKILL_REVIEW.md` (SQL), `lint-format`, `capture_learning` |
-| `security-auditor.md` | corporate, global, feature-dev | `security_review`, `run-tests` | `oracle_plsql/references/security.md` (SQL), `capture_learning` |
+| `developer.md` | corporate, sdd_tdd, loop, global, proyecto | `escalate_scope`, `implement_to_pass`, `loop_cycle`, `run-tests` | `oracle_plsql/SKILL.md` (Oracle), `supabase` (PostgreSQL/Supabase), `database-migrations` (Alembic), `pre_action_protocol` (riesgo), `lint-format`, `capture_learning` (2-strikes) |
+| `code-auditor.md` | loop, global, sdd_tdd | `minimal_refactor`, `loop_cycle`, `run-tests` | `oracle_plsql/SKILL_REVIEW.md` (Oracle), `supabase` (PostgreSQL/Supabase), `database-migrations` (Alembic), `lint-format`, `capture_learning` |
+| `reviewer.md` | corporate, global, proyecto, feature-dev | `code_review`, `emit_verdict`, `run-tests` | `oracle_plsql/SKILL_REVIEW.md` (Oracle), `supabase` (PostgreSQL/Supabase), `database-migrations` (Alembic), `lint-format`, `capture_learning` |
+| `security-auditor.md` | corporate, global, feature-dev | `security_review`, `run-tests` | `oracle_plsql/references/security.md` (Oracle), `supabase` (PostgreSQL/Supabase), `capture_learning` |
 | `tester.md` | corporate, global, sdd_tdd | `write_coverage_tests`, `run-tests` | `capture_learning` |
 | `docs-writer.md` | corporate, global, proyecto | `write_technical_docs`, `capture_learning` | — |
 
@@ -69,4 +71,4 @@ Referencia rápida. El detalle operativo vive en cada `subagents/*.md` y la tabl
 
 ---
 
-*Última actualización: 2026-06-22 (12c security_scan antes de security-auditor · Tanda B)*
+*Última actualización: 2026-06-29 (+ frontend-designer)*

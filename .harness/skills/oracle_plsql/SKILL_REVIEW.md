@@ -6,7 +6,7 @@ description: >
   (doble puerta). No sustituye tests — complementa emit_verdict y security_review.
 harness:
   version: 2
-  agents: [code-auditor, reviewer]
+  agents: [reviewer, code-auditor, database-reviewer]
   pipeline_phase: Fase-B
   mandatory: conditional
   when:

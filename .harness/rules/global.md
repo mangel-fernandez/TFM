@@ -30,8 +30,6 @@ Ningún subagente puede empezar a trabajar sobre un proyecto sin que `proyecto/s
 
 **Sin dependencias innecesarias.** Antes de añadir una librería externa, comprueba si la funcionalidad puede implementarse con lo ya disponible.
 
-**Dos intentos, no más (2-strikes).** Dos ciclos completos sin progreso sobre el mismo error raíz → el Orquestador detiene el pipeline, marca `features.json` → `blocked` si aplica (`project_ops.md`) y escala al humano. Ver `rules/loop_engineering.md`.
-
 **Aprendizaje continuo.** Todo feedback del humano —Gates, correcciones, aclaraciones— se captura inmediatamente siguiendo `rules/learning_feedback.md` y retroalimenta el sistema.
 
 ---
@@ -39,6 +37,8 @@ Ningún subagente puede empezar a trabajar sobre un proyecto sin que `proyecto/s
 ## Loop Engineering
 
 Toda corrección de errores y verificación de tests sigue el ciclo definido en `rules/loop_engineering.md`. No se aplican parches sin verificación: cada cambio se valida ejecutando la suite de tests.
+
+**Dos intentos, no más (2-strikes).** Dos ciclos completos sin progreso sobre el mismo error raíz → el Orquestador detiene el pipeline, marca `features.json` → `blocked` si aplica (`project_ops.md`) y escala al humano. Ver `rules/loop_engineering.md`.
 
 ---
 
@@ -63,8 +63,6 @@ Toda corrección de errores y verificación de tests sigue el ciclo definido en 
 ---
 
 ## Gestión del conocimiento
-
-**`proyecto/stack-tecnico.md` es obligatorio.** Ningún subagente o skill ejecuta comandos sin haber leído este fichero primero. Si no existe o está incompleto, debe generarlo `tech-analyst.md` y pasar por GATE 0 antes de continuar.
 
 **`proyecto/features.json` y `workspace_state.md` deben estar sincronizados** en features LARGE (`project_ops.md`).
 

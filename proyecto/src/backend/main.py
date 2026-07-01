@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 from sqlalchemy import text
 
 from core.config import get_settings
@@ -15,27 +18,55 @@ from api.chat import router as chat_router
 from api.reports import router as reports_router
 from api.compare import router as compare_router
 from api.risk import router as risk_router
+from api.portfolios import router as portfolios_router
+from api.alerts import router as alerts_router
+from api.quant import router as quant_router
+from api.user import router as user_router
 
 settings = get_settings()
+
+limiter = Limiter(key_func=get_remote_address)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if not settings.supabase_jwt_secret:
+        print("[lifespan] WARNING: SUPABASE_JWT_SECRET not configured — auth endpoints will fail")
     try:
         async with engine.begin() as conn:
             await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+        try:
+            async with engine.begin() as conn:
+                await conn.execute(text("""
+                    DO $$ BEGIN
+                        ALTER TABLE chat_history ADD CONSTRAINT chat_history_user_id_fk
+                        FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+                    EXCEPTION
+                        WHEN duplicate_object THEN NULL;
+                        WHEN undefined_table THEN NULL;
+                    END $$;
+                """))
+        except Exception as e:
+            print(f"[lifespan] chat_history CASCADE constraint check: {e}")
     except Exception as e:
         print(f"[lifespan] DB not available: {e}")
     yield
+    try:
+        from services.finnhub_client import close as fh_close
+        await fh_close()
+    except Exception:
+        pass
     try:
         await engine.dispose()
     except Exception:
         pass
 
 
-app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version="0.2.0", lifespan=lifespan)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
@@ -45,6 +76,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response: Response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
+
+
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(assets_router, prefix="/api/v1")
 app.include_router(portfolio_router, prefix="/api/v1")
@@ -53,3 +94,7 @@ app.include_router(chat_router, prefix="/api/v1")
 app.include_router(reports_router, prefix="/api/v1")
 app.include_router(compare_router, prefix="/api/v1")
 app.include_router(risk_router, prefix="/api/v1")
+app.include_router(portfolios_router, prefix="/api/v1")
+app.include_router(alerts_router, prefix="/api/v1")
+app.include_router(quant_router, prefix="/api/v1")
+app.include_router(user_router, prefix="/api/v1")

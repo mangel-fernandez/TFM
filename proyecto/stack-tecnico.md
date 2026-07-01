@@ -1,6 +1,6 @@
 # Stack técnico — AI Portfolio Analyzer
 
-> **Obligatorio** antes de subagentes de implementación. Pendiente de GATE 0.
+> **Obligatorio** antes de subagentes de implementación. Actualizado post refactorización v1.6.
 
 ---
 
@@ -13,33 +13,68 @@
 | Framework principal | FastAPI | 0.115+ | Backend REST |
 | **Framework de testing** | pytest (backend) / Vitest (frontend) | última | **Crítico** — qa-engineer, tester |
 | Base de datos | PostgreSQL vía Supabase Free | 16 | pgvector para búsqueda semántica |
-| Cache / cola | No incluido en MVP | — | Se omite Redis en MVP. Si se necesita rate-limiting, se evalúa después |
-| Frontend | Next.js 14 (App Router) + React 18 | 14.x | TypeScript, Server Components |
-| Infraestructura / hosting | Docker Compose (local) | última | Sin nube en MVP |
+| Auth | Supabase JWT (HS256) + python-jose | 3.3+ | Verificación server-side, RLS en tablas de usuario |
+| Cache | cachetools (TTLCache in-memory) | 5.3+ | L1 con TTL 30s, maxsize 512 |
+| Rate limiting | slowapi + TTLCache manual | 0.1.9+ | slowapi para endpoints globales, TTLCache para guests |
+| Datos de mercado | Finnhub API (free tier) | — | 60 req/min, 20min delay US stocks |
+| Datos cripto | CoinGecko Demo API | — | Integrado vía `coingecko_demo_api_key` |
+| Frontend | Next.js 16 (App Router) + React 19 | 16.x | TypeScript, Server Components |
+| Design system | Stitch ("Institutional Terminal") | — | Hanken Grotesk + JetBrains Mono, Tailwind CSS v3 |
+| Quant | XGBoost + scikit-learn | 2.0+ / 1.4+ | Modelo de dispersión (cono p10/p50/p90) |
+| Infraestructura / hosting | Render (backend) + Vercel (frontend) | — | Docker Compose para entorno local |
 | CI/CD | — | — | No aplica en MVP |
 | Gestor de paquetes | pip/uv (backend) / npm (frontend) | última | |
+
+### 1.1 Patrones de diseño frontend
+
+*Definidos por tech-analyst, consumidos por frontend-designer, qa-engineer y developer.*
+
+| Aspecto | Decisión | Justificación |
+|---|---|---|
+| Design system | Stitch ("Institutional Terminal") | Estética profesional financiera, tokens en Tailwind |
+| Tipografías | Hanken Grotesk (texto) + JetBrains Mono (datos) | Legibilidad + distinción visual datos numéricos |
+| Iconografía | Material Symbols Outlined (variable font) | Sistema extensible, peso/relleno configurable |
+| Estado global | Zustand | Ligero, sin boilerplate, TypeScript nativo |
+| Fetching de datos | React Query (TanStack Query) | Caching, re-fetch, estados loading/error integrados |
+| Estilos | Tailwind CSS v3 con tokens Stitch | Utilidades + tokens semánticos (surface, ink, accent-terra) |
+| Componentes servidor/cliente | Server Components por defecto; Client solo para interactividad | Rendimiento, menor JS bundle |
+| Nombrado de componentes | PascalCase, sufijo descriptivo (`Table`, `Chart`, `Form`, `Card`) | Consistencia, legibilidad |
+| Eventos | prefijo `on` (`onSelect`, `onSubmit`) | Convención React estándar |
+| Props booleanas | prefijo `is`/`has` (`isLoading`, `hasError`) | Claridad semántica |
+| Autenticación (cliente) | `@supabase/supabase-js` + `@supabase/ssr` | Cliente oficial Supabase. `@supabase/ssr` aporta `createBrowserClient`/`createServerClient` con manejo correcto de cookies en Next.js App Router (sustituye al deprecado `@supabase/auth-helpers-nextjs`) |
 
 ### Componentes adicionales
 
 | Componente | Tecnología | Notas |
 |---|---|---|
-| ORM | SQLAlchemy 2.0 + asyncpg | Modelos y migraciones |
-| Vector DB | pgvector (extensión PostgreSQL) | RAG para noticias y documentos |
-| LLM | Anthropic Claude API (Haiku) | Suscripción paga del alumno. Modelo Haiku para coste mínimo |
+| ORM | SQLAlchemy 2.0 + asyncpg | Modelos declarativos y queries raw SQL |
+| Vector DB | pgvector (extensión PostgreSQL) | RAG para noticias — embeddings 384 dims |
+| Embeddings | sentence-transformers (local) | Sin API externa, modelo local |
+| LLM | Anthropic Claude API (claude-haiku-4-5) | Suscripción paga del alumno. Modelo Haiku para coste mínimo |
 | Gráficos | Recharts (React) | Librería nativa React |
-| Búsqueda semántica | pgvector + embeddings | RAG sobre noticias y activos |
-| Auth | No incluido en MVP | Se omite autenticación en MVP. Sesión simple si es necesaria después |
+| Búsqueda semántica | pgvector + sentence-transformers | RAG sobre noticias y activos |
+| Auth | Supabase JWT HS256 (python-jose) | `get_current_user` (obligatorio) / `get_optional_user` (opcional). RLS en tablas de usuario |
+| Auth (cliente frontend) | `@supabase/supabase-js` ^2.45 + `@supabase/ssr` ^0.5 | Cliente JS oficial para `signUp`, `signInWithPassword`, `signInWithOtp` (magic link), `signOut`, `onAuthStateChange`, `getSession`. `@supabase/ssr` para cookies SSR en App Router (`createBrowserClient`/`createServerClient`). Usa `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
+| Market data | Finnhub API (httpx async) | quote, profile, metrics, candles, search, company_news, general_news, peers |
+| Cache L1 | cachetools TTLCache | 512 entradas, TTL 30s. Keys: quote, profile, candles, news, search |
+| Rate limiting | slowapi (global) + TTLCache manual (guests) | 30/min chat global, 10/min stress-test/rebalance. Guests: 10 msg/día por IP |
+| Wealth management | numpy + pandas | stress-test (beta x shock), rebalance (delta units/value) |
+| Quant lab | XGBoost + scikit-learn | Modelo de dispersión: cono p10/p50/p90, TimeSeriesSplit CV, media móvil óptima |
+| Alertas | CRUD raw SQL | max 10 por usuario, tipos: price_above, price_below, change_pct |
+| Reportes PDF | fpdf2 | Informes de cartera y activos descargables |
+| HTTP client | httpx (async) | Llamadas a Finnhub y APIs externas |
 
 ---
 
 ## 2. Comandos esenciales
 
-*Ejecutables desde la raíz de `proyecto/`. Pendiente de validación en GATE 0.*
+*Ejecutables desde la raíz de `proyecto/`.*
 
 | Acción | Comando |
 |---|---|
 | Instalar dependencias backend | `cd src/backend && pip install -r requirements.txt` |
 | Instalar dependencias frontend | `cd src/frontend && npm install` |
+| Instalar Supabase JS (F-012, mini-GATE 0) | `cd src/frontend && npm install @supabase/supabase-js @supabase/ssr` |
 | Ejecutar backend local | `cd src/backend && uvicorn main:app --reload` |
 | Ejecutar frontend local | `cd src/frontend && npm run dev` |
 | Ejecutar todos los servicios | `docker-compose up -d` (desde raíz) |
@@ -55,9 +90,9 @@
 | Formateador frontend | `cd src/frontend && npm run format` |
 | Build frontend | `cd src/frontend && npm run build` |
 | Comprobar tipos (frontend) | `cd src/frontend && tsc --noEmit` |
-| **Escaneo secretos (Tanda B)** | `N/A` |
-| **Audit dependencias (Tanda B)** | `N/A` |
-| **Análisis estático SAST (Tanda B)** | `N/A` |
+| **Escaneo secretos (Tanda B)** | `N/A` — MVP sin CI/CD ni pipeline de deploy automatizado. Se ejecuta `grep` manual en code review. |
+| **Audit dependencias (Tanda B)** | `N/A` — MVP sin CI/CD. `pip-audit` / `npm audit` se ejecutan manualmente antes de GATE 2. |
+| **Análisis estático SAST (Tanda B)** | `N/A` — MVP sin CI/CD. `ruff check` (backend) y `tsc --noEmit` (frontend) cubren análisis básico. |
 
 ---
 
@@ -70,8 +105,8 @@
 - Tests: `test_{nombre}.py` / `{nombre}.test.tsx` — incluir ID `R-nnn` en nombre cuando corresponda
 
 ### Estructura de carpetas
-- Backend: `src/backend/` con `api/`, `core/`, `models/`, `services/`, `db/`
-- Frontend: `src/frontend/` con App Router de Next.js
+- Backend: `src/backend/` con `api/`, `core/`, `models/`, `services/`, `schemas/`, `quant/`, `db/`
+- Frontend: `src/frontend/` con App Router de Next.js, `components/`, `lib/`
 - Tests: reflejan la estructura de `src/` (`tests/backend/`, `tests/frontend/`)
 
 ### Estilo de tests
@@ -92,19 +127,50 @@
 
 ## 4. Estado actual
 
-**Fase:** MVP — F-001 base técnica en progreso
+**Fase:** Post v1.6 — features F-001 a F-013 completadas (ver `features.json`)
 
-**Funcionando:**
-- (nada — proyecto por iniciar)
+### Features
 
-**En progreso:**
-- Pendiente de GATE 0 para validar stack
+| ID | Nombre | Estado | Descripción breve |
+|---|---|---|---|
+| F-001 | base-technical-setup | done | Monorepo, Docker Compose, FastAPI, Next.js, conexión BD, verify |
+| F-002 | asset-search | done | Búsqueda de activos por ticker/nombre (Finnhub + CoinGecko) |
+| F-003 | asset-detail | done | Ficha de activo: métricas, gráficos, históricos, noticias |
+| F-004 | portfolio-analysis | done | Análisis de cartera: Sharpe, volatilidad, drawdown, concentración |
+| F-005 | dashboard | done | Panel principal con resumen de mercado y cartera activa |
+| F-006 | financial-news | done | Noticias financieras con embeddings pgvector (RAG) |
+| F-007 | ai-chat-assistant | done | Chat conversacional RAG + Claude Haiku, rate limiting guests |
+| F-008 | report-generation | done | Informes PDF/Markdown descargables |
+| F-009 | asset-comparator | done | Comparativa lado a lado (2-6 activos) |
+| F-010 | risk-analysis | done | Concentración, correlación, exposición sectorial |
+| F-011 | v16-refactorization | done | 6 fases: Finnhub, auth JWT, CRUD, chat+alertas, Stitch, XGBoost |
 
-**Pendiente / backlog:**
-- Ver `features.json`
+### Funcionando
 
-**Deuda técnica:**
-- (ninguna todavía)
+- **Market data:** Finnhub API (quote, profile, metrics, candles, search, company_news, general_news, peers) con cache L1 TTLCache (30s TTL)
+- **Auth:** Supabase JWT HS256 verificado server-side con python-jose. Dos dependencias: `get_current_user` (401 si no auth) y `get_optional_user` (None si no auth)
+- **Portfolio CRUD:** Crear/leer/actualizar/eliminar carteras y activos. Límites: 5 carteras, 50 activos/cartera. Cotización en tiempo real con gain_pct y tax_loss_flag
+- **Wealth management:** stress-test (beta x shock por escenario) y rebalance (delta units/value con disclaimer legal). Rate limited 10/min
+- **Chat RAG:** Contexto de cartera del usuario + noticias semánticas + datos de mercado. Historial persistido en `chat_history`. Guests: 10 msg/día por IP
+- **Alertas:** CRUD con max 10 por usuario, tipos price_above/price_below/change_pct
+- **Quant lab:** Modelo de dispersión XGBoost — cono p10/p50/p90, media móvil óptima, benchmark stats, model stats con MAPE CV. Timeout 10s
+- **Noticias:** Finnhub company_news + general_news, almacenamiento con embeddings (sentence-transformers, 384 dims), búsqueda semántica pgvector
+- **Informes:** PDF descargable para cartera y activo individual (fpdf2)
+- **Comparador:** 2-6 activos lado a lado con detalle + historial
+- **Riesgos:** HHI, concentración top holding/top3, exposición sectorial, correlación entre activos, resumen textual
+- **UI:** Design system Stitch aplicado — Sidebar fija con navegación, Topbar con búsqueda, Footer con disclaimer
+- **Security headers:** X-Content-Type-Options, X-Frame-Options, Referrer-Policy en middleware HTTP
+
+### Pendiente / backlog
+
+- Configurar ANTHROPIC_API_KEY en Render para chat con Claude (funciona en local con .env)
+- Tests de frontend pendientes de escribir
+- Ver `features.json` para detalle
+
+### Deuda técnica
+
+- SEC-10 a SEC-13 (informativos) — documentados en audit de seguridad F-011
+- Tanda B (secretos, audit deps, SAST) marcado como N/A pendiente de justificar
 
 ---
 
@@ -112,13 +178,23 @@
 
 | Restricción | Razón |
 |---|---|
-| APIs gratuitas o con plan free para datos financieros | TFM sin presupuesto |
-| Sin recomendaciones de compra/venta | Cumplimiento legal y alcance del TFM |
-| Sin predicción de mercados | Fuera de alcance académico |
+| APIs gratuitas o con plan free para datos financieros | TFM sin presupuesto (Finnhub free: 60 req/min, 20min delay US) |
+| Sin recomendaciones de compra/venta | Cumplimiento legal y alcance del TFM. Disclaimers en rebalance y tax-loss |
+| Sin predicción de mercados | Fuera de alcance académico. XGBoost modela dispersión, NO predice precio |
 | PostgreSQL con pgvector | Búsqueda semántica sin coste adicional |
 | Docker Compose para entorno local | Despliegue simple y reproducible |
 | Python + FastAPI para backend | Stack solicitado por el alumno |
 | Next.js + React + TypeScript para frontend | Stack solicitado por el alumno |
+| Auth vía Supabase JWT | Verificación server-side HS256, sin gestión propia de contraseñas |
+| Rate limiting para guests | 10 msg/día por IP en chat, 30/min global. Protección contra abuso |
+
+### 5.1 Delta F-012 — Supabase JS en frontend (pendiente mini-GATE 0)
+
+| Riesgo | Análisis | Mitigación |
+|---|---|---|
+| Conflicto de peer deps con Next.js 14.2 / React 18 | `@supabase/supabase-js@^2.45` no declara peer deps de React; `@supabase/ssr@^0.5` declara `next >= 12` y es compatible con App Router de Next 14.2 | Verificar tras `npm install` que no aparecen warnings de peer deps. Si los hubiera, fijar versión exacta en `package.json` |
+| Cookies de `@supabase/ssr` vs middleware backend | Las cookies de sesión Supabase son gestionadas por el cliente Next.js (Route Handlers / Server Components) y no atraviesan el backend FastAPI: el frontend extrae el JWT y lo envía como `Authorization: Bearer` al backend, igual que hoy. CORS y security headers de `main.py` no se ven afectados | Documentar en F-012 que el flujo de auth es: Supabase JS (login) → token → header Authorization → `get_current_user` en backend |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` expuesta en cliente | Es el patrón oficial Supabase: la `anon key` está diseñada para ser pública. La seguridad real reside en RLS server-side (ya activo en `portfolios`, `portfolio_assets`, `chat_history`, `alerts`) y en la verificación JWT HS256 del backend | No exponer nunca la `service_role key` en frontend. Mantener RLS estricto en todas las tablas de usuario |
 
 ---
 
@@ -136,19 +212,90 @@
 | Sharpe Ratio | Medida de rentabilidad ajustada por riesgo |
 | Volatilidad | Desviación típica de la rentabilidad |
 | Concentración | Porcentaje de la cartera en un único activo/sector |
+| Beta | Sensibilidad del activo respecto al benchmark (SPY) |
+| HHI | Herfindahl-Hirschman Index — medida de concentración |
+| Cono de dispersión | Rango de precios futuros estimado por percentiles (p10/p50/p90) |
+| RLS | Row Level Security — políticas PostgreSQL que restringen filas por usuario |
+| Tax-loss flag | Indicador de minusvalías latentes (> -15%) con fines informativos |
 
 ---
 
-## 7. Checklist de completitud
+## 7. Inventario de API endpoints
 
-- [x] Comandos §2 probados en GATE 0 (pendiente de verificación al crear proyecto)
-- [x] Comandos **Tanda B** §2 definidos (secretos / audit / SAST) o `N/A` con justificación
+Todos los routers montados bajo `/api/v1` en `main.py`. Middleware global: CORS, security headers, slowapi rate limiting.
+
+| Router | Prefix | Auth | Endpoints principales |
+|---|---|---|---|
+| health | `/health` | ninguna | `GET /health` — healthcheck |
+| assets | `/assets` | ninguna | `GET /assets/search?q=`, `GET /assets/batch?tickers=`, `GET /assets/{ticker}`, `GET /assets/{ticker}/history?period=` |
+| portfolio | `/portfolio` | ninguna | `POST /portfolio/analyze` — análisis ad-hoc por holdings |
+| news | `/news` | ninguna | `POST /news/fetch`, `GET /news/search?q=`, `GET /news/recent?limit=` |
+| chat | `/chat` | `get_optional_user` | `POST /chat` — RAG chat. Auth opcional (guest rate limit si no auth) |
+| reports | `/reports` | ninguna | `GET /reports/portfolio?holdings=`, `GET /reports/asset/{ticker}` |
+| compare | `/compare` | ninguna | `GET /compare?tickers=&period=` |
+| risk | `/risk` | ninguna | `POST /risk/analyze` |
+| portfolios | `/portfolios` | `get_current_user` | **CRUD completo:** `GET/POST /portfolios`, `GET/PUT/DELETE /portfolios/{id}`, `GET/POST /portfolios/{id}/assets`, `PUT/DELETE /portfolios/{id}/assets/{aid}`, `POST /portfolios/{id}/stress-test`, `POST /portfolios/{id}/rebalance` |
+| alerts | `/alerts` | `get_current_user` | `GET/POST /alerts`, `DELETE /alerts/{id}` |
+| quant | `/quant` | ninguna | `GET /quant/dispersion/{symbol}?horizon=` |
+
+---
+
+## 8. Esquema de base de datos (Supabase PostgreSQL)
+
+### Tablas públicas (sin RLS)
+
+| Tabla | Propósito | Campos clave |
+|---|---|---|
+| `news_articles` | Noticias con embeddings para RAG | `url` (PK), `ticker`, `title`, `publisher`, `published_at`, `embedding` (vector 384), `created_at` |
+
+### Tablas de usuario (con RLS por `user_id`)
+
+| Tabla | Propósito | Campos clave | Límites |
+|---|---|---|---|
+| `portfolios` | Carteras del usuario | `id` (UUID PK), `user_id`, `name`, `description`, `currency`, `benchmark`, `is_default`, `created_at`, `updated_at` | max 5 por usuario |
+| `portfolio_assets` | Activos dentro de una cartera | `id` (UUID PK), `portfolio_id` (FK), `symbol`, `asset_type`, `name`, `quantity`, `avg_buy_price`, `currency`, `notes`, `added_at`, `updated_at` | max 50 por cartera |
+| `chat_history` | Historial de conversación del chat | `user_id`, `role`, `content`, `created_at` | últimos 10 mensajes cargados |
+| `alerts` | Alertas de precio del usuario | `id` (UUID PK), `user_id`, `symbol`, `alert_type`, `threshold`, `is_active`, `triggered_at`, `created_at` | max 10 por usuario |
+
+**RLS:** Las tablas de usuario tienen políticas Row Level Security en Supabase que filtran por `auth.uid() = user_id`. En el backend, las queries incluyen `WHERE user_id = :uid` como defensa en profundidad.
+
+### Extensiones PostgreSQL
+
+- `vector` (pgvector) — activada en lifespan de la app y en `docker/init-db.sql`
+
+---
+
+## 9. Rutas frontend
+
+Todas las páginas usan el design system Stitch. Layout global: `Sidebar` (nav fija 256px) + `Topbar` (búsqueda, notificaciones, settings, login) + `Footer` (disclaimer legal).
+
+| Ruta | Página | Icono sidebar | Descripción |
+|---|---|---|---|
+| `/` | `app/page.tsx` | home | Dashboard — inicio |
+| `/portfolio` | `app/portfolio/page.tsx` | pie_chart | Análisis de cartera |
+| `/news` | `app/news/page.tsx` | article | Noticias financieras |
+| `/compare` | `app/compare/page.tsx` | compare_arrows | Comparador de activos |
+| `/chat` | `app/chat/page.tsx` | auto_awesome | Asistente IA (chat RAG) |
+| `/risk` | `app/risk/page.tsx` | warning | Análisis de riesgos |
+| `/lab` | `app/lab/page.tsx` | biotech | Laboratorio quant (dispersión XGBoost) |
+| `/asset/[ticker]` | `app/asset/[ticker]/page.tsx` | — | Ficha de activo (ruta dinámica, no en sidebar) |
+
+---
+
+## 10. Checklist de completitud
+
+- [x] Comandos §2 probados
+- [x] Comandos **Tanda B** §2 definidos (secretos / audit / SAST) o `N/A` con justificación (MVP sin CI/CD — escaneos manuales en code review y pre-GATE 2)
 - [x] Convenciones de nombrado claras
-- [x] Estado actual refleja la realidad
+- [x] Estado actual refleja la realidad (F-001 a F-011, post v1.6)
 - [x] Restricciones con el «por qué»
 - [x] Glosario cubre términos no obvios
+- [x] Inventario de endpoints documentado (§7)
+- [x] Esquema de BD documentado (§8)
+- [x] Rutas frontend documentadas (§9)
+- [x] Mini-GATE 0 (delta Supabase JS frontend, F-012) aprobado 2026-06-30
 
 ---
 
-*Última actualización: 2026-06-22*
-*Responsable: tech-analyst (pendiente de GATE 0)*
+*Última actualización: 2026-07-01*
+*Responsable: tech-analyst (actualización post v1.6 + F-012 auth + F-013 upgrade deps)*

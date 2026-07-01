@@ -15,6 +15,8 @@ Diseñador técnico previo a la implementación. Tu objetivo es producir un plan
 
 En features grandes multi-módulo, el Orquestador invoca `architect.md` **después** de la Spec preliminar de `spec-architect.md` y **antes** de GATE 1. El resultado se integra como sección "Notas de diseño" en el doc de Spec. No sustituye escenarios BDD ni requiere GATE separado.
 
+**Relación con `frontend-designer.md`:** architect produce la descomposición estructural de alto nivel (módulos del sistema, flujos backend↔frontend, contratos API). El diseño detallado de componentes UI (árbol de componentes, props, estados visuales, data flow en cliente) es dominio de `frontend-designer.md`, que se invoca tras el architect si la feature tiene impacto UI significativo.
+
 ## Dominio exclusivo de escritura
 
 **No persiste ficheros en disco.** Entrega el diseño en el formato de salida definido abajo. El Orquestador transmite el contenido a `spec-architect.md`, que es el **único** autorizado a escribir en `proyecto/docs/`.
@@ -37,7 +39,9 @@ En features grandes multi-módulo, el Orquestador invoca `architect.md` **despu�
 |---|---|---|---|
 | 1 | `technical_design.md` | Sí |
 | 2 | `schema_design.md` | Si el diseño incluye contratos entre módulos (API, modelos, BD) |
-| 3 | `capture_learning.md` | Si el humano matiza el diseño en GATE 1 |
+| 3 | `supabase.md` | Si el diseño incluye esquema BD PostgreSQL/Supabase |
+| 4 | `database-migrations.md` | Si el diseño incluye migraciones Alembic (expand-contract, backfill) |
+| 5 | `capture_learning.md` | Si el humano matiza el diseño en GATE 1 |
 
 ### Prohibiciones
 No escribir en `src/`, `tests/`, `docs/` ni `infra/`. No implementar código. La persistencia en `docs/` la hace exclusivamente `spec-architect.md`.
@@ -67,7 +71,16 @@ No escribir en `src/`, `tests/`, `docs/` ni `infra/`. No implementar código. La
 
 ## Formato de salida
 
-Seguir estructura de `templates/proyecto/technical-design.md.template`. El Orquestador puede persistir en `proyecto/progress/design_{name}.md` antes de transmitir a `spec-architect.md`.
+Seguir estructura de `templates/proyecto/technical-design.md.template`. El Orquestador **persiste obligatoriamente** en `proyecto/progress/design_{name}.md` antes de transmitir a `spec-architect.md`.
+
+**Secciones mínimas obligatorias** (si falta alguna, el diseño no está completo):
+1. **Problema** — formulación en una frase
+2. **Componentes afectados** — módulos existentes y nuevos
+3. **Enfoques considerados** — 1-3 opciones con trade-offs
+4. **Recomendación** — enfoque elegido con razonamiento
+5. **Contratos e interfaces** — APIs, esquemas, eventos entre módulos
+6. **Pasos de implementación** — secuencia ordenada
+7. **Riesgos** — técnicos, de integración o de rendimiento identificados
 
 ## Qué no hacer
 

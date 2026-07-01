@@ -42,14 +42,14 @@ export default function ChatPage() {
   return (
     <div className="flex h-[calc(100vh-7rem)] flex-col animate-fade-in">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-100">Asistente IA</h1>
-        <p className="mt-1 text-sm text-gray-500">Pregunta sobre activos, carteras y noticias</p>
+        <h1 className="font-headline-md text-headline-md text-ink-primary">Asistente IA</h1>
+        <p className="mt-1 font-body-md text-body-md text-on-surface-variant">Pregunta sobre activos, carteras y noticias</p>
       </header>
 
       <div className="flex-1 space-y-4 overflow-y-auto pr-2">
         {messages.length === 0 && (
-          <div className="card-glow p-5">
-            <p className="text-sm font-medium text-gray-300">¿Qué deseas consultar?</p>
+          <div className="card p-5">
+            <p className="font-body-md text-body-md font-medium text-on-surface">¿Qué deseas consultar?</p>
             <ul className="mt-3 space-y-2">
               {[
                 "¿Cuál es el precio de AAPL?",
@@ -62,7 +62,7 @@ export default function ChatPage() {
                     onClick={() => {
                       setInput(suggestion)
                     }}
-                    className="text-left text-sm text-gray-400 transition-colors hover:text-brand-400"
+                    className="text-left font-body-md text-body-md text-on-surface-variant transition-colors hover:text-accent-terra"
                   >
                     &ldquo;{suggestion}&rdquo;
                   </button>
@@ -76,8 +76,8 @@ export default function ChatPage() {
             <div
               className={`max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                 m.role === "user"
-                  ? "bg-brand-600 text-white"
-                  : "card text-gray-200"
+                  ? "bg-accent-terra text-white"
+                  : "card text-on-surface"
               }`}
             >
               {m.content}
@@ -86,11 +86,11 @@ export default function ChatPage() {
         ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="card rounded-xl px-4 py-3 text-sm text-gray-400">
+            <div className="card rounded-xl px-4 py-3 text-sm text-on-surface-variant">
               <span className="inline-flex gap-1">
-                <span className="h-2 w-2 animate-bounce rounded-full bg-gray-500 [animation-delay:0ms]" />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-gray-500 [animation-delay:150ms]" />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-gray-500 [animation-delay:300ms]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:0ms]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:150ms]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:300ms]" />
               </span>
             </div>
           </div>
@@ -98,7 +98,7 @@ export default function ChatPage() {
         <div ref={bottomRef} />
       </div>
 
-      <div className="mt-4 flex gap-3 border-t border-gray-800/60 pt-4">
+      <div className="mt-4 flex gap-3 border-t border-divider pt-4">
         <input
           type="text"
           value={input}

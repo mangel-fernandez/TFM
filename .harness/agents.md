@@ -29,9 +29,9 @@ Actúas como el **Orquestador** de este workspace. Definición operativa en `sub
    - DOCS → `skills/write_technical_docs.md` → `docs-writer`
 1. **Pre-Fase — Stack:** si `stack-tecnico.md` incompleto o stack congelado → `tech-analyst.md` + `analyze_stack.md`.
    🛑 **GATE 0:** aprobación stack + verificación comandos (install, test, lint, **Tanda B §2**).
-2. **Fase A — Spec:** `spec-architect.md` + `write_spec_bdd.md`. Si multi-módulo: `architect.md` + `technical_design.md`.
-   🛑 **GATE 1:** aprobación Spec. Opcional **GATE 1.5:** `plan_test_mapping.md`.
-3. **Fase B — TDD por R-nnn:** por cada escenario: `qa-engineer` (rojo + `emit_verdict`) → `developer` (verde, `escalate_scope` si excede scope) → tras todos los R-nnn: `code-auditor` (refactor).
+2. **Fase A — Spec:** `spec-architect.md` + `write_spec_bdd.md`. Si multi-módulo: `architect.md` + `technical_design.md`. Si impacto UI significativo: `frontend-designer.md` + `frontend_design.md`.
+   🛑 **GATE 1:** aprobación Spec + diseño frontend. Opcional **GATE 1.5:** `plan_test_mapping.md`.
+3. **Fase B — TDD por R-nnn:** por cada escenario: `qa-engineer` (rojo + `emit_verdict`) → `developer` (verde, `escalate_scope` si excede scope) → tras todos los R-nnn: `code-auditor` (refactor) → `database-reviewer` (optimización BD si aplica).
 4. **Fase B — Validación:** `reviewer` (PASS; FAIL → 12b; INDEFINIDO → spec-architect) → **12c** `security_scan` (Tanda B) → `security_applies` → `security-auditor` (PASS si aplica; FAIL → 13b) → **paso 14** doble puerta → `verify_traceability.md` + `project_ops.md` (verify paso 6, CHECKPOINTS).
    🛑 **GATE 2:** `gate_checkpoint.md`. Rechazo enruta a spec / qa / developer / code-auditor / security / INDEFINIDO (`feature-dev.md` paso 18).
 
@@ -44,8 +44,8 @@ rules/corporate-policies.md      ← Nivel 0 (refuerza SDD+TDD)
 agents.md                        ← manifiesto (este fichero)
   └─ subagents/orchestrator.md
        ├─ rules/                 ← global, sdd_tdd, loop, learning, proyecto, karpathy-guidelines
-        ├─ templates/          ← skill, subagent, rule, memory, pipeline, **proyecto/**
-        ├─ skills/             ← classify_task, gate_checkpoint, schema_design, track_metrics, ci_cd_setup, oracle_plsql/, …
+       ├─ templates/             ← plantillas por tipo (skill, subagent, rule, memory, pipeline, proyecto/)
+       ├─ skills/                ← classify_task, gate_checkpoint, schema_design, track_metrics, ci_cd_setup, supabase, oracle_plsql/, …
         ├─ subagents/         ← roles + agent-bindings.md
         ├─ pipelines/         ← feature-dev.md, hotfix.md
         ├─ metrics/           ← track_metrics (sesiones)
@@ -146,8 +146,9 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
  │   │ 1. Orquestador invoca spec-architect                         │     │
  │   │    contexto: petición humano + proyecto/context.md           │     │
  │   │ 2. spec-architect: write_spec_bdd.md → proyecto/docs/ R-nnn       │     │
- │   │ 3. [opcional] architect: technical_design.md (multi-módulo)       │     │
- │   │ 4. workspace_state: fase = "Esperando GATE 1"                    │     │
+  │   │ 3. [opcional] architect: technical_design.md (multi-módulo)       │     │
+  │   │ 3a. [opcional] frontend-designer: frontend_design.md (impacto UI) │     │
+  │   │ 4. workspace_state: fase = "Esperando GATE 1"                    │     │
  │   └──────────────────────────────────────────────────────────────┘     │
  └─────────────────────────────────────────────────────────────────────────┘
                                 │
@@ -195,10 +196,10 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
  ║   │                                                                     ║
  ║   ├─ Spec / comportamiento → spec-architect (Fase A)                   ║
  ║   ├─ Tests / cobertura → qa-engineer                                   ║
-   ║   ├─ Implementación o código → developer (paso 9.4)                       ║
-   ║   ├─ Calidad o estilo → code-auditor (paso 10)                            ║
-   ║   ├─ Seguridad CRÍTICA/ALTA → developer + security-auditor (pasos 9.4/13) ║
-   ║   Ver routing completo: feature-dev.md paso 18                              ║
+ ║   ├─ Implementación o código → developer (paso 9.4)                     ║
+ ║   ├─ Calidad o estilo → code-auditor (paso 10)                          ║
+ ║   ├─ Seguridad CRÍTICA/ALTA → developer + security-auditor (pasos 9.4/13) ║
+ ║   Ver routing completo: feature-dev.md paso 18                          ║
  ║   INDEFINIDO (emit_verdict) → spec-architect — nunca developer         ║
  ╚═════════════════════════════════════════════════════════════════════════╝
                                 │
@@ -249,11 +250,13 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 ═══════════════════════════════════════════════════════════════════════════════
 
 | Agente | Escribe en | Informes `progress/` | No escribe en |
-|---|---|---|---|
+|---|---|---|---|---|
 | orchestrator | workspace_state, pending-learnings, features.json | current, history, pre_action_*, gate*_*, design_* | src, tests, docs, stack-tecnico, context |
 | tech-analyst | stack-tecnico.md | stack_analysis.md (opc.) | src, tests, docs, infra |
+| database-reviewer | — | db_{name}.md | src, tests, docs, infra |
 | spec-architect | docs/ (Specs) | spec_{name}.md (bloqueada) | src, tests |
-| architect | — | — (Orquestador → design_{name}.md) | docs, src, tests |
+| architect | — | — (Orquestador → design_{name}.md) — descomposición estructural, flujos backend↔frontend | docs, src, tests |
+| frontend-designer | progress/design_frontend_{name}.md | — | src, tests, docs, infra, stack-tecnico |
 | qa-engineer | tests/ | plan_*, qa_* (acumulativo) | src, docs |
 | developer | src/, infra/ | impl_*, escalate_* | docs, tests |
 | code-auditor | src/, infra/ (refactor) | refactor_* | docs, tests |
@@ -277,4 +280,4 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
 Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
 
-*Última revisión: 2026-06-28 (multi-ruta classify_task · hotfix pipeline · 3 nuevas skills)*
+*Última revisión: 2026-06-29 (+ frontend-designer)*

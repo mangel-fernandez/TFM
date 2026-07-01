@@ -29,7 +29,7 @@ Tras GATE 0 inicial, cuando la feature requiere cambio de stack (dependencia may
 3. Ejecutar solo los comandos afectados (install / test / lint según §2).
 4. Preguntar literalmente: *"¿Apruebas este cambio de stack?"* (misma barra que GATE 0).
 5. Si rechaza → `capture_learning.md` y volver a `tech-analyst.md` con feedback.
-6. Si aprueba → marcar §7 si cambió checklist; retomar la fase activa (`feature-dev.md` §59–65).
+6. Si aprueba → marcar §7 si cambió checklist; retomar la fase activa (`feature-dev.md` → «Modo stack congelado» en Pre-Fase 0).
 
 ### GATE 1 — Spec
 1. Presentar Spec con lista de `R-nnn` y fuera de alcance.

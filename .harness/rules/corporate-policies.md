@@ -51,7 +51,7 @@ Un secreto embebido es severidad **ALTA** mínimo (`skills/security_review.md`).
 
 ### 2.3 Dependencias
 
-Ninguna dependencia nueva sin verificar (ver `skills/dependency_audit.md` cuando exista stack; hasta entonces escalar en GATE 0):
+Ninguna dependencia nueva sin verificar (ver `skills/dependency_audit.md`; si el stack aún no tiene GATE 0, escalar allí):
 
 1. Versión estable actual
 2. Sin CVEs activos conocidos

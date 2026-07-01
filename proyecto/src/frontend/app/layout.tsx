@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import Sidebar from "@/components/Sidebar"
+import Topbar from "@/components/Topbar"
+import Providers from "@/components/Providers"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -7,61 +9,57 @@ export const metadata: Metadata = {
   description: "Análisis financiero multi-activo con asistencia de IA",
 }
 
-const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: "◈" },
-  { href: "/portfolio", label: "Cartera", icon: "○" },
-  { href: "/news", label: "Noticias", icon: "◎" },
-  { href: "/compare", label: "Comparar", icon: "⇄" },
-  { href: "/chat", label: "Asistente", icon: "✦" },
-  { href: "/risk", label: "Riesgos", icon: "▲" },
-]
+const DISCLAIMER = "La información proporcionada tiene carácter exclusivamente informativo y educativo. No constituye asesoramiento financiero."
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className="dark">
+    <html lang="es">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+      </head>
       <body className="min-h-screen">
-        <div className="flex">
-          <aside className="fixed left-0 top-0 z-40 flex h-screen w-56 flex-col border-r border-gray-800/60 bg-[#0a0f1e]">
-            <div className="flex items-center gap-2.5 border-b border-gray-800/60 px-5 py-4">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
-                A
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-gray-100">Portfolio AI</p>
-                <p className="text-[10px] text-gray-500">Analytics</p>
-              </div>
-            </div>
+        <Providers>
+          <div className="flex">
+            <Sidebar />
 
-            <nav className="flex-1 space-y-1 px-3 py-4">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="nav-link"
-                >
-                  <span className="w-5 text-center text-sm">{item.icon}</span>
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <div className="ml-64 flex min-h-screen w-full flex-col">
+              <Topbar />
 
-            <div className="border-t border-gray-800/60 px-4 py-3">
-              <p className="text-[11px] text-gray-600">v0.1.0 · TFM</p>
-            </div>
-          </aside>
+              <main className="flex-1 pt-24 pb-32 px-gutter">
+                <div className="mx-auto" style={{ maxWidth: "1440px" }}>
+                  {children}
+                </div>
+              </main>
 
-          <main className="ml-56 min-h-screen w-full bg-[#0a0f1e]">
-            <div className="hero-glow pointer-events-none fixed inset-0" />
-            <div className="relative z-10 mx-auto max-w-7xl px-6 py-8">
-              {children}
+              <Footer />
             </div>
-          </main>
-        </div>
+          </div>
+        </Providers>
       </body>
     </html>
+  )
+}
+
+function Footer() {
+  return (
+    <footer className="fixed bottom-0 right-0 z-20 border-t border-divider bg-surface-container-low px-gutter py-3"
+      style={{ width: "calc(100% - 16rem)" }}>
+      <div className="flex items-center justify-between">
+        <p className="label-caps" style={{ opacity: 0.5 }}>
+          {DISCLAIMER}
+        </p>
+        <div className="flex gap-4">
+          <a href="/privacy" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
+            Privacidad
+          </a>
+          <a href="#" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
+            Términos
+          </a>
+        </div>
+      </div>
+    </footer>
   )
 }

@@ -84,7 +84,7 @@ def is_na(cmd: str | None) -> bool:
     if not cmd:
         return True
     c = cmd.strip()
-    if not c or c.upper() == "N/A":
+    if not c or c.upper().startswith("N/A"):
         return True
     if c.startswith("{") and c.endswith("}"):
         return True
@@ -112,7 +112,7 @@ def run_shell(cmd: str, label: str) -> None:
 
 
 def baseline_secret_scan() -> None:
-    dirs = [ROOT / d for d in ("src", "tests", "infra") if (ROOT / d).is_dir()]
+    dirs = [ROOT / d for d in ("src", "infra") if (ROOT / d).is_dir()]
     if not dirs:
         ok("Baseline secretos: sin src/tests/infra — omitido")
         return

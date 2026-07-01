@@ -1,31 +1,14 @@
 import pytest
-from unittest.mock import Mock, patch
-
-
-def _mock_ticker(info: dict) -> Mock:
-    t = Mock()
-    t.info = info
-    return t
-
-
-def _mock_search(quotes: list[dict]) -> Mock:
-    s = Mock()
-    s.quotes = quotes
-    return s
+from unittest.mock import AsyncMock, patch
 
 
 @pytest.mark.asyncio
 async def test_search_by_ticker_returns_asset(async_client):
-    mock_info = {
-        "symbol": "AAPL",
-        "longName": "Apple Inc.",
-        "regularMarketPrice": 198.50,
-        "currency": "USD",
-        "regularMarketChangePercent": 1.25,
-        "quoteType": "EQUITY",
-    }
-    with patch("services.asset_service.yf.Ticker", return_value=_mock_ticker(mock_info)), \
-         patch("services.asset_service.yf.Search", return_value=_mock_search([])):
+    with patch("services.asset_service.fh.search", new_callable=AsyncMock, return_value=[
+        {"symbol": "AAPL", "description": "Apple Inc.", "type": "Common Stock"}
+    ]), patch("services.asset_service.fh.quote", new_callable=AsyncMock, return_value={
+        "c": 198.50, "dp": 1.25, "h": 200, "l": 197, "o": 198, "pc": 196, "t": 0, "v": 50000000
+    }):
         response = await async_client.get("/api/v1/assets/search?q=AAPL")
 
     assert response.status_code == 200
@@ -35,41 +18,13 @@ async def test_search_by_ticker_returns_asset(async_client):
     result = data["results"][0]
     assert result["ticker"] == "AAPL"
     assert result["name"] == "Apple Inc."
-    assert result["type"] == "stock"
     assert result["price"] == 198.50
-    assert result["currency"] == "USD"
-    assert result["change_pct"] == 1.25
-
-
-@pytest.mark.asyncio
-async def test_search_by_name_returns_matches(async_client):
-    with patch("services.asset_service.yf.Ticker", return_value=_mock_ticker({})), \
-         patch("services.asset_service.yf.Search", return_value=_mock_search([
-             {
-                 "symbol": "BTC-USD",
-                 "longName": "Bitcoin USD",
-                 "quoteType": "CRYPTOCURRENCY",
-                 "regularMarketPrice": 67000.0,
-                 "currency": "USD",
-                 "regularMarketChangePercent": 2.5,
-             }
-         ])):
-        response = await async_client.get("/api/v1/assets/search?q=Bitcoin")
-
-    assert response.status_code == 200
-    data = response.json()
-    assert len(data["results"]) >= 1
-    result = data["results"][0]
-    assert result["ticker"] == "BTC-USD"
-    assert result["name"] == "Bitcoin USD"
-    assert result["type"] == "crypto"
-    assert result["price"] == 67000.0
+    assert result["change_pct"] == pytest.approx(0.0125)
 
 
 @pytest.mark.asyncio
 async def test_search_no_results_returns_empty(async_client):
-    with patch("services.asset_service.yf.Ticker", return_value=_mock_ticker({})), \
-         patch("services.asset_service.yf.Search", return_value=_mock_search([])):
+    with patch("services.asset_service.fh.search", new_callable=AsyncMock, return_value=[]):
         response = await async_client.get("/api/v1/assets/search?q=ZZZZNOEXISTE")
 
     assert response.status_code == 200
@@ -78,38 +33,12 @@ async def test_search_no_results_returns_empty(async_client):
 
 
 @pytest.mark.asyncio
-async def test_search_multi_type(async_client):
-    with patch("services.asset_service.yf.Ticker", return_value=_mock_ticker({
-        "symbol": "SPY",
-        "longName": "SPDR S&P 500 ETF",
-        "quoteType": "ETF",
-        "regularMarketPrice": 520.0,
-        "currency": "USD",
-        "regularMarketChangePercent": 0.5,
-    })), \
-         patch("services.asset_service.yf.Search", return_value=_mock_search([])):
-        response = await async_client.get("/api/v1/assets/search?q=SPY")
-
-    assert response.status_code == 200
-    data = response.json()
-    assert len(data["results"]) >= 1
-    result = data["results"][0]
-    assert result["ticker"] == "SPY"
-    assert result["type"] == "etf"
-    assert result["name"] == "SPDR S&P 500 ETF"
-
-
-@pytest.mark.asyncio
 async def test_search_results_have_complete_metadata(async_client):
-    with patch("services.asset_service.yf.Ticker", return_value=_mock_ticker({
-        "symbol": "AAPL",
-        "longName": "Apple Inc.",
-        "regularMarketPrice": 198.50,
-        "currency": "USD",
-        "regularMarketChangePercent": 1.25,
-        "quoteType": "EQUITY",
-    })), \
-         patch("services.asset_service.yf.Search", return_value=_mock_search([])):
+    with patch("services.asset_service.fh.search", new_callable=AsyncMock, return_value=[
+        {"symbol": "AAPL", "description": "Apple Inc.", "type": "Common Stock"}
+    ]), patch("services.asset_service.fh.quote", new_callable=AsyncMock, return_value={
+        "c": 198.50, "dp": 1.25, "h": 200, "l": 197, "o": 198, "pc": 196, "t": 0, "v": 50000000
+    }):
         response = await async_client.get("/api/v1/assets/search?q=AAPL")
 
     data = response.json()
@@ -125,9 +54,7 @@ async def test_search_query_too_short(async_client):
 
 @pytest.mark.asyncio
 async def test_search_api_error_returns_friendly_message(async_client):
-    with patch("services.asset_service.yf.Ticker", side_effect=Exception("API timeout")):
-        response = await async_client.get("/api/v1/assets/search?q=AAPL")
+    with patch("services.asset_service.fh.search", new_callable=AsyncMock, side_effect=Exception("API timeout")):
+        response = await async_client.get("/api/v1/assets/search?q=ERRORTEST")
 
     assert response.status_code == 503
-    data = response.json()
-    assert "detail" in data

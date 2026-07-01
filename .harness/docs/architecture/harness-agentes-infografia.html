@@ -10,10 +10,10 @@
       background: #0a0e14;
       color: #e2e8f0;
       padding: 24px;
-      min-width: 1400px;
+      min-width: 1600px;
     }
     .poster {
-      width: 1400px;
+      width: 1600px;
       margin: 0 auto;
       background: linear-gradient(165deg, #0f172a 0%, #0a0e14 40%, #111827 100%);
       border: 1px solid #1e293b;
@@ -23,12 +23,12 @@
     }
     header {
       text-align: center;
-      margin-bottom: 28px;
-      padding-bottom: 20px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
       border-bottom: 1px solid #334155;
     }
     header h1 {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 700;
       letter-spacing: -0.02em;
       background: linear-gradient(90deg, #f97316, #fb923c, #38bdf8);
@@ -43,9 +43,9 @@
     }
     .top-grid {
       display: grid;
-      grid-template-columns: 1fr 1.1fr 280px;
-      gap: 20px;
-      margin-bottom: 22px;
+      grid-template-columns: 1fr 1.1fr 330px;
+      gap: 18px;
+      margin-bottom: 20px;
     }
     .panel {
       border-radius: 12px;
@@ -60,7 +60,6 @@
       margin-bottom: 14px;
       font-weight: 600;
     }
-    /* Harness layer */
     .harness-panel {
       background: linear-gradient(145deg, #1e1b4b 0%, #172554 100%);
       border-color: #3730a3;
@@ -69,7 +68,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .orq-hex {
       width: 88px;
@@ -98,18 +97,17 @@
     .mod-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
     }
     .mod {
       background: rgba(15,23,42,.6);
       border: 1px solid #475569;
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 11px;
+      padding: 7px 9px;
+      font-size: 10px;
     }
     .mod strong { color: #38bdf8; display: block; font-size: 10px; margin-bottom: 2px; }
-    .mod span { color: #cbd5e1; font-size: 10px; line-height: 1.35; }
-    /* Proyecto layer */
+    .mod span { color: #cbd5e1; font-size: 9px; line-height: 1.35; display: block; }
     .proyecto-panel {
       background: linear-gradient(145deg, #064e3b 0%, #0f766e 40%, #134e4a 100%);
       border-color: #0d9488;
@@ -118,8 +116,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 10px;
-      margin-bottom: 6px;
+      padding: 6px 10px;
+      margin-bottom: 5px;
       background: rgba(0,0,0,.25);
       border-radius: 8px;
       border-left: 3px solid;
@@ -136,18 +134,17 @@
     .status-bars {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .status-bar {
       flex: 1;
       text-align: center;
-      padding: 6px 4px;
+      padding: 5px 4px;
       background: rgba(0,0,0,.3);
       border-radius: 6px;
       font-size: 9px;
       color: #5eead4;
     }
-    /* Agents sidebar */
     .agents-panel {
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border-color: #475569;
@@ -156,8 +153,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 8px;
-      margin-bottom: 5px;
+      padding: 6px 8px;
+      margin-bottom: 4px;
       border-radius: 8px;
       background: rgba(255,255,255,.03);
       font-size: 11px;
@@ -183,63 +180,97 @@
     .ai-audit { background: #9333ea; }
     .ai-rev { background: #0d9488; }
     .ai-sec { background: #059669; }
+    .ai-db { background: #0891b2; }
     .ai-docs { background: #2563eb; }
     .ai-test { background: #64748b; }
-    /* Pipeline */
     .pipeline-section {
       background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
       border: 1px solid #334155;
       border-radius: 12px;
       padding: 18px 20px 16px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .pipeline-section h2 {
       font-size: 12px;
       color: #94a3b8;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .pipe-row {
       display: flex;
       align-items: stretch;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: nowrap;
       overflow-x: visible;
+      margin-bottom: 8px;
+    }
+    .pipe-row.multi-line {
+      flex-wrap: wrap;
     }
     .pipe-node {
       flex: 1;
       min-width: 0;
-      padding: 10px 8px;
+      padding: 9px 7px;
       border-radius: 8px;
       text-align: center;
       font-size: 10px;
-      line-height: 1.35;
+      line-height: 1.3;
       border: 1px solid;
       position: relative;
     }
-    .pipe-node strong { display: block; font-size: 10px; margin-bottom: 3px; }
-    .pipe-node small { color: inherit; opacity: .85; font-size: 9px; }
+    .pipe-node strong { display: block; font-size: 10px; margin-bottom: 2px; }
+    .pipe-node small { color: inherit; opacity: .85; font-size: 9px; display: block; }
     .pipe-arrow {
       display: flex;
       align-items: center;
       color: #475569;
-      font-size: 16px;
+      font-size: 14px;
       flex-shrink: 0;
+      padding: 0 2px;
+    }
+    .pipe-pipe {
+      display: flex;
+      align-items: center;
+      color: #475569;
+      font-size: 12px;
+      flex-shrink: 0;
+      padding: 0 1px;
     }
     .n-classify { background: #1e3a5f; border-color: #2563eb; color: #93c5fd; }
     .n-small { background: #14532d; border-color: #22c55e; color: #86efac; }
     .n-stop { background: #312e81; border-color: #6366f1; color: #c7d2fe; }
+    .n-hotfix { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
     .n-pre { background: #0c4a6e; border-color: #0284c7; color: #7dd3fc; }
+    .n-refactor { background: #4c1d95; border-color: #8b5cf6; color: #ddd6fe; }
+    .n-docs { background: #1e3a5f; border-color: #3b82f6; color: #bfdbfe; }
     .n-gate { background: #7f1d1d; border-color: #ef4444; color: #fecaca; font-weight: 600; }
     .n-gate-opt { background: #78350f; border-color: #f59e0b; color: #fde68a; }
     .n-phase { background: #312e81; border-color: #8b5cf6; color: #ddd6fe; }
     .n-loop { background: #134e4a; border-color: #14b8a6; color: #99f6e4; }
     .n-door { background: #1e3a5f; border-color: #38bdf8; color: #bae6fd; }
+    .n-db { background: #155e75; border-color: #0891b2; color: #a5f3fc; }
     .n-done { background: #14532d; border-color: #22c55e; color: #bbf7d0; }
+    .route-labels {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .route-label {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 9px;
+      font-weight: 600;
+    }
+    .route-hotfix { background: #7f1d1d; color: #fecaca; }
+    .route-large { background: #312e81; color: #c7d2fe; }
+    .route-small { background: #14532d; color: #86efac; }
+    .route-refactor { background: #4c1d95; color: #ddd6fe; }
+    .route-docs { background: #1e3a5f; color: #bfdbfe; }
     .loop-box {
-      margin-top: 14px;
-      padding: 12px 14px;
+      margin-top: 12px;
+      padding: 10px 14px;
       background: rgba(20,184,166,.08);
       border: 1px dashed #14b8a6;
       border-radius: 8px;
@@ -257,27 +288,27 @@
       gap: 6px;
     }
     .subcycles {
-      margin-top: 10px;
+      margin-top: 8px;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       font-size: 9px;
     }
     .subcycle {
       flex: 1;
-      padding: 8px;
+      padding: 7px;
       border-radius: 6px;
       background: rgba(239,68,68,.08);
       border: 1px solid #7f1d1d;
       color: #fca5a5;
     }
     .subcycle.ind { background: rgba(124,58,237,.1); border-color: #6d28d9; color: #c4b5fd; }
-    /* Learning bar */
+    .subcycle.db { background: rgba(8,145,178,.1); border-color: #0891b2; color: #a5f3fc; }
     .learning-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 16px;
-      padding: 14px 20px;
+      padding: 12px 20px;
       background: linear-gradient(90deg, #422006 0%, #713f12 50%, #422006 100%);
       border: 1px solid #b45309;
       border-radius: 10px;
@@ -285,11 +316,55 @@
       color: #fed7aa;
     }
     .learning-bar .arrow { color: #f97316; font-size: 14px; }
-    footer {
-      margin-top: 14px;
+    .skills-section {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(15,23,42,.4);
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .skill-tag {
+      padding: 3px 6px;
+      background: rgba(59,130,246,.1);
+      border: 1px solid #1e40af;
+      border-radius: 4px;
+      font-size: 8px;
+      color: #93c5fd;
       text-align: center;
+    }
+    .skill-tag.orq { background: rgba(234,88,12,.1); border-color: #9a3412; color: #fdba74; }
+    .skill-tag.new { background: rgba(20,184,166,.1); border-color: #0f766e; color: #5eead4; }
+    .pipeline-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
       font-size: 9px;
       color: #475569;
+    }
+    .mini-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 8px;
+      font-size: 8px;
+      font-weight: 600;
+      background: #1e40af;
+      color: #bfdbfe;
+    }
+    .rules-badge {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 8px;
+      background: #1e1b4b;
+      color: #a5b4fc;
+      border: 1px solid #4338ca;
     }
   </style>
 </head>
@@ -297,7 +372,7 @@
   <div class="poster" id="poster">
     <header>
       <h1>Harness Engineering — Agentes, Estructura y Flujos</h1>
-      <p>SDD + TDD + Loop Engineering · 3 Gates HITL (+ GATE 1.5 opcional) · Solo Orquestador invoca subagentes</p>
+      <p>SDD + TDD + Loop Engineering · 3 Gates HITL (+ GATE 1.5 opcional) · 5 rutas classify · Solo Orquestador invoca subagentes</p>
     </header>
 
     <div class="top-grid">
@@ -307,16 +382,17 @@
         <div class="orq-hub">
           <div class="orq-hex">🤖</div>
           <div class="orq-label">ORQUESTADOR</div>
-          <div class="orq-skills">classify_task · gate_checkpoint · security_scan · verify_traceability · project_ops</div>
+          <div class="orq-skills">classify · gate_checkpoint · security_scan · verify_traceability · project_ops · capture_learning · track_metrics</div>
         </div>
         <div class="mod-grid">
-          <div class="mod"><strong>rules/</strong><span>corporate-policies Nivel 0 · global · SDD/TDD · loop</span></div>
-          <div class="mod"><strong>skills/</strong><span>26+ skills especializadas</span></div>
-          <div class="mod"><strong>subagents/</strong><span>11 agentes · dominio exclusivo</span></div>
-          <div class="mod"><strong>pipelines/</strong><span>feature-dev.md</span></div>
-          <div class="mod"><strong>memory/</strong><span>pending-learnings · decisions-log</span></div>
+          <div class="mod"><strong>rules/</strong><span>corporate-policies Nivel 0 · global · SDD/TDD · loop · learning · proyecto · karpathy-guidelines</span></div>
+          <div class="mod"><strong>skills/</strong><span>28+ skills: classify, gate, analyze_stack, write_spec, derive_tests, implement, refactor, code_review, security_scan, supabase, schema_design, track_metrics, ci_cd_setup, capture_learning …</span></div>
+          <div class="mod"><strong>subagents/</strong><span>12 agentes · dominio exclusivo</span></div>
+          <div class="mod"><strong>pipelines/</strong><span>feature-dev.md · hotfix.md</span></div>
+          <div class="mod"><strong>memory/</strong><span>pending-learnings · human-preferences · decisions-log</span></div>
           <div class="mod"><strong>docs/</strong><span>diagramas y docs del harness</span></div>
-          <div class="mod"><strong>templates/</strong><span>proyecto/ · harness/</span></div>
+          <div class="mod"><strong>templates/</strong><span>proyecto/ · harness/ · skill/ · subagent/ · rule/ · pipeline/ · memory/</span></div>
+          <div class="mod"><strong>metrics/</strong><span>track_metrics (sesiones)</span></div>
         </div>
       </div>
 
@@ -336,80 +412,166 @@
         </div>
       </div>
 
-      <!-- 11 AGENTES -->
+      <!-- 12 AGENTES -->
       <div class="panel agents-panel">
-        <h2>11 Agentes</h2>
-        <div class="agent-item"><div class="agent-icon ai-orq">🤖</div><div><div class="name">Orquestador</div><div class="role">Enrutado · Gates · loops</div></div></div>
+        <h2>12 Agentes</h2>
+        <div class="agent-item"><div class="agent-icon ai-orq">🤖</div><div><div class="name">Orquestador</div><div class="role">Enrutado · Gates · loops · métricas</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-tech">📊</div><div><div class="name">tech-analyst</div><div class="role">Stack · mini-GATE 0</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-spec">📋</div><div><div class="name">spec-architect</div><div class="role">Spec BDD R-nnn</div></div></div>
-        <div class="agent-item"><div class="agent-icon ai-arch">🧭</div><div><div class="name">architect</div><div class="role">Diseño · no persiste</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-arch">🧭</div><div><div class="name">architect</div><div class="role">Diseño multi-módulo · no persiste</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-db">🗄️</div><div><div class="name">database-reviewer</div><div class="role">Esquema BD · optimización · migraciones</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-qa">🧪</div><div><div class="name">qa-engineer</div><div class="role">Plan GATE 1.5 · Tests ROJO</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-dev">💻</div><div><div class="name">developer</div><div class="role">Código VERDE</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-audit">🔍</div><div><div class="name">code-auditor</div><div class="role">Refactor</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-rev">⭐</div><div><div class="name">reviewer</div><div class="role">PASS funcional</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-sec">🛡️</div><div><div class="name">security-auditor</div><div class="role">PASS seguridad</div></div></div>
-        <div class="agent-item"><div class="agent-icon ai-docs">✏️</div><div><div class="name">docs-writer</div><div class="role">Documentación</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-docs">✏️</div><div><div class="name">docs-writer</div><div class="role">Documentación post-impl</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-test">⚗️</div><div><div class="name">tester</div><div class="role">Cobertura legacy</div></div></div>
       </div>
     </div>
 
     <!-- PIPELINE -->
     <div class="pipeline-section">
-      <h2>Pipeline Feature LARGE</h2>
+      <h2>Pipeline — 5 rutas</h2>
+
+      <!-- Rutas -->
+      <div class="route-labels">
+        <span class="route-label route-hotfix">🔥 HOTFIX</span>
+        <span class="route-label route-large">📐 LARGE (SDD+TDD)</span>
+        <span class="route-label route-small">⚡ SMALL</span>
+        <span class="route-label route-refactor">🔨 REFACTOR</span>
+        <span class="route-label route-docs">📝 DOCS</span>
+      </div>
+
+      <!-- HOTFIX -->
       <div class="pipe-row">
-        <div class="pipe-node n-classify"><strong>classify_task</strong><small>SMALL | LARGE</small></div>
+        <div class="pipe-node n-hotfix" style="flex:0.6"><strong>🔥 HOTFIX</strong><small>hotfix.md</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-small"><strong>SMALL</strong><small>stack §7 · orquesta · developer · sin test → LARGE</small></div>
-        <div class="pipe-arrow">|</div>
-        <div class="pipe-node n-stop"><strong>pre_action_protocol</strong><small>STOP humano</small></div>
+        <div class="pipe-node n-loop" style="flex:0.8"><strong>developer</strong><small>test repro (rojo) → fix (verde)</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-pre"><strong>tech-analyst</strong><small>stack-tecnico.md</small></div>
+        <div class="pipe-node n-pre" style="flex:0.6"><strong>deploy-check</strong><small>despliegue</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-gate"><strong>🛑 GATE 0</strong><small>Stack · Tanda B §2</small></div>
+        <div class="pipe-node n-phase" style="flex:0.6"><strong>docs-writer</strong><small>post-hoc docs</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-phase"><strong>Fase A</strong><small>spec-architect · architect? no persiste</small></div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-gate"><strong>🛑 GATE 1</strong><small>Spec</small></div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-gate-opt"><strong>GATE 1.5?</strong><small>plan qa-engineer</small></div>
+        <div class="pipe-node n-done" style="flex:0.4"><strong>cerrar</strong><small>sin Gates</small></div>
       </div>
 
-      <div class="pipe-row" style="margin-top:10px">
-        <div class="pipe-node n-loop" style="flex:2"><strong>Fase B · LOOP por R-nnn</strong><small>qa-engineer ROJO → developer VERDE → (repetir) → code-auditor REFACTOR</small></div>
+      <!-- LARGE - línea 1: classify → pre-action -->
+      <div class="pipe-row">
+        <div class="pipe-node n-classify" style="flex:0.7"><strong>classify_task</strong><small>multi-ruta</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-door"><strong>reviewer</strong><small>PASS · FAIL→12b · INDEFINIDO→Re-GATE 1</small></div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-door" style="border-color:#0ea5e9;background:#0c4a6e;color:#bae6fd"><strong>12c security_scan</strong><small>verify_security.py · Tanda B</small></div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-door"><strong>Doble puerta</strong><small>security_applies · security-auditor PASS</small></div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-door"><strong>verify</strong><small>traceability · paso 6 Tanda B · C1–C6</small></div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-gate"><strong>🛑 GATE 2</strong><small>Implementación</small></div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-phase"><strong>Fase C</strong><small>docs-writer · cierre sesión</small></div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-done"><strong>done</strong><small>features.json · Cerrada</small></div>
+        <div class="pipe-node n-small" style="flex:0.6"><strong>⚡ SMALL</strong><small>stack §7 · orquesta · developer · sin test → LARGE</small></div>
+        <div class="pipe-pipe">|</div>
+        <div class="pipe-node n-hotfix" style="flex:0.4"><strong>🔥 HOTFIX</strong><small>bug prod</small></div>
+        <div class="pipe-pipe">|</div>
+        <div class="pipe-node n-refactor" style="flex:0.4"><strong>🔨 REFACTOR</strong><small>minimal_refactor → code-auditor</small></div>
+        <div class="pipe-pipe">|</div>
+        <div class="pipe-node n-docs" style="flex:0.4"><strong>📝 DOCS</strong><small>docs-writer</small></div>
+        <div class="pipe-pipe">|</div>
+        <div class="pipe-node n-stop" style="flex:0.6"><strong>📐 LARGE</strong><small>pre_action_protocol STOP humano</small></div>
       </div>
 
+      <!-- LARGE - línea 2: pre-action → tech-analyst → G0 -->
+      <div class="pipe-row">
+        <div class="pipe-node n-pre" style="flex:0.5"><strong>tech-analyst</strong><small>stack-tecnico.md</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-gate" style="flex:0.5"><strong>🛑 GATE 0</strong><small>Stack · Tanda B §2</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-db" style="flex:0.6"><strong>database-reviewer?</strong><small>esquema BD · migraciones</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-phase" style="flex:0.7"><strong>Fase A</strong><small>spec-architect · architect? · integra BD</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-gate" style="flex:0.5"><strong>🛑 GATE 1</strong><small>Spec</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-gate-opt" style="flex:0.5"><strong>GATE 1.5?</strong><small>plan qa-engineer</small></div>
+      </div>
+
+      <!-- LARGE - línea 3: Fase B TDD loop -->
+      <div class="pipe-row">
+        <div class="pipe-node n-loop" style="flex:1.2"><strong>Fase B · LOOP por R-nnn</strong><small>qa-engineer ROJO → developer VERDE → (repetir) → code-auditor REFACTOR</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-db" style="flex:0.5"><strong>database-reviewer?</strong><small>optimización BD</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-door" style="flex:0.6"><strong>reviewer</strong><small>PASS · FAIL→12b · INDEF→Re-G1</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-door" style="border-color:#0ea5e9;background:#0c4a6e;color:#bae6fd;flex:0.6"><strong>12c security_scan</strong><small>verify_security.py · Tanda B</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-door" style="flex:0.6"><strong>Doble puerta</strong><small>security_applies · security-auditor PASS</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-door" style="flex:0.6"><strong>verify</strong><small>traceability · paso 6 · C1–C6</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-gate" style="flex:0.5"><strong>🛑 GATE 2</strong><small>Implementación</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-phase" style="flex:0.5"><strong>Fase C</strong><small>docs-writer · cierre sesión</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node n-done" style="flex:0.4"><strong>done</strong><small>features.json · Cerrada</small></div>
+      </div>
+
+      <!-- Loop engineering + subcycles -->
       <div class="loop-box">
         <span class="cycle">loop_cycle: detectar → diagnosticar → corregir → verificar</span>
         <span>|</span>
         <span><strong>2-strikes</strong> → blocked → humano desbloquea</span>
         <span>|</span>
         <span><strong>mini-GATE 0</strong> stack congelado (cualquier fase)</span>
+        <span>|</span>
+        <span><strong>Karpathy Guidelines</strong> simplicidad · cambios quirúrgicos</span>
       </div>
 
       <div class="subcycles">
         <div class="subcycle"><strong>12c</strong> security_scan · verify_security.py (escaneos Tanda B)</div>
         <div class="subcycle"><strong>12b</strong> reviewer FAIL Bloqueante → developer · qa-engineer → re-review</div>
         <div class="subcycle"><strong>13b</strong> security FAIL CRIT/ALTA → developer → re-audit</div>
-        <div class="subcycle ind"><strong>INDEFINIDO</strong> → spec-architect Re-GATE 1 (≠ 12b)</div>
-        <div class="subcycle ind"><strong>Security Spec ambigua</strong> → spec-architect ampliar Spec (≠ 13b)</div>
-        <div class="subcycle"><strong>G2 rechazo</strong> paso 18 → in_progress + retrabajo</div>
+        <div class="subcycle ind"><strong>INDEFINIDO</strong> → spec-architect Re-GATE 1 (≠12b)</div>
+        <div class="subcycle ind"><strong>Security Spec ambigua</strong> → spec-architect ampliar Spec (≠13b)</div>
+        <div class="subcycle db"><strong>BD Review FAIL</strong> → developer (bloqueante) o reviewer (importante)</div>
+        <div class="subcycle"><strong>G2 rechazo</strong> paso 18 → in_progress + retrabajo según causa</div>
       </div>
     </div>
 
+    <!-- Skills transversales -->
+    <div class="skills-section">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.1em">Skills transversales destacadas</span>
+        <span><span class="rules-badge">Nivel 0: corporate-policies.md</span> <span class="mini-badge">capture_learning</span> aplica a todos</span>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-tag orq">classify_task</div>
+        <div class="skill-tag orq">pre_action_protocol</div>
+        <div class="skill-tag orq">gate_checkpoint</div>
+        <div class="skill-tag orq">verify_traceability</div>
+        <div class="skill-tag orq">security_scan</div>
+        <div class="skill-tag orq">project_ops</div>
+        <div class="skill-tag orq">track_metrics</div>
+        <div class="skill-tag orq">capture_learning</div>
+        <div class="skill-tag">analyze_stack</div>
+        <div class="skill-tag">write_spec_bdd</div>
+        <div class="skill-tag">technical_design</div>
+        <div class="skill-tag">derive_tests_from_spec</div>
+        <div class="skill-tag">plan_test_mapping</div>
+        <div class="skill-tag">implement_to_pass</div>
+        <div class="skill-tag">minimal_refactor</div>
+        <div class="skill-tag">code_review</div>
+        <div class="skill-tag">security_review</div>
+        <div class="skill-tag new">schema_design</div>
+        <div class="skill-tag new">supabase</div>
+        <div class="skill-tag new">ci_cd_setup</div>
+        <div class="skill-tag new">database-migrations</div>
+        <div class="skill-tag">emit_verdict</div>
+        <div class="skill-tag">loop_cycle</div>
+        <div class="skill-tag">escalate_scope</div>
+        <div class="skill-tag">document_discrepancy</div>
+        <div class="skill-tag">run-tests</div>
+        <div class="skill-tag">lint-format</div>
+        <div class="skill-tag">deploy-check</div>
+        <div class="skill-tag">dependency_audit</div>
+        <div class="skill-tag">write_coverage_tests</div>
+        <div class="skill-tag">write_technical_docs</div>
+        <div class="skill-tag">oracle_plsql</div>
+      </div>
+    </div>
+
+    <!-- Learning bar -->
     <div class="learning-bar">
       <span>feedback humano</span>
       <span class="arrow">→</span>
@@ -418,9 +580,14 @@
       <span>promoción (aprobación)</span>
       <span class="arrow">→</span>
       <span>human-preferences · decisions-log</span>
+      <span style="color:#475569">|</span>
+      <span>document_discrepancy</span>
     </div>
 
-    <footer>Fuente: harness-agentes-infografia.html · Pipeline canónico: pipelines/feature-dev.md · 2026-06-22 (Tanda B · 12c)</footer>
+    <div class="pipeline-footer">
+      <span>Fuente: harness-agentes-infografia.html · Pipeline canónico: pipelines/feature-dev.md · hotfix.md</span>
+      <span>v2026-06-28 · 12 agentes · 5 rutas · 28+ skills · Karpathy Guidelines</span>
+    </div>
   </div>
 </body>
 </html>

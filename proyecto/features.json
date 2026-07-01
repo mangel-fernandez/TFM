@@ -126,6 +126,53 @@
       "priority": 10,
       "tags": ["backend", "analysis", "risk"],
       "dependencies": ["F-004"]
+    },
+    {
+      "id": "F-011",
+      "name": "v16-refactorization",
+      "title": "Refactorización v1.6 completa",
+      "description": "6 fases: M (migración Finnhub), A (auth Supabase JWT+RLS), B (portfolio CRUD+wealth), C (chat RAG+alertas), D (Stitch design system), E (XGBoost dispersion lab). Nuevas tablas, endpoints, frontend pages.",
+      "status": "done",
+      "sdd": true,
+      "priority": 11,
+      "tags": ["backend", "frontend", "auth", "database", "quant", "design-system"],
+      "dependencies": ["F-001", "F-002", "F-003", "F-004", "F-005", "F-006", "F-007"],
+      "security_applies": true,
+      "security_verdict": "PASS (re-audit 2026-06-30)",
+      "reviewer_verdict": "PASS",
+      "gate2_approved": "2026-06-30",
+      "notes": "Implementado sin pipeline harness. Audit retroactivo aplicado 2026-06-30. 19 correcciones aplicadas (1 Crítico, 3 Altos, 5 Medios, 4 Importantes, 6 Sugerencias). GATE 2 aprobado."
+    },
+    {
+      "id": "F-012",
+      "name": "auth-frontend",
+      "title": "Frontend de autenticación Supabase (Fase A.2)",
+      "description": "Cliente Supabase, hook de sesión, páginas /login y /signup, conexión del botón 'Iniciar sesión' del Topbar, interceptor JWT en lib/api.ts, onboarding 3 pasos, página /profile, CTA contextuales (§2.4) y protección de rutas. Cierra la brecha entre backend de auth (operativo, F-011) y UI (inexistente). Opcionalmente incluye endpoints GDPR backend (DELETE /user/account, GET /user/export) — decisión en GATE 1.",
+      "status": "done",
+      "sdd": true,
+      "priority": 12,
+      "tags": ["frontend", "auth", "supabase", "gdpr"],
+      "dependencies": ["F-011"],
+      "security_applies": true,
+      "spec_path": "proyecto/docs/specs/auth-frontend.md",
+      "gate1_approved": "2026-06-30",
+      "reviewer_verdict": "PASS",
+      "security_verdict": "PASS",
+      "gate2_approved": "2026-07-01",
+      "notes": "LARGE. GATE 1: 2026-06-30. GATE 2: 2026-07-01. 11 R-nnn, 122 tests (57 FE + 65 BE + 1 xfail). Doble puerta: reviewer PASS + security PASS. 5 Importantes + 4 Medios documentados (no bloqueantes)."
+    },
+    {
+      "id": "F-013",
+      "name": "upgrade-frontend-deps",
+      "title": "Upgrade dependencias frontend (CVEs pre-existentes)",
+      "description": "Upgrade Next.js 14→16, React 18→19, Vitest 1→4, eslint-config-next. Resolver 9 CVEs pre-existentes (1 crítica, 5 altas, 3 moderadas). Sin comportamiento nuevo.",
+      "status": "done",
+      "sdd": false,
+      "priority": 13,
+      "tags": ["frontend", "security", "infra"],
+      "dependencies": ["F-012"],
+      "security_applies": true,
+      "notes": "MEDIUM. Next.js 14→16.2.9, React 18→19.2.7, Vitest 1→4.1.9, eslint 8→10.6.0. CVEs: 9→2 (residual postcss moderate inside Next.js, not actionable). Vitest config migrated esbuild→oxc. All 58 FE tests + 65 BE tests pass."
     }
   ]
 }

@@ -1,109 +1,171 @@
 import asyncio
-import math
+import time
+from datetime import datetime, timedelta, timezone
 
 from schemas.asset import AssetResult, AssetDetail, HistoryPoint, NewsItem
-from .yfinance_setup import get_ticker
-
-def _clean(val: float | None) -> float | None:
-    if val is None:
-        return None
-    if isinstance(val, float) and math.isnan(val):
-        return None
-    return val
+from services import finnhub_client as fh
+from services.market_cache import mem_get, mem_set, quote_key, profile_key, search_key, candles_key, news_key
 
 
-ASSET_TYPE_MAP = {
-    "EQUITY": "stock",
-    "ETF": "etf",
-    "MUTUALFUND": "fund",
-    "CRYPTOCURRENCY": "crypto",
+INDUSTRY_TO_TYPE = {
+    "etf": "etf",
+    "crypto": "crypto",
 }
 
 
-def _map_quote_type(quote_type: str | None) -> str:
-    return ASSET_TYPE_MAP.get(quote_type, "other")
-
-
-def _info_to_result(info: dict) -> AssetResult | None:
-    symbol = info.get("symbol")
-    if not symbol:
-        return None
-    name = info.get("longName") or info.get("shortName") or symbol
-    return AssetResult(
-        ticker=symbol,
-        name=name,
-        type=_map_quote_type(info.get("quoteType")),
-        price=_clean(info.get("regularMarketPrice")),
-        currency=info.get("currency"),
-        change_pct=_clean(info.get("regularMarketChangePercent")),
-    )
-
-
-async def search_by_ticker(query: str) -> list[AssetResult]:
-    ticker = get_ticker(query)
-    try:
-        info = ticker.info
-        if info and info.get("symbol"):
-            result = _info_to_result(info)
-            return [result] if result else []
-    except Exception:
-        pass
-    try:
-        df = ticker.history(period="1mo")
-        if not df.empty:
-            return [AssetResult(ticker=query.upper(), name=query.upper(), type="stock", price=None, currency=None, change_pct=None)]
-    except Exception:
-        pass
-    return []
-
-
-async def search_by_name(query: str) -> list[AssetResult]:
-    import yfinance as yf
-    search = yf.Search(query, max_results=10)
-    if not search.quotes:
-        return []
-    results = []
-    for quote in search.quotes:
-        result = _info_to_result(quote)
-        if result:
-            results.append(result)
-    return results
+def _asset_type(profile_data: dict | None, symbol: str) -> str:
+    if profile_data:
+        ft = (profile_data.get("finnhubIndustry") or "").lower()
+        for key, val in INDUSTRY_TO_TYPE.items():
+            if key in ft:
+                return val
+    return "stock"
 
 
 async def search_assets(query: str) -> list[AssetResult]:
-    seen: set[str] = set()
-    results: list[AssetResult] = []
+    ck = search_key(query)
+    cached = mem_get(ck)
+    if cached is not None:
+        return cached
 
-    ticker_results = await search_by_ticker(query)
-    for r in ticker_results:
-        if r.ticker.upper() not in seen:
-            seen.add(r.ticker.upper())
-            results.append(r)
+    raw = await fh.search(query)
+    results = []
+    seen = set()
+    for item in raw[:15]:
+        symbol = item.get("symbol", "")
+        if not symbol or symbol in seen:
+            continue
+        seen.add(symbol)
+        results.append(AssetResult(
+            ticker=symbol,
+            name=item.get("description", symbol),
+            type="stock",
+            price=None,
+            currency=None,
+            change_pct=None,
+        ))
 
-    name_results = await search_by_name(query)
-    for r in name_results:
-        if r.ticker.upper() not in seen:
-            seen.add(r.ticker.upper())
-            results.append(r)
+    if results:
+        quotes = await asyncio.gather(*[_get_quote(r.ticker) for r in results[:8]])
+        for r, q in zip(results[:8], quotes):
+            if q:
+                r.price = q.get("c")
+                r.change_pct = q.get("dp", 0) / 100 if q.get("dp") else None
 
+    mem_set(ck, results)
     return results
 
 
-def _validate_ticker(ticker_symbol: str):
-    ticker = get_ticker(ticker_symbol)
-    try:
-        info = ticker.info
-        if info and info.get("symbol"):
-            return ticker, info
-    except Exception:
-        pass
-    try:
-        df = ticker.history(period="1mo")
-        if not df.empty:
-            return ticker, {"symbol": ticker_symbol}
-    except Exception:
-        pass
-    return None, None
+async def _get_quote(symbol: str) -> dict | None:
+    ck = quote_key(symbol)
+    cached = mem_get(ck)
+    if cached is not None:
+        return cached
+    q = await fh.quote(symbol)
+    if q:
+        mem_set(ck, q)
+    return q
+
+
+async def _get_profile(symbol: str) -> dict | None:
+    ck = profile_key(symbol)
+    cached = mem_get(ck)
+    if cached is not None:
+        return cached
+    p = await fh.profile(symbol)
+    if p:
+        mem_set(ck, p)
+    return p
+
+
+async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
+    symbol = ticker_symbol.upper()
+    quote_data, profile_data, metrics_data = await asyncio.gather(
+        _get_quote(symbol),
+        _get_profile(symbol),
+        fh.metrics(symbol),
+    )
+
+    if not quote_data and not profile_data:
+        return None
+
+    name = symbol
+    sector = None
+    industry = None
+    market_cap = None
+    currency = "USD"
+
+    if profile_data:
+        name = profile_data.get("name", symbol)
+        sector = profile_data.get("finnhubIndustry")
+        industry = profile_data.get("finnhubIndustry")
+        market_cap = profile_data.get("marketCapitalization")
+        if market_cap:
+            market_cap = market_cap * 1_000_000
+        currency = profile_data.get("currency", "USD")
+
+    price = None
+    change_pct = None
+    if quote_data:
+        price = quote_data.get("c")
+        dp = quote_data.get("dp")
+        change_pct = dp / 100 if dp else None
+
+    pe_ratio = None
+    week_52_high = None
+    week_52_low = None
+    if metrics_data:
+        pe_ratio = metrics_data.get("peNormalizedAnnual")
+        week_52_high = metrics_data.get("52WeekHigh")
+        week_52_low = metrics_data.get("52WeekLow")
+
+    volume = None
+    if quote_data:
+        volume = int(quote_data.get("v", 0)) if quote_data.get("v") else None
+
+    news_list = await _get_ticker_news(symbol)
+
+    return AssetDetail(
+        ticker=symbol,
+        name=name,
+        type=_asset_type(profile_data, symbol),
+        sector=sector,
+        industry=industry,
+        market_cap=market_cap,
+        pe_ratio=pe_ratio,
+        volume=volume,
+        week_52_low=week_52_low,
+        week_52_high=week_52_high,
+        price=price,
+        currency=currency,
+        change_pct=change_pct,
+        news=news_list,
+    )
+
+
+async def _get_ticker_news(symbol: str) -> list[NewsItem] | None:
+    ck = news_key(symbol)
+    cached = mem_get(ck)
+    if cached is not None:
+        return cached
+
+    today = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+    week_ago = (datetime.now(tz=timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
+    raw = await fh.company_news(symbol, week_ago, today)
+    if not raw:
+        return None
+
+    items = [
+        NewsItem(
+            title=n.get("headline", ""),
+            publisher=n.get("source", ""),
+            link=n.get("url", ""),
+            published_date=datetime.fromtimestamp(n["datetime"], tz=timezone.utc).isoformat() if n.get("datetime") else None,
+        )
+        for n in raw[:5]
+    ]
+    mem_set(ck, items)
+    return items
 
 
 async def get_asset_detail_batch(tickers: list[str]) -> list[AssetDetail | None]:
@@ -111,86 +173,55 @@ async def get_asset_detail_batch(tickers: list[str]) -> list[AssetDetail | None]
     return list(await asyncio.gather(*tasks))
 
 
-async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
-    ticker, info = _validate_ticker(ticker_symbol)
-    if not info:
-        return None
-
-    price_data = None
-    try:
-        df = ticker.history(period="1mo")
-        if not df.empty:
-            close_val = float(df["Close"].iloc[-1])
-            price_data = {
-                "price": close_val if not math.isnan(close_val) else None,
-                "currency": "USD",
-            }
-    except Exception:
-        pass
-
-    news_list: list[NewsItem] | None = None
-    try:
-        raw_news = ticker.news or []
-        news_list = [
-            NewsItem(
-                title=item.get("content", {}).get("title")
-                    or item.get("title", ""),
-                publisher=item.get("content", {}).get("provider", {}).get("displayName")
-                    or item.get("publisher", ""),
-                link=item.get("content", {}).get("canonicalUrl", {}).get("url")
-                    or item.get("content", {}).get("clickThroughUrl", {}).get("url")
-                    or item.get("link", ""),
-                published_date=item.get("content", {}).get("pubDate")
-                    or item.get("providerPublishTime"),
-            )
-            for item in raw_news[:5]
-        ]
-    except Exception:
-        news_list = None
-
-    return AssetDetail(
-        ticker=info.get("symbol", ticker_symbol),
-        name=info.get("longName") or info.get("shortName") or ticker_symbol,
-        type=_map_quote_type(info.get("quoteType")),
-        sector=info.get("sector"),
-        industry=info.get("industry"),
-        market_cap=_clean(info.get("marketCap")),
-        pe_ratio=_clean(info.get("trailingPE")),
-        volume=info.get("volume"),
-        week_52_low=_clean(info.get("fiftyTwoWeekLow")),
-        week_52_high=_clean(info.get("fiftyTwoWeekHigh")),
-        price=_clean(price_data["price"]) if price_data else _clean(info.get("regularMarketPrice")),
-        currency=price_data["currency"] if price_data else (info.get("currency") or "USD"),
-        change_pct=_clean(info.get("regularMarketChangePercent")),
-        news=news_list,
-    )
-
-
 async def get_asset_history(ticker_symbol: str, period: str = "1y") -> list[HistoryPoint]:
-    ticker = get_ticker(ticker_symbol)
-    try:
-        df = ticker.history(period=period)
-    except Exception:
-        return []
-    if df.empty:
+    symbol = ticker_symbol.upper()
+
+    period_days = {"1mo": 30, "3mo": 90, "6mo": 180, "1y": 365, "2y": 730, "5y": 1825}
+    days = period_days.get(period, 365)
+
+    now = int(time.time())
+    from_ts = now - (days * 86400)
+
+    ck = candles_key(symbol, "D", from_ts, now)
+    cached = mem_get(ck)
+    if cached is not None:
+        return cached
+
+    data = await fh.candles(symbol, "D", from_ts, now)
+    if not data or data.get("s") == "no_data":
         return []
 
     points = []
-    for idx, row in df.iterrows():
-        o = float(row["Open"])
-        h = float(row["High"])
-        l = float(row["Low"])
-        c = float(row["Close"])
-        v = int(row["Volume"])
-        if any(math.isnan(x) for x in (o, h, l, c)):
-            continue
-        date_str = idx.isoformat() if hasattr(idx, "isoformat") else str(idx)
+    timestamps = data.get("t", [])
+    opens = data.get("o", [])
+    highs = data.get("h", [])
+    lows = data.get("l", [])
+    closes = data.get("c", [])
+    volumes = data.get("v", [])
+
+    for i in range(len(timestamps)):
+        dt = datetime.fromtimestamp(timestamps[i], tz=timezone.utc)
         points.append(HistoryPoint(
-            date=date_str,
-            open=o,
-            high=h,
-            low=l,
-            close=c,
-            volume=v,
+            date=dt.isoformat(),
+            open=opens[i],
+            high=highs[i],
+            low=lows[i],
+            close=closes[i],
+            volume=volumes[i] if i < len(volumes) else 0,
         ))
+
+    mem_set(ck, points)
     return points
+
+
+async def get_price_series(symbol: str, days: int = 365) -> dict[str, float]:
+    now = int(time.time())
+    from_ts = now - (days * 86400)
+    data = await fh.candles(symbol.upper(), "D", from_ts, now)
+    if not data or data.get("s") == "no_data":
+        return {}
+    result = {}
+    for ts, close in zip(data.get("t", []), data.get("c", [])):
+        dt = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+        result[dt] = close
+    return result

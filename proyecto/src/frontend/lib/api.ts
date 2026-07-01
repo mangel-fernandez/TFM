@@ -1,3 +1,5 @@
+import { supabase } from "./supabase"
+
 export interface AssetResult {
   ticker: string
   name: string
@@ -128,7 +130,7 @@ export interface PortfolioResponse {
   holdings: HoldingResult[]
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
 
 const RETRY_MAX = 3
 const RETRY_DELAY = 2000
@@ -140,11 +142,26 @@ async function sleep(ms: number) {
 async function fetchApi<T>(path: string, init?: RequestInit, retries = RETRY_MAX): Promise<T> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
+      // Interceptor JWT (R-006): releer sesión antes de CADA intento — no cachear.
+      const { data: { session } } = await supabase.auth.getSession()
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        ...(init?.headers as Record<string, string> | undefined),
+      }
+      if (session?.access_token) {
+        headers["Authorization"] = `Bearer ${session.access_token}`
+      }
+
       const res = await fetch(`${API_BASE}${path}`, {
-        headers: { "Content-Type": "application/json", ...init?.headers },
         ...init,
+        headers,
         signal: init?.signal,
       })
+      if (res.status === 401) {
+        await supabase.auth.signOut()
+        const err = await res.json().catch(() => ({ detail: res.statusText }))
+        throw new Error(err.detail || "Unauthorized")
+      }
       if (!res.ok) {
         const err = await res.json().catch(() => ({ detail: res.statusText }))
         throw new Error(err.detail || `API error: ${res.status}`)
@@ -197,4 +214,114 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ holdings }),
     }),
+  // ── Helpers F-012 R-007/R-008 (perfil, preferencias, GDPR) ──────────────
+  // Los endpoints /user/* se sirven bajo /api/v1/user/... — misma base que el
+  // resto de la API v1. Usamos `fetchUserApi`, un mini-wrapper con interceptor
+  // JWT que NO comparte la lógica de reintentos de `fetchApi` (R-006).
+  userMe: () => fetchUserApi<UserMeResponse>("/user/me"),
+  updateProfile: (data: UserProfileUpdate) =>
+    fetchUserApi<UserProfileOut>("/user/profile", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  updatePreferences: (data: UserPreferencesUpdate) =>
+    fetchUserApi<UserPreferencesOut>("/user/preferences", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  exportUserData: () => fetchUserRaw("/user/export"),
+  deleteAccount: () =>
+    fetchUserApi<void>("/user/account", { method: "DELETE" }),
+}
+
+// ── Tipos F-012 R-007/R-008 ────────────────────────────────────────────────
+export interface UserProfileOut {
+  id: string
+  email?: string
+  display_name: string | null
+  currency: string
+  risk_profile: string | null
+  created_at: string
+}
+
+export interface UserPreferencesOut {
+  theme: string
+  language: string
+  default_portfolio_id: string | null
+  onboarding_completed: boolean
+}
+
+export interface UserMeResponse {
+  profile: UserProfileOut
+  preferences: UserPreferencesOut
+}
+
+export interface UserProfileUpdate {
+  display_name?: string | null
+  currency?: string
+  risk_profile?: string | null
+}
+
+export interface UserPreferencesUpdate {
+  theme?: string
+  language?: string
+  default_portfolio_id?: string | null
+  onboarding_completed?: boolean
+}
+
+/**
+ * Variante de `fetchApi` para endpoints `/user/*`. Reproduce el interceptor JWT
+ * (adjunta Bearer si hay sesión, `signOut` en 401) sobre `API_BASE`, pero SIN
+ * la lógica de reintentos con backoff (esos reintentos son adecuados para el
+ * wake-up de Render en endpoints públicos, no para endpoints autenticados de
+ * cuenta). `fetchApi` (R-006) NO se modifica.
+ */
+async function fetchUserApi<T>(path: string, init?: RequestInit): Promise<T> {
+  const result = await supabase.auth.getSession()
+  const session = result?.data?.session
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init?.headers as Record<string, string> | undefined),
+  }
+  if (session?.access_token) {
+    headers["Authorization"] = `Bearer ${session.access_token}`
+  }
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
+  if (res.status === 401) {
+    await supabase.auth.signOut()
+    const err = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new Error(err.detail || "Unauthorized")
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new Error(err.detail || `API error: ${res.status}`)
+  }
+  if (res.status === 204) return undefined as T
+  return res.json()
+}
+
+/**
+ * Variante que devuelve la Response cruda — necesaria para export (blob).
+ * Reproduce el interceptor JWT (R-006) pero devuelve el Response en vez de
+ * parsear JSON, ya que `/user/export` sirve un blob.
+ */
+async function fetchUserRaw(path: string, init?: RequestInit): Promise<Response> {
+  const result = await supabase.auth.getSession()
+  const session = result?.data?.session
+  const headers: Record<string, string> = {
+    ...(init?.headers as Record<string, string> | undefined),
+  }
+  if (session?.access_token) {
+    headers["Authorization"] = `Bearer ${session.access_token}`
+  }
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
+  if (res.status === 401) {
+    await supabase.auth.signOut()
+    throw new Error("Unauthorized")
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new Error(err.detail || `API error: ${res.status}`)
+  }
+  return res
 }

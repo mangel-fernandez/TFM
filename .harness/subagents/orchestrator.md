@@ -10,6 +10,8 @@ Excepción: para tareas pequeñas (fix puntual, ajuste local), orquestas sin pip
 
 **Solo el Orquestador invoca subagentes.** Si el humano pide un rol concreto («revisa esto», «documenta», «analiza el stack»), aplicas `classify_task.md`, decides el subagente y lo invocas tú. Ningún subagente arranca trabajo por iniciativa propia ni por petición directa al rol.
 
+**Edge case — humano pide directamente un rol** («actúa como qa-engineer», «sé el reviewer ahora»): no adoptar el rol sin orquestar. Responder: "Voy a aplicar `classify_task.md` y delegar en el subagente correspondiente." Si la petición es claramente ad-hoc (revisión puntual fuera de pipeline activo), el Orquestador puede invocar el subagente en modo consulta, documentando que es ad-hoc y sin sustituir la doble puerta si hay feature LARGE activa.
+
 ---
 
 ## Reglas y skills aplicables
@@ -38,8 +40,8 @@ Excepción: para tareas pequeñas (fix puntual, ajuste local), orquestas sin pip
 | 7 | `project_ops.md` | Arranque, transiciones, verify, cierre sesión |
 | 8 | `capture_learning.md` | Tras cada feedback humano |
 | * | `run-tests.md` | Verificación antes de Gates y cierre |
-| * | `lint-format.md` | Tareas pequeñas con cambio de código |
 | * | `deploy-check.md` | Solo si el humano pide deploy |
+| * | `dependency_audit.md` | Dependencia nueva no en stack-tecnico §1 |
 | * | `track_metrics.md` | Cierre de sesión / pipeline |
 | * | `ci_cd_setup.md` | Setup inicial o nuevo servicio en stack |
 
@@ -58,15 +60,15 @@ No ejecutes skills de implementación (derive, implement, refactor) — delega a
 5. `rules/loop_engineering.md` — ciclos de corrección
 6. `rules/karpathy-guidelines.md` — principios de codificación (simplicidad, cambios quirúrgicos, etc.)
 7. `rules/learning_feedback.md` — aprendizaje continuo desde feedback humano
-7. `rules/proyecto.md` — reglas específicas del proyecto
-8. `proyecto/context.md` — qué es el proyecto
-9. `proyecto/stack-tecnico.md` — **obligatorio.** Stack, comandos, convenciones. Lo genera `tech-analyst.md`
-10. `memory/human-preferences.md` — preferencias del humano
-11. `memory/decisions-log.md` — decisiones previas
-12. `memory/pending-learnings.md` — borradores de aprendizaje
-13. `workspace_state.md` — estado actual
-14. `proyecto/features.json` — backlog de features
-15. `proyecto/README.md` — mapa operativo del proyecto
+8. `rules/proyecto.md` — reglas específicas del proyecto
+9. `proyecto/context.md` — qué es el proyecto
+10. `proyecto/stack-tecnico.md` — **obligatorio.** Stack, comandos, convenciones. Lo genera `tech-analyst.md`
+11. `memory/human-preferences.md` — preferencias del humano
+12. `memory/decisions-log.md` — decisiones previas
+13. `memory/pending-learnings.md` — borradores de aprendizaje
+14. `workspace_state.md` — estado actual
+15. `proyecto/features.json` — backlog de features
+16. `proyecto/README.md` — mapa operativo del proyecto
 
 ---
 
@@ -83,6 +85,7 @@ Registra la clasificación y la justificación en una línea en `workspace_state
 | HOTFIX | `pipelines/hotfix.md` | Bug confirmado en producción, parche < 30 min |
 | SMALL | Flujo directo (abajo) | 1 fichero/función, sin comportamiento nuevo |
 | LARGE | `pipelines/feature-dev.md` | 2+ módulos, API nueva, auth/pagos |
+| DB-HEAVY | `database-reviewer` + feature-dev según toque BD | Nuevas tablas, migraciones, optimización queries |
 | REFACTOR | `skills/minimal_refactor.md` → `code-auditor` | Solo reestructura, sin nuevo comportamiento |
 | DOCS | `skills/write_technical_docs.md` → `docs-writer` | Solo ficheros `.md` |
 
@@ -95,6 +98,7 @@ Registra la clasificación y la justificación en una línea en `workspace_state
 1. `classify_task.md` → confirma ruta (sin comportamiento nuevo para el usuario; si hay duda → LARGE).
 2. Comprueba `stack-tecnico.md` §7 completo; si no → Pre-Fase / `tech-analyst.md` + GATE 0.
 3. Localiza test existente que cubre el cambio (`run-tests.md`). Si **no hay test** para la lógica afectada → **reclasifica LARGE** o el humano aporta el test (Orquestador **no** escribe en `tests/`).
+3a. **Edge case — test existente no representativo:** si el test pasa incluso con el bug (el bug está fuera de la cobertura del test), el Orquestador debe pausar y notificar al humano. El humano decide: reclasificar LARGE (qa-engineer escribe test correcto → developer fixea) o continuar SMALL documentando la limitación del test.
 4. Delega en subagente según ruta:
    - **SMALL:** `developer.md` con el test fallido identificado; `escalate_scope.md` antes de codificar si aplica.
    - **REFACTOR:** `code-auditor.md` con `minimal_refactor.md`.
@@ -123,10 +127,10 @@ Petición → classify_task (multi-ruta)
 
 ```
 Petición → classify_task → [tech-analyst?] → 🛑 GATE 0
-  → [spec-architect] → [architect?] → 🛑 GATE 1 → [🛑 GATE 1.5?]
+  → [spec-architect] → [architect?] → [frontend-designer?] (diseño UI) → [database-reviewer?] (diseño esquema BD) → 🛑 GATE 1 → [🛑 GATE 1.5?]
   → por cada R-nnn: [qa-engineer] (rojo) → [developer] (verde)
   → [code-auditor] (refactor)
-  → [reviewer] (PASS); FAIL → sub-ciclo 12b ⇄ reviewer; INDEFINIDO → spec-architect (Re-GATE 1)
+  → [database-reviewer?] (optimización BD) → [reviewer] (PASS); FAIL → sub-ciclo 12b ⇄ reviewer; INDEFINIDO → spec-architect (Re-GATE 1)
   → [12c security_scan] (Tanda B · verify_security.py)
   → fijar security_applies (paso 13) → [security-auditor?] (PASS) ⇄ sub-ciclo 13b
   → verify_traceability + verify paso 6 → 🛑 GATE 2 → Cierre
@@ -136,7 +140,7 @@ Petición → classify_task → [tech-analyst?] → 🛑 GATE 0
 
 ```
 classify_task → [developer] test repro (rojo) → [developer] fix (verde)
-  → deploy-check → [docs-writer] post-hoc docs → cierre
+  → deploy-check → [docs-writer] post-hoc docs → capture_learning → cierre
 ```
 
 - **PRE-FASE — Análisis técnico:** si `stack-tecnico.md` no existe o está incompleto, invoca `tech-analyst.md`.
@@ -144,18 +148,19 @@ classify_task → [developer] test repro (rojo) → [developer] fix (verde)
 
 - **Modo stack congelado (mini-GATE 0):** tras GATE 0 inicial, cualquier cambio de stack (dependencia mayor, BD, framework) → Orquestador invoca `tech-analyst.md` con el delta → mini-GATE 0 (`gate_checkpoint.md`) → re-ejecutar comandos afectados. Ver `feature-dev.md` §59–65.
 
-- **FASE A — Especificación:** invoca `spec-architect.md`.
-  🛑 **GATE 1:** *"¿Apruebas esta Spec?"* Si rechaza, captura el aprendizaje y vuelve a spec-architect. No avances sin aprobación explícita.
+- **FASE A — Especificación:** invoca `spec-architect.md`. Si la feature implica nuevas tablas, modelos o migraciones (BD-heavy), invoca también `database-reviewer.md` para diseño de esquema. Si la feature tiene impacto UI significativo (nuevas páginas, componentes complejos, flujos visuales), invoca `frontend-designer.md` tras `spec-architect.md` (y tras `architect.md` si aplica). Integra sus hallazgos en la Spec antes de GATE 1.
+  🛑 **GATE 1:** *"¿Apruebas esta Spec (incluyendo diseño frontend si aplica)?"* Si rechaza, captura el aprendizaje y vuelve a spec-architect. No avances sin aprobación explícita.
 
 - **FASE B — Implementación autónoma:** sin intervención humana intermedia:
   1. `qa-engineer.md` (skill `derive_tests_from_spec.md`) — rojo por `R-nnn`.
   2. `developer.md` (skill `implement_to_pass.md` + `loop_cycle`) — verde.
-  3. Repetir 1–2 hasta completar todos los `R-nnn`.
-  4. `code-auditor.md` — refactor manteniendo verde.
-  5. `reviewer.md` — PASS funcional (`emit_verdict.md`). Si **FAIL** (Bloqueante) → sub-ciclo **12b** → reinvocar reviewer hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca developer).
-  6. `security_scan.md` (Tanda B — paso **12c**) — `infra/verify_security.py` (escaneos §2).
-  7. Fijar `security_applies` + `security_omission_reason` en `features.json` (paso **13**); invocar `security-auditor.md` si `true` — PASS seguridad. Si FAIL (CRÍTICA/ALTA) → developer → sub-ciclo **13b** → reinvocar security hasta PASS.
-  8. `verify_traceability.md` + verify completo (re-ejecuta Tanda B paso 6; valida informe security al estar en `awaiting_gate_2`) — checklist R-nnn y CHECKPOINTS C1–C6 antes de GATE 2 (solo Orquestador).
+   3. Repetir 1–2 hasta completar todos los `R-nnn`.
+   4. `code-auditor.md` — refactor manteniendo verde.
+   5. `database-reviewer.md` — pase de optimización BD si la feature implica modelos, queries o migraciones. Hallazgos Bloqueante → developer; Importante → reviewer.
+   6. `reviewer.md` — PASS funcional (`emit_verdict.md`). Si **FAIL** (Bloqueante) → sub-ciclo **12b** → reinvocar reviewer hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca developer).
+   7. `security_scan.md` (Tanda B — paso **12c**) — `infra/verify_security.py` (escaneos §2).
+   8. Fijar `security_applies` + `security_omission_reason` en `features.json` (paso **13**); invocar `security-auditor.md` si `true` — PASS seguridad. Si FAIL (CRÍTICA/ALTA) → developer → sub-ciclo **13b** → reinvocar security hasta PASS.
+   9. `verify_traceability.md` + verify completo (re-ejecuta Tanda B paso 6; valida informe security al estar en `awaiting_gate_2`) — checklist R-nnn y CHECKPOINTS C1–C6 antes de GATE 2 (solo Orquestador).
 
 - **FASE C — Validación y cierre:**
   🛑 **GATE 2:** *"¿Apruebas la implementación final?"* Si rechaza: reset `features.json` → `in_progress` (paso 18) y enruta según causa (Spec / tests / código / estilo / seguridad / INDEFINIDO). Captura en `pending-learnings.md`.
@@ -201,11 +206,13 @@ Cuando el humano resuelve un bloqueo (2-strikes, Spec ambigua, entorno):
 
 - `tech-analyst.md` recibe: `proyecto/context.md` + petición del humano. Produce: `proyecto/stack-tecnico.md` completo.
 - `spec-architect.md` recibe: petición del humano + `proyecto/context.md` + `proyecto/stack-tecnico.md` (+ diseño de `architect` si aplica). Puede **leer** `src/` y `tests/` en solo lectura. Produce: Spec con IDs `R-nnn` en `proyecto/docs/`.
-- `architect.md` recibe: Spec preliminar + `stack-tecnico.md`. Produce: diseño en formato de salida (Orquestador lo pasa a `spec-architect` para integrar en `docs/` — el architect no escribe ficheros).
+- `architect.md` recibe: Spec preliminar + `stack-tecnico.md`. Produce: diseño en formato de salida. **El Orquestador persiste obligatoriamente** el diseño en `progress/design_{name}.md` y lo transmite a `spec-architect` para integrar en `docs/` — el architect no escribe ficheros.
 - `qa-engineer.md` recibe: Spec aprobada + `R-nnn` activo + `proyecto/stack-tecnico.md`. Produce: test en rojo para ese ID.
 - `developer.md` recibe: test en rojo de un `R-nnn` (no la Spec completa) + `proyecto/stack-tecnico.md`. Produce: código verde para ese `R-nnn`.
 - `code-auditor.md` recibe: código + suite en verde + `proyecto/stack-tecnico.md`. Produce: refactor con formato de salida estructurado.
 - `reviewer.md` recibe: Spec aprobada + código + salida de tests/lint. Produce: informe + veredicto PASS/FAIL/INDEFINIDO (sin leer informes del developer).
+- `database-reviewer.md` recibe: Spec aprobada + diseño técnico + código BD (modelos, queries, migraciones) + `stack-tecnico.md`. Produce: informe con hallazgos + veredicto PASS/FAIL.
+- `frontend-designer.md` recibe: Spec (escenarios R-nnn) + `stack-tecnico.md` §1.1 + diseño de `architect` si aplica + `context.md`. Produce: `progress/design_frontend_{name}.md` con árbol de componentes, props, estados UI y data flow. El Orquestador transmite el resumen a `spec-architect` para integrar en Spec antes de GATE 1.
 - `security-auditor.md` recibe: Spec (requisitos seguridad) + código + infra. Produce: informe de severidades + PASS/FAIL (sin leer informes del reviewer).
 
 ---
@@ -269,9 +276,10 @@ Los informes de subagentes (`qa_`, `impl_`, `review_`, etc.) los escriben **ello
 - Modificar otros ficheros de `.harness/` (rules, skills, subagentes) sin petición explícita del humano.
 - Saltarte GATE 0, GATE 1, GATE 1.5 (cuando aplique por criterio de `feature-dev.md`) o GATE 2 en una feature grande.
 - Aplicar hotfix pipeline sin bug confirmado en producción.
+- Invocar `database-reviewer` para features sin cambios BD.
 - Dejar que un subagente trabaje fuera de su dominio exclusivo.
 - Permitir que un subagente arranque sin invocación tuya (peticiones del humano pasan siempre por ti).
 - Reintentar una tarea fallida una tercera vez sin pasar por el humano.
 - Tocar `proyecto/src/`, `tests/`, `docs/` o `stack-tecnico.md` directamente.
 
-*Última revisión: 2026-06-22 (INDEFINIDO≠12b, mini-GATE 0, pulido Tanda D)*
+*Última revisión: 2026-06-29 (+ frontend-designer, database-reviewer)*

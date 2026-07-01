@@ -12,14 +12,16 @@ Flujo obligatorio para features grandes. Para tareas pequeñas, ver `orchestrato
 ## Subagentes y dominio exclusivo
 
 | Subagente | Escribe en | Informes `progress/` | Solo lectura / entrega | No puede tocar |
-|---|---|---|---|---|
+|---|---|---|---|---|---|
 | `orchestrator.md` | `.harness/workspace_state.md`, `memory/pending-learnings.md`, `proyecto/features.json` | `current.md`, `history.md`, `pre_action_*`, `gate*_*`, `design_*` *(ver `project_ops.md`)* | Enruta; lee todo el harness y `proyecto/` | `proyecto/src/`, `tests/`, `docs/`, `stack-tecnico.md`, `context.md`; resto `.harness/` sin petición humana |
 | `tech-analyst.md` | `proyecto/stack-tecnico.md` | `stack_analysis.md` *(opcional)* | `proyecto/context.md` | `proyecto/src/`, `tests/`, `docs/`, `infra/` |
 | `spec-architect.md` | `proyecto/docs/` (Specs BDD) | `spec_{name}.md` *(solo si bloqueada)* | `proyecto/src/`, `tests/` *(lectura)* | `proyecto/src/`, `tests/` |
-| `architect.md` | — *(no persiste ficheros)* | — *(Orquestador → `design_{name}.md`)* | Entrega diseño al Orquestador / `spec-architect` | `proyecto/docs/`, `src/`, `tests/` — `spec-architect` integra en Spec |
+| `architect.md` | — *(no persiste ficheros)* | — *(Orquestador → `design_{name}.md`)* — descomposición estructural, flujos backend↔frontend | Entrega diseño al Orquestador / `spec-architect` | `proyecto/docs/`, `src/`, `tests/` — `spec-architect` integra en Spec |
+| `frontend-designer.md` | `proyecto/progress/design_frontend_{name}.md` | — | `stack-tecnico.md`, Spec, diseño architect | `proyecto/src/`, `tests/`, `docs/`, `infra/` |
 | `qa-engineer.md` | `proyecto/tests/` | `plan_{name}.md` (GATE 1.5), `qa_{name}.md` *(acumulativo por R-nnn)* | Spec aprobada | `proyecto/src/`, `docs/` |
 | `developer.md` | `proyecto/src/`, `proyecto/infra/` | `impl_{name}.md` *(acumulativo por R-nnn)*, `escalate_{name}.md` | Test rojo del `R-nnn` activo | `proyecto/docs/`, `tests/` |
 | `code-auditor.md` | `proyecto/src/`, `proyecto/infra/` (refactor) | `refactor_{name}.md` | Código con todos los R-nnn en verde | `proyecto/docs/`, `tests/` |
+| `database-reviewer.md` | — | `db_{name}.md` *(informe + veredicto BD)* | Modelos, queries, migraciones en `src/` e `infra/` | `src/`, `tests/`, `docs/` |
 | `reviewer.md` | — | `review_{name}.md` *(informe + veredicto)* | Spec + código + salida tests/lint | `src/`, `tests/`, `docs/`, `infra/` |
 | `security-auditor.md` | — | `security_{name}.md` *(informe + veredicto)* | Spec (seguridad) + código + infra | `src/`, `tests/`, `docs/`, `infra/` |
 | `docs-writer.md` | `proyecto/docs/` (post-implementación), README de módulo, docstrings en `src/` | — | Código en `src/` | `proyecto/context.md`, `stack-tecnico.md` sin aprobación |
@@ -68,6 +70,8 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
 
 2. Invoca `spec-architect.md` con la petición original y `proyecto/context.md`.
 3. **Si la feature tiene impacto multi-módulo:** invoca `architect.md` tras la Spec preliminar. `architect` entrega el diseño en su formato de salida; **`spec-architect` integra** la sección "Notas de diseño" en el doc de Spec en `proyecto/docs/` (el architect no escribe en `docs/` directamente).
+3.5 **Si la feature tiene impacto UI significativo** (nuevas páginas, componentes complejos, flujos visuales multi-estado): invoca `frontend-designer.md` tras `spec-architect.md` (y tras `architect.md` si aplica). `frontend-designer` produce `progress/design_frontend_{name}.md` con descomposición de componentes, props, estados y data flow. **`spec-architect` integra** la sección "Diseño frontend" en el doc de Spec.
+3.7 **Si la feature es BD-heavy** (nuevas tablas, modelos con cambios de esquema, migraciones no triviales): invoca `database-reviewer.md` con la Spec preliminar + `stack-tecnico.md`. `database-reviewer` produce `progress/db_{name}.md` con diseño de esquema recomendado (tablas, índices, constraints, estrategia de migración). **`spec-architect` integra** la sección "Diseño BD" en el doc de Spec antes de GATE 1. *(Este es el pase de diseño; el pase de optimización ocurre en el paso 11.5, tras la implementación.)*
 4. `spec-architect` genera o actualiza la Spec en `proyecto/docs/specs/{name}.md` (dominio `proyecto/docs/`).
 4.1. Actualiza `features.json`: `status` = `awaiting_gate_1`, `spec_path` = ruta del doc.
 5. Actualiza `workspace_state.md`: fase = "Esperando GATE 1", `gate_pending` = 1, `spec_file` = ruta del doc.
@@ -104,6 +108,7 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
    7. Si quedan `R-nnn` pendientes → vuelve al paso 9.1.
 10. Actualiza `workspace_state.md`: fase = "Fase B — refactor", `subagente en curso` = code-auditor. Invoca `code-auditor.md` para refactor global. Verifica suite tras cada cambio.
 11. **Loop Refactor:** si algo rompe un test, se revierte. code-auditor aplica `loop_cycle.md` modo `verify`. Al cerrar refactor: `subagente en curso` = ninguno.
+11.5 **Optimización BD (si aplica):** si la feature implica modelos SQLAlchemy, queries nuevas, migraciones Alembic o cambios en esquema, invoca `database-reviewer.md` para pase de optimización. Hallazgos **Bloqueante** → `developer.md` corrige → reinvoca database-reviewer hasta PASS. Hallazgos **Importante** → enruta a `code-auditor.md` o difiere a GATE 2. Actualiza `subagente en curso` = ninguno al cerrar.
 12. Invoca `reviewer.md` → debe emitir **PASS** (`emit_verdict.md`).
 12b. **Sub-ciclo corrección funcional (Orquestador):** Si **FAIL** (hallazgo **Bloqueante** — ver `emit_verdict.md`) → tabla «Resolución hallazgos» → agente corrector → **vuelve al paso 12** hasta PASS. Si **INDEFINIDO** → `spec-architect.md` → Re-GATE 1 (nunca `developer.md` por ambigüedad de Spec/test). Hallazgos **Importante** no bloquean PASS; el Orquestador puede enrutar opcionalmente a `code-auditor.md` antes de GATE 2 o dejarlos para decisión humana en GATE 2.
 12c. **Tanda B — escaneos automatizados:** Orquestador aplica `security_scan.md` → ejecuta `proyecto/infra/verify_security.py` (o `verify.*` paso 6). Si falla → corregir antes de security-auditor (secretos/deps) o documentar `N/A` en stack §2.
@@ -136,7 +141,7 @@ Si **ninguna** aplica y el humano no pide revisión: Orquestador fija `security_
 | Tipo de hallazgo | Severidad | Quién corrige | Verificación |
 |---|---|---|---|
 | Lógica incorrecta | Bloqueante | `developer.md` | `run-tests.md` + `reviewer.md` |
-| Test insuficiente o incorrecto | Bloqueante | `qa-engineer.md` | rojo → verde + `reviewer.md` |
+| Test insuficiente o incorrecto | Bloqueante | `qa-engineer.md` (o `tester.md` si es código legacy sin Spec) | rojo → verde + `reviewer.md` |
 | INDEFINIDO (Spec/test ambiguo) | Veredicto INDEFINIDO | `spec-architect.md` | Re-GATE 1 |
 | Spec ambigua (criterios seguridad) | security: requisitos ausentes en Spec | `spec-architect.md` | Re-GATE 1 — no 13b |
 | Estilo / refactor / deuda | Importante | `code-auditor.md` | `loop_cycle.md` modo `verify` |

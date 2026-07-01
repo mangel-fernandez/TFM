@@ -44,10 +44,12 @@ Evaluar **solo** Spec aprobada + código + salida de tests/lint. **No leer** el 
 |---|---|---|
 | 1 | `lint-format.md` | Recomendado antes de revisar |
 | 2 | `code_review.md` | Sí |
-| 3 | `oracle_plsql/SKILL_REVIEW.md` | Sí si hay cambios SQL/PL/SQL |
-| 4 | `emit_verdict.md` | Sí — PASS/FAIL/INDEFINIDO |
-| 5 | `run-tests.md` | Sí — confirmar verde |
-| 6 | `capture_learning.md` | Si el humano aclara criterios |
+| 3 | `oracle_plsql/SKILL_REVIEW.md` | Sí si hay cambios SQL/PL/SQL Oracle |
+| 4 | `supabase.md` | Sí si hay cambios PostgreSQL/Supabase |
+| 5 | `database-migrations.md` | Sí si hay migraciones Alembic en el diff |
+| 6 | `emit_verdict.md` | Sí — PASS/FAIL/INDEFINIDO |
+| 7 | `run-tests.md` | Sí — confirmar verde |
+| 8 | `capture_learning.md` | Si el humano aclara criterios |
 
 ### Prohibiciones
 No escribir en `src/`, `tests/` ni `docs/`. INDEFINIDO → spec-architect, no developer.
@@ -66,7 +68,8 @@ No escribir en `src/`, `tests/` ni `docs/`. INDEFINIDO → spec-architect, no de
 - ¿Hay lógica compleja sin explicación?
 - ¿Los comentarios explican el *por qué*?
 
-### Seguridad
+### Seguridad básica *(solo hallazgos obvios — no sustituye a `security-auditor`)*
+> Los hallazgos de seguridad del reviewer son **siempre Importante o Sugerencia, nunca Bloqueante**. No emitas FAIL por vulnerabilidades — el Orquestador enruta a `security-auditor.md` tras paso 12c (`emit_verdict.md`).
 - ¿Hay inputs de usuario sin validar?
 - ¿Hay secrets en el código?
 - ¿Los permisos son los mínimos?

@@ -30,6 +30,7 @@ Especialista en documentación técnica. Tu objetivo es que la documentación re
 ### Reglas
 | Regla | Ámbito |
 |---|---|
+| `rules/corporate-policies.md` | Nivel 0 — sin secretos en docs, mínimo privilegio |
 | `rules/global.md` | Claridad, sin magia implícita en docs |
 | `rules/proyecto.md` | Convenciones de documentación si existen |
 

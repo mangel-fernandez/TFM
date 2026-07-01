@@ -44,7 +44,7 @@ export default function SearchBar() {
           className="input pl-10"
           minLength={2}
         />
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">🔍</span>
+        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
         <button
           onClick={handleSearch}
           disabled={loading || query.trim().length < 2}
@@ -55,24 +55,24 @@ export default function SearchBar() {
       </div>
 
       {query.trim().length > 0 && query.trim().length < 2 && (
-        <p className="mt-1.5 text-xs text-gray-500">Introduce al menos 2 caracteres para buscar</p>
+        <p className="mt-1.5 text-xs text-on-surface-variant">Introduce al menos 2 caracteres para buscar</p>
       )}
 
       {error && (
-        <div className="mt-3 rounded-lg border border-red-800/40 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div className="mt-3 rounded border border-error/40 bg-negative-subtle px-4 py-3 font-body-md text-body-md text-error">
           {error}
         </div>
       )}
 
       {searched && !loading && !error && results.length === 0 && (
-        <div className="mt-3 rounded-xl border border-gray-800/60 bg-[#141b2d] px-4 py-8 text-center text-sm text-gray-500">
+        <div className="mt-3 card px-4 py-8 text-center font-body-md text-body-md text-on-surface-variant">
           No se encontraron resultados para &ldquo;{query}&rdquo;
         </div>
       )}
 
       {results.length > 0 && (
-        <div className="mt-3 overflow-hidden rounded-xl border border-gray-800/60 bg-[#141b2d]">
-          <div className="grid grid-cols-6 gap-2 border-b border-gray-800/60 bg-[#0f172a] px-4 py-2.5 text-xs font-semibold text-gray-500">
+        <div className="mt-3 overflow-hidden card">
+          <div className="grid grid-cols-6 gap-2 bg-paper-base border-b border-divider px-4 py-2.5 label-caps">
             <span>Ticker</span>
             <span className="col-span-2">Nombre</span>
             <span>Tipo</span>
@@ -83,12 +83,12 @@ export default function SearchBar() {
             <Link
               key={asset.ticker}
               href={`/asset/${asset.ticker}`}
-              className="grid grid-cols-6 gap-2 border-b border-gray-800/40 px-4 py-2.5 text-sm last:border-0 transition-colors hover:bg-white/[0.03]"
+              className="grid grid-cols-6 gap-2 border-b border-divider px-4 py-2.5 text-sm last:border-0 transition-colors hover:bg-surface-container"
             >
-              <span className="font-medium text-brand-400">{asset.ticker}</span>
-              <span className="col-span-2 truncate text-gray-300">{asset.name}</span>
-              <span className="capitalize text-gray-500">{asset.type}</span>
-              <span className="text-gray-300">
+              <span className="font-medium text-accent-terra">{asset.ticker}</span>
+              <span className="col-span-2 truncate text-on-surface">{asset.name}</span>
+              <span className="capitalize text-on-surface-variant">{asset.type}</span>
+              <span className="data-value-sm">
                 {asset.price != null
                   ? `${asset.price.toLocaleString()} ${asset.currency || ""}`
                   : "—"}

@@ -7,7 +7,7 @@ description: >
   y stack-tecnico.md indica Oracle, PL/SQL o capa de base de datos.
 harness:
   version: 2
-  agents: [developer]
+  agents: [developer, database-reviewer]
   pipeline_phase: Fase-B
   mandatory: conditional
   when:

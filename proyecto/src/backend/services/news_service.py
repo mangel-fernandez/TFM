@@ -1,42 +1,45 @@
-from datetime import datetime
-from .yfinance_setup import get_ticker
-from sqlalchemy import select, desc, func as sa_func
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.exc import OperationalError
-from pgvector.sqlalchemy import Vector
 
 from models.news import NewsArticle
 from services.embedding_service import get_embedding, get_embeddings
+from services import finnhub_client as fh
 
 
-def _yf_news(ticker: str) -> list[dict]:
-    try:
-        t = get_ticker(ticker)
-        raw = (t.news or [])[:10]
-        return [{
-            "url": item.get("content", {}).get("canonicalUrl", {}).get("url", "")
-                    or item.get("content", {}).get("clickThroughUrl", {}).get("url", "")
-                    or item.get("link", ""),
-            "ticker": ticker.upper(),
-            "title": item.get("content", {}).get("title")
-                    or item.get("title", ""),
-            "publisher": item.get("content", {}).get("provider", {}).get("displayName")
-                    or item.get("publisher", ""),
-            "published_at": _parse_time(item.get("content", {}).get("pubDate"))
-                    or _parse_time(item.get("providerPublishTime")),
+async def _fetch_finnhub_news(symbol: str) -> list[dict]:
+    today = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+    week_ago = (datetime.now(tz=timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
+    raw = await fh.company_news(symbol, week_ago, today)
+    return [
+        {
+            "url": n.get("url", ""),
+            "ticker": symbol.upper(),
+            "title": n.get("headline", ""),
+            "publisher": n.get("source", ""),
+            "published_at": datetime.fromtimestamp(n["datetime"], tz=timezone.utc) if n.get("datetime") else None,
             "score": None,
-        } for item in raw if item.get("content", {}).get("title") or item.get("title")]
-    except Exception:
-        return []
+        }
+        for n in raw
+        if n.get("headline")
+    ]
 
 
 async def recent_news_fallback(limit: int = 20) -> list[dict]:
-    tickers = ["^GSPC", "AAPL", "MSFT", "GOOGL", "TSLA", "NVDA", "AMZN", "META"]
-    all_news = []
-    for t in tickers:
-        all_news.extend(_yf_news(t))
-    all_news.sort(key=lambda x: x["published_at"] or datetime.min, reverse=True)
-    return all_news[:limit]
+    general = await fh.general_news()
+    items = [
+        {
+            "url": n.get("url", ""),
+            "ticker": n.get("related", "MARKET"),
+            "title": n.get("headline", ""),
+            "publisher": n.get("source", ""),
+            "published_at": datetime.fromtimestamp(n["datetime"], tz=timezone.utc) if n.get("datetime") else None,
+            "score": None,
+        }
+        for n in general
+        if n.get("headline")
+    ]
+    return items[:limit]
 
 
 async def search_news_fallback(query: str, limit: int = 10) -> list[dict]:
@@ -45,7 +48,6 @@ async def search_news_fallback(query: str, limit: int = 10) -> list[dict]:
         return []
 
     try:
-        from services.embedding_service import get_embedding
         import numpy as np
 
         q_emb = np.array(get_embedding(query))
@@ -72,28 +74,19 @@ async def search_news_fallback(query: str, limit: int = 10) -> list[dict]:
 async def fetch_news_for_tickers(tickers: list[str], db: AsyncSession | None) -> int:
     imported = 0
     for ticker in tickers:
-        try:
-            t = get_ticker(ticker)
-            raw = (t.news or [])[:10]
-        except Exception:
+        raw = await _fetch_finnhub_news(ticker)
+        if not raw:
             continue
 
         texts = []
         articles = []
         for item in raw:
-            c = item.get("content", {})
-            url = c.get("canonicalUrl", {}).get("url") or c.get("clickThroughUrl", {}).get("url") or item.get("link", "")
+            url = item.get("url", "")
             if not url:
                 continue
-            title = c.get("title") or item.get("title", "")
-            articles.append({
-                "url": url,
-                "ticker": ticker.upper(),
-                "title": title,
-                "publisher": c.get("provider", {}).get("displayName") or item.get("publisher", ""),
-                "published_at": _parse_time(c.get("pubDate")) or _parse_time(item.get("providerPublishTime")),
-            })
-            texts.append(_embedding_text(title, ticker))
+            title = item.get("title", "")
+            articles.append(item)
+            texts.append(f"{ticker}: {title}")
 
         if texts and db is not None:
             try:
@@ -107,7 +100,13 @@ async def fetch_news_for_tickers(tickers: list[str], db: AsyncSession | None) ->
                     existing = result.scalar_one_or_none()
                     if existing:
                         continue
-                    kwargs = {**art}
+                    kwargs = {
+                        "url": art["url"],
+                        "ticker": art["ticker"],
+                        "title": art["title"],
+                        "publisher": art["publisher"],
+                        "published_at": art["published_at"],
+                    }
                     if emb is not None:
                         kwargs["embedding"] = emb
                     db.add(NewsArticle(**kwargs))
@@ -177,16 +176,3 @@ async def recent_news(db: AsyncSession | None, limit: int = 20) -> list[dict]:
         ]
     except Exception:
         return await recent_news_fallback(limit)
-
-
-def _parse_time(ts) -> datetime | None:
-    if ts is None:
-        return None
-    try:
-        return datetime.fromtimestamp(int(ts))
-    except (ValueError, OSError):
-        return None
-
-
-def _embedding_text(title: str, ticker: str) -> str:
-    return f"{ticker}: {title}"

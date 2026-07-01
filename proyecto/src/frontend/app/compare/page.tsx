@@ -6,7 +6,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts"
 
-const COLORS = ["#6366f1", "#22c55e", "#ef4444", "#f59e0b", "#a78bfa", "#ec4899"]
+const COLORS = ["#D97757", "#2e7d32", "#6366f1", "#EDA100", "#a78bfa", "#ec4899"]
 
 export default function ComparePage() {
   const [tickerInput, setTickerInput] = useState("")
@@ -60,11 +60,11 @@ export default function ComparePage() {
   return (
     <div className="animate-fade-in space-y-8">
       <header>
-        <h1 className="text-2xl font-bold text-gray-100">Comparador de activos</h1>
-        <p className="mt-1 text-sm text-gray-500">Compara rendimiento de hasta 6 activos</p>
+        <h1 className="font-headline-md text-headline-md text-ink-primary">Comparador de activos</h1>
+        <p className="mt-1 font-body-md text-body-md text-on-surface-variant">Compara rendimiento de hasta 6 activos</p>
       </header>
 
-      <section className="card-glow p-5">
+      <section className="card p-5">
         <div className="flex flex-wrap gap-3">
           <input
             type="text"
@@ -102,51 +102,51 @@ export default function ComparePage() {
       </section>
 
       {error && (
-        <div className="rounded-lg border border-red-800/40 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div className="rounded border border-error/40 bg-negative-subtle px-4 py-3 font-body-md text-body-md text-error">
           {error}
         </div>
       )}
 
       {results.length > 0 && (
         <>
-          <section className="card-glow overflow-hidden">
-            <div className="border-b border-gray-800/60 px-5 py-3">
-              <h2 className="text-sm font-semibold text-gray-300">Datos comparativos</h2>
+          <section className="card overflow-hidden">
+            <div className="card-header">
+              <h2 className="label-caps">Datos comparativos</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-[#0f172a] text-xs font-semibold text-gray-500">
-                    <th className="px-4 py-2.5 text-left">Ticker</th>
-                    <th className="px-4 py-2.5 text-left">Nombre</th>
-                    <th className="px-4 py-2.5 text-right">Precio</th>
-                    <th className="px-4 py-2.5 text-right">Variación</th>
-                    <th className="px-4 py-2.5 text-right">Market Cap</th>
-                    <th className="px-4 py-2.5 text-right">P/E</th>
-                    <th className="px-4 py-2.5 text-left">Sector</th>
+                  <tr className="bg-paper-base">
+                    <th className="label-caps px-4 py-2.5 text-left">Ticker</th>
+                    <th className="label-caps px-4 py-2.5 text-left">Nombre</th>
+                    <th className="label-caps px-4 py-2.5 text-right">Precio</th>
+                    <th className="label-caps px-4 py-2.5 text-right">Variación</th>
+                    <th className="label-caps px-4 py-2.5 text-right">Market Cap</th>
+                    <th className="label-caps px-4 py-2.5 text-right">P/E</th>
+                    <th className="label-caps px-4 py-2.5 text-left">Sector</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-800/60">
-                  {results.map((r, i) => {
+                <tbody className="divide-y divide-divider">
+                  {results.map((r) => {
                     const d = r.detail
                     const isUp = d?.change_pct != null && d.change_pct >= 0
                     return (
-                      <tr key={r.ticker} className="transition-colors hover:bg-white/[0.02]">
-                        <td className="px-4 py-2.5 font-medium text-gray-200">{r.ticker}</td>
-                        <td className="px-4 py-2.5 text-gray-400">{d?.name ?? "—"}</td>
-                        <td className="px-4 py-2.5 text-right text-gray-300">
+                      <tr key={r.ticker} className="transition-colors hover:bg-surface-container">
+                        <td className="px-4 py-2.5 data-value-sm">{r.ticker}</td>
+                        <td className="px-4 py-2.5 text-on-surface-variant">{d?.name ?? "—"}</td>
+                        <td className="px-4 py-2.5 text-right data-value-sm">
                           {d?.price != null ? `$${d.price.toFixed(2)}` : "—"}
                         </td>
                         <td className={`px-4 py-2.5 text-right ${isUp ? "metric-up" : "metric-down"}`}>
                           {d?.change_pct != null ? `${isUp ? "+" : ""}${(d.change_pct * 100).toFixed(2)}%` : "—"}
                         </td>
-                        <td className="px-4 py-2.5 text-right text-gray-300">
+                        <td className="px-4 py-2.5 text-right data-value-sm">
                           {d?.market_cap != null ? `$${(d.market_cap / 1e9).toFixed(2)}B` : "—"}
                         </td>
-                        <td className="px-4 py-2.5 text-right text-gray-300">
+                        <td className="px-4 py-2.5 text-right data-value-sm">
                           {d?.pe_ratio?.toFixed(2) ?? "—"}
                         </td>
-                        <td className="px-4 py-2.5 text-left text-gray-500">
+                        <td className="px-4 py-2.5 text-left text-on-surface-variant">
                           {d?.sector ?? "—"}
                         </td>
                       </tr>
@@ -158,20 +158,20 @@ export default function ComparePage() {
           </section>
 
           {chartData.length > 0 && (
-            <section className="card-glow p-5">
-              <h2 className="mb-4 text-sm font-semibold text-gray-300">Rendimiento normalizado (Base 100)</h2>
+            <section className="card p-5">
+              <h2 className="mb-4 label-caps">Rendimiento normalizado (Base 100)</h2>
               <ResponsiveContainer width="100%" height={400}>
                 <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="index" tick={false} stroke="#475569" />
-                  <YAxis domain={["auto", "auto"]} tickFormatter={(v) => `${v.toFixed(0)}`} tick={{ fill: "#64748b", fontSize: 11 }} stroke="#475569" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#c7c7c0" />
+                  <XAxis dataKey="index" tick={false} stroke="#767872" />
+                  <YAxis domain={["auto", "auto"]} tickFormatter={(v) => `${v.toFixed(0)}`} tick={{ fill: "#464742", fontSize: 11 }} stroke="#767872" />
                   <Tooltip
-                    contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12 }}
-                    labelStyle={{ color: "#94a3b8" }}
+                    contentStyle={{ background: "#e8e6dc", border: "1px solid rgba(20,20,19,0.1)", borderRadius: 4, fontSize: 12 }}
+                    labelStyle={{ color: "#464742" }}
                     formatter={(v: number) => v.toFixed(1)}
                     labelFormatter={() => ""}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12, color: "#94a3b8" }} />
+                  <Legend wrapperStyle={{ fontSize: 12, color: "#464742" }} />
                   {results.map((r, i) => (
                     <Line
                       key={r.ticker}

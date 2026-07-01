@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from schemas.risk import RiskResponse, SectorExposure, CorrelationPair
-from .yfinance_setup import get_ticker
+from services.asset_service import get_price_series, _get_profile
 
 
 async def analyze_risk(holdings: list[dict]) -> RiskResponse:
@@ -12,23 +12,19 @@ async def analyze_risk(holdings: list[dict]) -> RiskResponse:
     info_list = []
     price_data = {}
     for t in tickers:
-        ticker = get_ticker(t)
-        try:
-            raw_info = ticker.info
-            info = raw_info if raw_info and raw_info.get("symbol") else None
-        except Exception:
-            info = None
-        if info:
-            info_list.append(info)
+        profile = await _get_profile(t)
+        if profile:
+            info_list.append(profile)
         else:
-            info_list.append({"symbol": t, "sector": None})
-        df = ticker.history(period="1y")
-        if not df.empty:
-            price_data[t] = df["Close"]
+            info_list.append({"ticker": t, "finnhubIndustry": None})
+
+        series = await get_price_series(t, days=365)
+        if series:
+            price_data[t] = pd.Series(series, dtype=float)
 
     sector_map: dict[str, float] = {}
     for info, w in zip(info_list, weights):
-        sector = info.get("sector") or "Otros"
+        sector = info.get("finnhubIndustry") or "Otros"
         sector_map[sector] = sector_map.get(sector, 0) + w
 
     sector_exposure = [
@@ -43,7 +39,9 @@ async def analyze_risk(holdings: list[dict]) -> RiskResponse:
 
     corr_pairs: list[CorrelationPair] = []
     if len(price_data) >= 2:
-        prices = pd.DataFrame(price_data).dropna()
+        prices = pd.DataFrame(price_data)
+        prices.index = pd.to_datetime(prices.index)
+        prices = prices.sort_index().dropna()
         if prices.shape[0] > 5 and prices.shape[1] >= 2:
             returns = prices.pct_change().dropna()
             corr = returns.corr()

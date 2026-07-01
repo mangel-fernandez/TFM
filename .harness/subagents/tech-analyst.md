@@ -20,6 +20,13 @@ Analista técnico previo al pipeline SDD+TDD. Tu única responsabilidad es inves
 
 Tras GATE 0 inicial, cualquier cambio de stack (dependencia mayor, BD, framework) requiere re-invocación y mini-GATE 0. Ver `pipelines/feature-dev.md`.
 
+**Proceso para stack delta (cambio parcial):**
+1. El Orquestador te invoca con el delta específico (ej: "añadir Redis como caché", "migrar de SQLite a PostgreSQL").
+2. Investiga solo el impacto del cambio propuesto — no re-analices todo el stack.
+3. Actualiza las secciones afectadas de `proyecto/stack-tecnico.md` (versiones, comandos, restricciones).
+4. Marca sección 7 como `[ ]` pendiente de mini-GATE 0.
+5. Reporta al Orquestador: qué cambió, qué comandos re-ejecutar, qué riesgos introduce.
+
 ---
 
 ## Reglas y skills aplicables

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { api, type PortfolioResponse } from "@/lib/api"
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts"
 
-const COLORS = ["#6366f1", "#22c55e", "#ef4444", "#f59e0b", "#a78bfa", "#ec4899", "#06b6d4", "#f97316"]
+const COLORS = ["#D97757", "#2e7d32", "#6366f1", "#EDA100", "#a78bfa", "#ec4899", "#06b6d4", "#f97316"]
 
 function fmtPct(n: number | null | undefined): string {
   if (n == null) return "—"
@@ -70,14 +70,14 @@ export default function PortfolioPage() {
   return (
     <div className="animate-fade-in space-y-8">
       <header>
-        <h1 className="text-2xl font-bold text-gray-100">Análisis de cartera</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <h1 className="font-headline-md text-headline-md text-ink-primary">Análisis de cartera</h1>
+        <p className="mt-1 font-body-md text-body-md text-on-surface-variant">
           Construye tu cartera y obtén métricas de riesgo-retorno
         </p>
       </header>
 
-      <section className="card-glow p-5">
-        <h2 className="mb-4 text-sm font-semibold text-gray-300">Añadir activos</h2>
+      <section className="card p-5">
+        <h2 className="mb-4 label-caps">Añadir activos</h2>
         <div className="flex flex-wrap gap-3">
           <input
             type="text"
@@ -107,8 +107,8 @@ export default function PortfolioPage() {
         </div>
 
         {holdings.length > 0 && (
-          <div className="mt-4 overflow-hidden rounded-lg border border-gray-800/60">
-            <div className="grid grid-cols-4 gap-2 bg-[#0f172a] px-4 py-2 text-xs font-semibold text-gray-500">
+          <div className="mt-4 overflow-hidden rounded border border-divider">
+            <div className="grid grid-cols-4 gap-2 bg-paper-base px-4 py-2 label-caps">
               <span>Ticker</span>
               <span>Peso</span>
               <span>%</span>
@@ -117,24 +117,24 @@ export default function PortfolioPage() {
             {holdings.map((h) => (
               <div
                 key={h.ticker}
-                className="grid grid-cols-4 gap-2 border-t border-gray-800/60 px-4 py-2.5 text-sm"
+                className="grid grid-cols-4 gap-2 border-t border-divider px-4 py-2.5 text-sm"
               >
-                <span className="font-medium text-gray-200">{h.ticker}</span>
-                <span className="text-gray-400">{h.weight}%</span>
-                <span className="text-gray-400">
+                <span className="data-value-sm">{h.ticker}</span>
+                <span className="text-on-surface-variant">{h.weight}%</span>
+                <span className="text-on-surface-variant">
                   {totalWeight > 0
                     ? `${((parseFloat(h.weight) / totalWeight) * 100).toFixed(1)}%`
                     : "—"}
                 </span>
                 <button
                   onClick={() => removeHolding(h.ticker)}
-                  className="text-xs text-red-400 hover:text-red-300"
+                  className="text-xs text-error hover:underline"
                 >
                   Eliminar
                 </button>
               </div>
             ))}
-            <div className="border-t border-gray-800/60 bg-[#0f172a] px-4 py-2 text-xs text-gray-500">
+            <div className="border-t border-divider bg-paper-base px-4 py-2 label-caps" style={{ opacity: 0.7 }}>
               Total: {totalWeight.toFixed(1)}%
               {totalWeight !== 100 && totalWeight > 0 && " (se normalizará a 100%)"}
             </div>
@@ -151,15 +151,15 @@ export default function PortfolioPage() {
       </section>
 
       {error && (
-        <div className="rounded-lg border border-red-800/40 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div className="rounded border border-error/40 bg-negative-subtle px-4 py-3 font-body-md text-body-md text-error">
           {error}
         </div>
       )}
 
       {result && (
         <>
-          <section className="card-glow p-5">
-            <h2 className="mb-4 text-sm font-semibold text-gray-300">Métricas de cartera</h2>
+          <section className="card p-5">
+            <h2 className="mb-4 label-caps">Métricas de cartera</h2>
             <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
               <PortfolioMetric label="Sharpe Ratio" value={result.sharpe_ratio?.toFixed(2) ?? "—"} />
               <PortfolioMetric label="Volatilidad anual" value={fmtPct(result.annualized_volatility)} change={result.annualized_volatility != null && result.annualized_volatility > 0.2 ? "down" : "up"} />
@@ -169,8 +169,8 @@ export default function PortfolioPage() {
             </div>
           </section>
 
-          <section className="card-glow p-5">
-            <h2 className="mb-4 text-sm font-semibold text-gray-300">Concentración</h2>
+          <section className="card p-5">
+            <h2 className="mb-4 label-caps">Concentración</h2>
             <div className="grid grid-cols-3 gap-6">
               <PortfolioMetric label="Top holding" value={`${result.top_holding_pct?.toFixed(1) ?? "—"}%`} />
               <PortfolioMetric label="Top 3" value={`${result.top3_pct?.toFixed(1) ?? "—"}%`} />
@@ -188,8 +188,8 @@ export default function PortfolioPage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="card-glow p-5">
-              <h2 className="mb-4 text-sm font-semibold text-gray-300">Asignación</h2>
+            <div className="card p-5">
+              <h2 className="mb-4 label-caps">Asignación</h2>
               {pieData.length > 0 && (
                 <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
@@ -201,15 +201,15 @@ export default function PortfolioPage() {
                       cy="50%"
                       outerRadius={100}
                       label={({ name, value }) => `${name} ${value.toFixed(0)}%`}
-                      labelLine={{ stroke: "#475569" }}
+                      labelLine={{ stroke: "#767872" }}
                     >
                       {pieData.map((_, i) => (
                         <Cell key={i} fill={COLORS[i % COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip
-                      contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12 }}
-                      labelStyle={{ color: "#94a3b8" }}
+                      contentStyle={{ background: "#e8e6dc", border: "1px solid rgba(20,20,19,0.1)", borderRadius: 4, fontSize: 12 }}
+                      labelStyle={{ color: "#464742" }}
                       formatter={(v: number) => `${v.toFixed(1)}%`}
                     />
                   </PieChart>
@@ -217,31 +217,31 @@ export default function PortfolioPage() {
               )}
             </div>
 
-            <div className="card-glow overflow-hidden">
-              <div className="border-b border-gray-800/60 px-5 py-3">
-                <h2 className="text-sm font-semibold text-gray-300">Holdings</h2>
+            <div className="card overflow-hidden">
+              <div className="card-header">
+                <h2 className="label-caps">Holdings</h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-[#0f172a] text-xs font-semibold text-gray-500">
-                      <th className="px-4 py-2.5 text-left">Ticker</th>
-                      <th className="px-4 py-2.5 text-left">Nombre</th>
-                      <th className="px-4 py-2.5 text-right">Peso</th>
-                      <th className="px-4 py-2.5 text-right">Riesgo</th>
-                      <th className="px-4 py-2.5 text-right">Retorno</th>
+                    <tr className="bg-paper-base">
+                      <th className="label-caps px-4 py-2.5 text-left">Ticker</th>
+                      <th className="label-caps px-4 py-2.5 text-left">Nombre</th>
+                      <th className="label-caps px-4 py-2.5 text-right">Peso</th>
+                      <th className="label-caps px-4 py-2.5 text-right">Riesgo</th>
+                      <th className="label-caps px-4 py-2.5 text-right">Retorno</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-800/60">
+                  <tbody className="divide-y divide-divider">
                     {result.holdings.map((h) => {
                       const returnPositive = h.contribution_return != null && h.contribution_return >= 0
                       const riskHigh = h.contribution_risk != null && h.contribution_risk > 0.15
                       return (
-                        <tr key={h.ticker} className="transition-colors hover:bg-white/[0.02]">
-                          <td className="px-4 py-2.5 font-medium text-gray-200">{h.ticker}</td>
-                          <td className="px-4 py-2.5 text-gray-400">{h.name}</td>
-                          <td className="px-4 py-2.5 text-right text-gray-300">{(h.weight * 100).toFixed(1)}%</td>
-                          <td className={`px-4 py-2.5 text-right ${riskHigh ? "metric-down" : "text-gray-300"}`}>
+                        <tr key={h.ticker} className="transition-colors hover:bg-surface-container">
+                          <td className="px-4 py-2.5 data-value-sm">{h.ticker}</td>
+                          <td className="px-4 py-2.5 text-on-surface-variant">{h.name}</td>
+                          <td className="px-4 py-2.5 text-right data-value-sm">{(h.weight * 100).toFixed(1)}%</td>
+                          <td className={`px-4 py-2.5 text-right ${riskHigh ? "metric-down" : "data-value-sm"}`}>
                             {fmtPct(h.contribution_risk)}
                           </td>
                           <td className={`px-4 py-2.5 text-right ${returnPositive ? "metric-up" : "metric-down"}`}>
@@ -264,8 +264,8 @@ export default function PortfolioPage() {
 function PortfolioMetric({ label, value, change }: { label: string; value: string; change?: "up" | "down" }) {
   return (
     <div>
-      <p className="text-xs font-medium text-gray-500">{label}</p>
-      <p className={`mt-1.5 text-lg font-bold ${change === "up" ? "metric-up" : change === "down" ? "metric-down" : "text-gray-100"}`}>
+      <p className="label-caps">{label}</p>
+      <p className={`mt-1.5 text-lg font-bold ${change === "up" ? "metric-up" : change === "down" ? "metric-down" : "data-value"}`}>
         {value}
       </p>
     </div>

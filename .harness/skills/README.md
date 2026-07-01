@@ -16,7 +16,8 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 
 | Carpeta | SKILL principal | SKILL revisión | Agente |
 |---|---|---|---|
-| `oracle_plsql/` | `SKILL.md` (implementar) | `SKILL_REVIEW.md` | developer / reviewer, code-auditor |
+| `oracle_plsql/` | `SKILL.md` (implementar) | `SKILL_REVIEW.md` | developer, database-reviewer / reviewer, code-auditor, database-reviewer |
+| | — | `references/security.md` (consulta) | database-reviewer, security-auditor |
 
 ### Skills planas (formato v1)
 
@@ -27,9 +28,12 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `ci_cd_setup.md` | Orquestador, tech-analyst |
 | `classify_task.md` | Orquestador |
 | `code_review.md` | reviewer |
+| `database-migrations.md` | database-reviewer, developer, code-auditor, reviewer, spec-architect, architect |
 | `deploy-check.md` | Orquestador |
+| `dependency_audit.md` | tech-analyst, Orquestador |
 | `derive_tests_from_spec.md` | qa-engineer |
 | `document_discrepancy.md` | Orquestador |
+| `frontend_design.md` | frontend-designer |
 | `emit_verdict.md` | qa-engineer, reviewer |
 | `escalate_scope.md` | developer, qa-engineer |
 | `gate_checkpoint.md` | Orquestador |
@@ -38,12 +42,13 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `loop_cycle.md` | qa-engineer, developer, code-auditor |
 | `minimal_refactor.md` | code-auditor |
 | `plan_test_mapping.md` | qa-engineer |
-| `project_ops.md` | Orquestador |
 | `pre_action_protocol.md` | Orquestador (+ developer si riesgo) |
+| `project_ops.md` | Orquestador |
 | `run-tests.md` | Varios |
 | `schema_design.md` | spec-architect, architect |
 | `security_review.md` | security-auditor |
 | `security_scan.md` | Orquestador |
+| `supabase.md` | developer, code-auditor, reviewer, security-auditor, spec-architect, architect, database-reviewer |
 | `technical_design.md` | architect |
 | `track_metrics.md` | Orquestador |
 | `verify_traceability.md` | Orquestador |
@@ -78,6 +83,7 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 |---|---|---|---|
 | `write_spec_bdd.md` | spec-architect | Generar Spec con IDs `R-nnn` | Tests o implementación |
 | `technical_design.md` | architect | Feature multi-módulo (adjunto a Spec) | Sustituir escenarios BDD |
+| `frontend_design.md` | frontend-designer | Feature con impacto UI significativo (Fase A, antes de GATE 1) | Diseñar backend o BD |
 | `plan_test_mapping.md` | qa-engineer | GATE 1.5 — plan test ↔ R-nnn | Escribir tests antes de aprobación |
 | `gate_checkpoint.md` | Orquestador | GATE 1, 1.5 | — |
 | `document_discrepancy.md` | Orquestador | Discrepancia con humano en Gate | Bloquear sin argumentar |
@@ -89,7 +95,9 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `derive_tests_from_spec.md` | qa-engineer | Crear test en rojo para un `R-nnn` | Tests sin Spec (→ `tester`) |
 | `emit_verdict.md` | qa-engineer | Confirmar rojo válido | Dar PASS si fallo es sintaxis en test |
 | `implement_to_pass.md` | developer | Verde del `R-nnn` activo | Toda la suite de una vez |
-| `oracle_plsql/SKILL.md` | developer | SQL/PL/SQL si stack indica Oracle/BD | App sin SQL embebido |
+| `oracle_plsql/SKILL.md` | developer, database-reviewer | SQL/PL/SQL si stack indica Oracle/BD | App sin SQL embebido |
+| `supabase.md` | developer, database-reviewer | Implementar / diseñar / revisar queries SQLAlchemy, modelos, migraciones | Stack sin PostgreSQL/Supabase |
+| `database-migrations.md` | developer, database-reviewer | Implementar migraciones Alembic, expand-contract, backfills | Migración trivial sin datos reales |
 | `escalate_scope.md` | developer, qa-engineer | Comportamiento fuera de `R-nnn` / Spec ambigua | Excusar saltarse Spec |
 | `loop_cycle.md` | qa-engineer, developer | fix-test / fix-code | Documentación cosmética |
 | `minimal_refactor.md` | code-auditor | Refactor tras todos los R-nnn verdes | Nueva funcionalidad |
@@ -100,7 +108,9 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | Skill | Agente | Cuándo | No usar para |
 |---|---|---|---|
 | `code_review.md` | reviewer | Primera puerta — PASS funcional | Corregir código |
-| `oracle_plsql/SKILL_REVIEW.md` | reviewer, code-auditor | Revisión SQL/PL/SQL Oracle | Sin cambios SQL en diff |
+| `oracle_plsql/SKILL_REVIEW.md` | reviewer, code-auditor, database-reviewer | Revisión SQL/PL/SQL Oracle | Sin cambios SQL en diff |
+| `supabase.md` | reviewer, code-auditor, security-auditor, database-reviewer | Revisión de cambios BD (PostgreSQL/Supabase) | Stack sin PostgreSQL/Supabase |
+| `database-migrations.md` | reviewer, code-auditor, database-reviewer | Revisión de migraciones Alembic (seguridad, lock, rollback) | Sin cambios de migración en diff |
 | `emit_verdict.md` | reviewer | PASS / FAIL / **INDEFINIDO** (solo alcance funcional) | Seguridad — escalar vía Orquestador a `security-auditor` |
 | `security_scan.md` | Orquestador | Paso **12c** — escaneos Tanda B (`verify_security.py`) | Sustituir `security_review.md` |
 | `security_review.md` | security-auditor | Segunda puerta — PASS seguridad | Sin PASS funcional previo ni scan 12c |
@@ -126,6 +136,8 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `track_metrics.md` | Orquestador | Cierre de sesión o pipeline | Sesiones exploratorias sin cambios |
 | `ci_cd_setup.md` | Orquestador, tech-analyst | Setup inicial, nuevo servicio en stack | Proyecto con CI/CD funcional y stack estable |
 | `schema_design.md` | spec-architect, architect | Fase A — tras escenarios BDD y antes de tests | Feature sin modelos nuevos |
+| `supabase.md` | spec-architect, architect, database-reviewer | Fase A — diseño esquema BD, migraciones | Stack sin PostgreSQL/Supabase |
+| `database-migrations.md` | database-reviewer, spec-architect, architect | Fase A — diseño de estrategia de migración | Feature sin cambios BD |
 
 ---
 
@@ -135,7 +147,7 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 classify_task
   → pre_action_protocol (STOP)
   → analyze_stack → gate_checkpoint [G0]
-  → write_spec_bdd → [technical_design] → gate_checkpoint [G1] → [plan_test_mapping → G1.5]
+  → write_spec_bdd → [technical_design] → [frontend_design] → gate_checkpoint [G1] → [plan_test_mapping → G1.5]
   → por R-nnn:
       derive_tests_from_spec → emit_verdict (rojo)
       → implement_to_pass + escalate_scope? + loop_cycle
@@ -190,4 +202,4 @@ Transversal: capture_learning · document_discrepancy (Gates)
 
 ---
 
-*Última revisión: 2026-06-22 — 24 skills v1 + oracle_plsql (v2) + project_ops + templates/proyecto*
+*Última revisión: 2026-06-29 (+ frontend_design)*

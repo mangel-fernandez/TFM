@@ -30,6 +30,7 @@ Especialista en generación y mantenimiento de tests. Tu objetivo es que el cód
 ### Reglas
 | Regla | Ámbito |
 |---|---|
+| `rules/corporate-policies.md` | Nivel 0 — sin secretos en tests, queries parametrizadas |
 | `rules/global.md` | Tests obligatorios para lógica de negocio |
 | `rules/sdd_tdd_workflow.md` | **No** crear tests de comportamiento nuevo sin Spec |
 

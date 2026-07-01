@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from schemas.portfolio import PortfolioResponse, HoldingResult
-from .yfinance_setup import get_ticker
+from services.asset_service import get_price_series, _get_profile
 
 
 async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
@@ -12,21 +12,17 @@ async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
     price_data = {}
     names = {}
     for t in tickers:
-        ticker = get_ticker(t)
-        try:
-            info = ticker.info
-            if info and info.get("symbol"):
-                names[t] = info.get("longName") or info.get("shortName") or t
-            else:
-                names[t] = t
-        except Exception:
-            names[t] = t
-        df = ticker.history(period="1y")
-        if df.empty:
+        profile = await _get_profile(t)
+        names[t] = profile.get("name", t) if profile else t
+
+        series = await get_price_series(t, days=365)
+        if not series:
             raise ValueError(f"Sin datos históricos para: {t}")
-        price_data[t] = df["Close"]
+        price_data[t] = pd.Series(series, dtype=float)
 
     prices = pd.DataFrame(price_data)
+    prices.index = pd.to_datetime(prices.index)
+    prices = prices.sort_index().dropna()
     returns = prices.pct_change().dropna()
 
     if returns.shape[0] < 5:
@@ -46,7 +42,6 @@ async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
 
     total_ret = float(cum.iloc[-1] - 1)
 
-    weight_sum = weights.sum()
     sorted_weights = np.sort(weights)[::-1]
     top1 = float(sorted_weights[0] * 100)
     top3 = float(sorted_weights[:3].sum() * 100)

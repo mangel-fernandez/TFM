@@ -2,7 +2,7 @@
 
 ## Cuándo usar esta skill
 
-La aplica el **Orquestador** (o `security-auditor.md` bajo invocación del Orquestador):
+La aplica **exclusivamente el Orquestador** (paso 12c de `feature-dev.md`). El Orquestador ejecuta los escaneos y pasa los resultados a `security-auditor.md` como evidencia objetiva — el auditor nunca ejecuta herramientas de escaneo para preservar su independencia como segunda puerta.
 
 1. **Antes de invocar `security-auditor.md`** (paso 13) — evidencia objetiva para la segunda puerta.
 2. **En `verify_traceability.md` / pre-GATE 2** — junto con `infra/verify.*` (paso 6 Tanda B).

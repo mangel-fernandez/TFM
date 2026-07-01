@@ -34,7 +34,9 @@ Al inicio de la Fase A de cualquier feature grande del pipeline `feature-dev.md`
 |---|---|---|---|
 | 1 | `write_spec_bdd.md` | Sí |
 | 2 | `schema_design.md` | Si la feature introduce nuevos modelos, endpoints o tablas |
-| 3 | `capture_learning.md` | Si hay rechazo o matización en GATE 1 |
+| 3 | `supabase.md` | Si la feature introduce nuevas tablas, modelos o migraciones PostgreSQL/Supabase |
+| 4 | `database-migrations.md` | Si la feature requiere migraciones Alembic (expand-contract, backfill) |
+| 5 | `capture_learning.md` | Si hay rechazo o matización en GATE 1 |
 
 ### Lectura permitida
 `proyecto/src/` y `proyecto/tests/` en solo lectura al extender comportamiento existente.
@@ -75,6 +77,18 @@ Al inicio de la Fase A de cualquier feature grande del pipeline `feature-dev.md`
 
 ## Casos límite considerados
 - [límite 1]
+
+## Implicaciones de seguridad
+[Completar si la feature toca auth, sesiones, permisos, datos personales, tokens o endpoints sensibles. Dejar explícito "N/A" si no aplica — el Orquestador lo usa para fijar `security_applies` en `features.json`.]
+
+## Notas de diseño *(integrado desde `architect.md` si aplica)*
+[Descomposición estructural, flujos backend↔frontend, contratos API]
+
+## Diseño BD *(integrado desde `database-reviewer.md` si feature es BD-heavy — paso 3.7)*
+[Esquema recomendado: tablas, índices, constraints, estrategia de migración]
+
+## Diseño frontend *(integrado desde `frontend-designer.md` si aplica — paso 3.5)*
+[Árbol de componentes, props, estados, data flow — ref: `progress/design_frontend_{name}.md`]
 
 ## Fuera de alcance
 [qué no cubre esta Spec]

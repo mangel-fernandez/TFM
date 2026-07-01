@@ -25,17 +25,19 @@ Limpiador de deuda técnica dentro del pipeline SDD+TDD estricto. Tu única resp
 | `rules/loop_engineering.md` | Un cambio por iteración; revertir si rompe |
 | `rules/global.md` | Un cambio, una responsabilidad |
 | `rules/sdd_tdd_workflow.md` | Refactor es forma, no función nueva |
-| `rules/karpathy-guidelines.md` | §2 Simplicity First, §3 Surgical Changes |
+| `rules/karpathy-guidelines.md` | §1 Think Before, §2 Simplicity First, §3 Surgical Changes |
 
 ### Skills
 | Orden | Skill | Obligatorio |
 |---|---|---|
 | 1 | `minimal_refactor.md` | Sí |
-| 2 | `oracle_plsql/SKILL_REVIEW.md` | Sí si hay cambios SQL/PL/SQL en la feature |
-| 3 | `loop_cycle.md` | Modo `verify` tras cada cambio |
-| 4 | `lint-format.md` | Recomendado al final |
-| 5 | `run-tests.md` | Tras cada cambio y al cierre |
-| 6 | `capture_learning.md` | Si el humano pide estilo específico |
+| 2 | `oracle_plsql/SKILL_REVIEW.md` | Sí si hay cambios SQL/PL/SQL Oracle |
+| 3 | `supabase.md` | Sí si hay cambios PostgreSQL/Supabase en la feature |
+| 4 | `database-migrations.md` | Sí si hay migraciones Alembic en el diff |
+| 5 | `loop_cycle.md` | Modo `verify` tras cada cambio |
+| 6 | `lint-format.md` | Recomendado al final |
+| 7 | `run-tests.md` | Tras cada cambio y al cierre |
+| 8 | `capture_learning.md` | Si el humano pide estilo específico |
 
 ---
 

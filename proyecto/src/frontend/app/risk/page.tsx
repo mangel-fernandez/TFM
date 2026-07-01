@@ -58,12 +58,12 @@ export default function RiskPage() {
   return (
     <div className="animate-fade-in space-y-8">
       <header>
-        <h1 className="text-2xl font-bold text-gray-100">Análisis de riesgos</h1>
-        <p className="mt-1 text-sm text-gray-500">Concentración, correlación y exposición sectorial</p>
+        <h1 className="font-headline-md text-headline-md text-ink-primary">Análisis de riesgos</h1>
+        <p className="mt-1 font-body-md text-body-md text-on-surface-variant">Concentración, correlación y exposición sectorial</p>
       </header>
 
-      <section className="card-glow p-5">
-        <h2 className="mb-4 text-sm font-semibold text-gray-300">Holdings</h2>
+      <section className="card p-5">
+        <h2 className="mb-4 label-caps">Holdings</h2>
         <div className="flex flex-wrap gap-3">
           <input
             type="text"
@@ -89,11 +89,11 @@ export default function RiskPage() {
         {holdings.length > 0 && (
           <div className="mt-4 space-y-1">
             {holdings.map((h) => (
-              <div key={h.ticker} className="flex items-center justify-between rounded-lg bg-[#0f172a] px-3 py-2 text-sm">
-                <span className="font-medium text-gray-200">{h.ticker}</span>
+              <div key={h.ticker} className="flex items-center justify-between rounded bg-surface-container px-3 py-2 text-sm">
+                <span className="data-value-sm">{h.ticker}</span>
                 <div className="flex items-center gap-4">
-                  <span className="text-gray-400">{h.weight}%</span>
-                  <button onClick={() => removeHolding(h.ticker)} className="text-xs text-red-400 hover:text-red-300">
+                  <span className="text-on-surface-variant">{h.weight}%</span>
+                  <button onClick={() => removeHolding(h.ticker)} className="text-xs text-error hover:underline">
                     Eliminar
                   </button>
                 </div>
@@ -108,16 +108,16 @@ export default function RiskPage() {
       </section>
 
       {error && (
-        <div className="rounded-lg border border-red-800/40 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div className="rounded border border-error/40 bg-negative-subtle px-4 py-3 font-body-md text-body-md text-error">
           {error}
         </div>
       )}
 
       {result && (
         <>
-          <section className="card-glow p-5">
-            <h2 className="mb-4 text-sm font-semibold text-gray-300">Resumen</h2>
-            <p className="text-sm leading-relaxed text-gray-400">{result.summary}</p>
+          <section className="card p-5">
+            <h2 className="mb-4 label-caps">Resumen</h2>
+            <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">{result.summary}</p>
           </section>
 
           <div className="grid gap-6 md:grid-cols-3">
@@ -126,26 +126,26 @@ export default function RiskPage() {
               { label: "Top holding", value: `${result.top_holding_pct}%` },
               { label: "Sectores", value: String(result.num_sectors) },
             ].map((m) => (
-              <div key={m.label} className="card-glow p-5 text-center">
-                <p className="text-xs font-medium text-gray-500">{m.label}</p>
-                <p className="mt-2 text-2xl font-bold text-gray-100">{m.value}</p>
+              <div key={m.label} className="card p-5 text-center">
+                <p className="label-caps">{m.label}</p>
+                <p className="mt-2 data-value text-2xl">{m.value}</p>
               </div>
             ))}
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <section className="card-glow p-5">
-              <h2 className="mb-4 text-sm font-semibold text-gray-300">Exposición sectorial</h2>
+            <section className="card p-5">
+              <h2 className="mb-4 label-caps">Exposición sectorial</h2>
               <div className="space-y-3">
                 {result.sector_exposure.map((s) => (
                   <div key={s.sector}>
                     <div className="mb-1 flex justify-between text-xs">
-                      <span className="text-gray-400">{s.sector}</span>
-                      <span className="font-medium text-gray-300">{s.exposure_pct}%</span>
+                      <span className="text-on-surface-variant">{s.sector}</span>
+                      <span className="data-value-sm">{s.exposure_pct}%</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-gray-800">
+                    <div className="h-2 overflow-hidden rounded-full bg-surface-container-high">
                       <div
-                        className="h-full rounded-full bg-brand-500 transition-all duration-500"
+                        className="h-full rounded-full bg-accent-terra transition-all duration-500"
                         style={{ width: `${s.exposure_pct}%` }}
                       />
                     </div>
@@ -154,10 +154,10 @@ export default function RiskPage() {
               </div>
             </section>
 
-            <section className="card-glow p-5">
-              <h2 className="mb-4 text-sm font-semibold text-gray-300">Correlaciones</h2>
+            <section className="card p-5">
+              <h2 className="mb-4 label-caps">Correlaciones</h2>
               {result.correlation_matrix.length === 0 ? (
-                <p className="text-xs text-gray-500">No hay suficientes datos históricos.</p>
+                <p className="text-xs text-on-surface-variant">No hay suficientes datos históricos.</p>
               ) : (
                 <div className="space-y-2">
                   {result.correlation_matrix.map((c) => {
@@ -166,14 +166,14 @@ export default function RiskPage() {
                     return (
                       <div
                         key={`${c.asset_1}-${c.asset_2}`}
-                        className="flex items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors"
+                        className="flex items-center justify-between rounded px-3 py-2 text-xs transition-colors"
                         style={{
                           backgroundColor: isPositive
-                            ? `rgba(34, 197, 94, ${0.1 + intensity * 0.2})`
-                            : `rgba(239, 68, 68, ${0.1 + intensity * 0.2})`,
+                            ? `rgba(46, 125, 50, ${0.08 + intensity * 0.15})`
+                            : `rgba(217, 119, 87, ${0.08 + intensity * 0.15})`,
                         }}
                       >
-                        <span className="font-medium text-gray-300">
+                        <span className="font-medium text-on-surface">
                           {c.asset_1} / {c.asset_2}
                         </span>
                         <span className={isPositive ? "metric-up" : "metric-down"}>

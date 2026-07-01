@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useParams } from "next/navigation"
 import { api, type AssetDetail, type HistoryPoint } from "@/lib/api"
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -22,8 +23,8 @@ function fmt(n: number | null | undefined): string {
   return n.toLocaleString()
 }
 
-export default function AssetPage({ params }: { params: { ticker: string } }) {
-  const { ticker } = params
+export default function AssetPage() {
+  const { ticker } = useParams<{ ticker: string }>()
   const [detail, setDetail] = useState<AssetDetail | null>(null)
   const [history, setHistory] = useState<HistoryPoint[]>([])
   const [period, setPeriod] = useState("1y")
@@ -48,15 +49,15 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
   if (loading) {
     return (
       <div className="animate-fade-in space-y-6">
-        <div className="h-24 animate-pulse rounded-xl border border-gray-800 bg-[#141b2d]" />
-        <div className="h-64 animate-pulse rounded-xl border border-gray-800 bg-[#141b2d]" />
+        <div className="h-24 animate-pulse rounded card" />
+        <div className="h-64 animate-pulse rounded card" />
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-800/40 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+      <div className="rounded border border-error/40 bg-negative-subtle px-4 py-3 font-body-md text-body-md text-error">
         {error}
       </div>
     )
@@ -71,12 +72,12 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
       <header className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/15 text-lg font-bold text-brand-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-terra/15 text-lg font-bold text-accent-terra">
               {ticker.charAt(0)}
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-100">{detail.name}</h1>
-              <p className="text-sm text-gray-500">
+              <h1 className="font-headline-md text-headline-md text-ink-primary">{detail.name}</h1>
+              <p className="font-body-md text-body-md text-on-surface-variant">
                 {detail.ticker}
                 {detail.type ? ` · ${detail.type.charAt(0).toUpperCase() + detail.type.slice(1)}` : ""}
                 {detail.sector ? ` · ${detail.sector}` : ""}
@@ -84,7 +85,7 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-3xl font-bold text-gray-100">
+            <span className="data-value text-3xl">
               {detail.price != null ? `${detail.price.toLocaleString()} ${detail.currency || ""}` : "—"}
             </span>
             {detail.change_pct != null && (
@@ -102,7 +103,7 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
         </a>
       </header>
 
-      <section className="card-glow p-5">
+      <section className="card p-5">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
           <AssetMetric label="Market Cap" value={fmt(detail.market_cap)} />
           <AssetMetric label="P/E Ratio" value={detail.pe_ratio?.toFixed(2) ?? "—"} />
@@ -116,18 +117,18 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
       </section>
 
       {history.length > 0 && (
-        <section className="card-glow p-5">
+        <section className="card p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-300">Evolución del precio</h2>
+            <h2 className="label-caps">Evolución del precio</h2>
             <div className="flex gap-1">
               {PERIODS.map((p) => (
                 <button
                   key={p.value}
                   onClick={() => setPeriod(p.value)}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
                     period === p.value
-                      ? "bg-brand-600/20 text-brand-400"
-                      : "text-gray-500 hover:bg-white/5 hover:text-gray-300"
+                      ? "bg-accent-terra/20 text-accent-terra"
+                      : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
                   }`}
                 >
                   {p.label}
@@ -137,34 +138,34 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
           </div>
           <ResponsiveContainer width="100%" height={350}>
             <LineChart data={history}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#c7c7c0" />
               <XAxis
                 dataKey="date"
                 tickFormatter={(d) => d?.split("T")[0]?.slice(0, 7) ?? ""}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: "#464742" }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
                 domain={["auto", "auto"]}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: "#464742" }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v) => `$${v.toLocaleString()}`}
               />
               <Tooltip
-                contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12 }}
-                labelStyle={{ color: "#94a3b8" }}
+                contentStyle={{ background: "#e8e6dc", border: "1px solid rgba(20,20,19,0.1)", borderRadius: 4, fontSize: 12 }}
+                labelStyle={{ color: "#464742" }}
                 formatter={(value: number) => [`$${value.toLocaleString()}`, "Cierre"]}
                 labelFormatter={(label) => label?.split("T")[0] ?? ""}
               />
               <Line
                 type="monotone"
                 dataKey="close"
-                stroke="#6366f1"
+                stroke="#D97757"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, fill: "#6366f1" }}
+                activeDot={{ r: 4, fill: "#D97757" }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -173,7 +174,7 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
 
       {detail.news && detail.news.length > 0 && (
         <section>
-          <h2 className="mb-4 text-sm font-semibold text-gray-300">Noticias relacionadas</h2>
+          <h2 className="mb-4 label-caps">Noticias relacionadas</h2>
           <div className="space-y-2">
             {detail.news.map((item, i) => (
               <a
@@ -183,19 +184,17 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
                 rel="noopener noreferrer"
                 className="card group flex items-start gap-4 p-4"
               >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-sm">
-                  📰
-                </div>
+                <span className="material-symbols-outlined text-accent-terra text-[20px] mt-0.5 shrink-0">article</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-gray-200 transition-colors group-hover:text-brand-400">
+                  <p className="font-body-md text-body-md text-ink-primary transition-colors group-hover:text-accent-terra">
                     {item.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-gray-500">
+                  <p className="mt-0.5 label-caps" style={{ opacity: 0.6 }}>
                     {item.publisher}
                     {item.published_date?.split("T")[0] ? ` · ${item.published_date.split("T")[0]}` : ""}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs text-gray-600">→</span>
+                <span className="material-symbols-outlined text-outline text-[16px] shrink-0">arrow_forward</span>
               </a>
             ))}
           </div>
@@ -208,8 +207,8 @@ export default function AssetPage({ params }: { params: { ticker: string } }) {
 function AssetMetric({ label, value, change }: { label: string; value: string; change?: "up" | "down" }) {
   return (
     <div>
-      <p className="text-xs font-medium text-gray-500">{label}</p>
-      <p className={`mt-1 text-sm font-semibold ${change === "up" ? "metric-up" : change === "down" ? "metric-down" : "text-gray-200"}`}>
+      <p className="label-caps">{label}</p>
+      <p className={`mt-1 text-sm font-semibold ${change === "up" ? "metric-up" : change === "down" ? "metric-down" : "data-value-sm"}`}>
         {value}
       </p>
     </div>

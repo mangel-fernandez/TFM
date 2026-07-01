@@ -51,11 +51,13 @@ Evaluar **solo** código, Spec (requisitos de seguridad) y salida de herramienta
 ### Skills
 | Orden | Skill | Obligatorio |
 |---|---|---|
-| 0 | Escaneos Tanda B ya ejecutados (`security_scan.md` / `verify_security.py`) | Sí — sin FAIL bloqueante |
+| 0 | Escaneos Tanda B ya ejecutados por el Orquestador (`security_scan.md` / `verify_security.py`) — recibes el resumen como input | Sí — sin FAIL bloqueante |
+|   | Nota: el Orquestador ejecuta `security_scan.md` en paso 12c y te pasa el output. Tú **no ejecutas** herramientas de escaneo — evalúas el código, la Spec y los resultados recibidos. | — |
 | 1 | `security_review.md` | Sí — tras PASS funcional del reviewer |
-| 2 | `oracle_plsql/references/security.md` | Consulta si hay SQL/PL/SQL en el diff |
-| 3 | `run-tests.md` | Contexto de suite |
-| 4 | `capture_learning.md` | Políticas de seguridad del humano |
+| 2 | `oracle_plsql/references/security.md` | Consulta si hay SQL/PL/SQL Oracle en el diff |
+| 3 | `supabase.md` | Consulta si hay cambios PostgreSQL/Supabase en el diff |
+| 4 | `run-tests.md` | Contexto de suite |
+| 5 | `capture_learning.md` | Políticas de seguridad del humano |
 
 ### Prohibiciones
 No escribir en `src/`, `tests/`, `infra/`, `.gitignore` ni ficheros de configuración. Prohibido corregir hallazgos directa o indirectamente. Reportar únicamente. Requiere PASS funcional previo.

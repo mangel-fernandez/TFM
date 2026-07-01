@@ -1,0 +1,137 @@
+import pytest
+from unittest.mock import patch, AsyncMock, MagicMock
+from jose import jwt
+
+from main import app
+from db.session import get_session
+
+TEST_SECRET = "test-jwt-secret-for-unit-tests"
+TEST_USER_ID = "550e8400-e29b-41d4-a716-446655440000"
+
+
+def _token() -> str:
+    return jwt.encode(
+        {"sub": TEST_USER_ID, "email": "test@example.com", "aud": "authenticated"},
+        TEST_SECRET,
+        algorithm="HS256",
+    )
+
+
+def _auth_headers() -> dict:
+    return {"Authorization": f"Bearer {_token()}"}
+
+
+@pytest.fixture(autouse=True)
+def _mock_jwt():
+    with patch("core.auth.get_settings") as mock:
+        mock.return_value.supabase_jwt_secret = TEST_SECRET
+        yield
+
+
+# ── Portfolio endpoints require auth ─────────
+
+@pytest.mark.asyncio
+async def test_list_portfolios_requires_auth(async_client):
+    response = await async_client.get("/api/v1/portfolios")
+    assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_create_portfolio_requires_auth(async_client):
+    response = await async_client.post(
+        "/api/v1/portfolios",
+        json={"name": "Test"},
+    )
+    assert response.status_code == 401
+
+
+# ── Portfolio CRUD with mocked DB ────────────
+
+@pytest.mark.asyncio
+async def test_create_portfolio_limit_reached(async_client):
+    mock_db = AsyncMock()
+    count_result = MagicMock()
+    count_result.scalar_one.return_value = 5
+    mock_db.execute.return_value = count_result
+
+    async def override_session():
+        yield mock_db
+
+    app.dependency_overrides[get_session] = override_session
+    try:
+        response = await async_client.post(
+            "/api/v1/portfolios",
+            json={"name": "Test Portfolio"},
+            headers=_auth_headers(),
+        )
+        assert response.status_code == 422
+        assert "5 carteras" in response.json()["detail"]
+    finally:
+        app.dependency_overrides.pop(get_session, None)
+
+
+@pytest.mark.asyncio
+async def test_list_portfolios_empty(async_client):
+    mock_db = AsyncMock()
+    result = MagicMock()
+    result.mappings.return_value.all.return_value = []
+    mock_db.execute.return_value = result
+
+    async def override_session():
+        yield mock_db
+
+    app.dependency_overrides[get_session] = override_session
+    try:
+        response = await async_client.get(
+            "/api/v1/portfolios",
+            headers=_auth_headers(),
+        )
+        assert response.status_code == 200
+        assert response.json() == []
+    finally:
+        app.dependency_overrides.pop(get_session, None)
+
+
+# ── Endpoints exist and respond ──────────────
+
+@pytest.mark.asyncio
+async def test_portfolios_endpoints_exist(async_client):
+    endpoints = [
+        ("GET", "/api/v1/portfolios"),
+        ("POST", "/api/v1/portfolios"),
+        ("GET", "/api/v1/portfolios/fake-id"),
+        ("PUT", "/api/v1/portfolios/fake-id"),
+        ("DELETE", "/api/v1/portfolios/fake-id"),
+        ("GET", "/api/v1/portfolios/fake-id/assets"),
+        ("POST", "/api/v1/portfolios/fake-id/assets"),
+        ("POST", "/api/v1/portfolios/fake-id/stress-test"),
+        ("POST", "/api/v1/portfolios/fake-id/rebalance"),
+    ]
+    for method, path in endpoints:
+        if method == "GET":
+            r = await async_client.get(path)
+        elif method == "POST":
+            r = await async_client.post(path, json={})
+        elif method == "PUT":
+            r = await async_client.put(path, json={})
+        elif method == "DELETE":
+            r = await async_client.delete(path)
+        assert r.status_code == 401, f"{method} {path} should require auth, got {r.status_code}"
+
+
+@pytest.mark.asyncio
+async def test_stress_test_requires_auth(async_client):
+    response = await async_client.post(
+        "/api/v1/portfolios/fake-id/stress-test",
+        json={"scenarios": [{"name": "crash", "shock_pct": -10}]},
+    )
+    assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_rebalance_requires_auth(async_client):
+    response = await async_client.post(
+        "/api/v1/portfolios/fake-id/rebalance",
+        json={"targets": [{"symbol": "AAPL", "target_weight": 0.5}]},
+    )
+    assert response.status_code == 401

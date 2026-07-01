@@ -46,7 +46,7 @@ export default function NewsPage() {
   const handleFetch = async () => {
     setFetching(true)
     try {
-      const data = await api.fetchNews(["^GSPC", "AAPL", "MSFT", "GOOGL", "TSLA"])
+      const data = await api.fetchNews(["SPY", "AAPL", "MSFT", "GOOGL", "TSLA"])
       alert(`Importadas ${data.fetched} noticias nuevas`)
       await loadRecent()
     } catch (e) {
@@ -60,8 +60,8 @@ export default function NewsPage() {
     <div className="animate-fade-in space-y-8">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-100">Noticias financieras</h1>
-          <p className="mt-1 text-sm text-gray-500">Búsqueda semántica de noticias</p>
+          <h1 className="font-headline-md text-headline-md text-ink-primary">Noticias financieras</h1>
+          <p className="mt-1 font-body-md text-body-md text-on-surface-variant">Búsqueda semántica de noticias</p>
         </div>
         <button onClick={handleFetch} disabled={fetching} className="btn-secondary text-xs">
           {fetching ? "Importando..." : "Importar noticias"}
@@ -85,11 +85,11 @@ export default function NewsPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-20 animate-pulse rounded-xl border border-gray-800 bg-[#141b2d]" />
+            <div key={i} className="h-20 animate-pulse rounded card" />
           ))}
         </div>
       ) : articles.length === 0 ? (
-        <div className="rounded-xl border border-gray-800/60 bg-[#141b2d] px-4 py-12 text-center text-sm text-gray-500">
+        <div className="card px-4 py-12 text-center font-body-md text-body-md text-on-surface-variant">
           No hay noticias. Importa usando el botón superior.
         </div>
       ) : (
@@ -102,19 +102,17 @@ export default function NewsPage() {
               rel="noopener noreferrer"
               className="card group flex items-start gap-4 p-4"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-sm">
-                📰
-              </div>
+              <span className="material-symbols-outlined text-accent-terra text-[20px] mt-0.5 shrink-0">article</span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-gray-200 transition-colors group-hover:text-brand-400">
+                <p className="font-body-md text-body-md text-ink-primary transition-colors group-hover:text-accent-terra">
                   {a.title}
                 </p>
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 label-caps" style={{ opacity: 0.6 }}>
                   {a.ticker && (
                     <Link
                       href={`/asset/${a.ticker}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="mr-2 font-medium text-brand-400 hover:text-brand-300"
+                      className="mr-2 font-medium text-accent-terra hover:underline"
                     >
                       {a.ticker}
                     </Link>
@@ -125,9 +123,9 @@ export default function NewsPage() {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {a.score != null && (
-                  <span className="badge-blue">{((1 - a.score) * 100).toFixed(0)}%</span>
+                  <span className="badge bg-accent-terra/10 text-accent-terra">{((1 - a.score) * 100).toFixed(0)}%</span>
                 )}
-                <span className="text-xs text-gray-600">→</span>
+                <span className="material-symbols-outlined text-outline text-[16px]">arrow_forward</span>
               </div>
             </a>
           ))}
