@@ -79,6 +79,51 @@
 **Consecuencias:** Todo update parcial con `text()` debe tener whitelist. El developer debe verificar esto en cualquier nuevo endpoint que acepte campos dinámicos.
 **Revisión:** Al migrar a SQLAlchemy ORM completo (la whitelist se vuelve innecesaria).
 
+### 2026-07-02 Vercel: auto-deploy Git roto — deploy manual vía CLI hasta reconectar
+
+**Estado:** Activa
+**Contexto:** El repo llevaba desde 2026-06-25 sin subir 3 features completas (F-011, F-012, F-013 — 164 ficheros). Al hacer `git push origin master`, Render sí redesplegó automáticamente (confirmado probando rutas nuevas de F-011: `/api/v1/portfolios` → 401, `/api/v1/quant/dispersion/AAPL` → 200), pero Vercel no generó ningún deployment nuevo — el listado de Deployments solo mostraba builds del 26/jun. La integración Git de Vercel (Settings → Git) no está disparando el webhook o está desconectada; nunca se verificó tras el setup inicial (quedó marcado como pendiente en `SESSION_LOG.md` §7).
+**Decisión:** Desplegar manualmente con `npx vercel --prod` desde la **raíz del repo** (no desde `proyecto/src/frontend`) hasta que se diagnostique/reconecte la integración Git en el dashboard de Vercel. Requiere `.vercel/project.json` enlazado en la raíz del repo (mismo `projectId`/`orgId` que el de `proyecto/src/frontend/.vercel/project.json`, que está gitignorado igual que el nuevo).
+**Alternativas consideradas:** Ejecutar el CLI desde dentro de `proyecto/src/frontend` (descartado — produce un bug de ruta duplicada: el CLI añade el "Root Directory" configurado en el dashboard, `proyecto/src/frontend`, sobre el cwd ya posicionado ahí, resultando en `.../frontend/proyecto/src/frontend` inexistente).
+**Consecuencias:** Cada cambio de frontend requiere `cd` a la raíz del repo + `npx vercel --prod` manual hasta resolver la integración Git. Login CLI (`npx vercel login`) es interactivo (OAuth por navegador), no automatizable sin intervención del humano.
+**Revisión:** Verificar Settings → Git en el dashboard de Vercel (repo conectado, rama `master` como producción). Si sigue roto tras reconectar, desconectar y reconectar el GitHub App de Vercel.
+
+### 2026-07-02 Vercel Root Directory: monorepo con frontend anidado
+
+**Estado:** Activa
+**Contexto:** El repo tiene el frontend en `proyecto/src/frontend/`, no en la raíz. El proyecto Vercel `tfmbigschool/tfm-frontend` no tenía el campo "Root Directory" configurado explícitamente (o apuntaba mal), por lo que los builds fallaban o usaban una raíz incorrecta.
+**Decisión:** Configurar **Settings → Build and Deployment → Root Directory** = `proyecto/src/frontend` en el dashboard de Vercel. El `.next/`, `.harness/`, `proyecto/src/backend/`, etc. se clonan transitoriamente en la máquina de build (Vercel necesita el repo completo para posicionarse), pero **no** forman parte del artefacto desplegado — solo el output compilado de `next build` dentro del Root Directory se publica.
+**Alternativas consideradas:** Ninguna — es la única forma soportada por Vercel para monorepos sin usar `vercel.json` con `builds` custom (más complejo, innecesario aquí).
+**Consecuencias:** Cualquier reconfiguración futura del proyecto Vercel (nuevo proyecto, migración) debe recordar este Root Directory. Sin él, el build falla con "no such file" o construye la carpeta equivocada.
+**Revisión:** Si se reestructura el monorepo (ej. mover frontend a la raíz).
+
+### 2026-07-02 SUPABASE_JWT_SECRET mal configurado en `.env` local (posible en Render también)
+
+**Estado:** Activa — **requiere verificación humana, no confirmada como resuelta**
+**Contexto:** Al preparar las variables de Render, se detectó que `SUPABASE_JWT_SECRET` en el `.env` local del backend contenía en realidad el **`service_role` API key** de Supabase (un JWT completo con `"role":"service_role"` al decodificar el payload), no el secreto HMAC crudo que exige `core/auth.py:37-46` para verificar la firma de los tokens de sesión de usuario (`jwt.decode(token, secret, algorithms=["HS256"])`). Con ese valor, cualquier login real fallaría con 401 porque la verificación de firma nunca coincide. Además `SUPABASE_SERVICE_ROLE_KEY` estaba vacía en local (la necesita `api/user.py` para los endpoints GDPR).
+**Decisión:** El valor correcto de `SUPABASE_JWT_SECRET` se obtiene de Supabase Dashboard → Settings → API → sección "JWT Settings" → campo **"JWT Secret"** (cadena aleatoria plana, NO un JWT con puntos). `SUPABASE_SERVICE_ROLE_KEY` se obtiene de la misma página → "Project API keys" → `service_role`. Se le indicó al usuario dónde encontrar ambos; confirmó haber actualizado las variables en Render, pero **no se ha verificado con un login real** que el secreto correcto esté en uso (no es verificable sin credenciales reales del usuario).
+**Alternativas consideradas:** Ninguna — es un valor que solo el proyecto Supabase del usuario puede proporcionar.
+**Consecuencias:** Si el login en producción (`https://tfm-frontend-plum.vercel.app/login`) falla con 401 tras un signInWithPassword aparentemente exitoso, revisar primero `SUPABASE_JWT_SECRET` en Render antes que el código de `core/auth.py`.
+**Revisión:** En cuanto el usuario complete un signup/login real en producción y confirme si los endpoints autenticados (`/api/v1/portfolios`, `/api/v1/user/me`) devuelven 200 en vez de 401.
+
+### 2026-07-02 Finnhub free tier no soporta índices bursátiles nativos
+
+**Estado:** Activa
+**Contexto:** El Dashboard, el chat (contexto de mercado) y la importación de noticias usaban `^GSPC`/`^IXIC`/`^DJI` para mostrar S&P 500/NASDAQ/Dow Jones. Finnhub free tier responde `{"error":"Market data subscription required for CFD indices."}` para cualquier símbolo con `^` — los índices nativos requieren plan de pago.
+**Decisión:** Sustituir por los ETFs que replican cada índice y sí están disponibles en el plan gratuito: `SPY` (S&P 500), `QQQ` (NASDAQ), `DIA` (Dow Jones). Mismas etiquetas visibles ("S&P 500", "NASDAQ", "Dow Jones"), ticker interno distinto.
+**Alternativas consideradas:** Contratar plan de pago Finnhub (fuera de presupuesto TFM), usar otra API solo para índices (complejidad innecesaria para 3 valores).
+**Consecuencias:** Cualquier código nuevo que necesite "el índice X" debe usar el ETF proxy, no el ticker `^`-prefijado. Los precios de ETF y el índice real difieren levemente (tracking error), aceptable para un dashboard informativo.
+**Revisión:** Si se cambia de proveedor de datos de mercado a uno que sí incluya índices en el free tier.
+
+### 2026-07-02 Next.js 16: useSearchParams() exige Suspense boundary
+
+**Estado:** Activa
+**Contexto:** `app/login/page.tsx` usaba `useSearchParams()` directamente en el componente de página (client component). Funcionaba en local con `next dev`/`next build` normal, pero **el build de producción en Vercel falló** en el paso de prerender estático: "useSearchParams() should be wrapped in a suspense boundary". Es un requisito de Next.js para el App Router al generar contenido estático — sin el boundary, el bailout a client-side rendering no está declarado explícitamente.
+**Decisión:** Extraer la lógica a un componente interno (`LoginPageContent`) y envolver el export default en `<Suspense fallback={null}>`. Patrón estándar recomendado por Next.js.
+**Alternativas consideradas:** Forzar la página a dinámica con `export const dynamic = "force-dynamic"` (descartado — pierde el prerender estático sin necesidad, esta página no depende de datos server-side).
+**Consecuencias:** Cualquier página cliente futura que use `useSearchParams()` debe envolverse en `<Suspense>` o el build de producción fallará (aunque `next dev` no lo detecte).
+**Revisión:** Ninguna — es un requisito permanente de Next.js App Router.
+
 ### 2026-07-01 Vulnerabilidades pre-existentes del stack base aceptadas en F-012
 
 **Estado:** Activa

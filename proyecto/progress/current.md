@@ -5,7 +5,7 @@
 - **Agente activo:** orchestrator (idle)
 
 ## Plan
-Sin feature activa. F-012 cerrada, F-013 cerrada. I-01 a I-05 corregidos, home.test.tsx reparado. Próximos candidatos: ver `features.json`.
+Sin feature activa. F-001 a F-013 done. Deploy a producción completado 2026-07-02 (ver `SESSION_LOG.md` para estado de infraestructura y `workspace_state.md` §4 para pendientes operativos: verificar login real, auto-deploy Vercel, ANTHROPIC_API_KEY). Próximos candidatos de código: ver `features.json`.
 
 ## Bitácora
 

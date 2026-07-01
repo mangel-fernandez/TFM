@@ -68,3 +68,21 @@ _Entradas anteriores aparecerán debajo de esta línea._
 - **CVEs:** 9 → 2 (residual postcss moderate dentro de Next.js, no accionable)
 - **Tests:** 58 frontend + 65 backend + 1 xfailed — todos pasan
 - **Deuda corregida:** home.test.tsx (F-005) reparado en sesión anterior
+
+---
+
+### 2026-07-02 — Deploy a producción (F-011+F-012+F-013) y hardening operativo
+
+- **Tipo:** Operativo (no es feature — despliegue + fixes descubiertos en el proceso)
+- **Contexto:** Producción (Vercel+Render) llevaba desde 2026-06-25 con una versión muy inicial, sin F-011/F-012/F-013 (164 ficheros, +16822/-3518 líneas nunca subidas)
+- **Commits:** `ac7febf` (feat: F-011+F-012+F-013), `a0ce1e6` (fix: Suspense en /login)
+- **Backend (Render):** auto-deploy Git funcionó correctamente, sin intervención manual
+- **Frontend (Vercel):** auto-deploy Git **no disparó** — diagnosticado y resuelto con deploy manual vía `npx vercel --prod` desde raíz del repo (no desde `proyecto/src/frontend` — bug de ruta duplicada). Ver `decisions-log.md` 2026-07-02 para el procedimiento completo
+- **Bugs reales encontrados y corregidos durante el despliegue:**
+  1. `app/login/page.tsx` — `useSearchParams()` sin `<Suspense>` rompía el build de producción de Next.js 16 (no se manifestaba en `next dev` local)
+  2. Índices de mercado (`^GSPC`/`^IXIC`/`^DJI`) sin datos — Finnhub free tier no los soporta; migrados a ETFs `SPY`/`QQQ`/`DIA` en 3 sitios (Dashboard, news, chat_service)
+  3. `SUPABASE_JWT_SECRET` local mal configurado (contenía el `service_role` API key en vez del HMAC secret real) — usuario corrigió en Render, pendiente de verificación con login real
+- **Root Directory Vercel:** configurado a `proyecto/src/frontend` (monorepo, no estaba explícito)
+- **Seguridad:** escaneo manual de secretos en todo lo trackeado en git — limpio, ningún `.env` ni JWT completo commiteado
+- **Consolidación de contexto:** `SESSION_LOG.md` reescrito por completo (estaba desactualizado desde 25/jun, describía un diseño ya reemplazado), `workspace_state.md` y `decisions-log.md` actualizados con 5 decisiones nuevas
+- **Pendiente humano:** verificar login real en producción, reconectar auto-deploy Git de Vercel, proveer `ANTHROPIC_API_KEY`
