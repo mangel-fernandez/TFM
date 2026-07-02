@@ -1,13 +1,16 @@
 "use client"
 
 import React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useAuth } from "@/lib/auth/useAuth"
 import AuthAction from "./topbar/AuthAction"
 
-/**
- * Topbar de la app — client component reactivo a sesión.
- * El slot de auth conmuta entre LoginLink y UserMenu según useAuth().
- */
 export default function Topbar() {
+  const { user } = useAuth()
+  const pathname = usePathname()
+  const isSettingsActive = pathname === "/settings"
+
   return (
     <header
       className="fixed top-0 right-0 z-30 flex h-16 items-center justify-between border-b border-divider bg-surface px-gutter"
@@ -26,19 +29,33 @@ export default function Topbar() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           className="p-2 text-on-surface-variant hover:text-ink-primary transition-colors"
         >
           <span className="material-symbols-outlined text-[20px]">notifications</span>
         </button>
-        <button
-          type="button"
-          className="p-2 text-on-surface-variant hover:text-ink-primary transition-colors"
-        >
-          <span className="material-symbols-outlined text-[20px]">settings</span>
-        </button>
+
+        {user && (
+          <Link
+            href="/settings"
+            className={`p-2 transition-colors rounded-md ${
+              isSettingsActive
+                ? "text-accent-terra"
+                : "text-on-surface-variant hover:text-ink-primary"
+            }`}
+            aria-label="Ajustes"
+          >
+            <span
+              className="material-symbols-outlined text-[20px]"
+              style={isSettingsActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+            >
+              settings
+            </span>
+          </Link>
+        )}
+
         <div className="h-5 w-px bg-divider mx-1" />
         <AuthAction />
       </div>

@@ -288,9 +288,8 @@ async function fetchUserApi<T>(path: string, init?: RequestInit): Promise<T> {
   }
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
   if (res.status === 401) {
-    await supabase.auth.signOut()
     const err = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new Error(err.detail || "Unauthorized")
+    throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }))
@@ -316,8 +315,7 @@ async function fetchUserRaw(path: string, init?: RequestInit): Promise<Response>
   }
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
   if (res.status === 401) {
-    await supabase.auth.signOut()
-    throw new Error("Unauthorized")
+    throw new Error("Sesión expirada, vuelve a iniciar sesión")
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }))

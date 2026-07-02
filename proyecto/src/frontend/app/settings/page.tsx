@@ -3,8 +3,16 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
+import { api } from "@/lib/api"
 import { useTheme, type Theme } from "@/lib/theme/ThemeProvider"
 import type { User } from "@supabase/supabase-js"
+
+type Lang = "es" | "en"
+
+const LANGUAGES: { id: Lang; label: string; flag: string }[] = [
+  { id: "es", label: "Español", flag: "🇪🇸" },
+  { id: "en", label: "English", flag: "🇬🇧" },
+]
 
 const THEMES: {
   id: Theme
@@ -49,17 +57,37 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [language, setLanguageState] = useState<Lang>("es")
+  const [savingLang, setSavingLang] = useState(false)
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) {
         router.replace("/login?next=/settings")
-      } else {
-        setUser(user)
-        setLoading(false)
+        return
       }
+      setUser(user)
+      setLoading(false)
     })
   }, [router])
+
+  useEffect(() => {
+    if (!user) return
+    api.userMe().then((me) => {
+      const lang = me.preferences?.language
+      if (lang === "es" || lang === "en") setLanguageState(lang)
+    }).catch(() => { /* silencioso */ })
+  }, [user])
+
+  async function handleLanguage(lang: Lang) {
+    setLanguageState(lang)
+    setSavingLang(true)
+    try {
+      await api.updatePreferences({ language: lang })
+    } catch { /* silencioso */ } finally {
+      setSavingLang(false)
+    }
+  }
 
   if (loading) return null
 
@@ -123,6 +151,37 @@ export default function SettingsPage() {
             )
           })}
         </div>
+      </section>
+
+      {/* Idioma */}
+      <section className="mb-stack-lg">
+        <h2 className="label-caps mb-stack-sm">Idioma</h2>
+        <div className="flex gap-3">
+          {LANGUAGES.map((l) => {
+            const isActive = language === l.id
+            return (
+              <button
+                key={l.id}
+                onClick={() => handleLanguage(l.id)}
+                disabled={savingLang}
+                className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-sm font-medium ${
+                  isActive
+                    ? "border-accent-terra bg-surface-container text-ink-primary shadow-sm"
+                    : "border-divider bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant"
+                }`}
+              >
+                <span className="text-lg">{l.flag}</span>
+                {l.label}
+                {isActive && (
+                  <span className="material-symbols-outlined text-accent-terra text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    check_circle
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <p className="text-xs text-on-surface-variant mt-2 opacity-70">La interfaz completa en el idioma seleccionado estará disponible próximamente.</p>
       </section>
 
       {/* Cuenta */}

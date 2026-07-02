@@ -4,6 +4,12 @@ import React, { useCallback, useEffect, useState } from "react"
 import { useAuth } from "@/lib/auth/useAuth"
 import { api, type UserMeResponse } from "@/lib/api"
 import { CURRENCIES, RISK_PROFILES } from "@/lib/constants"
+
+const RISK_LABEL: Record<string, string> = {
+  conservative: "Conservador",
+  moderate: "Moderado",
+  aggressive: "Agresivo",
+}
 import { ExportDataButton } from "./ExportDataButton"
 import { DeleteAccountModal } from "./DeleteAccountModal"
 
@@ -100,12 +106,12 @@ export function ProfileView() {
                       checked={editRisk === r}
                       onChange={() => setEditRisk(r)}
                     />
-                    {r}
+                    {RISK_LABEL[r] ?? r}
                   </label>
                 ))}
               </fieldset>
             ) : (
-              <span>{data?.profile.risk_profile ?? ""}</span>
+              <span>{RISK_LABEL[data?.profile.risk_profile ?? ""] ?? data?.profile.risk_profile ?? ""}</span>
             )}
           </dd>
         </div>
