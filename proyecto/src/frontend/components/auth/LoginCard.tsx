@@ -7,11 +7,12 @@ import ForgotPasswordForm from "./ForgotPasswordForm"
 
 interface LoginCardProps {
   nextUrl: string | null
+  verified?: boolean
 }
 
 type Method = "password" | "forgot"
 
-export default function LoginCard({ nextUrl }: LoginCardProps) {
+export default function LoginCard({ nextUrl, verified }: LoginCardProps) {
   const [method, setMethod] = useState<Method>("password")
 
   const isForgot = method === "forgot"
@@ -33,6 +34,19 @@ export default function LoginCard({ nextUrl }: LoginCardProps) {
           Terminal Institucional. Acceso restringido.
         </p>
       </div>
+
+      {/* Email verified banner */}
+      {verified && (
+        <div className="auth-info-box mb-stack-md">
+          <span className="material-symbols-outlined text-positive text-[20px] mt-0.5 shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>
+            check_circle
+          </span>
+          <div>
+            <p className="text-sm font-medium text-ink-primary">Email confirmado correctamente</p>
+            <p className="text-sm mt-0.5 text-on-surface-variant">Ya puedes iniciar sesión con tu contraseña.</p>
+          </div>
+        </div>
+      )}
 
       {/* Card */}
       <div className="rounded-xl p-6 relative overflow-hidden bg-surface-container-lowest border border-divider">

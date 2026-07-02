@@ -9,6 +9,7 @@ function LoginPageContent() {
   const searchParams = useSearchParams()
   const rawNext = searchParams?.get("next") ?? null
   const nextUrl = sanitizeNextUrl(rawNext)
+  const verified = searchParams?.get("verified") === "1"
 
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center p-gutter relative overflow-hidden">
@@ -17,7 +18,7 @@ function LoginPageContent() {
         <div className="absolute w-[60vw] h-[60vw] rounded-full border border-ink-primary border-dashed" />
         <div className="absolute w-[40vw] h-[40vw] rounded-full border border-ink-primary border-dashed" />
       </div>
-      <LoginCard nextUrl={nextUrl} />
+      <LoginCard nextUrl={nextUrl} verified={verified} />
     </div>
   )
 }

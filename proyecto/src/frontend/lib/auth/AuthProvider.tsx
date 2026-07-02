@@ -50,7 +50,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       session,
       isLoading,
       signInWithPassword: (args) => supabase.auth.signInWithPassword(args),
-      signUp: (args) => supabase.auth.signUp(args),
+      signUp: ({ email, password }) =>
+        supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+          },
+        }),
       signInWithOtp: (args) => supabase.auth.signInWithOtp(args),
       signOut: () => supabase.auth.signOut(),
       resetPasswordForEmail: (email) =>
