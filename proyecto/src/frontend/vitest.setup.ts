@@ -9,3 +9,9 @@ if (typeof URL.createObjectURL !== "function") {
 if (typeof URL.revokeObjectURL !== "function") {
   URL.revokeObjectURL = () => undefined
 }
+
+// jsdom no implementa scrollIntoView (usado por la página de chat para
+// auto-scroll). Stub no-op para F-014 R-008.
+if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => undefined
+}

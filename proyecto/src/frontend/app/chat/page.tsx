@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react"
 import { api } from "@/lib/api"
+import { chatStream } from "@/lib/chat-stream"
 
 interface Message {
   role: "user" | "assistant"
@@ -12,29 +13,68 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
+  const [toolLabel, setToolLabel] = useState<string | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages, loading])
+  }, [messages, loading, toolLabel])
+
+  // Añade texto al último mensaje del asistente (render incremental R-008)
+  const appendToAssistant = (text: string) => {
+    setMessages((prev) => {
+      const next = [...prev]
+      const last = next[next.length - 1]
+      if (last && last.role === "assistant") {
+        next[next.length - 1] = { ...last, content: last.content + text }
+      }
+      return next
+    })
+  }
 
   const send = async () => {
     if (!input.trim() || loading) return
     const userMsg: Message = { role: "user", content: input }
-    setMessages((prev) => [...prev, userMsg])
+    const history = messages.map((m) => ({ role: m.role, content: m.content }))
+    setMessages((prev) => [...prev, userMsg, { role: "assistant", content: "" }])
     setInput("")
     setLoading(true)
+    setToolLabel(null)
 
     try {
-      const history = messages.map((m) => ({ role: m.role, content: m.content }))
-      const data = await api.chatSend(input, history)
-      setMessages((prev) => [...prev, { role: "assistant", content: data.reply }])
-    } catch (e) {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: e instanceof Error ? e.message : "Error al conectar con el asistente" },
-      ])
+      await chatStream(userMsg.content, history, {
+        onDelta: (text) => {
+          setToolLabel(null)
+          appendToAssistant(text)
+        },
+        onTool: (_name, label) => setToolLabel(label),
+        onError: (message) => {
+          setToolLabel(null)
+          appendToAssistant(message)
+        },
+        onDone: () => setToolLabel(null),
+      })
+    } catch {
+      // Fallback no-streaming si el stream falla por completo (R-008)
+      try {
+        const data = await api.chatSend(userMsg.content, history)
+        setMessages((prev) => {
+          const next = [...prev]
+          next[next.length - 1] = { role: "assistant", content: data.reply }
+          return next
+        })
+      } catch (e) {
+        setMessages((prev) => {
+          const next = [...prev]
+          next[next.length - 1] = {
+            role: "assistant",
+            content: e instanceof Error ? e.message : "Error al conectar con el asistente",
+          }
+          return next
+        })
+      }
     } finally {
+      setToolLabel(null)
       setLoading(false)
     }
   }
@@ -71,27 +111,36 @@ export default function ChatPage() {
             </ul>
           </div>
         )}
-        {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div
-              className={`max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
-                m.role === "user"
-                  ? "bg-accent-terra text-white"
-                  : "card text-on-surface"
-              }`}
-            >
-              {m.content}
+        {messages
+          .filter((m) => m.content !== "")
+          .map((m, i) => (
+            <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                className={`max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+                  m.role === "user"
+                    ? "bg-accent-terra text-white"
+                    : "card text-on-surface"
+                }`}
+              >
+                {m.content}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
         {loading && (
           <div className="flex justify-start">
             <div className="card rounded-xl px-4 py-3 text-sm text-on-surface-variant">
-              <span className="inline-flex gap-1">
-                <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:0ms]" />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:150ms]" />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:300ms]" />
-              </span>
+              {toolLabel ? (
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-accent-terra" />
+                  {toolLabel}
+                </span>
+              ) : (
+                <span className="inline-flex gap-1">
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:0ms]" />
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:150ms]" />
+                  <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:300ms]" />
+                </span>
+              )}
             </div>
           </div>
         )}

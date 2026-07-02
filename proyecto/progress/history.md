@@ -86,3 +86,17 @@ _Entradas anteriores aparecerán debajo de esta línea._
 - **Seguridad:** escaneo manual de secretos en todo lo trackeado en git — limpio, ningún `.env` ni JWT completo commiteado
 - **Consolidación de contexto:** `SESSION_LOG.md` reescrito por completo (estaba desactualizado desde 25/jun, describía un diseño ya reemplazado), `workspace_state.md` y `decisions-log.md` actualizados con 5 decisiones nuevas
 - **Pendiente humano:** verificar login real en producción, reconectar auto-deploy Git de Vercel, proveer `ANTHROPIC_API_KEY`
+
+---
+
+### 2026-07-02 — F-014 agentic-chat (pipeline LARGE completo, misma sesión que el informe de optimización)
+
+- **Feature:** F-014 — Chat agentic con tool use + streaming (proveedor LLM configurable)
+- **Origen:** `docs/informe-optimizacion.md` §1.1-§1.2 (auditoría de optimización de esta sesión) + decisión humana de usar NVIDIA build.nvidia.com free tier
+- **Clasificación:** LARGE (comportamiento nuevo, cambio de contrato API, servicio externo con credenciales, dependencia nueva)
+- **Pipeline:** SDD+TDD completo — mini-GATE 0 (stack delta §5.2), GATE 1 (Spec 8 R-nnn), GATE 1.5 (plan 18 tests), Fase B en lotes cohesivos (L1-L4, rojo→verde), GATE 2. Todos aprobados 2026-07-02
+- **Scope:** `services/llm_client.py` (SDK openai, base_url configurable, default NVIDIA NIM gpt-oss-120b, timeout 60s), `services/chat_tools.py` (6 tools solo lectura con validación de args), `chat_service.py` reescrito (bucle agentic streaming, heurísticas keywords eliminadas), `POST /chat/stream` SSE (contrato `/chat` intacto), `lib/chat-stream.ts` + página chat con render incremental e indicador de tool
+- **Doble puerta:** reviewer PASS (2 Importantes corregidos en ciclo: timeout LLM, bug truncado JSON) + security PASS (0 críticos/altos; IDOR y prompt-injection cubiertos con tests; pydantic-settings parcheado 2.14.2 por GHSA)
+- **Tests:** 83 backend (+18) + 66 frontend (+8) + `next build` limpio
+- **Dependencias:** `-anthropic`, `+openai>=1.50.0`
+- **Pendiente humano:** crear `LLM_API_KEY` gratis en build.nvidia.com y ponerla en `.env` local y Render; push + deploy (Render auto-despliega; Vercel deploy manual)

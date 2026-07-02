@@ -1,14 +1,16 @@
+import json
 import logging
 from datetime import datetime, timezone
 
 from cachetools import TTLCache
 from fastapi import APIRouter, Depends, Request, HTTPException
+from fastapi.responses import StreamingResponse
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas.chat import ChatRequest, ChatResponse
-from services.chat_service import handle_chat
+from services.chat_service import handle_chat, run_agent_stream
 from db.session import get_session
 from core.auth import AuthenticatedUser, get_optional_user
 
@@ -49,3 +51,42 @@ async def chat(
     user_id = user.user_id if user else None
     reply = await handle_chat(body.message, body.history, db, user_id=user_id)
     return ChatResponse(reply=reply, is_guest=user is None)
+
+
+def _sse_event(event_type: str, data: dict) -> str:
+    return f"event: {event_type}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@router.post("/stream")
+@limiter.limit("30/minute")
+async def chat_stream(
+    request: Request,
+    body: ChatRequest,
+    db: AsyncSession = Depends(get_session),
+    user: AuthenticatedUser | None = Depends(get_optional_user),
+):
+    """Variante streaming SSE del chat (F-014 R-005). Mismos controles que /chat."""
+    if user is None:
+        _check_guest_limit(request)
+
+    user_id = user.user_id if user else None
+    is_guest = user is None
+
+    async def event_source():
+        had_error = False
+        async for event in run_agent_stream(body.message, body.history, db, user_id=user_id):
+            event_type = event.pop("type")
+            if event_type == "error":
+                had_error = True
+            yield _sse_event(event_type, event)
+        if not had_error:
+            yield _sse_event("done", {"is_guest": is_guest})
+
+    return StreamingResponse(
+        event_source(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",  # evita buffering en proxies (Render)
+        },
+    )

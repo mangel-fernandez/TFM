@@ -50,7 +50,7 @@
 | ORM | SQLAlchemy 2.0 + asyncpg | Modelos declarativos y queries raw SQL |
 | Vector DB | pgvector (extensión PostgreSQL) | RAG para noticias — embeddings 384 dims |
 | Embeddings | sentence-transformers (local) | Sin API externa, modelo local |
-| LLM | Anthropic Claude API (claude-haiku-4-5) | Suscripción paga del alumno. Modelo Haiku para coste mínimo |
+| LLM | NVIDIA NIM `openai/gpt-oss-120b` vía SDK `openai` (base_url configurable) | Free tier NVIDIA (mini-GATE 0 F-014, 2026-07-02). Proveedor intercambiable por env vars — Anthropic enchufable vía endpoint de compatibilidad OpenAI |
 | Gráficos | Recharts (React) | Librería nativa React |
 | Búsqueda semántica | pgvector + sentence-transformers | RAG sobre noticias y activos |
 | Auth | Supabase JWT HS256 (python-jose) | `get_current_user` (obligatorio) / `get_optional_user` (opcional). RLS en tablas de usuario |
@@ -195,6 +195,26 @@
 | Conflicto de peer deps con Next.js 14.2 / React 18 | `@supabase/supabase-js@^2.45` no declara peer deps de React; `@supabase/ssr@^0.5` declara `next >= 12` y es compatible con App Router de Next 14.2 | Verificar tras `npm install` que no aparecen warnings de peer deps. Si los hubiera, fijar versión exacta en `package.json` |
 | Cookies de `@supabase/ssr` vs middleware backend | Las cookies de sesión Supabase son gestionadas por el cliente Next.js (Route Handlers / Server Components) y no atraviesan el backend FastAPI: el frontend extrae el JWT y lo envía como `Authorization: Bearer` al backend, igual que hoy. CORS y security headers de `main.py` no se ven afectados | Documentar en F-012 que el flujo de auth es: Supabase JS (login) → token → header Authorization → `get_current_user` en backend |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` expuesta en cliente | Es el patrón oficial Supabase: la `anon key` está diseñada para ser pública. La seguridad real reside en RLS server-side (ya activo en `portfolios`, `portfolio_assets`, `chat_history`, `alerts`) y en la verificación JWT HS256 del backend | No exponer nunca la `service_role key` en frontend. Mantener RLS estricto en todas las tablas de usuario |
+
+### 5.2 Delta F-014 — Cliente LLM agnóstico + NVIDIA NIM (mini-GATE 0 aprobado 2026-07-02)
+
+**Cambio propuesto:** sustituir el uso directo del SDK `anthropic` en `chat_service.py` por el SDK `openai` con `base_url` configurable. Proveedor por defecto: **NVIDIA NIM** (`https://integrate.api.nvidia.com/v1`, modelo `openai/gpt-oss-120b`, free tier). Anthropic sigue siendo utilizable sin cambiar código vía su endpoint de compatibilidad OpenAI — solo cambian variables de entorno.
+
+| Componente | Antes | Después |
+|---|---|---|
+| SDK LLM | `anthropic` (AsyncAnthropic) | `openai` (AsyncOpenAI, base_url configurable) |
+| Proveedor por defecto | Anthropic Claude (haiku, API key de pago — nunca provista) | NVIDIA NIM `gpt-oss-120b` (gratis: 1.000 créditos, 40 req/min, ampliable) |
+| Env vars | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` (deprecando las ANTHROPIC_*) |
+| Orquestación de contexto | Heurísticas keywords/regex | Tool use nativo (function calling) |
+| Entrega de respuesta | Bloque completo | Streaming SSE |
+
+| Riesgo | Análisis | Mitigación |
+|---|---|---|
+| Cuota free tier NVIDIA (40 RPM, créditos finitos) compartida entre todos los usos | Suficiente para desarrollo, demo y defensa del TFM; no para producto real. Cada request consume créditos variables según modelo | Rate limit propio ya existente (30/min en `/chat`, 10 msg/día guests). Documentar la cuota como limitación en la memoria. Créditos ampliables hasta ~5.000 vía formulario NVIDIA |
+| Calidad de tool calling de `gpt-oss-120b` vs Claude | gpt-oss-120b soporta function calling nativo y structured outputs (confirmado en docs NVIDIA NIM). Calidad en español razonable pero no evaluada | Diseño agnóstico de proveedor permite swap sin código. Evaluación comparativa planificada como trabajo del TFM (informe optimización §1.3) |
+| Privacidad: prompts viajan a DGX Cloud de NVIDIA | El contexto enviado es cartera del usuario + noticias públicas + mensaje. Sin credenciales ni PII más allá del contenido que el usuario escriba | Documentar en la sección de privacidad de la memoria. El system prompt ya prohíbe consejo de inversión |
+| Streaming SSE a través de Render free tier | Render soporta SSE; riesgo de buffering en proxy | Verificar en producción tras deploy; fallback a respuesta no-streaming si el proveedor o la infra fallan |
+| Conflictos de dependencias del SDK `openai` | Depende de `httpx` (ya presente) y `pydantic` v2 (ya presente). Sin conflictos esperados | `pip-audit` en Tanda B tras instalación |
 
 ---
 

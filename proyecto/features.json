@@ -173,6 +173,24 @@
       "dependencies": ["F-012"],
       "security_applies": true,
       "notes": "MEDIUM. Next.js 14→16.2.9, React 18→19.2.7, Vitest 1→4.1.9, eslint 8→10.6.0. CVEs: 9→2 (residual postcss moderate inside Next.js, not actionable). Vitest config migrated esbuild→oxc. All 58 FE tests + 65 BE tests pass."
+    },
+    {
+      "id": "F-014",
+      "name": "agentic-chat",
+      "title": "Chat agentic con tool use + streaming (proveedor LLM configurable)",
+      "description": "Migrar el chat de heurísticas de keywords a tool use nativo del LLM (search_assets, get_asset_detail, analyze_portfolio, search_news como tools). Cliente LLM agnóstico de proveedor vía SDK openai con base_url configurable — por defecto NVIDIA NIM gratuito (gpt-oss-120b), Anthropic enchufable vía endpoint de compatibilidad. Respuestas en streaming SSE (backend StreamingResponse + frontend render incremental). Conserva rate limiting, historial y modo degradado sin API key.",
+      "status": "done",
+      "sdd": true,
+      "priority": 14,
+      "tags": ["backend", "frontend", "llm", "tool-use", "streaming"],
+      "dependencies": ["F-007", "F-011"],
+      "security_applies": true,
+      "reviewer_verdict": "PASS",
+      "security_verdict": "PASS",
+      "spec_path": "proyecto/docs/specs/agentic-chat.md",
+      "gate1_approved": "2026-07-02",
+      "gate2_approved": "2026-07-02",
+      "notes": "LARGE. mini-GATE 0 + GATE 1 + GATE 1.5 + GATE 2 aprobados 2026-07-02. 8 R-nnn, 26 tests nuevos (18 BE + 8 FE), 83 BE + 66 FE verdes. Doble puerta: reviewer PASS + security PASS. Requiere LLM_API_KEY (NVIDIA build.nvidia.com, gratis) en .env local y Render para activar el chat."
     }
   ]
 }

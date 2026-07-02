@@ -20,8 +20,12 @@ class Settings(BaseSettings):
     coingecko_demo_api_key: str = ""
     fred_api_key: str = ""
 
-    anthropic_api_key: str = ""
-    anthropic_model: str = "claude-haiku-4-5-20251001"
+    # Proveedor LLM agnóstico (F-014): cualquier endpoint compatible OpenAI.
+    # Defaults: NVIDIA NIM free tier. Anthropic enchufable vía su endpoint
+    # de compatibilidad cambiando solo estas variables.
+    llm_api_key: str = ""
+    llm_base_url: str = "https://integrate.api.nvidia.com/v1"
+    llm_model: str = "openai/gpt-oss-120b"
 
     cors_origins: list[str] = ["http://localhost:3000"]
 

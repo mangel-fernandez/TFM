@@ -25,6 +25,15 @@
 
 ## Decisiones registradas
 
+### 2026-07-02 F-014: cliente LLM agnóstico de proveedor — NVIDIA NIM gratuito por defecto
+
+**Estado:** Activa
+**Contexto:** El chat usaba el SDK `anthropic` con `ANTHROPIC_API_KEY` de pago que nunca se llegó a proveer — el chat no funcionaba en ningún entorno. El humano propuso usar los modelos gratuitos de NVIDIA (build.nvidia.com). Además, el chat orquestaba el contexto con heurísticas de keywords/regex, no con capacidades agentic reales.
+**Decisión:** Cliente LLM único vía SDK `openai` con `base_url` configurable (`LLM_API_KEY`/`LLM_BASE_URL`/`LLM_MODEL`). Default: NVIDIA NIM `https://integrate.api.nvidia.com/v1` + `openai/gpt-oss-120b` (free tier: 1.000 créditos ampliables, 40 req/min). Chat migrado a tool use nativo (6 tools de solo lectura) + streaming SSE (`POST /chat/stream`; `POST /chat` conservado como fallback no-streaming). SDK `anthropic` retirado de requirements.
+**Alternativas consideradas:** (a) Mantener Anthropic — descartado: requiere API key de pago nunca provista. (b) SDK dual anthropic+openai — descartado: Anthropic expone endpoint de compatibilidad OpenAI, así que un solo SDK cubre ambos cambiando env vars. (c) Ollama local — descartado: Render free tier no puede hospedar el modelo.
+**Consecuencias:** El chat funciona gratis (crear key en build.nvidia.com y ponerla en `LLM_API_KEY` local y Render). La cuota free tier es compartida y finita — suficiente para TFM, no para producto. Los prompts viajan a NVIDIA DGX Cloud (documentar en privacidad de la memoria). Cambiar de proveedor = cambiar 2-3 env vars, sin código.
+**Revisión:** Si NVIDIA cambia condiciones del free tier, o si se consigue presupuesto para un proveedor de pago.
+
 ### 2026-06-25 Deploy backend en Render (free tier)
 
 **Estado:** Activa

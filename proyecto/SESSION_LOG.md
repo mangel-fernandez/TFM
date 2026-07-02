@@ -61,8 +61,8 @@ npx vercel --prod
 | `SUPABASE_JWT_SECRET` | Backend (`core/auth.py`, verifica firma HS256 de tokens de sesión) | Supabase → Settings → API → **JWT Settings → "JWT Secret"** (cadena aleatoria plana, **NO** un JWT con puntos — error común, ver `decisions-log.md` 2026-07-02) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Backend (`api/user.py`, endpoints GDPR) | Supabase → Settings → API → Project API keys → `service_role` `secret` — **nunca** en frontend/Vercel |
 | `FINNHUB_API_KEY` | Backend (market data) | https://finnhub.io dashboard (free tier: 60 req/min, sin índices `^`-prefijados — ver decisión ETF proxy) |
-| `ANTHROPIC_API_KEY` | Backend (chat RAG) | Consola Anthropic del usuario — **vacía actualmente**, chat no funciona sin ella |
-| `ANTHROPIC_MODEL` | Backend | `claude-haiku-4-5-20251001` (coste mínimo) |
+| `LLM_API_KEY` | Backend (chat agentic F-014) | https://build.nvidia.com — key gratuita (1.000 créditos, 40 req/min). **Vacía actualmente**, el chat no funciona sin ella. Sustituye a `ANTHROPIC_API_KEY` (retirada en F-014) |
+| `LLM_BASE_URL` / `LLM_MODEL` | Backend (opcionales, con defaults) | Defaults: `https://integrate.api.nvidia.com/v1` + `openai/gpt-oss-120b`. Para usar Anthropic: su endpoint de compatibilidad OpenAI + modelo Claude |
 | `CORS_ORIGINS` | Backend (Render) | `["http://localhost:3000","https://tfm-frontend-plum.vercel.app"]` |
 | `NEXT_PUBLIC_API_URL` | Frontend | `https://tfm-backend-jeyv.onrender.com/api/v1` en prod, `http://localhost:8000/api/v1` en local |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Frontend (build-time, requerido desde F-012) | Mismos valores que `SUPABASE_URL`/`SUPABASE_KEY` del backend |
@@ -71,16 +71,17 @@ npx vercel --prod
 - [x] Render: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_KEY`, `CORS_ORIGINS`, `NEXT_PUBLIC_API_URL` (confirmados en sesión previa)
 - [ ] Render: `SUPABASE_JWT_SECRET` — usuario confirma haberlo actualizado, **no verificado con login real**
 - [ ] Render: `SUPABASE_SERVICE_ROLE_KEY` — mismo estado
-- [ ] Render: `ANTHROPIC_API_KEY` — pendiente, usuario debe proveerla
+- [ ] Render: `LLM_API_KEY` — pendiente, crearla gratis en build.nvidia.com (F-014; sin ella el chat responde "no configurado")
 - [x] Vercel: `NEXT_PUBLIC_API_URL` (confirmado sesión previa)
 - [x] Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — usuario confirma añadidas (2026-07-02), build de producción las usa correctamente (verificado: ya no aparece el error "NEXT_PUBLIC_SUPABASE_URL is required" que aparecía antes)
 
 ## 5. Features implementadas (ver `features.json` para detalle completo)
 
-F-001 a F-013, todas `done`. Resumen de las más recientes:
+F-001 a F-014, todas `done`. Resumen de las más recientes:
 - **F-011** (v1.6 refactor): migración Finnhub, auth Supabase JWT+RLS backend, portfolio CRUD, wealth management (stress-test/rebalance), chat RAG+alertas, diseño Stitch, XGBoost dispersion lab
 - **F-012** (auth-frontend): login/signup/onboarding/profile, AuthProvider+useAuth, interceptor JWT, CTAs contextuales, GDPR export/delete
 - **F-013** (upgrade-deps): Next 14→16.2.9, React 18→19.2.7, Vitest 1→4.1.9, eslint 8→10.6.0. CVEs 9→2
+- **F-014** (agentic-chat): chat con tool use nativo (6 tools de solo lectura) + streaming SSE (`POST /chat/stream`), proveedor LLM agnóstico (SDK openai; default NVIDIA NIM `gpt-oss-120b` gratis). SDK anthropic retirado; heurísticas de keywords eliminadas
 
 ## 6. Issues & Fixes (histórico, más reciente primero)
 
@@ -95,7 +96,7 @@ F-001 a F-013, todas `done`. Resumen de las más recientes:
 
 ## 7. Endpoints backend disponibles (`/api/v1`, ver `stack-tecnico.md` §7 para el inventario completo y actualizado)
 
-Rutas nuevas desde F-011 no listadas en versiones anteriores de este doc: `/portfolios` (CRUD completo, auth requerida), `/alerts`, `/quant/dispersion/{symbol}`, `/user/*` (perfil, preferencias, GDPR export/delete).
+Rutas nuevas desde F-011 no listadas en versiones anteriores de este doc: `/portfolios` (CRUD completo, auth requerida), `/alerts`, `/quant/dispersion/{symbol}`, `/user/*` (perfil, preferencias, GDPR export/delete). Desde F-014: `POST /chat/stream` (SSE — eventos `delta`/`tool`/`error`/`done`; mismos límites que `/chat`).
 
 ## 8. Rutas frontend
 
