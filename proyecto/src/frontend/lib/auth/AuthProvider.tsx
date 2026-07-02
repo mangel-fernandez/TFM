@@ -12,6 +12,8 @@ export interface AuthContextValue {
   signUp(args: { email: string; password: string }): Promise<{ data: any; error: any }>
   signInWithOtp(args: { email: string }): Promise<{ data: any; error: any }>
   signOut(): Promise<{ error: any }>
+  resetPasswordForEmail(email: string): Promise<{ error: any }>
+  updatePassword(password: string): Promise<{ error: any }>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)
@@ -51,6 +53,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUp: (args) => supabase.auth.signUp(args),
       signInWithOtp: (args) => supabase.auth.signInWithOtp(args),
       signOut: () => supabase.auth.signOut(),
+      resetPasswordForEmail: (email) =>
+        supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        }),
+      updatePassword: (password) =>
+        supabase.auth.updateUser({ password }).then((r) => ({ error: r.error })),
     }),
     [user, session, isLoading],
   )

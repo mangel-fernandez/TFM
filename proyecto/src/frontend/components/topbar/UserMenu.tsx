@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth/useAuth"
 import Avatar from "./Avatar"
 
@@ -17,7 +16,6 @@ export default function UserMenu({ email }: UserMenuProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const { signOut } = useAuth()
-  const router = useRouter()
 
   useEffect(() => {
     if (!open) return
@@ -31,13 +29,28 @@ export default function UserMenu({ email }: UserMenuProps) {
   }, [open])
 
   async function handleLogout() {
+    setOpen(false)
     try {
       await signOut()
     } catch {
-      /* noop: forzamos redirect igualmente */
+      /* noop */
     }
-    setOpen(false)
-    router.push("/")
+    // @supabase/ssr guarda tokens en cookies y localStorage (claves sb-*).
+    // Los limpiamos explícitamente por si signOut() no los borra a tiempo.
+    try {
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith("sb-"))
+        .forEach((k) => localStorage.removeItem(k))
+      document.cookie.split(";").forEach((c) => {
+        const name = c.split("=")[0].trim()
+        if (name.startsWith("sb-")) {
+          document.cookie = `${name}=; max-age=0; path=/`
+        }
+      })
+    } catch {
+      /* noop */
+    }
+    window.location.replace("/")
   }
 
   return (

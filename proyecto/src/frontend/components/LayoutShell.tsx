@@ -1,0 +1,54 @@
+"use client"
+
+import { usePathname } from "next/navigation"
+import Sidebar from "./Sidebar"
+import Topbar from "./Topbar"
+
+const AUTH_PATHS = ["/login", "/signup", "/onboarding", "/reset-password"]
+
+function Footer() {
+  return (
+    <footer
+      className="fixed bottom-0 right-0 z-20 border-t border-divider bg-surface-container-low px-gutter py-3"
+      style={{ width: "calc(100% - 16rem)" }}
+    >
+      <div className="flex items-center justify-between">
+        <p className="label-caps" style={{ opacity: 0.5 }}>
+          La información proporcionada tiene carácter exclusivamente informativo y educativo. No constituye asesoramiento financiero.
+        </p>
+        <div className="flex gap-4">
+          <a href="/privacy" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
+            Privacidad
+          </a>
+          <a href="#" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
+            Términos
+          </a>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+export default function LayoutShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const isAuth = AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))
+
+  if (isAuth) {
+    return <>{children}</>
+  }
+
+  return (
+    <div className="flex">
+      <Sidebar />
+      <div className="ml-64 flex min-h-screen w-full flex-col">
+        <Topbar />
+        <main className="flex-1 pt-24 pb-32 px-gutter">
+          <div className="mx-auto" style={{ maxWidth: "1440px" }}>
+            {children}
+          </div>
+        </main>
+        <Footer />
+      </div>
+    </div>
+  )
+}

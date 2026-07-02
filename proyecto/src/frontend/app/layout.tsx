@@ -1,15 +1,12 @@
 import type { Metadata } from "next"
-import Sidebar from "@/components/Sidebar"
-import Topbar from "@/components/Topbar"
 import Providers from "@/components/Providers"
+import LayoutShell from "@/components/LayoutShell"
 import "./globals.css"
 
 export const metadata: Metadata = {
   title: "AI Portfolio Analyzer",
   description: "Análisis financiero multi-activo con asistencia de IA",
 }
-
-const DISCLAIMER = "La información proporcionada tiene carácter exclusivamente informativo y educativo. No constituye asesoramiento financiero."
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -22,44 +19,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen">
         <Providers>
-          <div className="flex">
-            <Sidebar />
-
-            <div className="ml-64 flex min-h-screen w-full flex-col">
-              <Topbar />
-
-              <main className="flex-1 pt-24 pb-32 px-gutter">
-                <div className="mx-auto" style={{ maxWidth: "1440px" }}>
-                  {children}
-                </div>
-              </main>
-
-              <Footer />
-            </div>
-          </div>
+          <LayoutShell>{children}</LayoutShell>
         </Providers>
       </body>
     </html>
-  )
-}
-
-function Footer() {
-  return (
-    <footer className="fixed bottom-0 right-0 z-20 border-t border-divider bg-surface-container-low px-gutter py-3"
-      style={{ width: "calc(100% - 16rem)" }}>
-      <div className="flex items-center justify-between">
-        <p className="label-caps" style={{ opacity: 0.5 }}>
-          {DISCLAIMER}
-        </p>
-        <div className="flex gap-4">
-          <a href="/privacy" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
-            Privacidad
-          </a>
-          <a href="#" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
-            Términos
-          </a>
-        </div>
-      </div>
-    </footer>
   )
 }
