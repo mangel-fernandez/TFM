@@ -87,6 +87,8 @@ F-001 a F-014, todas `done`. Resumen de las más recientes:
 
 | # | Fecha | Issue | Síntoma | Causa raíz | Fix |
 |---|-------|-------|---------|------------|-----|
+| 8 | 2026-07-02 | Chat colgado con gpt-oss-120b | Timeouts >90s en NVIDIA NIM (verificado con curl/httpx: no es la clave, ni cabeceras, ni rate limit propio) | Congestión del pool free-tier compartido del modelo 120b — encola en vez de devolver 429 | `LLM_MODEL=openai/gpt-oss-20b` (responde 1-3s, mismo tool calling). Cambiar solo la env var; alternativa: `meta/llama-3.3-70b-instruct` |
+| 7 | 2026-07-02 | Clave NVIDIA rechazada (403) | `PermissionDeniedError: Authorization failed` | Se copió la versión **enmascarada** (`nvapi-...XXX`) del listado de claves — la clave completa solo se muestra al generarla | Generar clave nueva en build.nvidia.com y copiarla del diálogo de creación |
 | 6 | 2026-07-02 | Vercel Git auto-deploy no dispara | `git push` no genera deployment nuevo | Sin diagnosticar — integración Git posiblemente desconectada | Deploy manual vía `npx vercel --prod` (ver §3) |
 | 5 | 2026-07-02 | Build Vercel falla en `/login` | `useSearchParams() should be wrapped in a suspense boundary` | Next.js 16 exige `<Suspense>` para prerender estático con `useSearchParams()` en client components | Extraído a componente interno + `<Suspense>` en `app/login/page.tsx` |
 | 4 | 2026-07-02 | Índices de mercado vacíos en Dashboard | Sección "Mercado" sin datos | Finnhub free tier rechaza `^GSPC`/`^IXIC`/`^DJI` (`"Market data subscription required for CFD indices"`) | Sustituidos por ETFs equivalentes `SPY`/`QQQ`/`DIA` en `page.tsx`, `news/page.tsx`, `chat_service.py` |

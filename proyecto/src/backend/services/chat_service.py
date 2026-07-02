@@ -119,6 +119,9 @@ async def run_agent_stream(
             calls = [pending[i] for i in sorted(pending)]
             for i, c in enumerate(calls):
                 c["id"] = c["id"] or f"call_{i}"
+                # gpt-oss a veces filtra marcadores harmony ("<|channel|>...")
+                # en el nombre de la tool — quedarse con el nombre real.
+                c["name"] = c["name"].split("<|")[0]
             messages.append({
                 "role": "assistant",
                 "content": None,
