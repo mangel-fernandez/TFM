@@ -56,6 +56,21 @@ export default function Sidebar() {
         </Link>
       </div>
 
+      <div className="border-t border-divider px-3 py-2">
+        <Link
+          href="/settings"
+          className={`nav-link ${pathname === "/settings" ? "active" : ""}`}
+        >
+          <span
+            className="material-symbols-outlined text-[20px]"
+            style={pathname === "/settings" ? { fontVariationSettings: "'FILL' 1" } : undefined}
+          >
+            settings
+          </span>
+          Ajustes
+        </Link>
+      </div>
+
       <div className="border-t border-divider px-4 py-3">
         <p className="label-caps" style={{ opacity: 0.5 }}>v0.2.0 · TFM</p>
       </div>

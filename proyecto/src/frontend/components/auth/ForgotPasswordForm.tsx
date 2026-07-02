@@ -7,11 +7,6 @@ interface ForgotPasswordFormProps {
   onBack: () => void
 }
 
-const ICON_INPUT_CLS =
-  "w-full border border-outline-variant bg-surface-container-low rounded-lg py-[11px] pl-10 pr-4 " +
-  "font-data-sm text-on-surface outline-none transition-all placeholder:text-outline " +
-  "focus:border-accent-terra focus:ring-1 focus:ring-accent-terra/30"
-
 export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
   const { resetPasswordForEmail } = useAuth()
 
@@ -35,14 +30,11 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
   if (sent) {
     return (
       <div className="flex flex-col gap-stack-md">
-        <div
-          className="flex items-start gap-3 rounded-lg border border-divider bg-surface-container-low p-4"
-          role="status"
-        >
-          <span className="material-symbols-outlined text-accent-terra text-[20px] mt-0.5">
+        <div className="auth-info-box" role="status">
+          <span className="material-symbols-outlined text-accent-terra text-[20px] mt-0.5 shrink-0">
             mark_email_read
           </span>
-          <p className="text-sm text-on-surface-variant leading-relaxed">
+          <p className="text-sm leading-relaxed text-on-surface-variant">
             Si existe una cuenta con ese email, recibirás un enlace para restablecer tu contraseña.
             Revisa tu bandeja de entrada.
           </p>
@@ -61,16 +53,14 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-stack-sm" noValidate>
-      <p className="text-sm text-on-surface-variant leading-relaxed">
+      <p className="text-sm leading-relaxed text-on-surface-variant">
         Introduce tu email y te enviaremos un enlace para restablecer tu contraseña.
       </p>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="forgot-email" className="label-caps">
-          Correo electrónico
-        </label>
+        <label htmlFor="forgot-email" className="label-caps">Correo electrónico</label>
         <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-outline material-symbols-outlined text-[18px] pointer-events-none">
+          <span className="auth-icon absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]">
             mail
           </span>
           <input
@@ -78,7 +68,7 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={ICON_INPUT_CLS}
+            className="auth-input"
             autoComplete="email"
             placeholder="usuario@ejemplo.com"
             required
@@ -90,11 +80,9 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
         <button
           type="submit"
           disabled={submitting}
-          className="btn-primary w-full py-3 gap-2 disabled:opacity-50"
+          className="btn-cta"
         >
-          {submitting ? (
-            "Enviando..."
-          ) : (
+          {submitting ? "Enviando..." : (
             <>
               <span className="material-symbols-outlined text-[18px]">send</span>
               Enviar enlace de recuperación

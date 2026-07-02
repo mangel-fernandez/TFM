@@ -20,11 +20,11 @@ export default function LoginCard({ nextUrl }: LoginCardProps) {
     <div className="w-full max-w-[440px] z-10">
       {/* Brand Header */}
       <div className="text-center mb-stack-lg flex flex-col items-center">
-        <div className="w-12 h-12 bg-ink-primary text-on-primary rounded-lg flex items-center justify-center mb-stack-sm shadow-sm border border-divider">
-          <span className="material-symbols-outlined text-[24px]">terminal</span>
+        <div className="w-12 h-12 rounded-lg flex items-center justify-center mb-stack-sm shadow-sm bg-surface-container-high border border-outline-variant">
+          <span className="material-symbols-outlined text-[24px] text-ink-primary">terminal</span>
         </div>
         <h1
-          className="font-display-lg text-ink-primary mb-2"
+          className="font-display-lg mb-2 text-ink-primary"
           style={{ fontSize: "30px", fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.1 }}
         >
           AI Portfolio Analyzer
@@ -35,15 +35,12 @@ export default function LoginCard({ nextUrl }: LoginCardProps) {
       </div>
 
       {/* Card */}
-      <div
-        className="bg-surface-container-lowest border border-divider rounded-xl relative overflow-hidden"
-        style={{ padding: "24px" }}
-      >
+      <div className="rounded-xl p-6 relative overflow-hidden bg-surface-container-lowest border border-divider">
         {/* Subtle top accent */}
-        <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-transparent via-accent-terra to-transparent opacity-60" />
+        <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-transparent via-accent-terra to-transparent opacity-70" />
 
         <div className="mb-stack-md">
-          <h2 className="font-headline-md text-headline-md text-ink-primary mb-1">
+          <h2 className="font-headline-md text-headline-md mb-1 text-on-surface">
             {isForgot ? "Recuperar contraseña" : "Iniciar Sesión"}
           </h2>
           <p className="text-sm text-on-surface-variant">
@@ -61,21 +58,18 @@ export default function LoginCard({ nextUrl }: LoginCardProps) {
       <div className="mt-stack-md">
         <div className="flex items-center gap-3 mb-stack-md">
           <div className="flex-1 h-px bg-divider" />
-          <span className="text-xs text-on-surface-variant font-medium uppercase tracking-widest">o</span>
+          <span className="text-xs font-medium uppercase tracking-widest text-outline opacity-50">o</span>
           <div className="flex-1 h-px bg-divider" />
         </div>
-        <Link
-          href="/signup"
-          className="flex items-center justify-center gap-2 w-full border border-divider rounded-xl py-3 text-sm font-medium text-ink-primary bg-surface-container-lowest hover:bg-surface-container-low hover:border-outline-variant transition-all"
-        >
+        <Link href="/signup" className="auth-cta-link">
           <span className="material-symbols-outlined text-[18px] text-accent-terra">person_add</span>
           Crear una cuenta nueva
         </Link>
       </div>
 
       {/* Version footer */}
-      <div className="mt-stack-md text-center" style={{ opacity: 0.4 }}>
-        <span className="font-data-sm text-data-sm text-on-surface-variant" style={{ fontSize: "11px" }}>
+      <div className="mt-stack-md text-center" style={{ opacity: 0.25 }}>
+        <span className="font-data-sm text-ink-primary" style={{ fontSize: "11px" }}>
           v0.2.0 · TFM · MiFID II Compliant
         </span>
       </div>

@@ -3,19 +3,119 @@
 @tailwind utilities;
 
 @layer base {
+  /* ── Theme Variables ──────────────────────────────────────────────────── */
+
+  /* WARM (default — sin data-theme) ─────────────────────────────────────── */
+  :root {
+    --c-surface:                   #fcf9ef;
+    --c-paper-base:                #E8E6DC;
+    --c-surface-container-lowest:  #ffffff;
+    --c-surface-container-low:     #f6f4ea;
+    --c-surface-container:         #f0eee4;
+    --c-surface-container-high:    #eae8de;
+    --c-surface-container-highest: #e5e3d9;
+    --c-surface-variant:           #e5e3d9;
+    --c-surface-dim:               #dcdad0;
+    --c-ink-primary:               #141413;
+    --c-primary:                   #000000;
+    --c-on-surface:                #1b1c16;
+    --c-on-surface-variant:        #464742;
+    --c-outline:                   #767872;
+    --c-outline-variant:           #c7c7c0;
+    --c-accent-terra:              217 119 87;
+    --c-secondary:                 #99462a;
+    --c-secondary-container:       #fe9572;
+    --c-divider:                   rgba(20, 20, 19, 0.1);
+    --c-primary-container:         #1c1c1a;
+    --c-on-primary:                #ffffff;
+    --c-inverse-primary:           #c9c6c4;
+    --c-inverse-surface:           #30312a;
+    --c-inverse-on-surface:        #f3f1e7;
+    --c-error:                     #ba1a1a;
+    --c-error-container:           #ffdad6;
+    --c-auth-input-bg:             #f6f4ea;
+    --c-auth-input-border:         #c7c7c0;
+    --c-auth-input-text:           #1b1c16;
+    --c-auth-input-placeholder:    #767872;
+  }
+
+  /* DARK ───────────────────────────────────────────────────────────────── */
+  [data-theme="dark"] {
+    --c-surface:                   #0f0f0d;
+    --c-paper-base:                #141412;
+    --c-surface-container-lowest:  #1c1b19;
+    --c-surface-container-low:     #141412;
+    --c-surface-container:         #1a1918;
+    --c-surface-container-high:    #1e1d1b;
+    --c-surface-container-highest: #232220;
+    --c-surface-variant:           #1e1d1b;
+    --c-surface-dim:               #0a0a08;
+    --c-ink-primary:               #f0ede4;
+    --c-primary:                   #f0ede4;
+    --c-on-surface:                #f0ede4;
+    --c-on-surface-variant:        rgba(240, 237, 228, 0.55);
+    --c-outline:                   rgba(240, 237, 228, 0.35);
+    --c-outline-variant:           rgba(255, 255, 255, 0.12);
+    --c-accent-terra:              217 119 87;
+    --c-secondary:                 #D97757;
+    --c-secondary-container:       rgba(217, 119, 87, 0.25);
+    --c-divider:                   rgba(255, 255, 255, 0.08);
+    --c-primary-container:         rgba(255, 255, 255, 0.1);
+    --c-on-primary:                #ffffff;
+    --c-inverse-primary:           #141413;
+    --c-inverse-surface:           #f0ede4;
+    --c-inverse-on-surface:        #1a1918;
+    --c-error:                     #ff6b6b;
+    --c-error-container:           rgba(255, 107, 107, 0.15);
+    --c-auth-input-bg:             rgba(255, 255, 255, 0.05);
+    --c-auth-input-border:         rgba(255, 255, 255, 0.12);
+    --c-auth-input-text:           #f0ede4;
+    --c-auth-input-placeholder:    rgba(240, 237, 228, 0.30);
+  }
+
+  /* INDIGO ─────────────────────────────────────────────────────────────── */
+  [data-theme="indigo"] {
+    --c-surface:                   #f8f9ff;
+    --c-paper-base:                #eff4ff;
+    --c-surface-container-lowest:  #ffffff;
+    --c-surface-container-low:     #eff4ff;
+    --c-surface-container:         #e5eeff;
+    --c-surface-container-high:    #dce9ff;
+    --c-surface-container-highest: #d3e4fe;
+    --c-surface-variant:           #d3e4fe;
+    --c-surface-dim:               #cbdbf5;
+    --c-ink-primary:               #0b1c30;
+    --c-primary:                   #2a14b4;
+    --c-on-surface:                #0b1c30;
+    --c-on-surface-variant:        #464554;
+    --c-outline:                   #777586;
+    --c-outline-variant:           #c7c4d7;
+    --c-accent-terra:              67 56 202;
+    --c-secondary:                 #4648d4;
+    --c-secondary-container:       #6063ee;
+    --c-divider:                   rgba(11, 28, 48, 0.1);
+    --c-primary-container:         #4338ca;
+    --c-on-primary:                #ffffff;
+    --c-inverse-primary:           #c3c0ff;
+    --c-inverse-surface:           #213145;
+    --c-inverse-on-surface:        #eaf1ff;
+    --c-error:                     #ba1a1a;
+    --c-error-container:           #ffdad6;
+    --c-auth-input-bg:             #eff4ff;
+    --c-auth-input-border:         #c7c4d7;
+    --c-auth-input-text:           #0b1c30;
+    --c-auth-input-placeholder:    #777586;
+  }
+
   body {
-    background-color: #fcf9ef;
-    color: #1b1c16;
+    background-color: var(--c-surface);
+    color: var(--c-on-surface);
     font-family: 'Hanken Grotesk', sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .dark body {
-    background-color: #1b1c16;
-    color: #dcdad0;
-  }
 
   ::selection {
-    background-color: #D97757;
+    background-color: rgb(var(--c-accent-terra));
     color: white;
   }
 
@@ -28,6 +128,96 @@
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(118, 120, 114, 0.5);
   }
+}
+
+/* ── Estilos de componentes auth ─────────────────────────────────────────── */
+
+.auth-icon     { color: var(--c-outline); pointer-events: none; }
+.auth-icon-btn { color: var(--c-outline); transition: color 0.15s; cursor: pointer; }
+.auth-icon-btn:hover { color: var(--c-ink-primary); }
+.auth-muted-link { color: var(--c-outline); transition: color 0.15s; }
+.auth-muted-link:hover { color: var(--c-ink-primary); }
+
+.auth-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  padding: 11px 16px 11px 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.2;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  background: var(--c-auth-input-bg);
+  border: 1px solid var(--c-auth-input-border);
+  color: var(--c-auth-input-text);
+}
+.auth-input::placeholder { color: var(--c-auth-input-placeholder); }
+.auth-input:focus {
+  border-color: rgb(var(--c-accent-terra));
+  box-shadow: 0 0 0 3px rgb(var(--c-accent-terra) / 0.15);
+}
+.auth-input:disabled { opacity: 0.45; cursor: not-allowed; }
+.auth-input-r { padding-right: 40px; }
+
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: rgb(var(--c-accent-terra));
+  color: var(--c-on-primary);
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 0.5rem;
+  padding: 12px 16px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-cta:hover:not(:disabled) { opacity: 0.88; }
+.btn-cta:disabled { opacity: 0.40; cursor: not-allowed; }
+
+.auth-cta-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid var(--c-divider);
+  border-radius: 0.75rem;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-ink-primary);
+  background: var(--c-surface-container-lowest);
+  transition: background 0.15s, border-color 0.15s;
+  text-decoration: none;
+}
+.auth-cta-link:hover {
+  background: var(--c-surface-container-low);
+  border-color: var(--c-outline-variant);
+}
+
+.auth-info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--c-surface-container-low);
+  border: 1px solid var(--c-outline-variant);
+  border-radius: 0.5rem;
+  padding: 16px;
+}
+
+.auth-warn-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(237, 161, 0, 0.08);
+  border: 1px solid rgba(237, 161, 0, 0.20);
+  border-radius: 0.5rem;
+  padding: 16px;
 }
 
 @layer components {
