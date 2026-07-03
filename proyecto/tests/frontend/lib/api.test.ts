@@ -139,9 +139,13 @@ describe("R-006 — Interceptor JWT en lib/api.ts", () => {
   })
 
   // ───────────────────────────────────────────────────────────────────────
-  // R-006.4 — 401 desde el backend dispara signOut() y propaga el error
+  // R-006.4 — 401 desde el backend propaga el error SIN cerrar sesión
+  // Comportamiento actualizado (hotfix 2026-07-03): el signOut() automático
+  // en 401 causaba un TypeError en producción y cerraba la sesión ante 401
+  // transitorios del backend. Ahora el interceptor solo propaga el error;
+  // la decisión de re-loguear queda en la UI. Ver decisions-log.md 2026-07-03.
   // ───────────────────────────────────────────────────────────────────────
-  it("R-006.4 ante 401 del backend, el interceptor ejecuta supabase.auth.signOut() y propaga el error", async () => {
+  it("R-006.4 ante 401 del backend, el interceptor propaga el error sin ejecutar signOut()", async () => {
     mocks.getSession.mockResolvedValue({
       data: { session: { access_token: "TOKEN_REVOKED", token_type: "bearer" } },
       error: null,
@@ -151,7 +155,7 @@ describe("R-006 — Interceptor JWT en lib/api.ts", () => {
     const { api } = await loadApi()
 
     await expect(api.health()).rejects.toBeDefined()
-    expect(mocks.signOut).toHaveBeenCalledTimes(1)
+    expect(mocks.signOut).not.toHaveBeenCalled()
   })
 
   // ───────────────────────────────────────────────────────────────────────

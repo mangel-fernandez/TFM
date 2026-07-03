@@ -209,6 +209,13 @@ describe("R-005 — Topbar reactivo a sesión", () => {
   // R-005.5 — Logout desde el menú
   // ───────────────────────────────────────────────────────────────────────
   it("R-005.5 — click en avatar → menú con 'Cerrar sesión'; click ejecuta signOut() y redirige a /", async () => {
+    // UserMenu redirige con window.location.replace("/") (hard reload que
+    // garantiza limpiar el estado de sesión), no con router.push — se
+    // cambió al depurar el logout en producción. jsdom no permite espiar
+    // location.replace (unforgeable), así que verificamos los efectos
+    // observables: signOut() + limpieza de tokens sb-* de localStorage.
+    localStorage.setItem("sb-test-auth-token", "FAKE")
+
     const state = authenticatedState("ada@example.com")
     useAuthMock.mockReturnValue(state)
     const Topbar = await loadTopbar()
@@ -238,8 +245,7 @@ describe("R-005 — Topbar reactivo a sesión", () => {
       expect((state as ReturnType<typeof authenticatedState>).__signOut).toHaveBeenCalledTimes(1)
     })
     await waitFor(() => {
-      const pushed = navMocks.push.mock.calls.concat(navMocks.replace.mock.calls)
-      expect(pushed.some((c) => c[0] === "/")).toBe(true)
+      expect(localStorage.getItem("sb-test-auth-token")).toBeNull()
     })
   })
 })

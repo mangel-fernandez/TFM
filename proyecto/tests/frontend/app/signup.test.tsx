@@ -103,8 +103,8 @@ describe("R-003 — Página /signup + SignupForm + VerifyEmailScreen", () => {
     const SignupPage = await loadSignupPage()
     render(<SignupPage />)
 
-    const email = inputByLabel(/email/i)
-    const password = inputByLabel(/contraseña|password/i)
+    const email = inputByLabel(/correo electr|email/i)
+    const password = inputByLabel(/^contraseña$|^password$/i)
     const privacy = screen.getByLabelText(/pol[ií]tica de privacidad|privacidad/i)
 
     fireEvent.change(email, { target: { value: "ada@example.com" } })
@@ -137,8 +137,8 @@ describe("R-003 — Página /signup + SignupForm + VerifyEmailScreen", () => {
     const SignupPage = await loadSignupPage()
     render(<SignupPage />)
 
-    const email = inputByLabel(/email/i)
-    const password = inputByLabel(/contraseña|password/i)
+    const email = inputByLabel(/correo electr|email/i)
+    const password = inputByLabel(/^contraseña$|^password$/i)
     const privacy = screen.getByLabelText(/pol[ií]tica de privacidad|privacidad/i)
 
     fireEvent.change(email, { target: { value: "ada@example.com" } })
@@ -167,8 +167,8 @@ describe("R-003 — Página /signup + SignupForm + VerifyEmailScreen", () => {
     // El checkbox NO debe estar pre-marcado al cargar la página (Spec: "no pre-marcado").
     expect(privacy.checked).toBe(false)
 
-    const email = inputByLabel(/email/i)
-    const password = inputByLabel(/contraseña|password/i)
+    const email = inputByLabel(/correo electr|email/i)
+    const password = inputByLabel(/^contraseña$|^password$/i)
     fireEvent.change(email, { target: { value: "ada@example.com" } })
     fireEvent.change(password, { target: { value: "S3cure!Pass" } })
     // Deliberadamente NO marcamos privacy.
@@ -195,8 +195,8 @@ describe("R-003 — Página /signup + SignupForm + VerifyEmailScreen", () => {
     const SignupPage = await loadSignupPage()
     render(<SignupPage />)
 
-    const email = inputByLabel(/email/i)
-    const password = inputByLabel(/contraseña|password/i)
+    const email = inputByLabel(/correo electr|email/i)
+    const password = inputByLabel(/^contraseña$|^password$/i)
     const privacy = screen.getByLabelText(/pol[ií]tica de privacidad|privacidad/i)
 
     fireEvent.change(email, { target: { value: "existing@example.com" } })
@@ -226,8 +226,8 @@ describe("R-003 — Página /signup + SignupForm + VerifyEmailScreen", () => {
     const SignupPage = await loadSignupPage()
     render(<SignupPage />)
 
-    const email = inputByLabel(/email/i)
-    const password = inputByLabel(/contraseña|password/i)
+    const email = inputByLabel(/correo electr|email/i)
+    const password = inputByLabel(/^contraseña$|^password$/i)
     const privacy = screen.getByLabelText(/pol[ií]tica de privacidad|privacidad/i)
 
     fireEvent.change(email, { target: { value: "not-an-email" } })
