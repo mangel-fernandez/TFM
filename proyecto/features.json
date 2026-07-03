@@ -191,6 +191,56 @@
       "gate1_approved": "2026-07-02",
       "gate2_approved": "2026-07-02",
       "notes": "LARGE. mini-GATE 0 + GATE 1 + GATE 1.5 + GATE 2 aprobados 2026-07-02. 8 R-nnn, 26 tests nuevos (18 BE + 8 FE), 83 BE + 66 FE verdes. Doble puerta: reviewer PASS + security PASS. Requiere LLM_API_KEY (NVIDIA build.nvidia.com, gratis) en .env local y Render para activar el chat."
+    },
+    {
+      "id": "F-015",
+      "name": "profile-personal-data",
+      "title": "Datos personales en Mi perfil (nombre, apellidos, fecha de nacimiento)",
+      "description": "Ampliar user_profiles con first_name, last_name y birth_date (migración BD), exponerlos en GET/PATCH /user/profile y añadir los campos al formulario de edición de ProfileView. Origen: Incidencias.md #2 (2026-07-04).",
+      "status": "pending",
+      "sdd": true,
+      "priority": 15,
+      "tags": ["backend", "frontend", "database", "gdpr"],
+      "dependencies": ["F-012"],
+      "security_applies": true,
+      "notes": "DB-HEAVY (nuevas columnas en user_profiles → database-reviewer en Fase A). Datos personales → security_applies. Actualizar también el export GDPR para incluir los campos nuevos."
+    },
+    {
+      "id": "F-016",
+      "name": "topbar-global-search",
+      "title": "Buscador global funcional en Topbar",
+      "description": "Convertir el input decorativo del Topbar en un buscador global: dropdown de resultados con precio y variación, navegación a /asset/{ticker}, atajo Ctrl+K, búsquedas recientes (localStorage) y estados de carga/vacío. Reutiliza GET /assets/search (F-002) y patrones de SearchBar.tsx. Origen: Incidencias.md #5 (2026-07-04).",
+      "status": "pending",
+      "sdd": true,
+      "priority": 16,
+      "tags": ["frontend", "search", "ux"],
+      "dependencies": ["F-002"],
+      "notes": "LARGE (comportamiento nuevo, componente global multi-página). Sin cambios de backend previstos."
+    },
+    {
+      "id": "F-017",
+      "name": "notifications-panel",
+      "title": "Panel de notificaciones (campana del Topbar)",
+      "description": "Activar la campana del Topbar: panel desplegable con lista de notificaciones, estado vacío ('Ya estás al día'), marca de leídas y fuente inicial de eventos (alertas de precio de F-011-C y avisos de sistema). Origen: Incidencias.md #6 (2026-07-04).",
+      "status": "pending",
+      "sdd": true,
+      "priority": 17,
+      "tags": ["backend", "frontend", "notifications"],
+      "dependencies": ["F-011", "F-012"],
+      "security_applies": true,
+      "notes": "LARGE. Decidir en GATE 1 si la persistencia usa tabla nueva (→ DB-HEAVY) o reutiliza las alertas existentes."
+    },
+    {
+      "id": "F-018",
+      "name": "i18n-language-switch",
+      "title": "Internacionalización operativa (ES/EN)",
+      "description": "Hacer funcional el selector de idioma de Ajustes: infraestructura i18n en Next.js App Router, extracción de literales a diccionarios ES/EN y aplicación de la preferencia guardada (user_preferences.language) en toda la UI. Origen: Incidencias.md #4 (2026-07-04).",
+      "status": "pending",
+      "sdd": true,
+      "priority": 18,
+      "tags": ["frontend", "i18n"],
+      "dependencies": ["F-012"],
+      "notes": "LARGE (transversal a todas las páginas). La parte visual del selector (banderas SVG) ya se resolvió como SMALL el 2026-07-04."
     }
   ]
 }
