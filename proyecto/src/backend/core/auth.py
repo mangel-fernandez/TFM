@@ -1,3 +1,4 @@
+import logging
 import time
 
 import httpx
@@ -8,6 +9,7 @@ from pydantic import BaseModel
 
 from core.config import get_settings
 
+logger = logging.getLogger("core.auth")
 security = HTTPBearer(auto_error=False)
 
 # Cache del JWKS de Supabase (claves públicas ES256) — evita una llamada HTTP
@@ -82,5 +84,14 @@ def _decode_token(token: str) -> AuthenticatedUser:
         if not user_id:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido")
         return AuthenticatedUser(user_id=user_id, email=payload.get("email"))
+    except HTTPException:
+        raise
     except JWTError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido o expirado")
+    except Exception:
+        # Fail closed (401) en vez de dejar escapar un 500 sin control ante
+        # fallos de red al pedir el JWKS de Supabase u otros errores
+        # inesperados en la verificación — pero se registra el traceback
+        # completo para poder diagnosticarlo.
+        logger.exception("Fallo inesperado verificando token de auth")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido o expirado")
