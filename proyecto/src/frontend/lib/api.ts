@@ -158,9 +158,8 @@ async function fetchApi<T>(path: string, init?: RequestInit, retries = RETRY_MAX
         signal: init?.signal,
       })
       if (res.status === 401) {
-        await supabase.auth.signOut()
         const err = await res.json().catch(() => ({ detail: res.statusText }))
-        throw new Error(err.detail || "Unauthorized")
+        throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
       }
       if (!res.ok) {
         const err = await res.json().catch(() => ({ detail: res.statusText }))
