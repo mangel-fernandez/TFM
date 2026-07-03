@@ -9,10 +9,32 @@ import type { User } from "@supabase/supabase-js"
 
 type Lang = "es" | "en"
 
-const LANGUAGES: { id: Lang; label: string; flag: string }[] = [
-  { id: "es", label: "Español", flag: "🇪🇸" },
-  { id: "en", label: "English", flag: "🇬🇧" },
+const LANGUAGES: { id: Lang; label: string }[] = [
+  { id: "es", label: "Español" },
+  { id: "en", label: "English" },
 ]
+
+// Banderas como SVG inline: los emojis de bandera (🇪🇸/🇬🇧) no se renderizan
+// en Windows — el navegador muestra las letras "ES"/"GB" en su lugar.
+function FlagIcon({ lang }: { lang: Lang }) {
+  if (lang === "es") {
+    return (
+      <svg viewBox="0 0 24 16" className="h-4 w-6 shrink-0 rounded-[3px] border border-black/10" aria-hidden="true">
+        <rect width="24" height="16" fill="#AA151B" />
+        <rect y="4" width="24" height="8" fill="#F1BF00" />
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 24 16" className="h-4 w-6 shrink-0 rounded-[3px] border border-black/10" aria-hidden="true">
+      <rect width="24" height="16" fill="#012169" />
+      <path d="M0 0 L24 16 M24 0 L0 16" stroke="#fff" strokeWidth="3.2" />
+      <path d="M0 0 L24 16 M24 0 L0 16" stroke="#C8102E" strokeWidth="1.4" />
+      <path d="M12 0 V16 M0 8 H24" stroke="#fff" strokeWidth="5.2" />
+      <path d="M12 0 V16 M0 8 H24" stroke="#C8102E" strokeWidth="3" />
+    </svg>
+  )
+}
 
 const THEMES: {
   id: Theme
@@ -170,7 +192,7 @@ export default function SettingsPage() {
                     : "border-divider bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant"
                 }`}
               >
-                <span className="text-lg">{l.flag}</span>
+                <FlagIcon lang={l.id} />
                 {l.label}
                 {isActive && (
                   <span className="material-symbols-outlined text-accent-terra text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>

@@ -154,16 +154,40 @@ export function ProfileView() {
       </div>
 
       <div className="border-t pt-6">
-        <h2 className="text-lg font-semibold mb-3">Mis datos (GDPR)</h2>
-        <div className="flex gap-2">
-          <ExportDataButton />
-          <button
-            type="button"
-            onClick={() => setShowDeleteModal(true)}
-            className="btn-danger"
-          >
-            Eliminar mi cuenta
-          </button>
+        <h2 className="text-lg font-semibold mb-1">Mis datos (GDPR)</h2>
+        <p className="text-sm text-gray-600 mb-5">
+          Esta plataforma cumple el Reglamento General de Protección de Datos (RGPD).
+          Desde aquí puedes ejercer tus derechos sobre la información que guardamos de ti.
+        </p>
+
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-sm font-semibold mb-1">Descargar mis datos</h3>
+            <p className="text-sm text-gray-600 mb-2">
+              Obtén una copia completa en formato JSON de tu perfil, preferencias y
+              carteras. Corresponde a tus derechos de acceso y portabilidad
+              (arts. 15 y 20 RGPD): puedes consultar qué datos tenemos y llevártelos
+              a otro servicio.
+            </p>
+            <ExportDataButton />
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold mb-1">Eliminar mi cuenta</h3>
+            <p className="text-sm text-gray-600 mb-2">
+              Borra de forma permanente tu cuenta y todos los datos asociados
+              (perfil, preferencias, carteras e historial). Corresponde a tu derecho
+              de supresión (art. 17 RGPD). Esta acción es irreversible: te pediremos
+              confirmación antes de ejecutarla.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowDeleteModal(true)}
+              className="btn-danger"
+            >
+              Eliminar mi cuenta
+            </button>
+          </div>
         </div>
       </div>
 
