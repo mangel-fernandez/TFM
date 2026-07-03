@@ -238,6 +238,9 @@ export interface UserProfileOut {
   id: string
   email?: string
   display_name: string | null
+  first_name?: string | null
+  last_name?: string | null
+  birth_date?: string | null
   currency: string
   risk_profile: string | null
   created_at: string
@@ -257,6 +260,9 @@ export interface UserMeResponse {
 
 export interface UserProfileUpdate {
   display_name?: string | null
+  first_name?: string | null
+  last_name?: string | null
+  birth_date?: string | null
   currency?: string
   risk_profile?: string | null
 }

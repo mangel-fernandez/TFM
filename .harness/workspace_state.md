@@ -13,16 +13,20 @@ AI Portfolio Analyzer — MVP en producción (F-001–F-014 done). Nueva feature
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** Esperando GATE 1
+- **Fase actual:** Esperando GATE 2 (GATE 1 y 1.5 aprobados 2026-07-04; Fase B completada 2026-07-04)
 - **Subagente en curso:** ninguno
+- **batching_mode:** Lotes cohesivos (precedente F-012/F-014): L1 (R-001+R-002), L2 (R-003+R-004), L3 (R-005), L4 (R-006)
 - **feature_id:** F-015 (profile-personal-data)
-- **features_json_status:** awaiting_gate_1
-- **spec_file:** proyecto/docs/specs/profile-personal-data.md (6 R-nnn; diseño BD integrado desde progress/db_profile-personal-data.md — database-reviewer PASS diseño)
+- **features_json_status:** awaiting_gate_2
+- **spec_file:** proyecto/docs/specs/profile-personal-data.md (6 R-nnn, GATE 1 aprobado 2026-07-04; diseño BD integrado desde progress/db_profile-personal-data.md — database-reviewer PASS diseño)
 - **rnn_active:** ninguno
-- **rnn_completed:** ninguno
-- **reviewer_verdict:** —
-- **security_auditor_verdict:** — (aplicará: PII)
-- **gate_pending:** 1
+- **rnn_completed:** R-001, R-002, R-003, R-004, R-005, R-006 (17 tests nuevos: 12 BE + 5 FE)
+- **reviewer_verdict:** PASS — 0 Bloqueantes, 0 Importantes, 2 Sugerencias (progress/review_profile-personal-data.md)
+- **security_auditor_verdict:** PASS — 0 Críticos, 0 Altos, 1 Medio pre-existente (progress/security_profile-personal-data.md)
+- **tanda_b_scan:** PASS — verify_security.py limpio, sin dependencias nuevas
+- **gate_pending:** 2
+- **pendiente_deploy:** aplicar `infra/migrations/add_personal_data_to_user_profiles.sql` a Supabase (vía MCP apply_migration) ANTES de desplegar el backend a Render — la migración es aditiva/nullable, no rompe el backend actual
+- **plan_tests:** proyecto/progress/plan_profile-personal-data.md (16 tests: 12 BE + 4 FE)
 - **plan_pre_accion:** proyecto/progress/pre_action_profile-personal-data.md
 - **loop_mode:** ninguno
 - **strikes_count:** 0

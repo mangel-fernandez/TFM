@@ -23,6 +23,9 @@ export function ProfileView() {
   const { user } = useAuth()
   const [data, setData] = useState<UserMeResponse | null>(null)
   const [isEditing, setIsEditing] = useState(false)
+  const [editFirstName, setEditFirstName] = useState<string>("")
+  const [editLastName, setEditLastName] = useState<string>("")
+  const [editBirthDate, setEditBirthDate] = useState<string>("")
   const [editCurrency, setEditCurrency] = useState<string>("EUR")
   const [editRisk, setEditRisk] = useState<string>("moderate")
   const [saving, setSaving] = useState(false)
@@ -33,6 +36,9 @@ export function ProfileView() {
     try {
       const me = await api.userMe()
       setData(me)
+      setEditFirstName(me.profile.first_name ?? "")
+      setEditLastName(me.profile.last_name ?? "")
+      setEditBirthDate(me.profile.birth_date ?? "")
       setEditCurrency(me.profile.currency ?? "EUR")
       setEditRisk(me.profile.risk_profile ?? "moderate")
     } catch (e) {
@@ -48,7 +54,13 @@ export function ProfileView() {
     setSaving(true)
     setError(null)
     try {
-      await api.updateProfile({ currency: editCurrency, risk_profile: editRisk })
+      await api.updateProfile({
+        first_name: editFirstName.trim() || null,
+        last_name: editLastName.trim() || null,
+        birth_date: editBirthDate || null,
+        currency: editCurrency,
+        risk_profile: editRisk,
+      })
       setIsEditing(false)
       await load()
     } catch (e) {
@@ -66,6 +78,58 @@ export function ProfileView() {
         <div className="flex gap-2">
           <dt className="w-40 text-sm text-gray-600">Email</dt>
           <dd className="text-sm">{user?.email ?? data?.profile.email ?? ""}</dd>
+        </div>
+        <div className="flex gap-2 items-center">
+          <dt className="w-40 text-sm text-gray-600">Nombre</dt>
+          <dd className="text-sm">
+            {isEditing ? (
+              <input
+                type="text"
+                aria-label="Nombre"
+                value={editFirstName}
+                onChange={(e) => setEditFirstName(e.target.value)}
+                maxLength={80}
+                className="border rounded px-2 py-1 text-sm"
+              />
+            ) : (
+              <span>{data?.profile.first_name || "—"}</span>
+            )}
+          </dd>
+        </div>
+        <div className="flex gap-2 items-center">
+          <dt className="w-40 text-sm text-gray-600">Apellidos</dt>
+          <dd className="text-sm">
+            {isEditing ? (
+              <input
+                type="text"
+                aria-label="Apellidos"
+                value={editLastName}
+                onChange={(e) => setEditLastName(e.target.value)}
+                maxLength={120}
+                className="border rounded px-2 py-1 text-sm"
+              />
+            ) : (
+              <span>{data?.profile.last_name || "—"}</span>
+            )}
+          </dd>
+        </div>
+        <div className="flex gap-2 items-center">
+          <dt className="w-40 text-sm text-gray-600">Fecha de nacimiento</dt>
+          <dd className="text-sm">
+            {isEditing ? (
+              <input
+                type="date"
+                aria-label="Fecha de nacimiento"
+                value={editBirthDate}
+                onChange={(e) => setEditBirthDate(e.target.value)}
+                min="1900-01-01"
+                max={new Date().toISOString().slice(0, 10)}
+                className="border rounded px-2 py-1 text-sm"
+              />
+            ) : (
+              <span>{data?.profile.birth_date || "—"}</span>
+            )}
+          </dd>
         </div>
         <div className="flex gap-2 items-center">
           <dt className="w-40 text-sm text-gray-600">Divisa</dt>

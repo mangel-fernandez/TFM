@@ -4,7 +4,7 @@ import asyncio
 import hashlib
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import date as dt_date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
@@ -22,7 +22,10 @@ from schemas.user import (
 logger = logging.getLogger("api.user")
 router = APIRouter(prefix="/user", tags=["user"])
 
-USER_PROFILE_UPDATE_FIELDS = {"display_name", "currency", "risk_profile"}
+USER_PROFILE_UPDATE_FIELDS = {
+    "display_name", "first_name", "last_name", "birth_date",
+    "currency", "risk_profile",
+}
 USER_PREFERENCES_UPDATE_FIELDS = {
     "theme", "language", "default_portfolio_id", "onboarding_completed",
 }
@@ -141,7 +144,8 @@ async def patch_profile(
         db,
         f"UPDATE user_profiles SET {sets}, updated_at = NOW() "
         f"WHERE id = :uid "
-        f"RETURNING id, display_name, currency, risk_profile, created_at, updated_at",
+        f"RETURNING id, display_name, first_name, last_name, birth_date, "
+        f"currency, risk_profile, created_at, updated_at",
         params,
     )
 
@@ -272,6 +276,9 @@ def jsonable(obj):
     if isinstance(obj, (list, tuple)):
         return [jsonable(x) for x in obj]
     if isinstance(obj, datetime):
+        return obj.isoformat()
+    if isinstance(obj, dt_date):
+        # Después de datetime: datetime es subclase de date.
         return obj.isoformat()
     if isinstance(obj, uuid.UUID):
         return str(obj)
