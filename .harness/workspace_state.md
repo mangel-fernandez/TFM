@@ -4,28 +4,26 @@
 
 ## 1. Objetivo general activo
 
-AI Portfolio Analyzer — MVP en producción (F-001–F-013 done). Nueva feature activa: **F-014 agentic-chat** — migrar el chat de heurísticas de keywords a tool use nativo del LLM con streaming SSE, sobre cliente LLM agnóstico de proveedor (por defecto NVIDIA NIM `gpt-oss-120b`, gratuito). Origen: informe de optimización 2026-07-02 (`proyecto/docs/informe-optimizacion.md` §1.1-§1.2) + decisión del humano.
+AI Portfolio Analyzer — MVP en producción (F-001–F-014 done). Nueva feature activa: **F-015 profile-personal-data** — registrar nombre, apellidos y fecha de nacimiento en Mi perfil (migración `user_profiles` + API + formulario). Origen: Incidencias.md #2 (2026-07-04) + orden de arranque del humano («puedes empezar por orden»).
 
 ## 2. Clasificación de la tarea actual
 
-- **task_classification:** LARGE
-- **classification_reason:** Comportamiento nuevo (chat agentic + streaming), cambio de contrato API (`/chat` → SSE), integración con servicio externo con credenciales (NVIDIA NIM → `security_applies: true`), nueva dependencia mayor (SDK `openai`) → mini-GATE 0 stack delta. Multi-módulo backend+frontend.
+- **task_classification:** LARGE (DB-HEAVY)
+- **classification_reason:** Nuevas columnas en `user_profiles` (migración) → database-reviewer en Fase A; cambio de contrato API (`/user/me`, `/user/profile`, `/user/export`); datos personales (PII) → `security_applies: true`. Multi-módulo backend+frontend.
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** Cerrada (GATE 2 aprobado 2026-07-02)
+- **Fase actual:** Esperando GATE 1
 - **Subagente en curso:** ninguno
-- **batching_mode:** Lotes cohesivos (precedente F-012): L1 (R-001+R-002), L2 (R-003+R-004+R-007), L3 (R-005+R-006), L4 (R-008) — todos rojo→verde
-- **feature_id:** F-014 (agentic-chat)
-- **features_json_status:** awaiting_gate_2
-- **spec_file:** proyecto/docs/specs/agentic-chat.md (8 R-nnn, GATE 1 aprobado 2026-07-02; GATE 1.5 aprobado 2026-07-02)
+- **feature_id:** F-015 (profile-personal-data)
+- **features_json_status:** awaiting_gate_1
+- **spec_file:** proyecto/docs/specs/profile-personal-data.md (6 R-nnn; diseño BD integrado desde progress/db_profile-personal-data.md — database-reviewer PASS diseño)
 - **rnn_active:** ninguno
-- **rnn_completed:** R-001, R-002, R-003, R-004, R-005, R-006, R-007, R-008 (26 tests nuevos: 18 BE + 8 FE)
-- **reviewer_verdict:** PASS — 0 Bloqueantes, 2 Importantes corregidos, 2 Sugerencias (progress/review_agentic-chat.md)
-- **security_auditor_verdict:** PASS — 0 Críticos, 0 Altos, 2 Medios documentados (progress/security_agentic-chat.md)
-- **tanda_b_scan:** PASS — baseline secretos limpio; pip-audit: openai limpio, pydantic-settings parcheado 2.14.2
-- **gate_pending:** 2
-- **plan_pre_accion:** proyecto/progress/pre_action_agentic-chat.md
+- **rnn_completed:** ninguno
+- **reviewer_verdict:** —
+- **security_auditor_verdict:** — (aplicará: PII)
+- **gate_pending:** 1
+- **plan_pre_accion:** proyecto/progress/pre_action_profile-personal-data.md
 - **loop_mode:** ninguno
 - **strikes_count:** 0
 - **Últimos cambios:**
