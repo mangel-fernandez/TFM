@@ -17,6 +17,12 @@ class UserProfileOut(BaseModel):
     created_at: datetime | str | None = None
     updated_at: datetime | str | None = None
 
+    @field_validator("id", mode="before")
+    @classmethod
+    def _id_to_str(cls, v):
+        # asyncpg/SQLAlchemy devuelven columnas uuid como uuid.UUID, no str.
+        return str(v) if v is not None else v
+
 
 class UserPreferencesOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -27,6 +33,11 @@ class UserPreferencesOut(BaseModel):
     default_portfolio_id: str | None = None
     onboarding_completed: bool = False
     updated_at: datetime | str | None = None
+
+    @field_validator("user_id", "default_portfolio_id", mode="before")
+    @classmethod
+    def _uuid_to_str(cls, v):
+        return str(v) if v is not None else v
 
 
 class UserMeResponse(BaseModel):
