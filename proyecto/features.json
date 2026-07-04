@@ -255,6 +255,18 @@
       "notes": "LARGE (transversal a todas las páginas). La parte visual del selector (banderas SVG) ya se resolvió como SMALL el 2026-07-04."
     },
     {
+      "id": "F-020",
+      "name": "search-symbol-normalization",
+      "title": "Normalizar símbolos de /assets/search para que el detalle siempre resuelva",
+      "description": "La búsqueda (Finnhub) devuelve símbolos con formato de exchange (p. ej. QBTC.U.TO) que GET /assets/{ticker} (yfinance) no resuelve → la página de detalle muestra 'Activo no encontrado' (404). Reproducido en producción 2026-07-04: search 'bitcoin' → QBTC.U.TO → detalle 404 (GBTC OK). Opciones a evaluar en Fase A: mapear formato Finnhub→yfinance (sufijos de exchange, guiones), filtrar símbolos no resolubles en el backend de search, o validar resolubilidad con la caché. Detectada tras F-016 (el buscador global hace visible el gap de F-002).",
+      "status": "pending",
+      "sdd": true,
+      "priority": 20,
+      "tags": ["backend", "search", "data-quality"],
+      "dependencies": ["F-002", "F-016"],
+      "notes": "Gap pre-existente de F-002 (desajuste Finnhub↔yfinance), aflorado por F-016. Pendiente de que el humano lo priorice."
+    },
+    {
       "id": "F-019",
       "name": "chat-model-selection",
       "title": "Selección de modelo LLM del chat por usuario registrado",
