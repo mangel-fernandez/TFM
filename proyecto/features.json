@@ -253,10 +253,11 @@
       "name": "chat-model-selection",
       "title": "Selección de modelo LLM del chat por usuario registrado",
       "description": "Anónimos usan el modelo por defecto del servidor (LLM_MODEL → gpt-oss-20b); registrados eligen en Ajustes entre una lista corta curada de modelos NIM (whitelist LLM_ALLOWED_MODELS validada en servidor, todos verificados con tool calling). Nueva columna user_preferences.llm_model, endpoint GET /chat/models, resolución de modelo por petición en chat_service, selector en /settings con nota de velocidad variable. Origen: propuesta del humano 2026-07-04.",
-      "status": "awaiting_gate_2",
+      "status": "done",
       "spec_path": "proyecto/docs/specs/model-selection.md",
       "gate1_approved": "2026-07-04",
       "gate1_5_approved": "2026-07-04",
+      "gate2_approved": "2026-07-04",
       "reviewer_verdict": "PASS",
       "security_verdict": "PASS",
       "sdd": true,
@@ -264,7 +265,7 @@
       "tags": ["backend", "frontend", "database", "llm", "settings"],
       "dependencies": ["F-012", "F-014"],
       "security_applies": true,
-      "notes": "LARGE (DB-HEAVY). GATE 1 aprobado 2026-07-04 («aprobado»). Fase B completa el mismo día: 6 R-nnn, 17 tests nuevos (12 BE + 5 FE), suites completas verdes (BE 107+1 xfail; FE 74+2 skip), tsc limpio. Doble puerta: reviewer PASS (3 sugerencias) + security PASS (2 informativos). Catálogo de 6 modelos verificado en vivo con tool calling. Pendiente GATE 2: aplicar migración add_llm_model_to_user_preferences vía MCP + deploy + fijar LLM_MODEL=openai/gpt-oss-20b y LLM_ALLOWED_MODELS en Render."
+      "notes": "LARGE (DB-HEAVY). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 17 tests nuevos (12 BE + 5 FE), suites completas verdes, tsc limpio. Doble puerta: reviewer PASS + security PASS. Catálogo de 6 modelos verificado en vivo con tool calling. Desplegada 2026-07-04: migración add_llm_model_to_user_preferences aplicada vía MCP (verificada), Render auto-deploy OK (GET /chat/models en prod devuelve los 6 modelos con default gpt-oss-20b — LLM_MODEL ya estaba bien en Render), Vercel deploy dpl_5LYbZQuaLUeZRiVP5E9pKAfNsL5d READY. Smoke prod OK."
     }
   ]
 }

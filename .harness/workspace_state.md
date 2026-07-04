@@ -13,19 +13,19 @@ AI Portfolio Analyzer — MVP en producción (F-001–F-014 done). Nueva feature
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** **F-019 chat-model-selection — Esperando GATE 2** (GATE 1 aprobado 2026-07-04 «aprobado»; GATE 1.5 plan de tests; Fase B completada 2026-07-04). (F-015 cerrada y en producción el mismo día.)
+- **Fase actual:** **F-019 CERRADA** — GATE 2 aprobado 2026-07-04. Migración aplicada vía MCP y verificada; Render auto-deploy OK (`GET /chat/models` en prod sirve los 6 modelos, default `gpt-oss-20b`); Vercel READY; smoke prod OK. Sin feature activa. (F-015 también cerrada hoy.)
 - **Subagente en curso:** ninguno
 - **batching_mode:** Lotes cohesivos previstos (precedente F-012/F-015): L1 (R-001+R-002), L2 (R-003+R-004), L3 (R-005), L4 (R-006) — confirmar en GATE 1.5
 - **feature_id:** F-019 (chat-model-selection)
-- **features_json_status:** awaiting_gate_2
+- **features_json_status:** done (gate2_approved 2026-07-04)
 - **spec_file:** proyecto/docs/specs/model-selection.md (6 R-nnn, GATE 1 aprobado 2026-07-04; diseño BD integrado desde progress/db_model-selection.md — database-reviewer PASS diseño; catálogo de 6 modelos verificado en vivo con tool calling)
 - **rnn_active:** ninguno
 - **rnn_completed:** R-001, R-002, R-003, R-004, R-005, R-006 (17 tests nuevos: 12 BE + 5 FE)
 - **reviewer_verdict:** PASS — 0 Bloqueantes, 0 Importantes, 3 Sugerencias (progress/review_model-selection.md)
 - **security_auditor_verdict:** PASS — 0 Críticos, 0 Altos, 0 Medios, 2 Informativos (progress/security_model-selection.md)
 - **tanda_b_scan:** PASS — verify_security.py limpio, sin dependencias nuevas; tsc --noEmit limpio
-- **gate_pending:** 2
-- **pendiente_deploy:** aplicar `infra/migrations/add_llm_model_to_user_preferences.sql` vía MCP ANTES del deploy del backend (aditiva/nullable, no rompe el actual). En Render: `LLM_MODEL=openai/gpt-oss-20b` (decisión de producto F-019) y opcionalmente `LLM_ALLOWED_MODELS`.
+- **gate_pending:** ninguno
+- **pendiente_deploy:** [HECHO 2026-07-04] migración `add_llm_model_to_user_preferences` aplicada vía MCP (verificada: varchar(120) nullable); Render auto-deploy sirvió `GET /chat/models` con default `gpt-oss-20b` (LLM_MODEL ya estaba correcto en Render, sin cambios de env); Vercel `dpl_5LYbZQuaLUeZRiVP5E9pKAfNsL5d` READY; advisor sin hallazgos nuevos.
 - **plan_tests:** proyecto/progress/plan_model-selection.md (17 tests: 12 BE + 5 FE)
 - **plan_pre_accion:** proyecto/progress/pre_action_model-selection.md
 - **loop_mode:** ninguno
