@@ -105,12 +105,21 @@
 
 ### 2026-07-04 Modelos openai/gpt-oss-* de NVIDIA NIM colgados; fallback verificado a meta/llama-3.3-70b-instruct
 
-**Estado:** Pendiente
+**Estado:** [DESCARTADO] — diagnóstico erróneo. El humano corrigió con el ejemplo oficial de NVIDIA («esto en prod estaba funcionando»): replicado con el SDK `openai` y timeout de 180 s, `gpt-oss-120b` SÍ responde con la clave guardada — tardó **126 s** en un prompt trivial (cola del free tier), no estaba caído. Los timeouts de 60–90 s de las pruebas eran demasiado cortos. `LLM_MODEL` revertido a `openai/gpt-oss-120b` en ambos `.env` (de paso quedan alineados: el backend tenía `20b`, el default del template, no el `120b` del decisions-log). **Aprendizaje real (ver entrada siguiente):** en NIM free tier, latencias de >2 min son normales bajo carga — diagnosticar "modelo caído" exige timeout ≥180 s, no 90 s; y una clave inválida siempre falla rápido (403), lo que sigue siendo la forma correcta de descartar problemas de clave.
 **Origen:** aclaración (el humano puso `LLM_API_KEY` en `proyecto/.env` para activar el chat F-014)
 **Contexto:** Al verificar la clave contra `integrate.api.nvidia.com`, los dos modelos `openai/gpt-oss-20b` y `openai/gpt-oss-120b` (default del decisions-log 2026-07-02) colgaban indefinidamente (>90 s, 0 bytes, streaming y no-streaming) mientras que una clave falsa devolvía 403 en 0,3 s y `meta/llama-3.1-8b-instruct` respondía 200 en 0,6 s — es decir: clave VÁLIDA, modelos gpt-oss caídos/saturados en NIM en ese momento. `meta/llama-3.3-70b-instruct` verificado con éxito incluyendo **tool use** (devolvió `tool_calls` correcto), que es el requisito del chat agentic.
 **Feedback:** Pendiente de validación humana del cambio de modelo.
 **Aprendizaje:** (1) `LLM_MODEL` cambiado a `meta/llama-3.3-70b-instruct` en ambos `.env` locales (la arquitectura F-014 lo permite sin tocar código). (2) Al diagnosticar NIM: una clave inválida falla rápido (403) — un cuelgue con clave válida indica problema del modelo/servicio, no de la clave. (3) Si gpt-oss vuelve a estar operativo, se puede revertir con la misma env var. (4) El backend local se arranca desde `src/backend/` → pydantic-settings lee `proyecto/src/backend/.env`, NO `proyecto/.env` — mantener ambos sincronizados o consolidar.
 **Destino propuesto:** decisions-log.md (si el humano confirma quedarse con llama-3.3-70b) + actualizar `.env.template`
+
+### 2026-07-04 NIM free tier: latencias >2 min bajo carga no son "modelo caído"; timeouts de diagnóstico ≥180 s
+
+**Estado:** Pendiente
+**Origen:** aclaración (el humano corrigió el diagnóstico con el ejemplo oficial de NVIDIA)
+**Contexto:** Con `LLM_API_KEY` recién puesta, las pruebas contra `openai/gpt-oss-20b/120b` con timeouts de 60–240 s no devolvían bytes y se concluyó (erróneamente) que los modelos estaban caídos, cambiando `LLM_MODEL` a `meta/llama-3.3-70b-instruct`. El humano corrigió: en producción funcionaba y NVIDIA publica el ejemplo con `gpt-oss-120b`. Replicado el ejemplo exacto (SDK `openai`, timeout 180 s): respuesta correcta en 126 s.
+**Feedback:** «esto en prod estaba funcionando. Nvidia publica este ejemplo en su web. Es necesario usar la clave ya guardada» + ejemplo oficial.
+**Aprendizaje:** (1) En NIM free tier los `gpt-oss-*` pueden tardar >2 min por cola compartida — un no-respuesta a 60–90 s NO prueba caída; diagnosticar con timeout ≥180 s. (2) Método válido que sí queda: clave falsa → 403 en <1 s descarta problemas de autenticación; otro modelo respondiendo descarta problemas de cuenta/red. (3) Antes de cambiar configuración que "en prod funcionaba", replicar el ejemplo oficial del proveedor tal cual — el humano es fuente de verdad sobre lo que funcionaba. (4) Implicación UX: el timeout del cliente LLM del backend (`llm_client.py`) debe contemplar estas latencias, especialmente en la ruta no-streaming.
+**Destino propuesto:** decisions-log.md
 
 <!-- Plantilla de entrada:
 

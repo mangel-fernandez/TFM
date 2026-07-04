@@ -11,7 +11,9 @@ from openai import AsyncOpenAI
 from core.config import get_settings
 
 
-REQUEST_TIMEOUT_SECONDS = 60.0
+# NIM free tier encola bajo carga: medidos 126 s para un prompt trivial en
+# gpt-oss-120b (2026-07-04). Con 60 s el chat moría por timeout del cliente.
+REQUEST_TIMEOUT_SECONDS = 240.0
 
 
 @lru_cache(maxsize=4)
