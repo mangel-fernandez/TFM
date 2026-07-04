@@ -209,7 +209,7 @@
       "tags": ["backend", "frontend", "database", "gdpr"],
       "dependencies": ["F-012"],
       "security_applies": true,
-      "notes": "DB-HEAVY (nuevas columnas en user_profiles → database-reviewer en Fase A). Datos personales → security_applies. Export GDPR incluye los campos nuevos. GATE 2 aprobado 2026-07-04 (orden del humano «subimos a produccion»). Migración add_personal_data_to_user_profiles aplicada a Supabase vía MCP 2026-07-04 (verificada: 3 columnas nullable + CHECK). Deploy: Vercel vía CLI; Render manual si el auto-deploy no dispara."
+      "notes": "DB-HEAVY (nuevas columnas en user_profiles → database-reviewer en Fase A). Datos personales → security_applies. Export GDPR incluye los campos nuevos. GATE 2 aprobado 2026-07-04 (orden «subimos a produccion», ratificado explícitamente: «apruebo F-015 Fase B»). Migración add_personal_data_to_user_profiles aplicada a Supabase vía MCP 2026-07-04 (verificada: 3 columnas nullable + CHECK). Deploy: Vercel vía CLI; Render manual si el auto-deploy no dispara."
     },
     {
       "id": "F-016",
