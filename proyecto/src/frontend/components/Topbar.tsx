@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useAuth } from "@/lib/auth/useAuth"
 import AuthAction from "./topbar/AuthAction"
+import GlobalSearch from "./topbar/GlobalSearch"
 
 export default function Topbar() {
   const { user } = useAuth()
@@ -17,16 +18,7 @@ export default function Topbar() {
       style={{ width: "calc(100% - 16rem)" }}
     >
       <div className="flex items-center gap-4">
-        <div className="relative">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
-            search
-          </span>
-          <input
-            type="text"
-            placeholder="Buscar activos..."
-            className="input pl-10 w-64"
-          />
-        </div>
+        <GlobalSearch />
       </div>
 
       <div className="flex items-center gap-2">

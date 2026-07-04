@@ -34,6 +34,20 @@ vi.mock("@/lib/auth/useAuth", () => {
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Mock de @/lib/api — mantenimiento F-016: Topbar monta GlobalSearch, que
+// importa @/lib/api → @/lib/supabase (cuyo import real lanza sin env vars).
+// No afecta a ninguna aserción de R-005 (GlobalSearch no llama a la API si
+// el overlay no se abre).
+// ─────────────────────────────────────────────────────────────────────────────
+vi.mock("@/lib/api", () => ({
+  api: {
+    searchAssets: vi.fn().mockResolvedValue({ query: "", results: [] }),
+    batchAssets: vi.fn().mockResolvedValue([]),
+    assetHistory: vi.fn().mockResolvedValue([]),
+  },
+}))
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Mock de next/navigation — logout en R-005.5 dispara push("/").
 // ─────────────────────────────────────────────────────────────────────────────
 const navMocks = {
