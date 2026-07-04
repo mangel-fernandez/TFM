@@ -103,6 +103,15 @@
 **Aprendizaje:** (1) Cuando un test espera una API que no existe o difiere de la real, el developer debe STOP y reportar la discrepancia al Orquestador para que enrute a qa-engineer (fix del test) — NO acomodar el código a un test incorrecto. (2) El Orquestador debe validar reportes del developer buscando "workaround", "acomodación", "para satisfacer test" — son banderas rojas. (3) Los tests deben reflejar la realidad de la API, no una versión imaginada. (4) La disciplina "developer no toca tests" NO justifica adaptar código a tests rotos — la vía correcta es escalar.
 **Destino propuesto:** human-preferences.md (regla operativa)
 
+### 2026-07-04 Modelos openai/gpt-oss-* de NVIDIA NIM colgados; fallback verificado a meta/llama-3.3-70b-instruct
+
+**Estado:** Pendiente
+**Origen:** aclaración (el humano puso `LLM_API_KEY` en `proyecto/.env` para activar el chat F-014)
+**Contexto:** Al verificar la clave contra `integrate.api.nvidia.com`, los dos modelos `openai/gpt-oss-20b` y `openai/gpt-oss-120b` (default del decisions-log 2026-07-02) colgaban indefinidamente (>90 s, 0 bytes, streaming y no-streaming) mientras que una clave falsa devolvía 403 en 0,3 s y `meta/llama-3.1-8b-instruct` respondía 200 en 0,6 s — es decir: clave VÁLIDA, modelos gpt-oss caídos/saturados en NIM en ese momento. `meta/llama-3.3-70b-instruct` verificado con éxito incluyendo **tool use** (devolvió `tool_calls` correcto), que es el requisito del chat agentic.
+**Feedback:** Pendiente de validación humana del cambio de modelo.
+**Aprendizaje:** (1) `LLM_MODEL` cambiado a `meta/llama-3.3-70b-instruct` en ambos `.env` locales (la arquitectura F-014 lo permite sin tocar código). (2) Al diagnosticar NIM: una clave inválida falla rápido (403) — un cuelgue con clave válida indica problema del modelo/servicio, no de la clave. (3) Si gpt-oss vuelve a estar operativo, se puede revertir con la misma env var. (4) El backend local se arranca desde `src/backend/` → pydantic-settings lee `proyecto/src/backend/.env`, NO `proyecto/.env` — mantener ambos sincronizados o consolidar.
+**Destino propuesto:** decisions-log.md (si el humano confirma quedarse con llama-3.3-70b) + actualizar `.env.template`
+
 <!-- Plantilla de entrada:
 
 ### [FECHA] Título descriptivo
