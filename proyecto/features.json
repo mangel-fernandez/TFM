@@ -216,12 +216,13 @@
       "name": "topbar-global-search",
       "title": "Buscador global funcional en Topbar",
       "description": "Convertir el input decorativo del Topbar en un buscador global: dropdown de resultados con precio y variación, navegación a /asset/{ticker}, atajo Ctrl+K, búsquedas recientes (localStorage) y estados de carga/vacío. Reutiliza GET /assets/search (F-002) y patrones de SearchBar.tsx. Origen: Incidencias.md #5 (2026-07-04).",
-      "status": "pending",
+      "status": "awaiting_gate_1",
+      "spec_path": "proyecto/docs/specs/topbar-global-search.md",
       "sdd": true,
       "priority": 16,
       "tags": ["frontend", "search", "ux"],
       "dependencies": ["F-002"],
-      "notes": "LARGE (comportamiento nuevo, componente global multi-página). Sin cambios de backend previstos."
+      "notes": "LARGE (comportamiento nuevo, componente global multi-página). Sin cambios de backend. Fase A completa 2026-07-04 (arranque por captura de referencia del humano): pre-acción + Spec BDD con 6 R-nnn (overlay Ctrl+K, búsqueda live con debounce, resultados con precio/variación, teclado accesible, recientes en localStorage con batchAssets, sparkline SVG con degradación). Verificado: /assets/search ya devuelve price/change_pct — cero llamadas extra en el dropdown. Esperando GATE 1."
     },
     {
       "id": "F-017",

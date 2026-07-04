@@ -13,21 +13,21 @@ AI Portfolio Analyzer — MVP en producción (F-001–F-014 done). Nueva feature
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** **F-019 CERRADA** — GATE 2 aprobado 2026-07-04. Migración aplicada vía MCP y verificada; Render auto-deploy OK (`GET /chat/models` en prod sirve los 6 modelos, default `gpt-oss-20b`); Vercel READY; smoke prod OK. Sin feature activa. (F-015 también cerrada hoy.)
+- **Fase actual:** **F-016 topbar-global-search — Esperando GATE 1.** Fase A completa 2026-07-04 (arranque por captura de referencia del humano): `pre_action_topbar-global-search.md` + Spec BDD `docs/specs/topbar-global-search.md` (6 R-nnn). Solo frontend, sin GATE 0 (cero deps nuevas). (F-015 y F-019 cerradas y en producción hoy mismo.)
 - **Subagente en curso:** ninguno
 - **batching_mode:** Lotes cohesivos previstos (precedente F-012/F-015): L1 (R-001+R-002), L2 (R-003+R-004), L3 (R-005), L4 (R-006) — confirmar en GATE 1.5
-- **feature_id:** F-019 (chat-model-selection)
-- **features_json_status:** done (gate2_approved 2026-07-04)
-- **spec_file:** proyecto/docs/specs/model-selection.md (6 R-nnn, GATE 1 aprobado 2026-07-04; diseño BD integrado desde progress/db_model-selection.md — database-reviewer PASS diseño; catálogo de 6 modelos verificado en vivo con tool calling)
+- **feature_id:** F-016 (topbar-global-search)
+- **features_json_status:** awaiting_gate_1
+- **spec_file:** proyecto/docs/specs/topbar-global-search.md (6 R-nnn, borrador → GATE 1; solo frontend, reutiliza /assets/search + batchAssets + assetHistory)
 - **rnn_active:** ninguno
-- **rnn_completed:** R-001, R-002, R-003, R-004, R-005, R-006 (17 tests nuevos: 12 BE + 5 FE)
-- **reviewer_verdict:** PASS — 0 Bloqueantes, 0 Importantes, 3 Sugerencias (progress/review_model-selection.md)
-- **security_auditor_verdict:** PASS — 0 Críticos, 0 Altos, 0 Medios, 2 Informativos (progress/security_model-selection.md)
-- **tanda_b_scan:** PASS — verify_security.py limpio, sin dependencias nuevas; tsc --noEmit limpio
-- **gate_pending:** ninguno
-- **pendiente_deploy:** [HECHO 2026-07-04] migración `add_llm_model_to_user_preferences` aplicada vía MCP (verificada: varchar(120) nullable); Render auto-deploy sirvió `GET /chat/models` con default `gpt-oss-20b` (LLM_MODEL ya estaba correcto en Render, sin cambios de env); Vercel `dpl_5LYbZQuaLUeZRiVP5E9pKAfNsL5d` READY; advisor sin hallazgos nuevos.
-- **plan_tests:** proyecto/progress/plan_model-selection.md (17 tests: 12 BE + 5 FE)
-- **plan_pre_accion:** proyecto/progress/pre_action_model-selection.md
+- **rnn_completed:** ninguno (Fase B no iniciada)
+- **reviewer_verdict:** pendiente (Fase B)
+- **security_auditor_verdict:** pendiente (Fase B; ligera — sin auth ni datos de usuario, revisar localStorage y listener global)
+- **tanda_b_scan:** pendiente (Fase B)
+- **gate_pending:** 1
+- **pendiente_deploy:** solo Vercel tras GATE 2 (sin migración ni backend)
+- **plan_tests:** pendiente (GATE 1.5, tras aprobar GATE 1)
+- **plan_pre_accion:** proyecto/progress/pre_action_topbar-global-search.md
 - **loop_mode:** ninguno
 - **strikes_count:** 0
 - **Últimos cambios:**
