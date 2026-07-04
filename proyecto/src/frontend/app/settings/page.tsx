@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
-import { api } from "@/lib/api"
+import { api, type ChatModelInfo } from "@/lib/api"
 import { useTheme, type Theme } from "@/lib/theme/ThemeProvider"
 import type { User } from "@supabase/supabase-js"
 
@@ -81,6 +81,13 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true)
   const [language, setLanguageState] = useState<Lang>("es")
   const [savingLang, setSavingLang] = useState(false)
+  // F-019: selección de modelo del asistente IA
+  const [models, setModels] = useState<ChatModelInfo[]>([])
+  const [defaultModel, setDefaultModel] = useState<string>("")
+  const [selectedModel, setSelectedModel] = useState<string>("")
+  const [modelsError, setModelsError] = useState(false)
+  const [savingModel, setSavingModel] = useState(false)
+  const [modelSaved, setModelSaved] = useState(false)
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -98,8 +105,33 @@ export default function SettingsPage() {
     api.userMe().then((me) => {
       const lang = me.preferences?.language
       if (lang === "es" || lang === "en") setLanguageState(lang)
+      const pref = me.preferences?.llm_model
+      if (pref) setSelectedModel(pref)
     }).catch(() => { /* silencioso */ })
   }, [user])
+
+  useEffect(() => {
+    if (!user) return
+    api.chatModels().then((res) => {
+      setModels(res.models)
+      setDefaultModel(res.default)
+      // Sin preferencia guardada → se marca el default del servidor.
+      setSelectedModel((prev) => prev || res.default)
+    }).catch(() => setModelsError(true))
+  }, [user])
+
+  async function handleModel(id: string) {
+    setSelectedModel(id)
+    setSavingModel(true)
+    setModelSaved(false)
+    try {
+      // Elegir el default equivale a no tener preferencia (null).
+      await api.updatePreferences({ llm_model: id === defaultModel ? null : id })
+      setModelSaved(true)
+    } catch { /* silencioso */ } finally {
+      setSavingModel(false)
+    }
+  }
 
   async function handleLanguage(lang: Lang) {
     setLanguageState(lang)
@@ -204,6 +236,55 @@ export default function SettingsPage() {
           })}
         </div>
         <p className="text-xs text-on-surface-variant mt-2 opacity-70">La interfaz completa en el idioma seleccionado estará disponible próximamente.</p>
+      </section>
+
+      {/* Modelo del asistente IA (F-019) */}
+      <section className="mb-stack-lg">
+        <h2 className="label-caps mb-stack-sm">Modelo del asistente IA</h2>
+        {modelsError ? (
+          <p role="alert" className="text-sm text-on-surface-variant bg-surface-container-lowest border border-divider rounded-xl p-4">
+            No se pudo cargar la lista de modelos. Inténtalo de nuevo más tarde.
+          </p>
+        ) : (
+          <div role="radiogroup" aria-label="Modelo del asistente IA" className="flex flex-col gap-2">
+            {models.map((m) => {
+              const isActive = selectedModel === m.id
+              return (
+                <button
+                  key={m.id}
+                  role="radio"
+                  aria-checked={isActive}
+                  onClick={() => handleModel(m.id)}
+                  disabled={savingModel}
+                  className={`text-left rounded-xl px-4 py-3 border-2 transition-all duration-200 bg-surface-container-lowest ${
+                    isActive
+                      ? "border-accent-terra shadow-sm"
+                      : "border-divider hover:border-outline-variant"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-0.5">
+                    <span className="text-sm font-medium text-ink-primary">
+                      {m.label}
+                      {m.id === defaultModel && (
+                        <span className="ml-2 text-xs text-on-surface-variant">(por defecto)</span>
+                      )}
+                    </span>
+                    {isActive && (
+                      <span className="material-symbols-outlined text-accent-terra text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        check_circle
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-on-surface-variant">{m.description}</p>
+                </button>
+              )
+            })}
+          </div>
+        )}
+        <p className="text-xs text-on-surface-variant mt-2 opacity-70">
+          La velocidad de respuesta varía según la carga del servicio.
+          {modelSaved && <span className="ml-2 text-accent-terra">Guardado ✓</span>}
+        </p>
       </section>
 
       {/* Cuenta */}

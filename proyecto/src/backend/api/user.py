@@ -28,6 +28,7 @@ USER_PROFILE_UPDATE_FIELDS = {
 }
 USER_PREFERENCES_UPDATE_FIELDS = {
     "theme", "language", "default_portfolio_id", "onboarding_completed",
+    "llm_model",
 }
 
 
@@ -190,7 +191,7 @@ async def patch_preferences(
         f"UPDATE user_preferences SET {sets}, updated_at = NOW() "
         f"WHERE user_id = :uid "
         f"RETURNING user_id, theme, language, default_portfolio_id, "
-        f"onboarding_completed, updated_at",
+        f"llm_model, onboarding_completed, updated_at",
         params,
     )
 

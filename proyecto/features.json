@@ -253,14 +253,18 @@
       "name": "chat-model-selection",
       "title": "Selección de modelo LLM del chat por usuario registrado",
       "description": "Anónimos usan el modelo por defecto del servidor (LLM_MODEL → gpt-oss-20b); registrados eligen en Ajustes entre una lista corta curada de modelos NIM (whitelist LLM_ALLOWED_MODELS validada en servidor, todos verificados con tool calling). Nueva columna user_preferences.llm_model, endpoint GET /chat/models, resolución de modelo por petición en chat_service, selector en /settings con nota de velocidad variable. Origen: propuesta del humano 2026-07-04.",
-      "status": "awaiting_gate_1",
+      "status": "awaiting_gate_2",
       "spec_path": "proyecto/docs/specs/model-selection.md",
+      "gate1_approved": "2026-07-04",
+      "gate1_5_approved": "2026-07-04",
+      "reviewer_verdict": "PASS",
+      "security_verdict": "PASS",
       "sdd": true,
       "priority": 19,
       "tags": ["backend", "frontend", "database", "llm", "settings"],
       "dependencies": ["F-012", "F-014"],
       "security_applies": true,
-      "notes": "LARGE (DB-HEAVY). Fase A completa 2026-07-04: pre-acción, diseño BD (db_model-selection.md, PASS) y Spec BDD con 6 R-nnn. Catálogo de 6 modelos verificado en vivo con la clave del proyecto (tool_calls PASS: llama-3.1-8b 2,1s; nemotron-49b 2,6s; qwen3-next-80b 3,4s; llama-3.3-70b 41,8s; gpt-oss-120b OK 126s; gpt-oss-20b en producción). Esperando GATE 1."
+      "notes": "LARGE (DB-HEAVY). GATE 1 aprobado 2026-07-04 («aprobado»). Fase B completa el mismo día: 6 R-nnn, 17 tests nuevos (12 BE + 5 FE), suites completas verdes (BE 107+1 xfail; FE 74+2 skip), tsc limpio. Doble puerta: reviewer PASS (3 sugerencias) + security PASS (2 informativos). Catálogo de 6 modelos verificado en vivo con tool calling. Pendiente GATE 2: aplicar migración add_llm_model_to_user_preferences vía MCP + deploy + fijar LLM_MODEL=openai/gpt-oss-20b y LLM_ALLOWED_MODELS en Render."
     }
   ]
 }

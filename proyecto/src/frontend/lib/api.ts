@@ -206,6 +206,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ message, history }),
     }),
+  chatModels: () => fetchApi<ChatModelsResponse>("/chat/models"),
   compareAssets: (tickers: string[], period = "1y") =>
     fetchApi<CompareResponse>(`/compare?tickers=${tickers.map(encodeURIComponent).join(",")}&period=${period}`),
   riskAnalyze: (holdings: { ticker: string; weight: number }[]) =>
@@ -250,7 +251,20 @@ export interface UserPreferencesOut {
   theme: string
   language: string
   default_portfolio_id: string | null
+  llm_model?: string | null
   onboarding_completed: boolean
+}
+
+// ── Tipos F-019 (selección de modelo del chat) ─────────────────────────────
+export interface ChatModelInfo {
+  id: string
+  label: string
+  description: string
+}
+
+export interface ChatModelsResponse {
+  default: string
+  models: ChatModelInfo[]
 }
 
 export interface UserMeResponse {
@@ -271,6 +285,7 @@ export interface UserPreferencesUpdate {
   theme?: string
   language?: string
   default_portfolio_id?: string | null
+  llm_model?: string | null
   onboarding_completed?: boolean
 }
 

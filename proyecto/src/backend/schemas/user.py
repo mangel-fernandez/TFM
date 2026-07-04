@@ -36,6 +36,7 @@ class UserPreferencesOut(BaseModel):
     theme: str = "light"
     language: str = "es"
     default_portfolio_id: str | None = None
+    llm_model: str | None = None
     onboarding_completed: bool = False
     updated_at: datetime | str | None = None
 
@@ -97,6 +98,7 @@ class UserPreferencesUpdate(BaseModel):
     theme: str | None = None
     language: str | None = None
     default_portfolio_id: str | None = None
+    llm_model: str | None = None
     onboarding_completed: bool | None = None
 
     model_config = ConfigDict(extra="ignore")
@@ -106,6 +108,18 @@ class UserPreferencesUpdate(BaseModel):
     def _check_theme(cls, v):
         if v is not None and v not in ALLOWED_THEMES:
             raise ValueError(f"theme must be one of {sorted(ALLOWED_THEMES)}")
+        return v
+
+    @field_validator("llm_model")
+    @classmethod
+    def _check_llm_model(cls, v):
+        # null = volver al default del servidor; cualquier string debe estar
+        # en la whitelist (el valor viaja a un proveedor externo — F-019).
+        if v is not None:
+            from services.model_catalog import allowed_models
+
+            if v not in allowed_models():
+                raise ValueError("llm_model must be one of the allowed models")
         return v
 
 

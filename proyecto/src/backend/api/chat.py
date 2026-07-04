@@ -11,8 +11,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas.chat import ChatRequest, ChatResponse
 from services.chat_service import handle_chat, run_agent_stream
+from services.model_catalog import MODEL_CATALOG, allowed_models
 from db.session import get_session
 from core.auth import AuthenticatedUser, get_optional_user
+from core.config import get_settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -35,6 +37,23 @@ def _check_guest_limit(request: Request):
 
 
 limiter = Limiter(key_func=get_remote_address)
+
+
+@router.get("/models")
+async def chat_models():
+    """Catálogo de modelos seleccionables (F-019 R-002). Público: solo
+    metadatos estáticos — nunca credenciales ni configuración interna."""
+    return {
+        "default": get_settings().llm_model,
+        "models": [
+            {
+                "id": m,
+                "label": MODEL_CATALOG[m]["label"],
+                "description": MODEL_CATALOG[m]["description"],
+            }
+            for m in allowed_models()
+        ],
+    }
 
 
 @router.post("")

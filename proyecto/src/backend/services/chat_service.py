@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from schemas.chat import ChatMessage
 from services import llm_client
 from services.chat_tools import build_tools, execute_tool, tool_label
+from services.model_catalog import resolve_model
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +73,12 @@ async def run_agent_stream(
 
     tools = build_tools(user_id)
     client = llm_client.get_client()
-    model = llm_client.get_model()
+    # F-019 R-004: registrado con preferencia → su modelo; anónimo, sin
+    # preferencia o preferencia huérfana → default del servidor (LLM_MODEL).
+    preferred = None
+    if user_id and db is not None:
+        preferred = await _load_llm_preference(user_id, db)
+    model = resolve_model(preferred)
     reply_parts: list[str] = []
 
     try:
@@ -203,6 +209,20 @@ async def _save_chat(user_id: str, role: str, content: str, db: AsyncSession):
         await db.commit()
     except Exception:
         logger.warning("No se pudo persistir el mensaje de chat", exc_info=True)
+
+
+async def _load_llm_preference(user_id: str, db: AsyncSession) -> str | None:
+    """Preferencia de modelo del usuario, o None (fallar abierto al default)."""
+    try:
+        result = await db.execute(
+            text("SELECT llm_model FROM user_preferences WHERE user_id = :uid"),
+            {"uid": user_id},
+        )
+        value = result.scalar_one_or_none()
+        return value if isinstance(value, str) and value else None
+    except Exception:
+        logger.warning("No se pudo cargar la preferencia de modelo", exc_info=True)
+        return None
 
 
 async def _load_chat_history(
