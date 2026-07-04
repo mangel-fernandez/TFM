@@ -247,6 +247,20 @@
       "tags": ["frontend", "i18n"],
       "dependencies": ["F-012"],
       "notes": "LARGE (transversal a todas las páginas). La parte visual del selector (banderas SVG) ya se resolvió como SMALL el 2026-07-04."
+    },
+    {
+      "id": "F-019",
+      "name": "chat-model-selection",
+      "title": "Selección de modelo LLM del chat por usuario registrado",
+      "description": "Anónimos usan el modelo por defecto del servidor (LLM_MODEL → gpt-oss-20b); registrados eligen en Ajustes entre una lista corta curada de modelos NIM (whitelist LLM_ALLOWED_MODELS validada en servidor, todos verificados con tool calling). Nueva columna user_preferences.llm_model, endpoint GET /chat/models, resolución de modelo por petición en chat_service, selector en /settings con nota de velocidad variable. Origen: propuesta del humano 2026-07-04.",
+      "status": "awaiting_gate_1",
+      "spec_path": "proyecto/docs/specs/model-selection.md",
+      "sdd": true,
+      "priority": 19,
+      "tags": ["backend", "frontend", "database", "llm", "settings"],
+      "dependencies": ["F-012", "F-014"],
+      "security_applies": true,
+      "notes": "LARGE (DB-HEAVY). Fase A completa 2026-07-04: pre-acción, diseño BD (db_model-selection.md, PASS) y Spec BDD con 6 R-nnn. Catálogo de 6 modelos verificado en vivo con la clave del proyecto (tool_calls PASS: llama-3.1-8b 2,1s; nemotron-49b 2,6s; qwen3-next-80b 3,4s; llama-3.3-70b 41,8s; gpt-oss-120b OK 126s; gpt-oss-20b en producción). Esperando GATE 1."
     }
   ]
 }
