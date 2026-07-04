@@ -227,11 +227,14 @@ export default function GlobalSearch() {
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        className="input pl-10 pr-14 w-64"
+        className={`input pl-10 w-80 lg:w-96 ${query ? "pr-4" : "pr-14"}`}
       />
-      <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded border border-divider px-1.5 py-0.5 text-[10px] text-on-surface-variant pointer-events-none">
-        Ctrl+K
-      </kbd>
+      {/* El hint se oculta al teclear para no pisar el texto del usuario. */}
+      {!query && (
+        <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded border border-divider px-1.5 py-0.5 text-[10px] text-on-surface-variant pointer-events-none">
+          Ctrl+K
+        </kbd>
+      )}
 
       {open && (
         <div className="absolute left-0 top-full mt-2 w-[28rem] max-w-[80vw] z-40 card shadow-lg overflow-hidden">
