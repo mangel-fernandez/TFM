@@ -216,17 +216,18 @@
       "name": "topbar-global-search",
       "title": "Buscador global funcional en Topbar",
       "description": "Convertir el input decorativo del Topbar en un buscador global: dropdown de resultados con precio y variación, navegación a /asset/{ticker}, atajo Ctrl+K, búsquedas recientes (localStorage) y estados de carga/vacío. Reutiliza GET /assets/search (F-002) y patrones de SearchBar.tsx. Origen: Incidencias.md #5 (2026-07-04).",
-      "status": "awaiting_gate_2",
+      "status": "done",
       "spec_path": "proyecto/docs/specs/topbar-global-search.md",
       "gate1_approved": "2026-07-04",
       "gate1_5_approved": "2026-07-04",
+      "gate2_approved": "2026-07-04",
       "reviewer_verdict": "PASS",
       "security_verdict": "PASS",
       "sdd": true,
       "priority": 16,
       "tags": ["frontend", "search", "ux"],
       "dependencies": ["F-002"],
-      "notes": "LARGE (solo frontend, sin GATE 0 — cero deps nuevas). GATE 1 aprobado 2026-07-04. Fase B completa el mismo día: 6 R-nnn, 16 tests FE nuevos, suite completa 90 pass + 2 skip (R-005 del Topbar F-012 intactos), tsc limpio. Doble puerta: reviewer PASS (3 sugerencias) + security PASS (1 informativo). Componentes: topbar/GlobalSearch.tsx + topbar/Sparkline.tsx. Pendiente GATE 2: deploy Vercel (sin migración ni backend)."
+      "notes": "LARGE (solo frontend, sin GATE 0 — cero deps nuevas). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 16 tests FE nuevos, suite completa 90 pass + 2 skip, tsc limpio. Doble puerta: reviewer PASS + security PASS. Componentes: topbar/GlobalSearch.tsx + topbar/Sparkline.tsx. Desplegada a producción vía Vercel CLI 2026-07-04."
     },
     {
       "id": "F-017",

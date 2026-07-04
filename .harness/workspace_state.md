@@ -13,19 +13,19 @@ AI Portfolio Analyzer — MVP en producción (F-001–F-014 done). Nueva feature
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** **F-016 topbar-global-search — Esperando GATE 2** (GATE 1 aprobado 2026-07-04; GATE 1.5 plan de tests; Fase B completada 2026-07-04). Solo frontend: al aprobar, deploy Vercel únicamente. (F-015 y F-019 cerradas y en producción hoy mismo.)
+- **Fase actual:** **F-016 CERRADA** — GATE 2 aprobado 2026-07-04; desplegada a producción vía Vercel CLI. Sin feature activa. (Tercera feature cerrada hoy: F-015, F-019 y F-016.)
 - **Subagente en curso:** ninguno
 - **batching_mode:** Lotes cohesivos previstos (precedente F-012/F-015): L1 (R-001+R-002), L2 (R-003+R-004), L3 (R-005), L4 (R-006) — confirmar en GATE 1.5
 - **feature_id:** F-016 (topbar-global-search)
-- **features_json_status:** awaiting_gate_2
+- **features_json_status:** done (gate2_approved 2026-07-04)
 - **spec_file:** proyecto/docs/specs/topbar-global-search.md (6 R-nnn, GATE 1 aprobado 2026-07-04; solo frontend, reutiliza /assets/search + batchAssets + assetHistory)
 - **rnn_active:** ninguno
 - **rnn_completed:** R-001, R-002, R-003, R-004, R-005, R-006 (16 tests FE nuevos)
 - **reviewer_verdict:** PASS — 0 Bloqueantes, 0 Importantes, 3 Sugerencias (progress/review_topbar-global-search.md)
 - **security_auditor_verdict:** PASS — 0 Críticos, 0 Altos, 0 Medios, 1 Informativo (progress/security_topbar-global-search.md)
 - **tanda_b_scan:** PASS — verify_security.py limpio, sin dependencias nuevas; tsc --noEmit limpio
-- **gate_pending:** 2
-- **pendiente_deploy:** solo Vercel tras GATE 2 (sin migración ni backend)
+- **gate_pending:** ninguno
+- **pendiente_deploy:** [HECHO 2026-07-04] deploy Vercel de F-016 (sin migración ni backend)
 - **plan_tests:** proyecto/progress/plan_topbar-global-search.md (16 tests FE)
 - **plan_pre_accion:** proyecto/progress/pre_action_topbar-global-search.md
 - **loop_mode:** ninguno
