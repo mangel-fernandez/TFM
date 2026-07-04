@@ -137,4 +137,4 @@ WHERE relnamespace = 'public'::regnamespace
 ### Avisos restantes del advisor (fuera de alcance, preexistentes)
 
 - WARN `function_search_path_mutable` en `public.set_cache_expires_at` ([remediation](https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable))
-- WARN `auth_leaked_password_protection` deshabilitado ([remediation](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection))
+- WARN `auth_leaked_password_protection` deshabilitado ([remediation](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)) — **deuda aceptada 2026-07-04:** al intentar activarla, Supabase respondió "available on Pro Plans and up"; no disponible en el plan Free. Ver `workspace_state.md` §4.
