@@ -1,0 +1,42 @@
+-- Remediación advisor Supabase: WARN function_search_path_mutable (lint 0011)
+-- Función afectada: public.set_cache_expires_at (creada en el SQL editor, no está en el repo;
+--   presumiblemente trigger BEFORE INSERT/UPDATE de market_data_cache)
+-- Fecha: 2026-07-04
+-- Aplicación: APLICADA 2026-07-04 vía MCP apply_migration (nombre: fix_search_path_set_cache_expires_at)
+--   Inspección previa: cuerpo solo con NEW.* y pg_catalog
+--   (NEW.expires_at := NEW.cached_at + (NEW.ttl_seconds || ' seconds')::INTERVAL);
+--   único trigger dependiente: trg_cache_expires BEFORE INSERT OR UPDATE ON market_data_cache.
+--   Verificado: proconfig={search_path=""}, trigger operativo con INSERT de prueba,
+--   advisor sin el WARN function_search_path_mutable.
+-- Riesgo: bajo. ALTER FUNCTION ... SET no recrea la función: conserva OID, cuerpo, owner y
+--   los triggers que dependen de ella. No hace falta DROP ni recrear triggers.
+-- Reversión: ALTER FUNCTION public.set_cache_expires_at() RESET search_path;
+
+-- ── Paso 0 (inspección, ejecutar ANTES de aplicar) ──────────────────────────
+-- 0a. Definición actual:
+--   SELECT pg_get_functiondef('public.set_cache_expires_at'::regproc);
+-- 0b. Triggers que dependen de ella:
+--   SELECT t.tgname, c.relname, pg_get_triggerdef(t.oid)
+--   FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+--   WHERE t.tgfoid = 'public.set_cache_expires_at'::regproc AND NOT t.tgisinternal;
+--
+-- Decisión según el cuerpo visto en 0a:
+--   · Si solo usa NEW.* y funciones de pg_catalog (now(), interval, etc.) — el caso típico
+--     de un trigger set_expires_at — aplicar el Paso 1 tal cual (search_path = '').
+--   · Si referencia tablas/funciones de public SIN cualificar (p. ej. `market_data_cache`
+--     en vez de `public.market_data_cache`), NO usar '' (rompería la función en runtime):
+--     usar en su lugar  ALTER FUNCTION public.set_cache_expires_at() SET search_path = 'public';
+--     (el linter 0011 solo exige que el search_path esté fijado, no que esté vacío).
+
+-- ── Paso 1 (remediación) ────────────────────────────────────────────────────
+ALTER FUNCTION public.set_cache_expires_at() SET search_path = '';
+
+-- ── Paso 2 (verificación) ───────────────────────────────────────────────────
+-- 2a. proconfig debe mostrar {search_path=""}:
+--   SELECT proconfig FROM pg_proc WHERE oid = 'public.set_cache_expires_at'::regproc;
+-- 2b. Probar que el trigger sigue funcionando: forzar un refresh de caché (p. ej. cargar
+--     el Dashboard, que escribe en market_data_cache) y comprobar que expires_at se rellena:
+--   SELECT cache_key, expires_at FROM public.market_data_cache
+--   ORDER BY cached_at DESC LIMIT 5;
+-- 2c. Re-ejecutar el advisor de seguridad en el dashboard de Supabase: el WARN
+--     function_search_path_mutable para set_cache_expires_at debe desaparecer.
