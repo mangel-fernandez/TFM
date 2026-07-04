@@ -197,10 +197,11 @@
       "name": "profile-personal-data",
       "title": "Datos personales en Mi perfil (nombre, apellidos, fecha de nacimiento)",
       "description": "Ampliar user_profiles con first_name, last_name y birth_date (migración BD), exponerlos en GET/PATCH /user/profile y añadir los campos al formulario de edición de ProfileView. Origen: Incidencias.md #2 (2026-07-04).",
-      "status": "awaiting_gate_2",
+      "status": "done",
       "spec_path": "proyecto/docs/specs/profile-personal-data.md",
       "gate1_approved": "2026-07-04",
       "gate1_5_approved": "2026-07-04",
+      "gate2_approved": "2026-07-04",
       "reviewer_verdict": "PASS",
       "security_verdict": "PASS",
       "sdd": true,
@@ -208,7 +209,7 @@
       "tags": ["backend", "frontend", "database", "gdpr"],
       "dependencies": ["F-012"],
       "security_applies": true,
-      "notes": "DB-HEAVY (nuevas columnas en user_profiles → database-reviewer en Fase A). Datos personales → security_applies. Actualizar también el export GDPR para incluir los campos nuevos."
+      "notes": "DB-HEAVY (nuevas columnas en user_profiles → database-reviewer en Fase A). Datos personales → security_applies. Export GDPR incluye los campos nuevos. GATE 2 aprobado 2026-07-04 (orden del humano «subimos a produccion»). Migración add_personal_data_to_user_profiles aplicada a Supabase vía MCP 2026-07-04 (verificada: 3 columnas nullable + CHECK). Deploy: Vercel vía CLI; Render manual si el auto-deploy no dispara."
     },
     {
       "id": "F-016",
