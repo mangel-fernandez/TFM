@@ -232,15 +232,21 @@
     {
       "id": "F-017",
       "name": "notifications-panel",
-      "title": "Panel de notificaciones (campana del Topbar)",
-      "description": "Activar la campana del Topbar: panel desplegable con lista de notificaciones, estado vacío ('Ya estás al día'), marca de leídas y fuente inicial de eventos (alertas de precio de F-011-C y avisos de sistema). Origen: Incidencias.md #6 (2026-07-04).",
-      "status": "pending",
+      "title": "Panel de notificaciones + selector de idioma en Topbar",
+      "description": "Activar la campana del Topbar: panel desplegable con 3 secciones (alertas disparadas, noticias de favoritos, movimientos destacados). Badge con contador. Estado vacío 'Ya estás al día'. Leídos en localStorage. Selector de idioma (ES/EN) junto a la campana con bandera SVG. Opción A: solo frontend, sin tabla nueva, reutiliza endpoints existentes (alerts, news/recent, watchlist+assetDetail). Origen: Incidencias.md #6 + propuesta 2026-07-05.",
+      "status": "done",
+      "gate2_approved": "2026-07-05",
+      "spec_path": "proyecto/docs/specs/notifications-panel.md",
+      "gate1_approved": "2026-07-05",
+      "gate1_5_approved": "2026-07-05",
+      "reviewer_verdict": "PASS",
       "sdd": true,
       "priority": 17,
-      "tags": ["backend", "frontend", "notifications"],
-      "dependencies": ["F-011", "F-012"],
-      "security_applies": true,
-      "notes": "LARGE. Decidir en GATE 1 si la persistencia usa tabla nueva (→ DB-HEAVY) o reutiliza las alertas existentes."
+      "tags": ["frontend", "notifications", "i18n"],
+      "dependencies": ["F-011", "F-012", "F-021"],
+      "security_applies": false,
+      "security_omission_reason": "Frontend-only, sin BD nueva, sin endpoints nuevos, sin datos sensibles. Reutiliza endpoints existentes ya auditados.",
+      "notes": "MEDIUM (solo frontend). 8 R-nnn, 16 tests FE (4 LangSelector + 12 NotificationsPanel), suite completa 120 pass + 2 skip (1 pre-existing failure en home.test.tsx). Opción A aprobada por el humano: sin tabla user_notifications, leídos en localStorage, datos de endpoints existentes. Reviewer PASS, security N/A. Componentes: topbar/LangSelector.tsx, topbar/NotificationsPanel.tsx, Topbar.tsx actualizado, api.ts ampliado (AlertOut + listAlerts)."
     },
     {
       "id": "F-018",
