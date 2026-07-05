@@ -291,3 +291,18 @@
     @apply font-label-caps text-label-caps text-on-surface-variant uppercase;
   }
 }
+
+/* ── Market Monitor live animations ───────────────────────────────────── */
+@keyframes countdown {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: 88; }
+}
+
+.animate-scan-line {
+  animation: scanLine 3s ease-in-out infinite;
+}
+
+@keyframes scanLine {
+  0%   { transform: translateX(0%); }
+  100% { transform: translateX(100%); }
+}

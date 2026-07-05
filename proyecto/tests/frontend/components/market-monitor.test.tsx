@@ -46,24 +46,25 @@ const MOCK_INDICES = [
 describe("MarketMonitor — R-002 + R-003", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    apiMocks.marketOverview.mockResolvedValue({ indices: MOCK_INDICES })
+    apiMocks.marketOverview.mockResolvedValue({ indices: MOCK_INDICES, crypto: [] })
   })
 
-  it("R-002.1 renderiza 3 pestañas con labels correctos", async () => {
+  it("R-002.1 renderiza 4 pestañas con labels correctos", async () => {
     render(<MarketMonitor />)
     await waitFor(() => {
       expect(screen.getByText("Índices populares")).toBeDefined()
       expect(screen.getByText("Mejores del día")).toBeDefined()
       expect(screen.getByText("Peores del día")).toBeDefined()
+      expect(screen.getByText("Cripto")).toBeDefined()
     })
   })
 
   it("R-002.2 pestaña activa por defecto es Índices populares", async () => {
     render(<MarketMonitor />)
     await waitFor(() => {
-      expect(screen.getByText("S&P 500")).toBeDefined()
-      expect(screen.getByText("NASDAQ")).toBeDefined()
-      expect(screen.getByText("Dow Jones")).toBeDefined()
+      expect(screen.getAllByText("S&P 500").length).toBeGreaterThan(0)
+      expect(screen.getAllByText("NASDAQ").length).toBeGreaterThan(0)
+      expect(screen.getAllByText("Dow Jones").length).toBeGreaterThan(0)
     })
   })
 
@@ -73,9 +74,9 @@ describe("MarketMonitor — R-002 + R-003", () => {
     fireEvent.click(screen.getByText("Mejores del día"))
     // Top 3 by change_pct: EWJ (1.95%), EEM (1.56%), SPY (1.27%)
     await waitFor(() => {
-      expect(screen.getByText("Nikkei")).toBeDefined()
-      expect(screen.getByText("Emergentes")).toBeDefined()
-      expect(screen.getByText("S&P 500")).toBeDefined()
+      expect(screen.getAllByText("Nikkei").length).toBeGreaterThan(0)
+      expect(screen.getAllByText("Emergentes").length).toBeGreaterThan(0)
+      expect(screen.getAllByText("S&P 500").length).toBeGreaterThan(0)
     })
   })
 
@@ -85,48 +86,52 @@ describe("MarketMonitor — R-002 + R-003", () => {
     fireEvent.click(screen.getByText("Peores del día"))
     // Bottom 3 by change_pct: FXI (-1.23%), EWP (-0.89%), EWU (-0.34%)
     await waitFor(() => {
-      expect(screen.getByText("China")).toBeDefined()
-      expect(screen.getByText("IBEX")).toBeDefined()
-      expect(screen.getByText("FTSE")).toBeDefined()
+      expect(screen.getAllByText("China").length).toBeGreaterThan(0)
+      expect(screen.getAllByText("IBEX").length).toBeGreaterThan(0)
+      expect(screen.getAllByText("FTSE").length).toBeGreaterThan(0)
     })
   })
 
   it("R-003.1 card muestra label, ticker, precio y variación", async () => {
     render(<MarketMonitor />)
     await waitFor(() => {
-      expect(screen.getByText("S&P 500")).toBeDefined()
-      expect(screen.getByText(/SPY/)).toBeDefined()
-      expect(screen.getByText(/543/)).toBeDefined()
-      expect(screen.getByText(/1\.27/)).toBeDefined()
+      expect(screen.getAllByText("S&P 500").length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/SPY/).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/543/).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/1\.27/).length).toBeGreaterThan(0)
     })
   })
 
   it("R-003.2 variación positiva → metric-up; negativa → metric-down", async () => {
     render(<MarketMonitor />)
     await waitFor(() => screen.getByText("Peores del día"))
-    // SPY is positive in Popular tab
-    const spyPct = screen.getByText(/1\.27/)
-    expect(spyPct.closest("[class]")?.className).toMatch(/metric-up|positive|text-positive/)
+    // SPY is positive in Popular tab — find in card area (not ticker tape)
+    const spyPcts = screen.getAllByText(/1\.27/)
+    const cardPct = spyPcts.find((el) => el.closest("[class*='metric-up'], [class*='positive']"))
+    expect(cardPct).toBeDefined()
 
     // Switch to Under tab to check negative
     fireEvent.click(screen.getByText("Peores del día"))
     await waitFor(() => {
-      const chinaCard = screen.getByText(/1\.23/)
-      expect(chinaCard.closest("[class]")?.className).toMatch(/metric-down|negative|accent-terra/)
+      const chinaCards = screen.getAllByText(/1\.23/)
+      const neg = chinaCards.find((el) => el.closest("[class*='metric-down'], [class*='accent-terra']"))
+      expect(neg).toBeDefined()
     })
   })
 
   it("R-003.3 sparkline se renderiza con closes válidos", async () => {
     render(<MarketMonitor />)
-    await waitFor(() => screen.getByText("S&P 500"))
+    await waitFor(() => screen.getAllByText("S&P 500"))
     const sparklines = document.querySelectorAll("svg")
     expect(sparklines.length).toBeGreaterThan(0)
   })
 
   it("R-003.4 card es un link a /asset/{ticker}", async () => {
     render(<MarketMonitor />)
-    await waitFor(() => screen.getByText("S&P 500"))
-    const link = screen.getByText("S&P 500").closest("a")
-    expect(link?.getAttribute("href")).toBe("/asset/SPY")
+    await waitFor(() => screen.getAllByText("S&P 500"))
+    const labels = screen.getAllByText("S&P 500")
+    const cardLabel = labels.find((el) => el.closest("a"))
+    expect(cardLabel).toBeDefined()
+    expect(cardLabel?.closest("a")?.getAttribute("href")).toBe("/asset/SPY")
   })
 })
