@@ -65,12 +65,12 @@ export default function Home() {
 
   return (
     <div className="animate-fade-in space-y-8">
-      <header>
+      <header className="flex items-center justify-between">
+        <div className="flex items-baseline gap-2">
+          <h1 className="font-headline-md text-headline-md text-ink-primary">Dashboard</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">— Resumen de mercado y cartera</span>
+        </div>
         <MifidBadge />
-        <h1 className="font-display-lg text-display-lg text-ink-primary">Dashboard</h1>
-        <p className="font-body-lg text-body-lg text-on-surface-variant mt-2">
-          Resumen de mercado y cartera
-        </p>
       </header>
 
       <MarketMonitor />
