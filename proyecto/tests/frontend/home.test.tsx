@@ -10,10 +10,16 @@ vi.mock("@/lib/supabase", () => ({
   },
 }))
 
+vi.mock("@/lib/auth", () => ({
+  useAuth: () => ({ user: null, session: null, isLoading: false }),
+}))
+
 vi.mock("@/lib/api", () => ({
   api: {
     batchAssets: vi.fn().mockResolvedValue([]),
     analyzePortfolio: vi.fn().mockResolvedValue(null),
+    marketOverview: vi.fn().mockResolvedValue({ indices: [] }),
+    listPortfolios: vi.fn().mockResolvedValue([]),
   },
   API_BASE: "http://localhost:8000/api/v1",
 }))

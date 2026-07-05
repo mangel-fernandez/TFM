@@ -4,29 +4,28 @@
 
 ## 1. Objetivo general activo
 
-AI Portfolio Analyzer — MVP en producción (F-001–F-019 done). Nueva feature activa: **F-021 market-monitor-watchlist** — monitor de mercado con pestañas (9 ETFs proxy, 3×3) + watchlist de 3 favoritos para usuarios registrados. Origen: propuesta del humano 2026-07-05.
+AI Portfolio Analyzer — MVP en producción (F-001–F-022 done). F-022 portfolio-workspace cerrada 2026-07-05 — GATE 2 aprobado.
 
 ## 2. Clasificación de la tarea actual
 
-- **task_classification:** LARGE (DB-HEAVY)
-- **classification_reason:** Nueva tabla `user_watchlist` (migración Supabase) → database-reviewer en Fase A; endpoint público nuevo (`GET /market/overview`); endpoints CRUD autenticados de watchlist; componente frontend complejo con pestañas + sparklines + gestión de favoritos. Multi-módulo backend+frontend+BD. Datos de usuario persistidos → `security_applies: true`.
+- **task_classification:** —
+- **classification_reason:** Sin tarea activa.
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** GATE 2 aprobado. Feature cerrada. Deploy pendiente.
-- **Subagente en curso:** ninguno
-- **feature_id:** F-021 (market-monitor-watchlist)
-- **features_json_status:** done
-- **spec_file:** proyecto/docs/specs/market-monitor-watchlist.md (7 R-nnn)
-- **rnn_active:** ninguno
-- **rnn_completed:** R-001, R-002, R-003, R-004, R-005, R-006, R-007
-- **gate_pending:** ninguno (cerrada)
-- **plan_pre_accion:** proyecto/progress/pre_action_market-monitor-watchlist.md
-- **plan_db:** proyecto/progress/db_market-monitor-watchlist.md (PASS diseño)
-- **plan_tests:** proyecto/progress/plan_market-monitor-watchlist.md (GATE 1.5)
+- **Fase actual:** Idle
+- **Subagente en curso:** —
+- **feature_id:** —
+- **features_json_status:** —
+- **spec_file:** —
+- **rnn_active:** —
+- **rnn_completed:** —
+- **gate_pending:** —
+- **plan_pre_accion:** —
 - **loop_mode:** ninguno
 - **strikes_count:** 0
 - **Últimos cambios:**
+  - 2026-07-05: **F-022 portfolio-workspace GATE 2 aprobado** y feature cerrada. 41 tests F-022 (3 archivos), 160 total FE pass. Reviewer PASS (bug peso corregido + API calls estabilizados). Security PASS (JWT, encodeURIComponent, MiFID disclaimers). Build+TSC limpios.
   - 2026-07-04: Incidencias.md (6 mejoras UI reportadas por el humano) procesadas vía `classify_task.md`. Lote SMALL aplicado directo: (1) eliminado el enlace "Ajustes" del pie del Sidebar — redundante con el icono del Topbar; (2) sección "Mis datos (GDPR)" de ProfileView con explicaciones de los derechos RGPD (arts. 15/17/20); (3) banderas ES/GB como SVG inline en `/settings` — los emojis de bandera no renderizan en Windows. Registradas como features pending: F-015 profile-personal-data (DB-HEAVY), F-016 topbar-global-search, F-017 notifications-panel, F-018 i18n-language-switch. **Reparación de suite FE:** 14 tests estaban rotos de antes (el rediseño Stitch de login/signup cambió labels "Email"→"Correo electrónico" y retiró la pestaña magic link; el hotfix 07-03 cambió el interceptor 401 y el logout) — actualizados selectores y expectativas; R-004.2/.6 (magic link) quedan en `it.skip` como discrepancia UI↔spec documentada pendiente de decisión humana. Suite FE: 64 pass + 2 skip.
   - 2026-07-03: Hotfix producción — `/user/me` devolvía "Token inválido o expirado" / 500 para usuarios reales. Tres bugs apilados corregidos (commits `6a5c39c`, `8c0dd42`, `2344373`): (1) `core/auth.py` verificaba JWT con HS256/legacy secret pero Supabase firma con JWT signing keys ES256 — ahora valida vía JWKS público con fallback HS256; (2) `DATABASE_URL`/`DATABASE_URL_SYNC` en Render apuntaban a la conexión directa de Supabase (IPv6-only, inalcanzable desde Render) — migrado a Session Pooler; (3) `UserProfileOut`/`UserPreferencesOut` rechazaban columnas `uuid.UUID` de Postgres con `ValidationError` — añadidos validadores de coerción a `str`. Ver `decisions-log.md` 2026-07-03 para el detalle completo del diagnóstico. Confirmado con login real: `GET /api/v1/user/me` → 200. También corregido `lib/api.ts`: `fetchApi` llamaba `supabase.auth.signOut()` en 401 causando `TypeError` visible como "Cannot read properties of undefined (reading 'signOut')".
   - 2026-07-02: Deploy a producción de F-011+F-012+F-013 (commits `ac7febf`, `a0ce1e6`). Backend (Render) actualizado vía auto-deploy Git (funciona). Frontend (Vercel) desplegado manualmente vía `npx vercel --prod` porque el auto-deploy Git de Vercel no dispara — ver `decisions-log.md` 2026-07-02. Bug real encontrado y corregido en el proceso: `app/login/page.tsx` necesitaba `<Suspense>` alrededor de `useSearchParams()` (requisito Next.js 16 App Router, no detectado en local con `next dev`). Índices de mercado (`^GSPC/^IXIC/^DJI`) migrados a ETFs (`SPY/QQQ/DIA`) — Finnhub free tier no soporta índices nativos.

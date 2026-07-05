@@ -7,6 +7,7 @@ import { RiskBadge } from "@/components/RiskBadge"
 import { MifidBadge } from "@/components/DataBadge"
 import MarketMonitor from "@/components/dashboard/MarketMonitor"
 import WatchlistSection from "@/components/dashboard/WatchlistSection"
+import PortfolioCards from "@/components/dashboard/PortfolioCards"
 import { useAuth } from "@/lib/auth"
 
 export default function Home() {
@@ -77,7 +78,10 @@ export default function Home() {
 
       <WatchlistSection isAuthenticated={!!user} />
 
-      {/* Portfolio summary */}
+      {/* Portfolio cards (F-022 R-008) */}
+      <PortfolioCards />
+
+      {/* Portfolio summary (simulation) */}
       {portfolio && (
         <section>
           <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">

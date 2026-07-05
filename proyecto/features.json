@@ -320,6 +320,23 @@
       "dependencies": ["F-005", "F-012"],
       "security_applies": true,
       "notes": "LARGE (DB-HEAVY). GATE 1 y 1.5 aprobados 2026-07-05. 7 R-nnn, 26 tests (13 BE + 13 FE), suites completas verdes. Doble puerta: reviewer PASS + security PASS. Migración create_user_watchlist aplicada vía Supabase MCP (tabla + RLS + política verificados, advisor limpio). Backend: services/market_overview.py (caché TTLCache 300s, 9 ETFs proxy), api/market.py (GET /market/overview), api/watchlist.py (GET/POST/DELETE /user/watchlist con validación regex). Frontend: MarketMonitor.tsx (3 pestañas + sparkline SVG), WatchlistSection.tsx (favoritos + búsqueda + añadir/quitar), page.tsx refactorizado. GDPR export incluye watchlist."
+    },
+    {
+      "id": "F-022",
+      "name": "portfolio-workspace",
+      "title": "Workspace de carteras — CRUD, simulación, Stitch design, crypto, dashboard cards",
+      "description": "Refactorización completa de /portfolio: diseño Stitch (8+4 grid), CRUD carteras/activos para registrados (consume backend F-011), simulación anónima mejorada, crypto en composición, dashboard cards con valor/cambio/riesgo, integración de análisis de riesgo como pestaña, stress-test y rebalanceo. 8 funciones API client nuevas en api.ts. /risk se mantiene como acceso directo.",
+      "status": "done",
+      "gate1_approved": "2026-07-05",
+      "gate1_5_approved": "2026-07-05",
+      "gate2_approved": "2026-07-05",
+      "spec_path": "proyecto/docs/specs/portfolio-workspace.md",
+      "sdd": true,
+      "priority": 22,
+      "tags": ["frontend", "api-client", "dashboard", "portfolio", "crypto"],
+      "dependencies": ["F-011", "F-012", "F-002"],
+      "security_applies": true,
+      "notes": "LARGE. 11 R-nnn, 41 tests (3 archivos). Reviewer PASS, Security PASS. GATE 2 aprobado 2026-07-05."
     }
   ]
 }

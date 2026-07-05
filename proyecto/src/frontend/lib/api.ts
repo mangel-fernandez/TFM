@@ -305,6 +305,43 @@ export const api = {
   listPortfolios: () => fetchUserApi<PortfolioOut[]>("/portfolios"),
   getPortfolioAssets: (id: string) =>
     fetchUserApi<PortfolioAssetOut[]>(`/portfolios/${encodeURIComponent(id)}/assets`),
+  // ── F-022 R-001: Portfolio CRUD ─────────────────────────────────────────────
+  createPortfolio: (data: PortfolioCreateInput) =>
+    fetchUserApi<PortfolioOut>("/portfolios", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updatePortfolio: (id: string, data: PortfolioUpdateInput) =>
+    fetchUserApi<PortfolioOut>(`/portfolios/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deletePortfolio: (id: string) =>
+    fetchUserApi<void>(`/portfolios/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  addAsset: (portfolioId: string, data: AssetCreateInput) =>
+    fetchUserApi<PortfolioAssetOut>(`/portfolios/${encodeURIComponent(portfolioId)}/assets`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateAsset: (portfolioId: string, assetId: string, data: AssetUpdateInput) =>
+    fetchUserApi<PortfolioAssetOut>(`/portfolios/${encodeURIComponent(portfolioId)}/assets/${encodeURIComponent(assetId)}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deleteAsset: (portfolioId: string, assetId: string) =>
+    fetchUserApi<void>(`/portfolios/${encodeURIComponent(portfolioId)}/assets/${encodeURIComponent(assetId)}`, {
+      method: "DELETE",
+    }),
+  stressTest: (portfolioId: string, data: StressTestInput) =>
+    fetchUserApi<StressResultOut[]>(`/portfolios/${encodeURIComponent(portfolioId)}/stress-test`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  rebalance: (portfolioId: string, data: RebalanceInput) =>
+    fetchUserApi<RebalanceResponse>(`/portfolios/${encodeURIComponent(portfolioId)}/rebalance`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
 }
 
 // ── Tipos F-012 R-007/R-008 ────────────────────────────────────────────────
@@ -360,6 +397,77 @@ export interface UserPreferencesUpdate {
   default_portfolio_id?: string | null
   llm_model?: string | null
   onboarding_completed?: boolean
+}
+
+// ── Tipos F-022 R-001 (Portfolio CRUD) ─────────────────────────────────────────
+export interface PortfolioCreateInput {
+  name: string
+  description?: string
+  currency?: string
+  benchmark?: string
+}
+
+export interface PortfolioUpdateInput {
+  name?: string
+  description?: string
+  currency?: string
+  benchmark?: string
+}
+
+export interface AssetCreateInput {
+  symbol: string
+  asset_type?: string
+  name?: string
+  quantity: number
+  avg_buy_price?: number
+  currency?: string
+  notes?: string
+}
+
+export interface AssetUpdateInput {
+  quantity?: number
+  avg_buy_price?: number
+  notes?: string
+}
+
+export interface StressScenarioInput {
+  name: string
+  shock_pct: number
+}
+
+export interface StressTestInput {
+  scenarios: StressScenarioInput[]
+}
+
+export interface StressResultOut {
+  scenario: string
+  shock_pct: number
+  portfolio_impact_pct: number
+  per_asset: Record<string, unknown>[]
+}
+
+export interface RebalanceTargetInput {
+  symbol: string
+  target_weight: number
+}
+
+export interface RebalanceInput {
+  targets: RebalanceTargetInput[]
+}
+
+export interface RebalanceResultOut {
+  symbol: string
+  current_weight: number
+  target_weight: number
+  current_value: number
+  target_value: number
+  delta_units: number
+  delta_value: number
+}
+
+export interface RebalanceResponse {
+  disclaimer: string
+  results: RebalanceResultOut[]
 }
 
 /**
