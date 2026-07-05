@@ -181,8 +181,31 @@ async function fetchApi<T>(path: string, init?: RequestInit, retries = RETRY_MAX
   throw new Error("Error de conexión con el servidor")
 }
 
+export interface MarketIndex {
+  ticker: string
+  label: string
+  price: number | null
+  change_pct: number
+  currency: string
+  closes: number[]
+}
+
+export interface MarketOverviewResponse {
+  indices: MarketIndex[]
+}
+
+export interface WatchlistItem {
+  ticker: string
+  added_at: string
+}
+
+export interface WatchlistResponse {
+  items: WatchlistItem[]
+}
+
 export const api = {
   health: () => fetchApi<{ status: string }>("/health"),
+  marketOverview: () => fetchApi<MarketOverviewResponse>("/market/overview"),
   searchAssets: (q: string) => fetchApi<SearchResponse>(`/assets/search?q=${encodeURIComponent(q)}`),
   batchAssets: (tickers: string[]) =>
     fetchApi<AssetDetail[]>(`/assets/batch?tickers=${tickers.map(encodeURIComponent).join(",")}`),
@@ -232,6 +255,16 @@ export const api = {
   exportUserData: () => fetchUserRaw("/user/export"),
   deleteAccount: () =>
     fetchUserApi<void>("/user/account", { method: "DELETE" }),
+  getWatchlist: () => fetchUserApi<WatchlistResponse>("/user/watchlist"),
+  addToWatchlist: (ticker: string) =>
+    fetchUserApi<WatchlistItem>("/user/watchlist", {
+      method: "POST",
+      body: JSON.stringify({ ticker }),
+    }),
+  removeFromWatchlist: (ticker: string) =>
+    fetchUserApi<void>(`/user/watchlist/${encodeURIComponent(ticker)}`, {
+      method: "DELETE",
+    }),
 }
 
 // ── Tipos F-012 R-007/R-008 ────────────────────────────────────────────────

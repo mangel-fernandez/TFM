@@ -2,42 +2,29 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { api, type AssetDetail, type AssetNews, type PortfolioResponse } from "@/lib/api"
-import { PriceDisplay } from "@/components/PriceDisplay"
+import { api, type AssetNews, type PortfolioResponse } from "@/lib/api"
 import { RiskBadge } from "@/components/RiskBadge"
-import { MifidBadge, DataBadge } from "@/components/DataBadge"
-import { CardSkeleton } from "@/components/Skeleton"
-
-// Finnhub free tier no incluye índices nativos (^GSPC/^IXIC/^DJI devuelven
-// "Market data subscription required for CFD indices"). Usamos ETFs que los
-// replican y sí están disponibles en el plan gratuito.
-const MARKET_INDICES = ["SPY", "QQQ", "DIA"]
-const INDEX_LABELS: Record<string, string> = {
-  SPY: "S&P 500",
-  QQQ: "NASDAQ",
-  DIA: "Dow Jones",
-}
+import { MifidBadge } from "@/components/DataBadge"
+import MarketMonitor from "@/components/dashboard/MarketMonitor"
+import WatchlistSection from "@/components/dashboard/WatchlistSection"
+import { useAuth } from "@/lib/auth"
 
 export default function Home() {
-  const [indices, setIndices] = useState<AssetDetail[]>([])
-  const [loading, setLoading] = useState(true)
+  const { user } = useAuth()
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null)
   const [marketNews, setMarketNews] = useState<AssetNews[]>([])
 
   useEffect(() => {
-    async function load() {
-      try {
-        const data = await api.batchAssets(MARKET_INDICES)
-        setIndices(data)
-        const sp500 = data.find((a) => a.ticker === "SPY")
-        if (sp500?.news) setMarketNews(sp500.news.slice(0, 5))
-      } catch {
-        setIndices([])
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
+    api.marketOverview()
+      .then((data) => {
+        const spy = data.indices.find((i) => i.ticker === "SPY")
+        if (spy) {
+          api.assetDetail("SPY")
+            .then((d) => { if (d?.news) setMarketNews(d.news.slice(0, 5)) })
+            .catch(() => {})
+        }
+      })
+      .catch(() => {})
 
     const stored = sessionStorage.getItem("portfolio_analysis")
     if (stored) {
@@ -55,44 +42,9 @@ export default function Home() {
         </p>
       </header>
 
-      {/* Market indices */}
-      <section>
-        <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">Mercado</h2>
-        {loading ? (
-          <div className="grid gap-6 md:grid-cols-3">
-            <CardSkeleton />
-            <CardSkeleton />
-            <CardSkeleton />
-          </div>
-        ) : (
-          <div className="grid gap-6 md:grid-cols-3">
-            {indices.map((idx) => {
-              const changePct = idx.change_pct != null ? idx.change_pct * 100 : 0
-              return (
-                <Link key={idx.ticker} href={`/asset/${idx.ticker}`}>
-                  <div className="card group">
-                    <div className="card-header">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="label-caps">{INDEX_LABELS[idx.ticker] || idx.ticker}</p>
-                          <p className="data-value text-2xl mt-1">
-                            {idx.price != null ? `$${idx.price.toFixed(2)}` : "—"}
-                          </p>
-                        </div>
-                        <PriceDisplay value={changePct} size="lg" />
-                      </div>
-                    </div>
-                    <div className="p-4">
-                      <DataBadge source="Finnhub" delay="20 min delay" currency="USD" />
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-br to-surface-container-high opacity-0 group-hover:opacity-100 duration-300 pointer-events-none" />
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        )}
-      </section>
+      <MarketMonitor />
+
+      <WatchlistSection isAuthenticated={!!user} />
 
       {/* Portfolio summary */}
       {portfolio && (

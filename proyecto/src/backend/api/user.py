@@ -233,7 +233,7 @@ async def export_user_data(
         except Exception:
             return []
 
-    profile_rows, prefs_rows, portfolio_rows, analysis_rows, alerts_rows, chat_rows = (
+    profile_rows, prefs_rows, portfolio_rows, analysis_rows, alerts_rows, chat_rows, watchlist_rows = (
         await asyncio.gather(
             q("SELECT * FROM user_profiles WHERE id = :uid"),
             q("SELECT * FROM user_preferences WHERE user_id = :uid"),
@@ -247,6 +247,7 @@ async def export_user_data(
             q("SELECT * FROM analysis_history WHERE user_id = :uid"),
             q("SELECT * FROM alerts WHERE user_id = :uid"),
             q("SELECT * FROM chat_history WHERE user_id = :uid"),
+            q("SELECT ticker, added_at FROM user_watchlist WHERE user_id = :uid"),
         )
     )
 
@@ -260,6 +261,7 @@ async def export_user_data(
         "analysis_history": [_row_to_dict(r) for r in analysis_rows],
         "alerts": [_row_to_dict(r) for r in alerts_rows],
         "chat_history": [_row_to_dict(r) for r in chat_rows],
+        "watchlist": [_row_to_dict(r) for r in watchlist_rows],
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "version": "1.0",
     }

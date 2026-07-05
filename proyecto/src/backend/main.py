@@ -22,6 +22,8 @@ from api.portfolios import router as portfolios_router
 from api.alerts import router as alerts_router
 from api.quant import router as quant_router
 from api.user import router as user_router
+from api.market import router as market_router
+from api.watchlist import router as watchlist_router
 
 settings = get_settings()
 
@@ -98,3 +100,5 @@ app.include_router(portfolios_router, prefix="/api/v1")
 app.include_router(alerts_router, prefix="/api/v1")
 app.include_router(quant_router, prefix="/api/v1")
 app.include_router(user_router, prefix="/api/v1")
+app.include_router(market_router, prefix="/api/v1")
+app.include_router(watchlist_router, prefix="/api/v1")
