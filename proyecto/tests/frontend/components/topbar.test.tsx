@@ -44,6 +44,11 @@ vi.mock("@/lib/api", () => ({
     searchAssets: vi.fn().mockResolvedValue({ query: "", results: [] }),
     batchAssets: vi.fn().mockResolvedValue([]),
     assetHistory: vi.fn().mockResolvedValue([]),
+    userMe: vi.fn().mockResolvedValue({ profile: {}, preferences: { language: "es" } }),
+    listAlerts: vi.fn().mockResolvedValue([]),
+    getWatchlist: vi.fn().mockResolvedValue({ items: [] }),
+    assetDetail: vi.fn().mockResolvedValue(null),
+    recentNews: vi.fn().mockResolvedValue({ results: [] }),
   },
 }))
 

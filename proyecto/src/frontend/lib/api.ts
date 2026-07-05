@@ -203,6 +203,16 @@ export interface WatchlistResponse {
   items: WatchlistItem[]
 }
 
+export interface AlertOut {
+  id: string
+  symbol: string
+  alert_type: string
+  threshold: number
+  is_active: boolean
+  triggered_at: string | null
+  created_at: string
+}
+
 export const api = {
   health: () => fetchApi<{ status: string }>("/health"),
   marketOverview: () => fetchApi<MarketOverviewResponse>("/market/overview"),
@@ -265,6 +275,7 @@ export const api = {
     fetchUserApi<void>(`/user/watchlist/${encodeURIComponent(ticker)}`, {
       method: "DELETE",
     }),
+  listAlerts: () => fetchApi<AlertOut[]>("/alerts"),
 }
 
 // ── Tipos F-012 R-007/R-008 ────────────────────────────────────────────────

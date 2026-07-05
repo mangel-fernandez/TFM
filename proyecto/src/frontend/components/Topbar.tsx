@@ -1,16 +1,26 @@
 "use client"
 
-import React from "react"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useAuth } from "@/lib/auth/useAuth"
+import { api, type AlertOut } from "@/lib/api"
 import AuthAction from "./topbar/AuthAction"
 import GlobalSearch from "./topbar/GlobalSearch"
+import LangSelector from "./topbar/LangSelector"
+import NotificationsPanel from "./topbar/NotificationsPanel"
 
 export default function Topbar() {
   const { user } = useAuth()
   const pathname = usePathname()
   const isSettingsActive = pathname === "/settings"
+  const isAuthenticated = !!user
+  const [alerts, setAlerts] = useState<AlertOut[]>([])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    api.listAlerts().then(setAlerts).catch(() => {})
+  }, [isAuthenticated])
 
   return (
     <header
@@ -22,12 +32,8 @@ export default function Topbar() {
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className="p-2 text-on-surface-variant hover:text-ink-primary transition-colors"
-        >
-          <span className="material-symbols-outlined text-[20px]">notifications</span>
-        </button>
+        <LangSelector isAuthenticated={isAuthenticated} />
+        <NotificationsPanel isAuthenticated={isAuthenticated} alerts={alerts} />
 
         {user && (
           <Link

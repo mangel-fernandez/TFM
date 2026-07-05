@@ -1,16 +1,18 @@
 # Sesión actual — AI Portfolio Analyzer
 
-- **Feature en curso:** F-021 market-monitor-watchlist — monitor de mercado con pestañas (9 ETFs proxy, 3×3) + watchlist de 3 favoritos
+- **Feature en curso:** F-017 notifications-panel — panel de notificaciones + selector de idioma en Topbar
 - **Inicio sesión:** 2026-07-05
 - **Agente activo:** orchestrator
 
 ## Plan
-F-021 GATE 2 aprobado, feature cerrada (done). Deploy en curso. Backlog restante: F-017 notifications-panel, F-018 i18n, F-020 search-symbol-normalization — pending.
+F-021 cerrada (done). F-017 GATE 2 aprobado, feature cerrada (done). Deploy en curso.
 
 ## Bitácora
 
 | Hora | Agente | Acción |
 |---|---|---|
+| 2026-07-05 | orchestrator | **F-017 GATE 2 aprobado («Aprobado»).** Reviewer PASS, security N/A. `features.json` F-017 → done. Commit y deploy en curso. |
+| 2026-07-05 | orchestrator | **F-017 Fase B completa — 16/16 tests verdes.** TDD por lotes: L1 (R-001, 4 FE tests: LangSelector con banderas SVG ES/EN, dropdown, `updatePreferences`, oculto para no-auth), L2+L3 (R-002..R-008, 12 FE tests: NotificationsPanel con badge, secciones Alertas/Noticias/Movimientos, click-outside, empty state, localStorage read state). Implementación: `components/topbar/LangSelector.tsx` (SVG flags, `userMe` para idioma actual), `components/topbar/NotificationsPanel.tsx` (agrega 3 fuentes: alertas triggered como props, noticias filtradas por watchlist tickers, movimientos >±2% vía `assetDetail`), `Topbar.tsx` actualizado (reemplaza bell inactiva, añade `listAlerts` + `LangSelector`), `api.ts` ampliado (`AlertOut` tipo, `listAlerts` función). Mantenimiento: `topbar.test.tsx` mock de `api` ampliado con `userMe`/`listAlerts`/`getWatchlist`/`assetDetail`/`recentNews`. Reviewer PASS, security N/A (`security_applies: false`). → **Esperando GATE 2.** |
 | 2026-07-05 | orchestrator | **F-021 GATE 2 aprobado («apruebo»).** Doble puerta reviewer PASS + security PASS. `features.json` F-021 → done. Deploy en curso. |
 | 2026-07-05 | orchestrator | **F-021 Fase B completa — 26/26 tests verdes, migración aplicada.** TDD por lotes: L1 (R-001+R-007, 5 BE tests: endpoint overview con caché 300s), L2 (R-002+R-003, 8 FE tests: MarketMonitor con pestañas+sparklines), L3 (R-004+R-005, 8 BE tests: CRUD watchlist con auth mock corregido — `get_settings` + `dependency_overrides`), L4 (R-006, 5 FE tests: WatchlistSection con búsqueda+añadir+quitar). Implementación: `services/market_overview.py` (caché TTLCache 300s, 9 ETFs proxy), `api/market.py` (GET /market/overview), `api/watchlist.py` (GET/POST/DELETE /user/watchlist), `components/dashboard/MarketMonitor.tsx` (3 pestañas con 3 cards cada una, sparkline SVG), `components/dashboard/WatchlistSection.tsx` (favoritos con búsqueda, máx 3, botones ×/+), `page.tsx` refactorizado (reemplaza sección Mercado antigua). API: `getWatchlist`/`addToWatchlist`/`removeFromWatchlist` en `api.ts`. Migración `create_user_watchlist` aplicada vía Supabase MCP (tabla+RLS+política verificados, advisor limpio). GDPR export actualizado con watchlist. → **Esperando doble puerta (reviewer + security) → GATE 2.** |
 | 2026-07-05 | orchestrator | **F-021 market-monitor-watchlist arrancada por orden del humano** (propuesta de monitor estilo Bloomberg con pestañas + sparklines + favoritos). Clasificación LARGE (DB-HEAVY). Fase A completa: pre-acción (`pre_action_market-monitor-watchlist.md`), diseño BD (`db_market-monitor-watchlist.md`, PASS: tabla `user_watchlist` con FK CASCADE, UNIQUE, RLS+política), Spec BDD (`docs/specs/market-monitor-watchlist.md`, 7 R-nnn: endpoint overview con caché 5 min, 3 pestañas con 3 cards cada una, cards con sparkline+gradiente, migración BD, CRUD watchlist con límite 3, sección favoritos en dashboard, caché diferenciada). Decisión clave: 9 ETFs proxy (SPY/QQQ/DIA/EWJ/FXI/EWG/EWU/EWP/EEM) en vez de índices reales (Finnhub free tier no los soporta). → **Esperando GATE 1.** |
