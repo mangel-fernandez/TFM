@@ -67,10 +67,10 @@ function TickerTape({ indices, crypto }: { indices: MarketIndex[]; crypto: Marke
   }
 
   return (
-    <div className="relative overflow-hidden rounded bg-surface-container-high/50 py-1.5 mb-4">
+    <div className="relative overflow-hidden rounded bg-surface-container-high/50 py-1.5 mb-4 w-full">
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-surface-container-high/80 to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-surface-container-high/80 to-transparent" />
-      <div className="animate-ticker-scroll flex">
+      <div className="animate-ticker-scroll flex w-max">
         {all.map((item, i) => renderItem(item, i))}
         {all.map((item, i) => renderItem(item, i + all.length))}
       </div>
@@ -275,7 +275,7 @@ export default function MarketMonitor() {
   const items = getTabItems(displayIndices, displayCrypto, activeTab)
 
   return (
-    <section>
+    <section className="overflow-hidden">
       {/* Ticker Tape */}
       {!loading && <TickerTape indices={displayIndices} crypto={displayCrypto} />}
 
