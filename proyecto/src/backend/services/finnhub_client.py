@@ -86,7 +86,7 @@ async def candles(symbol: str, resolution: str = "D", from_ts: int = 0, to_ts: i
         r.raise_for_status()
         data = r.json()
         if data.get("s") == "no_data":
-            return None
+            return await _yahoo_candles(symbol, from_ts, to_ts)
         return data
     except Exception:
         logger.warning("finnhub candles failed symbol=%s", symbol)

@@ -12,6 +12,16 @@ INDUSTRY_TO_TYPE = {
     "crypto": "crypto",
 }
 
+CRYPTO_LABELS = {
+    "BTC-USD": "Bitcoin",
+    "ETH-USD": "Ethereum",
+    "SOL-USD": "Solana",
+}
+
+
+def _is_crypto(symbol: str) -> bool:
+    return symbol.upper().endswith("-USD") and symbol.upper() in CRYPTO_LABELS
+
 
 def _asset_type(profile_data: dict | None, symbol: str) -> str:
     if profile_data:
@@ -98,6 +108,10 @@ async def _get_profile(symbol: str) -> dict | None:
 
 async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
     symbol = ticker_symbol.upper()
+
+    if _is_crypto(symbol):
+        return await _get_crypto_detail(symbol)
+
     quote_data, profile_data, metrics_data = await asyncio.gather(
         _get_quote(symbol),
         _get_profile(symbol),
@@ -158,6 +172,33 @@ async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
         currency=currency,
         change_pct=change_pct,
         news=news_list,
+    )
+
+
+async def _get_crypto_detail(symbol: str) -> AssetDetail | None:
+    quote_data = await fh.yahoo_quote(symbol)
+    if not quote_data:
+        return None
+
+    price = quote_data.get("c")
+    dp = quote_data.get("dp", 0)
+    change_pct = dp / 100 if dp else None
+
+    return AssetDetail(
+        ticker=symbol,
+        name=CRYPTO_LABELS.get(symbol, symbol),
+        type="crypto",
+        sector="Cryptocurrency",
+        industry="Cryptocurrency",
+        market_cap=None,
+        pe_ratio=None,
+        volume=None,
+        week_52_low=None,
+        week_52_high=None,
+        price=price,
+        currency="USD",
+        change_pct=change_pct,
+        news=None,
     )
 
 
