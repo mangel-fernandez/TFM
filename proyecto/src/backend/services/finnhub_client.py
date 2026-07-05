@@ -124,6 +124,29 @@ async def _yahoo_candles(symbol: str, from_ts: int, to_ts: int) -> dict | None:
         return None
 
 
+async def yahoo_quote(symbol: str) -> dict | None:
+    try:
+        r = await _get_client().get(
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
+            params={"interval": "1d", "range": "1d"},
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        r.raise_for_status()
+        chart = r.json().get("chart", {}).get("result", [])
+        if not chart:
+            return None
+        meta = chart[0].get("meta", {})
+        price = meta.get("regularMarketPrice")
+        prev = meta.get("chartPreviousClose") or meta.get("previousClose")
+        if not price:
+            return None
+        dp = ((price - prev) / prev * 100) if prev and prev > 0 else 0
+        return {"c": price, "dp": dp}
+    except Exception:
+        logger.warning("yahoo quote failed symbol=%s", symbol)
+        return None
+
+
 async def search(query: str) -> list[dict]:
     try:
         r = await _get_client().get(

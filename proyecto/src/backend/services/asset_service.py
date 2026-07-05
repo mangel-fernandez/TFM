@@ -22,6 +22,19 @@ def _asset_type(profile_data: dict | None, symbol: str) -> str:
     return "stock"
 
 
+def _is_resolvable_ticker(symbol: str) -> bool:
+    if not symbol or len(symbol) > 10:
+        return False
+    if any(c in symbol for c in (" ", ":")):
+        return False
+    parts = symbol.split(".")
+    if len(parts) > 2:
+        return False
+    if len(parts) == 2 and len(parts[1]) > 2:
+        return False
+    return True
+
+
 async def search_assets(query: str) -> list[AssetResult]:
     ck = search_key(query)
     cached = mem_get(ck)
@@ -31,9 +44,11 @@ async def search_assets(query: str) -> list[AssetResult]:
     raw = await fh.search(query)
     results = []
     seen = set()
-    for item in raw[:15]:
+    for item in raw[:20]:
         symbol = item.get("symbol", "")
         if not symbol or symbol in seen:
+            continue
+        if not _is_resolvable_ticker(symbol):
             continue
         seen.add(symbol)
         results.append(AssetResult(
@@ -46,11 +61,14 @@ async def search_assets(query: str) -> list[AssetResult]:
         ))
 
     if results:
-        quotes = await asyncio.gather(*[_get_quote(r.ticker) for r in results[:8]])
-        for r, q in zip(results[:8], quotes):
-            if q:
+        quotes = await asyncio.gather(*[_get_quote(r.ticker) for r in results[:10]])
+        enriched = []
+        for r, q in zip(results[:10], quotes):
+            if q and q.get("c"):
                 r.price = q.get("c")
                 r.change_pct = q.get("dp", 0) / 100 if q.get("dp") else None
+                enriched.append(r)
+        results = enriched[:8]
 
     mem_set(ck, results)
     return results
