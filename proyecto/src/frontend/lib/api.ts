@@ -192,6 +192,7 @@ export interface MarketIndex {
 
 export interface MarketOverviewResponse {
   indices: MarketIndex[]
+  crypto?: MarketIndex[]
 }
 
 export interface WatchlistItem {
@@ -201,6 +202,31 @@ export interface WatchlistItem {
 
 export interface WatchlistResponse {
   items: WatchlistItem[]
+}
+
+export interface PortfolioOut {
+  id: string
+  name: string
+  description: string | null
+  currency: string
+  benchmark: string | null
+  is_default: boolean
+  asset_count: number
+  created_at: string
+  updated_at: string
+}
+
+export interface PortfolioAssetOut {
+  id: string
+  symbol: string
+  asset_type: string
+  name: string | null
+  quantity: number
+  avg_buy_price: number | null
+  currency: string
+  notes: string | null
+  current_price: number | null
+  gain_pct: number | null
 }
 
 export interface AlertOut {
@@ -276,6 +302,9 @@ export const api = {
       method: "DELETE",
     }),
   listAlerts: () => fetchApi<AlertOut[]>("/alerts"),
+  listPortfolios: () => fetchUserApi<PortfolioOut[]>("/portfolios"),
+  getPortfolioAssets: (id: string) =>
+    fetchUserApi<PortfolioAssetOut[]>(`/portfolios/${encodeURIComponent(id)}/assets`),
 }
 
 // ── Tipos F-012 R-007/R-008 ────────────────────────────────────────────────

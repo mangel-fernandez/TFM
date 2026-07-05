@@ -14,6 +14,9 @@ export default function ChatPage() {
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
   const [toolLabel, setToolLabel] = useState<string | null>(null)
+  const [toolHistory, setToolHistory] = useState<string[]>([])
+  const [elapsed, setElapsed] = useState(0)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -40,6 +43,10 @@ export default function ChatPage() {
     setInput("")
     setLoading(true)
     setToolLabel(null)
+    setToolHistory([])
+    setElapsed(0)
+    const t0 = Date.now()
+    timerRef.current = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000)
 
     try {
       await chatStream(userMsg.content, history, {
@@ -47,7 +54,12 @@ export default function ChatPage() {
           setToolLabel(null)
           appendToAssistant(text)
         },
-        onTool: (_name, label) => setToolLabel(label),
+        onTool: (_name, label) => {
+          setToolLabel((prev) => {
+            if (prev) setToolHistory((h) => [...h, prev])
+            return label
+          })
+        },
         onError: (message) => {
           setToolLabel(null)
           appendToAssistant(message)
@@ -74,7 +86,10 @@ export default function ChatPage() {
         })
       }
     } finally {
+      if (timerRef.current) clearInterval(timerRef.current)
       setToolLabel(null)
+      setToolHistory([])
+      setElapsed(0)
       setLoading(false)
     }
   }
@@ -128,18 +143,33 @@ export default function ChatPage() {
           ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="card rounded-xl px-4 py-3 text-sm text-on-surface-variant">
+            <div className="card rounded-xl px-4 py-3 text-sm text-on-surface-variant space-y-1.5">
+              {toolHistory.length > 0 && (
+                <div className="space-y-1 text-xs text-on-surface-variant/60">
+                  {toolHistory.map((step, i) => (
+                    <span key={i} className="flex items-center gap-1.5">
+                      <span className="text-green-500">&#10003;</span> {step}
+                    </span>
+                  ))}
+                </div>
+              )}
               {toolLabel ? (
                 <span className="inline-flex items-center gap-2">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-accent-terra" />
                   {toolLabel}
                 </span>
               ) : (
-                <span className="inline-flex gap-1">
-                  <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:0ms]" />
-                  <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:150ms]" />
-                  <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:300ms]" />
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex gap-1">
+                    <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:0ms]" />
+                    <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:150ms]" />
+                    <span className="h-2 w-2 animate-bounce rounded-full bg-outline [animation-delay:300ms]" />
+                  </span>
+                  <span className="animate-pulse">Pensando…</span>
                 </span>
+              )}
+              {elapsed >= 5 && (
+                <p className="text-[11px] text-on-surface-variant/40">{elapsed}s</p>
               )}
             </div>
           </div>

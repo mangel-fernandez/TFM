@@ -32,6 +32,37 @@ export default function Home() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!user || portfolio) return
+    const stored = sessionStorage.getItem("portfolio_analysis")
+    if (stored) return
+
+    api.listPortfolios()
+      .then((portfolios) => {
+        const defaultP = portfolios.find((p) => p.is_default) || portfolios[0]
+        if (!defaultP || defaultP.asset_count === 0) return
+        return api.getPortfolioAssets(defaultP.id).then((assets) => {
+          const holdings = assets.map((a) => ({
+            ticker: a.symbol,
+            weight: a.quantity,
+          }))
+          const totalWeight = holdings.reduce((s, h) => s + h.weight, 0)
+          const normalized = holdings.map((h) => ({
+            ticker: h.ticker,
+            weight: totalWeight > 0 ? h.weight / totalWeight : 0,
+          }))
+          return api.analyzePortfolio(normalized)
+        })
+      })
+      .then((result) => {
+        if (result) {
+          setPortfolio(result)
+          sessionStorage.setItem("portfolio_analysis", JSON.stringify(result))
+        }
+      })
+      .catch(() => {})
+  }, [user, portfolio])
+
   return (
     <div className="animate-fade-in space-y-8">
       <header>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { api, type MarketIndex } from "@/lib/api"
 import { CardSkeleton } from "@/components/Skeleton"
@@ -9,20 +9,24 @@ const TABS = [
   { key: "popular", label: "Índices populares" },
   { key: "top", label: "Mejores del día" },
   { key: "under", label: "Peores del día" },
+  { key: "crypto", label: "Cripto" },
 ] as const
 
 type TabKey = (typeof TABS)[number]["key"]
 
 const POPULAR_ORDER = ["SPY", "QQQ", "DIA"]
+const REFRESH_INTERVAL = 60_000
 
-function getTabItems(indices: MarketIndex[], tab: TabKey): MarketIndex[] {
+function getTabItems(indices: MarketIndex[], crypto: MarketIndex[], tab: TabKey): MarketIndex[] {
+  if (tab === "crypto") return crypto.slice(0, 3)
   if (tab === "popular") {
     return POPULAR_ORDER
       .map((t) => indices.find((i) => i.ticker === t))
       .filter((i): i is MarketIndex => i != null)
       .slice(0, 3)
   }
-  const sorted = [...indices].sort((a, b) => {
+  const all = [...indices, ...crypto]
+  const sorted = all.sort((a, b) => {
     const aV = a.change_pct ?? 0
     const bV = b.change_pct ?? 0
     return tab === "top" ? bV - aV : aV - bV
@@ -60,13 +64,13 @@ function MonitorSparkline({ closes, positive }: { closes: number[]; positive: bo
   )
 }
 
-function IndexCard({ item }: { item: MarketIndex }) {
+function IndexCard({ item, flash }: { item: MarketIndex; flash: boolean }) {
   const changePct = (item.change_pct ?? 0) * 100
   const positive = changePct >= 0
 
   return (
     <Link href={`/asset/${item.ticker}`}>
-      <div className="card group relative overflow-hidden h-32 p-4 flex flex-col">
+      <div className={`card group relative overflow-hidden h-32 p-4 flex flex-col transition-all duration-500 ${flash ? "ring-1 ring-accent-terra/20" : ""}`}>
         <div className="flex justify-between items-start z-10 relative">
           <div>
             <h3 className="font-headline-md text-ink-primary" style={{ fontSize: "16px" }}>
@@ -76,10 +80,10 @@ function IndexCard({ item }: { item: MarketIndex }) {
           </div>
         </div>
         <div className="mt-auto z-10 relative flex items-center justify-between">
-          <span className="data-value-sm">
+          <span className={`data-value-sm transition-all duration-700 ${flash ? "scale-105" : ""}`}>
             {item.price != null ? `$${item.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "—"}
           </span>
-          <span className={positive ? "metric-up" : "metric-down"}>
+          <span className={`${positive ? "metric-up" : "metric-down"} transition-all duration-700 ${flash ? "scale-105" : ""}`}>
             <span className="material-symbols-outlined text-[14px]">
               {positive ? "trending_up" : "trending_down"}
             </span>
@@ -92,26 +96,65 @@ function IndexCard({ item }: { item: MarketIndex }) {
   )
 }
 
+function timeAgo(ts: number): string {
+  const secs = Math.floor((Date.now() - ts) / 1000)
+  if (secs < 5) return "ahora"
+  if (secs < 60) return `hace ${secs}s`
+  return `hace ${Math.floor(secs / 60)}min`
+}
+
 export default function MarketMonitor() {
   const [indices, setIndices] = useState<MarketIndex[]>([])
+  const [crypto, setCrypto] = useState<MarketIndex[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<TabKey>("popular")
+  const [lastUpdate, setLastUpdate] = useState(0)
+  const [agoText, setAgoText] = useState("")
+  const [flash, setFlash] = useState(false)
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  useEffect(() => {
+  const fetchData = useCallback(() => {
     api.marketOverview()
-      .then((data) => setIndices(data.indices))
-      .catch(() => setIndices([]))
+      .then((data) => {
+        setIndices(data.indices)
+        setCrypto(data.crypto ?? [])
+        setLastUpdate(Date.now())
+        setFlash(true)
+        setTimeout(() => setFlash(false), 800)
+      })
+      .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
 
-  const items = getTabItems(indices, activeTab)
+  useEffect(() => {
+    fetchData()
+    intervalRef.current = setInterval(fetchData, REFRESH_INTERVAL)
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
+  }, [fetchData])
+
+  useEffect(() => {
+    if (!lastUpdate) return
+    setAgoText(timeAgo(lastUpdate))
+    const id = setInterval(() => setAgoText(timeAgo(lastUpdate)), 5000)
+    return () => clearInterval(id)
+  }, [lastUpdate])
+
+  const items = getTabItems(indices, crypto, activeTab)
 
   return (
     <section>
       <div className="mb-4 border-b border-divider pb-2">
-        <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">
-          Hoy en los mercados
-        </h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-headline-md text-headline-md text-ink-primary">
+            Hoy en los mercados
+          </h2>
+          {lastUpdate > 0 && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-on-surface-variant/60">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+              {agoText}
+            </span>
+          )}
+        </div>
         <div className="flex gap-6">
           {TABS.map((tab) => (
             <button
@@ -140,7 +183,7 @@ export default function MarketMonitor() {
       ) : (
         <div className="grid gap-6 md:grid-cols-3">
           {items.map((item) => (
-            <IndexCard key={item.ticker} item={item} />
+            <IndexCard key={item.ticker} item={item} flash={flash} />
           ))}
         </div>
       )}

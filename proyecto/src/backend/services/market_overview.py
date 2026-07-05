@@ -19,6 +19,12 @@ MARKET_ETFS: list[dict[str, str]] = [
     {"ticker": "EEM", "label": "Emergentes", "currency": "USD"},
 ]
 
+CRYPTO_ASSETS: list[dict[str, str]] = [
+    {"ticker": "BTC-USD", "label": "Bitcoin", "currency": "USD"},
+    {"ticker": "ETH-USD", "label": "Ethereum", "currency": "USD"},
+    {"ticker": "SOL-USD", "label": "Solana", "currency": "USD"},
+]
+
 CACHE_KEY = "market_overview"
 
 
@@ -58,14 +64,36 @@ async def _fetch_index(etf: dict) -> dict | None:
     }
 
 
+async def _fetch_crypto(asset: dict) -> dict | None:
+    ticker = asset["ticker"]
+    quote, closes = await asyncio.gather(
+        fh.yahoo_quote(ticker),
+        _fetch_mini_history(ticker),
+    )
+    if not quote:
+        return None
+    return {
+        "ticker": ticker,
+        "label": asset["label"],
+        "price": quote.get("c"),
+        "change_pct": quote.get("dp", 0) / 100 if quote.get("dp") else 0,
+        "currency": asset["currency"],
+        "closes": closes,
+    }
+
+
 async def get_market_overview() -> dict:
     cached = mem_get(CACHE_KEY)
     if cached is not None:
         return cached
 
-    results = await asyncio.gather(*[_fetch_index(etf) for etf in MARKET_ETFS])
-    indices = [r for r in results if r is not None]
+    idx_results, crypto_results = await asyncio.gather(
+        asyncio.gather(*[_fetch_index(etf) for etf in MARKET_ETFS]),
+        asyncio.gather(*[_fetch_crypto(c) for c in CRYPTO_ASSETS]),
+    )
+    indices = [r for r in idx_results if r is not None]
+    crypto = [r for r in crypto_results if r is not None]
 
-    response = {"indices": indices}
+    response = {"indices": indices, "crypto": crypto}
     mem_set(CACHE_KEY, response)
     return response
