@@ -4,30 +4,26 @@
 
 ## 1. Objetivo general activo
 
-AI Portfolio Analyzer — MVP en producción (F-001–F-014 done). Nueva feature activa: **F-015 profile-personal-data** — registrar nombre, apellidos y fecha de nacimiento en Mi perfil (migración `user_profiles` + API + formulario). Origen: Incidencias.md #2 (2026-07-04) + orden de arranque del humano («puedes empezar por orden»).
+AI Portfolio Analyzer — MVP en producción (F-001–F-019 done). Nueva feature activa: **F-021 market-monitor-watchlist** — monitor de mercado con pestañas (9 ETFs proxy, 3×3) + watchlist de 3 favoritos para usuarios registrados. Origen: propuesta del humano 2026-07-05.
 
 ## 2. Clasificación de la tarea actual
 
 - **task_classification:** LARGE (DB-HEAVY)
-- **classification_reason:** Nuevas columnas en `user_profiles` (migración) → database-reviewer en Fase A; cambio de contrato API (`/user/me`, `/user/profile`, `/user/export`); datos personales (PII) → `security_applies: true`. Multi-módulo backend+frontend.
+- **classification_reason:** Nueva tabla `user_watchlist` (migración Supabase) → database-reviewer en Fase A; endpoint público nuevo (`GET /market/overview`); endpoints CRUD autenticados de watchlist; componente frontend complejo con pestañas + sparklines + gestión de favoritos. Multi-módulo backend+frontend+BD. Datos de usuario persistidos → `security_applies: true`.
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** **F-016 CERRADA** — GATE 2 aprobado 2026-07-04; desplegada a producción vía Vercel CLI. Sin feature activa. (Tercera feature cerrada hoy: F-015, F-019 y F-016.)
+- **Fase actual:** GATE 2 aprobado. Feature cerrada. Deploy pendiente.
 - **Subagente en curso:** ninguno
-- **batching_mode:** Lotes cohesivos previstos (precedente F-012/F-015): L1 (R-001+R-002), L2 (R-003+R-004), L3 (R-005), L4 (R-006) — confirmar en GATE 1.5
-- **feature_id:** F-016 (topbar-global-search)
-- **features_json_status:** done (gate2_approved 2026-07-04)
-- **spec_file:** proyecto/docs/specs/topbar-global-search.md (6 R-nnn, GATE 1 aprobado 2026-07-04; solo frontend, reutiliza /assets/search + batchAssets + assetHistory)
+- **feature_id:** F-021 (market-monitor-watchlist)
+- **features_json_status:** done
+- **spec_file:** proyecto/docs/specs/market-monitor-watchlist.md (7 R-nnn)
 - **rnn_active:** ninguno
-- **rnn_completed:** R-001, R-002, R-003, R-004, R-005, R-006 (16 tests FE nuevos)
-- **reviewer_verdict:** PASS — 0 Bloqueantes, 0 Importantes, 3 Sugerencias (progress/review_topbar-global-search.md)
-- **security_auditor_verdict:** PASS — 0 Críticos, 0 Altos, 0 Medios, 1 Informativo (progress/security_topbar-global-search.md)
-- **tanda_b_scan:** PASS — verify_security.py limpio, sin dependencias nuevas; tsc --noEmit limpio
-- **gate_pending:** ninguno
-- **pendiente_deploy:** [HECHO 2026-07-04] deploy Vercel de F-016 (sin migración ni backend)
-- **plan_tests:** proyecto/progress/plan_topbar-global-search.md (16 tests FE)
-- **plan_pre_accion:** proyecto/progress/pre_action_topbar-global-search.md
+- **rnn_completed:** R-001, R-002, R-003, R-004, R-005, R-006, R-007
+- **gate_pending:** ninguno (cerrada)
+- **plan_pre_accion:** proyecto/progress/pre_action_market-monitor-watchlist.md
+- **plan_db:** proyecto/progress/db_market-monitor-watchlist.md (PASS diseño)
+- **plan_tests:** proyecto/progress/plan_market-monitor-watchlist.md (GATE 1.5)
 - **loop_mode:** ninguno
 - **strikes_count:** 0
 - **Últimos cambios:**

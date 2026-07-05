@@ -272,6 +272,36 @@
       "dependencies": ["F-012", "F-014"],
       "security_applies": true,
       "notes": "LARGE (DB-HEAVY). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 17 tests nuevos (12 BE + 5 FE), suites completas verdes, tsc limpio. Doble puerta: reviewer PASS + security PASS. Catálogo de 6 modelos verificado en vivo con tool calling. Desplegada 2026-07-04: migración add_llm_model_to_user_preferences aplicada vía MCP (verificada), Render auto-deploy OK (GET /chat/models en prod devuelve los 6 modelos con default gpt-oss-20b — LLM_MODEL ya estaba bien en Render), Vercel deploy dpl_5LYbZQuaLUeZRiVP5E9pKAfNsL5d READY. Smoke prod OK."
+    },
+    {
+      "id": "F-020",
+      "name": "search-symbol-normalization",
+      "title": "Normalización de símbolos en búsqueda (Finnhub → yfinance)",
+      "description": "Finnhub search devuelve símbolos con formato de exchange (QBTC.U.TO) que yfinance no resuelve → 404 en la página de detalle. Normalizar o filtrar antes de redirigir. Gap aflorado por F-016.",
+      "status": "pending",
+      "sdd": true,
+      "priority": 20,
+      "tags": ["backend", "search"],
+      "dependencies": ["F-002", "F-016"]
+    },
+    {
+      "id": "F-021",
+      "name": "market-monitor-watchlist",
+      "title": "Monitor de mercado con pestañas + Watchlist de favoritos",
+      "description": "Transformar la sección Mercado del dashboard en un monitor financiero con 3 pestañas (Popular Indices / Top / Under Performers, 3 cards cada una con sparkline y gradiente) alimentado por 9 ETFs proxy de índices globales. Sección Mis favoritos para usuarios registrados (máx 3, persistidos en BD). Endpoint dedicado GET /market/overview con caché 5 min. Origen: propuesta del humano 2026-07-05.",
+      "status": "done",
+      "gate2_approved": "2026-07-05",
+      "spec_path": "proyecto/docs/specs/market-monitor-watchlist.md",
+      "gate1_approved": "2026-07-05",
+      "gate1_5_approved": "2026-07-05",
+      "reviewer_verdict": "PASS",
+      "security_verdict": "PASS",
+      "sdd": true,
+      "priority": 21,
+      "tags": ["backend", "frontend", "database", "dashboard"],
+      "dependencies": ["F-005", "F-012"],
+      "security_applies": true,
+      "notes": "LARGE (DB-HEAVY). GATE 1 y 1.5 aprobados 2026-07-05. 7 R-nnn, 26 tests (13 BE + 13 FE), suites completas verdes. Doble puerta: reviewer PASS + security PASS. Migración create_user_watchlist aplicada vía Supabase MCP (tabla + RLS + política verificados, advisor limpio). Backend: services/market_overview.py (caché TTLCache 300s, 9 ETFs proxy), api/market.py (GET /market/overview), api/watchlist.py (GET/POST/DELETE /user/watchlist con validación regex). Frontend: MarketMonitor.tsx (3 pestañas + sparkline SVG), WatchlistSection.tsx (favoritos + búsqueda + añadir/quitar), page.tsx refactorizado. GDPR export incluye watchlist."
     }
   ]
 }
