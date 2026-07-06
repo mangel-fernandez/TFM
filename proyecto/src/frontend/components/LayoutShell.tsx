@@ -40,7 +40,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
   return (
     <div className="flex">
       <Sidebar />
-      <div className="ml-64 flex min-h-screen w-full flex-col">
+      <div className="ml-64 flex min-h-screen min-w-0 flex-1 flex-col">
         <Topbar />
         <main className="flex-1 pt-24 pb-32 px-gutter">
           <div className="mx-auto" style={{ maxWidth: "1440px" }}>

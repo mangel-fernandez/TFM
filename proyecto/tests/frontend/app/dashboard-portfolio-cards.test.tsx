@@ -13,11 +13,15 @@ import { render, screen, waitFor } from "@testing-library/react"
 
 const apiMocks = {
   listPortfolios: vi.fn(),
+  getPortfolioAssets: vi.fn(),
+  batchAssets: vi.fn(),
 }
 
 vi.mock("@/lib/api", () => ({
   api: {
     listPortfolios: (...a: unknown[]) => apiMocks.listPortfolios(...a),
+    getPortfolioAssets: (...a: unknown[]) => apiMocks.getPortfolioAssets(...a),
+    batchAssets: (...a: unknown[]) => apiMocks.batchAssets(...a),
   },
 }))
 
@@ -41,9 +45,21 @@ const MOCK_PORTFOLIOS = [
   { id: "p2", name: "Crypto", description: null, is_default: false, asset_count: 2, currency: "USD", benchmark: null, created_at: "2026-02-01", updated_at: "2026-02-01" },
 ]
 
+const MOCK_ASSETS = [
+  { id: "a1", symbol: "AAPL", asset_type: "stock", name: "Apple Inc", quantity: 10, avg_buy_price: 150, currency: "USD", notes: null, current_price: 200, gain_pct: 33.3 },
+  { id: "a2", symbol: "MSFT", asset_type: "stock", name: "Microsoft", quantity: 5, avg_buy_price: 300, currency: "USD", notes: null, current_price: 400, gain_pct: 33.3 },
+]
+
+const MOCK_DETAILS = [
+  { ticker: "AAPL", name: "Apple Inc", type: "stock", sector: null, industry: null, market_cap: null, pe_ratio: null, volume: null, week_52_low: null, week_52_high: null, price: 200, currency: "USD", change_pct: 0.02 },
+  { ticker: "MSFT", name: "Microsoft", type: "stock", sector: null, industry: null, market_cap: null, pe_ratio: null, volume: null, week_52_low: null, week_52_high: null, price: 400, currency: "USD", change_pct: -0.01 },
+]
+
 describe("Dashboard Portfolio Cards — R-008", () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
+    apiMocks.getPortfolioAssets.mockResolvedValue(MOCK_ASSETS)
+    apiMocks.batchAssets.mockResolvedValue(MOCK_DETAILS)
   })
 
   it("R-008.1 usuario autenticado con carteras ve cards", async () => {
@@ -87,6 +103,32 @@ describe("Dashboard Portfolio Cards — R-008", () => {
 
     await waitFor(() => {
       expect(screen.queryByText("Mi cartera")).toBeNull()
+    })
+  })
+
+  it("R-008.5 card muestra valor total, cambio 24h y risk score", async () => {
+    currentUser = mockUser
+    apiMocks.listPortfolios.mockResolvedValue([MOCK_PORTFOLIOS[0]])
+
+    render(<PortfolioCards />)
+    await waitFor(() => {
+      // Valor total = 10*200 + 5*400 = 4000
+      expect(screen.getByText(/valor total/i)).toBeDefined()
+      expect(screen.getByText(/4000|4\.000/)).toBeDefined()
+      expect(screen.getByText(/cambio 24h/i)).toBeDefined()
+      expect(screen.getByText(/riesgo/i)).toBeDefined()
+    })
+  })
+
+  it("R-008.6 card resiliente si falla el cambio 24h", async () => {
+    currentUser = mockUser
+    apiMocks.listPortfolios.mockResolvedValue([MOCK_PORTFOLIOS[0]])
+    apiMocks.batchAssets.mockRejectedValue(new Error("network"))
+
+    render(<PortfolioCards />)
+    await waitFor(() => {
+      expect(screen.getByText("Mi cartera")).toBeDefined()
+      expect(screen.getByText(/4000|4\.000/)).toBeDefined()
     })
   })
 })

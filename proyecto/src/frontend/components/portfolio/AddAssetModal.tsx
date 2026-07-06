@@ -10,6 +10,14 @@ interface Props {
   onAdded: () => void
 }
 
+// Finnhub no devuelve tickers cripto estilo Yahoo (BTC-USD); son los únicos
+// soportados por el backend, así que se ofrecen como acceso directo local.
+const POPULAR_CRYPTO: AssetResult[] = [
+  { ticker: "BTC-USD", name: "Bitcoin", type: "crypto", price: null, currency: "USD", change_pct: null },
+  { ticker: "ETH-USD", name: "Ethereum", type: "crypto", price: null, currency: "USD", change_pct: null },
+  { ticker: "SOL-USD", name: "Solana", type: "crypto", price: null, currency: "USD", change_pct: null },
+]
+
 export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: Props) {
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<AssetResult[]>([])
@@ -35,9 +43,13 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
     if (query.length < 2) { setResults([]); return }
     clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => {
+      const q = query.toLowerCase()
+      const cryptoMatches = POPULAR_CRYPTO.filter(
+        (c) => c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().startsWith(q)
+      )
       api.searchAssets(query)
-        .then((data) => setResults(data.results.slice(0, 8)))
-        .catch(() => {})
+        .then((data) => setResults([...cryptoMatches, ...data.results.slice(0, 8)]))
+        .catch(() => setResults(cryptoMatches))
     }, 300)
     return () => clearTimeout(debounceRef.current)
   }, [query])
@@ -88,6 +100,18 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
               className="input"
               autoFocus
             />
+            <div className="flex items-center gap-2">
+              <span className="label-caps" style={{ opacity: 0.6 }}>Cripto:</span>
+              {POPULAR_CRYPTO.map((c) => (
+                <button
+                  key={c.ticker}
+                  onClick={() => setSelected(c)}
+                  className="rounded-full border border-divider px-3 py-1 text-xs text-on-surface-variant hover:border-accent-terra hover:text-accent-terra transition-colors"
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
             {results.length > 0 && (
               <div className="max-h-48 overflow-y-auto space-y-1">
                 {results.map((r) => (
