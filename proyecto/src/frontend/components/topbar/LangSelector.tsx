@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useRef } from "react"
+import { useRouter } from "next/navigation"
 import { api } from "@/lib/api"
 import { setUserLocale } from "@/lib/locale"
 
@@ -35,6 +36,7 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
   const [lang, setLang] = useState<Lang>("es")
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const router = useRouter()
 
   useEffect(() => {
     if (!isAuthenticated) return
@@ -63,6 +65,7 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
     setLang(id)
     setOpen(false)
     await setUserLocale(id)
+    router.refresh()
     await api.updatePreferences({ language: id })
   }
 
@@ -84,8 +87,8 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
               key={l.id}
               onClick={() => handleSelect(l.id)}
               className={`w-full px-3 py-2 text-left text-sm flex items-center gap-2 transition-colors ${lang === l.id
-                  ? "bg-surface-container-high text-ink-primary font-medium"
-                  : "text-on-surface-variant hover:bg-surface-container-high"
+                ? "bg-surface-container-high text-ink-primary font-medium"
+                : "text-on-surface-variant hover:bg-surface-container-high"
                 }`}
             >
               <FlagIcon lang={l.id} />
