@@ -67,12 +67,20 @@ vi.mock("next/link", () => ({
   ),
 }))
 
+let currentSearchParams = new URLSearchParams()
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => currentSearchParams,
 }))
 
 import PortfolioPage from "@/app/portfolio/page"
+
+// currentSearchParams es un mock module-scope compartido entre describes;
+// se resetea antes de cada test para que R-002.5/.6 no filtren su ?id= al resto.
+beforeEach(() => {
+  currentSearchParams = new URLSearchParams()
+})
 
 // ── Test data ─────────────────────────────────────────────────────────────────
 const MOCK_PORTFOLIOS = [
@@ -191,6 +199,7 @@ describe("Portfolio Workspace — R-002 Lista y selección", () => {
   beforeEach(() => {
     vi.resetAllMocks()
     currentUser = mockUser
+    currentSearchParams = new URLSearchParams()
     apiMocks.listPortfolios.mockResolvedValue(MOCK_PORTFOLIOS)
     apiMocks.getPortfolioAssets.mockResolvedValue(MOCK_ASSETS)
   })
@@ -228,6 +237,28 @@ describe("Portfolio Workspace — R-002 Lista y selección", () => {
     render(<PortfolioPage />)
     await waitFor(() => {
       expect(screen.getByText(/crear/i)).toBeDefined()
+    })
+  })
+
+  it("R-002.5 con ?id= en la URL, selecciona esa cartera en vez de la is_default", async () => {
+    currentSearchParams = new URLSearchParams("id=p2")
+    apiMocks.getPortfolioAssets.mockResolvedValueOnce([])
+
+    render(<PortfolioPage />)
+
+    await waitFor(() => {
+      expect(apiMocks.getPortfolioAssets).toHaveBeenCalledWith("p2")
+    })
+    expect(apiMocks.getPortfolioAssets).not.toHaveBeenCalledWith("p1")
+  })
+
+  it("R-002.6 con ?id= inexistente, cae de vuelta a la cartera is_default", async () => {
+    currentSearchParams = new URLSearchParams("id=no-existe")
+
+    render(<PortfolioPage />)
+
+    await waitFor(() => {
+      expect(apiMocks.getPortfolioAssets).toHaveBeenCalledWith("p1")
     })
   })
 })

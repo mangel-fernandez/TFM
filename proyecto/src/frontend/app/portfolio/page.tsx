@@ -1,7 +1,8 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { api, type PortfolioOut, type PortfolioAssetOut, type PortfolioResponse } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import AddAssetModal from "@/components/portfolio/AddAssetModal"
@@ -32,7 +33,17 @@ function fmtPct(n: number | null | undefined): string {
 }
 
 export default function PortfolioPage() {
+  return (
+    <Suspense fallback={null}>
+      <PortfolioPageInner />
+    </Suspense>
+  )
+}
+
+function PortfolioPageInner() {
   const { user } = useAuth()
+  const searchParams = useSearchParams()
+  const requestedId = searchParams.get("id")
 
   // ── Authenticated mode state ──────────────────
   const [portfolios, setPortfolios] = useState<PortfolioOut[]>([])
@@ -80,15 +91,16 @@ export default function PortfolioPage() {
       const data = await api.listPortfolios()
       setPortfolios(data)
       if (data.length > 0) {
-        const def = data.find((p) => p.is_default) || data[0]
-        setSelectedId(def.id)
+        const requested = requestedId ? data.find((p) => p.id === requestedId) : undefined
+        const target = requested || data.find((p) => p.is_default) || data[0]
+        setSelectedId(target.id)
       }
     } catch {
       // ignore
     } finally {
       setLoadingPortfolios(false)
     }
-  }, [user])
+  }, [user, requestedId])
 
   useEffect(() => { loadPortfolios() }, [loadPortfolios])
 
