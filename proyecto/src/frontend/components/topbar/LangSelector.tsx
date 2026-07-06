@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import { api } from "@/lib/api"
+import { setUserLocale } from "@/lib/locale"
 
 type Lang = "es" | "en"
 
@@ -42,7 +43,7 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
         const l = me.preferences?.language
         if (l === "es" || l === "en") setLang(l)
       })
-      .catch(() => {})
+      .catch(() => { })
   }, [isAuthenticated])
 
   useEffect(() => {
@@ -61,6 +62,7 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
   async function handleSelect(id: Lang) {
     setLang(id)
     setOpen(false)
+    await setUserLocale(id)
     await api.updatePreferences({ language: id })
   }
 
@@ -81,11 +83,10 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
             <button
               key={l.id}
               onClick={() => handleSelect(l.id)}
-              className={`w-full px-3 py-2 text-left text-sm flex items-center gap-2 transition-colors ${
-                lang === l.id
+              className={`w-full px-3 py-2 text-left text-sm flex items-center gap-2 transition-colors ${lang === l.id
                   ? "bg-surface-container-high text-ink-primary font-medium"
                   : "text-on-surface-variant hover:bg-surface-container-high"
-              }`}
+                }`}
             >
               <FlagIcon lang={l.id} />
               {l.label}

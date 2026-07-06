@@ -12,7 +12,7 @@ Esta regla se aplica únicamente dentro del pipeline `pipelines/feature-dev.md`,
 
 3. **Formato de Spec:** BDD estricto — Dado / Cuando / Entonces. Sin excepciones de formato dentro de este pipeline.
 
-4. **TDD por escenario:** un `R-nnn` a la vez — qa-engineer crea rojo → developer hace verde → siguiente `R-nnn`.
+4. **TDD Unificado (Unified TDD Block):** un `R-nnn` a la vez. Para agilizar el proceso y evitar el salto constante de roles de agente en el IDE, un rol capaz (`developer.md` o el `orchestrator` directamente si está programando) asume escribir el test primero, confirmar que falla (rojo), y luego escribir la implementación hasta que el test pase (verde) **en la misma iteración**. Ya no es mandatorio separar esto exhaustivamente entre un `qa-engineer` y un `developer` a menos que sea QA avanzado E2E.
 
 5. **Loop obligatorio en cada fase:** tras cada intento de corrección, se ejecuta la suite de tests para verificar el resultado. Si falla, se itera (ver `rules/loop_engineering.md`).
 

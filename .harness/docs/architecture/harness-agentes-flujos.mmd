@@ -31,13 +31,12 @@ flowchart TB
         G15 --> FB_IN
     end
 
-    subgraph FASE_B["Fase B — TDD por escenario R-nnn"]
+    subgraph FASE_B["Fase B — Unified TDD Block por escenario R-nnn"]
         direction TB
         FB_IN(["Inicio Fase B"])
-        FB_IN --> QA["qa-engineer · ROJO"]
-        QA --> DEV["developer · VERDE"]
-        DEV --> CHK_RNN{"Todos R-nnn<br/>en verde?"}
-        CHK_RNN -->|No| QA
+        FB_IN --> TDD["Unified TDD Block<br/>developer / orquestador<br/>ROJO → VERDE"]
+        TDD --> CHK_RNN{"Todos R-nnn<br/>en verde?"}
+        CHK_RNN -->|No| TDD
         CHK_RNN -->|Sí| CA["code-auditor · REFACTOR"]
         CA --> RV{"reviewer<br/>PASS?"}
         RV -->|"FAIL Bloqueante"| S12B["Sub-ciclo 12b<br/>developer · qa-engineer"]
@@ -63,8 +62,7 @@ flowchart TB
 
     G2 -->|Rechaza| RESET["paso 18 · in_progress<br/>retrabajo según causa"]
     RESET -->|"Spec · INDEFINIDO"| FA
-    RESET -->|"tests · 9.1"| QA
-    RESET -->|"código · 9.4"| DEV
+    RESET -->|"tests/código"| TDD
     RESET -->|"estilo · 10"| CA
     RESET -->|"seguridad · 13"| S13B
 
@@ -86,8 +84,7 @@ flowchart TB
         STR --> UNPAUSE
     end
 
-    DEV -.-> STR
-    QA -.-> STR
+    TDD -.-> STR
     UNPAUSE -.-> FB_IN
     ORQ -.-> LEARN
 

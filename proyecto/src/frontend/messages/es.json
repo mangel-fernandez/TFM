@@ -1,0 +1,13 @@
+{
+    "common": {
+        "loading": "Cargando...",
+        "error": "Ha ocurrido un error",
+        "search": "Buscar activo...",
+        "cancel": "Cancelar"
+    },
+    "dashboard": {
+        "title": "Mi Panel",
+        "market": "Mercado",
+        "portfolio": "Mi Cartera"
+    }
+}

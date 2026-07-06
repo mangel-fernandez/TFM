@@ -37,8 +37,8 @@ Política de ficheros `.env.*` en el repositorio:
 | Fichero | Permitido | Notas |
 |---------|-----------|-------|
 | `.env` | No — en `.gitignore` | Solo local |
-| `.env.example` | No — en `.gitignore`, eliminar si existe en repo | Riesgo de valores reales olvidados |
-| `.env.template` | Sí — solo si usa placeholders (`<api-key>`) | Alternativa documentada |
+| `.env.example` | Sí — DEBE versionarse | Obligatorio: SOLO debe contener placeholders (`<api-key>`). PROHIBIDO incluir secretos reales. |
+| `.env.template` | Sí | Alternativa permitida, bajo la misma regla de placeholders. |
 | Cualquier otro `.env.*` | No — en `.gitignore` por defecto | |
 
 Un secreto embebido es severidad **ALTA** mínimo (`skills/security_review.md`).

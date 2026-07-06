@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Providers from "@/components/Providers"
 import LayoutShell from "@/components/LayoutShell"
+import { NextIntlClientProvider } from "next-intl"
+import { getMessages, getLocale } from "next-intl/server"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -8,9 +10,12 @@ export const metadata: Metadata = {
   description: "Análisis financiero multi-activo con asistencia de IA",
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale()
+  const messages = await getMessages()
+
   return (
-    <html lang="es">
+    <html lang={locale}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -19,7 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen">
         <Providers>
-          <LayoutShell>{children}</LayoutShell>
+          <NextIntlClientProvider messages={messages}>
+            <LayoutShell>{children}</LayoutShell>
+          </NextIntlClientProvider>
         </Providers>
       </body>
     </html>

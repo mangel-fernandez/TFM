@@ -420,8 +420,8 @@
         <div class="agent-item"><div class="agent-icon ai-spec">📋</div><div><div class="name">spec-architect</div><div class="role">Spec BDD R-nnn</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-arch">🧭</div><div><div class="name">architect</div><div class="role">Diseño multi-módulo · no persiste</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-db">🗄️</div><div><div class="name">database-reviewer</div><div class="role">Esquema BD · optimización · migraciones</div></div></div>
-        <div class="agent-item"><div class="agent-icon ai-qa">🧪</div><div><div class="name">qa-engineer</div><div class="role">Plan GATE 1.5 · Tests ROJO</div></div></div>
-        <div class="agent-item"><div class="agent-icon ai-dev">💻</div><div><div class="name">developer</div><div class="role">Código VERDE</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-qa">🧪</div><div><div class="name">qa-engineer</div><div class="role">Plan GATE 1.5 · QA avanzado / E2E</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-dev">💻</div><div><div class="name">developer</div><div class="role">Unified TDD Block: Test ROJO + Código VERDE</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-audit">🔍</div><div><div class="name">code-auditor</div><div class="role">Refactor</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-rev">⭐</div><div><div class="name">reviewer</div><div class="role">PASS funcional</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-sec">🛡️</div><div><div class="name">security-auditor</div><div class="role">PASS seguridad</div></div></div>
@@ -488,7 +488,7 @@
 
       <!-- LARGE - línea 3: Fase B TDD loop -->
       <div class="pipe-row">
-        <div class="pipe-node n-loop" style="flex:1.2"><strong>Fase B · LOOP por R-nnn</strong><small>qa-engineer ROJO → developer VERDE → (repetir) → code-auditor REFACTOR</small></div>
+        <div class="pipe-node n-loop" style="flex:1.2"><strong>Fase B · Unified TDD Block</strong><small>developer ROJO → VERDE en un paso → (repetir) → code-auditor REFACTOR</small></div>
         <div class="pipe-arrow">→</div>
         <div class="pipe-node n-db" style="flex:0.5"><strong>database-reviewer?</strong><small>optimización BD</small></div>
         <div class="pipe-arrow">→</div>
@@ -520,7 +520,7 @@
 
       <div class="subcycles">
         <div class="subcycle"><strong>12c</strong> security_scan · verify_security.py (escaneos Tanda B)</div>
-        <div class="subcycle"><strong>12b</strong> reviewer FAIL Bloqueante → developer · qa-engineer → re-review</div>
+        <div class="subcycle"><strong>12b</strong> reviewer FAIL Bloqueante → developer → re-review</div>
         <div class="subcycle"><strong>13b</strong> security FAIL CRIT/ALTA → developer → re-audit</div>
         <div class="subcycle ind"><strong>INDEFINIDO</strong> → spec-architect Re-GATE 1 (≠12b)</div>
         <div class="subcycle ind"><strong>Security Spec ambigua</strong> → spec-architect ampliar Spec (≠13b)</div>

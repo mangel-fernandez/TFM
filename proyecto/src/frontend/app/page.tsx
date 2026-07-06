@@ -9,9 +9,11 @@ import MarketMonitor from "@/components/dashboard/MarketMonitor"
 import WatchlistSection from "@/components/dashboard/WatchlistSection"
 import PortfolioCards from "@/components/dashboard/PortfolioCards"
 import { useAuth } from "@/lib/auth"
+import { useTranslations } from "next-intl"
 
 export default function Home() {
   const { user } = useAuth()
+  const t = useTranslations("dashboard")
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null)
   const [portfolioName, setPortfolioName] = useState<string | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
@@ -24,10 +26,10 @@ export default function Home() {
         if (spy) {
           api.assetDetail("SPY")
             .then((d) => { if (d?.news) setMarketNews(d.news.slice(0, 5)) })
-            .catch(() => {})
+            .catch(() => { })
         }
       })
-      .catch(() => {})
+      .catch(() => { })
 
     // Placeholder mientras llega el análisis fresco (o resultado de simulación anónima)
     const stored = sessionStorage.getItem("portfolio_analysis")
@@ -71,7 +73,7 @@ export default function Home() {
     <div className="animate-fade-in space-y-8">
       <header className="flex items-center justify-between">
         <div className="flex items-baseline gap-2">
-          <h1 className="font-headline-md text-headline-md text-ink-primary">Dashboard</h1>
+          <h1 className="font-headline-md text-headline-md text-ink-primary">{t("title")}</h1>
           <span className="text-on-surface-variant font-body-md text-body-md">— Resumen de mercado y cartera</span>
         </div>
         <MifidBadge />

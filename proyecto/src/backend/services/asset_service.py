@@ -46,12 +46,9 @@ def _asset_type(profile_data: dict | None, symbol: str) -> str:
 def _is_resolvable_ticker(symbol: str) -> bool:
     if not symbol or len(symbol) > 10:
         return False
-    if any(c in symbol for c in (" ", ":")):
-        return False
-    parts = symbol.split(".")
-    if len(parts) > 2:
-        return False
-    if len(parts) == 2 and len(parts[1]) > 2:
+    # F-020: Bloqueamos PUNTOS porque Finnhub los usa para sufijos
+    # de exchange local (.TO, .V) que yfinance falla resolver (404).
+    if any(c in symbol for c in (" ", ":", ".")):
         return False
     return True
 

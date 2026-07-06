@@ -1,0 +1,13 @@
+{
+    "common": {
+        "loading": "Loading...",
+        "error": "An error occurred",
+        "search": "Search asset...",
+        "cancel": "Cancel"
+    },
+    "dashboard": {
+        "title": "My Dashboard",
+        "market": "Market",
+        "portfolio": "My Portfolio"
+    }
+}
