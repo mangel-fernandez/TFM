@@ -3,6 +3,7 @@ import logging
 from datetime import datetime, timezone
 
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas.portfolio import (
@@ -193,15 +194,20 @@ async def add_asset(user_id: str, portfolio_id: str, data: AssetCreate, db: Asyn
     if count.scalar_one() >= MAX_ASSETS_PER_PORTFOLIO:
         raise ValueError("ASSET_LIMIT_REACHED")
 
-    result = await db.execute(text("""
-        INSERT INTO portfolio_assets (portfolio_id, symbol, asset_type, name, quantity, avg_buy_price, currency, notes)
-        VALUES (:pid, :sym, :atype, :name, :qty, :price, :cur, :notes)
-        RETURNING id, symbol, asset_type, name, quantity, avg_buy_price, currency, notes, added_at, updated_at
-    """), {
-        "pid": portfolio_id, "sym": data.symbol, "atype": data.asset_type,
-        "name": data.name, "qty": data.quantity, "price": data.avg_buy_price,
-        "cur": data.currency, "notes": data.notes,
-    })
+    try:
+        result = await db.execute(text("""
+            INSERT INTO portfolio_assets (portfolio_id, symbol, asset_type, name, quantity, avg_buy_price, currency, notes)
+            VALUES (:pid, :sym, :atype, :name, :qty, :price, :cur, :notes)
+            RETURNING id, symbol, asset_type, name, quantity, avg_buy_price, currency, notes, added_at, updated_at
+        """), {
+            "pid": portfolio_id, "sym": data.symbol, "atype": data.asset_type,
+            "name": data.name, "qty": data.quantity, "price": data.avg_buy_price,
+            "cur": data.currency, "notes": data.notes,
+        })
+    except IntegrityError:
+        # UNIQUE (portfolio_id, symbol): el activo ya existe en esta cartera
+        await db.rollback()
+        raise ValueError("ASSET_ALREADY_EXISTS")
     await db.commit()
     r = result.mappings().one()
     return AssetOut(

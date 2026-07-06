@@ -323,7 +323,9 @@ describe("Portfolio Workspace — R-004 Añadir activo", () => {
     vi.resetAllMocks()
     currentUser = mockUser
     apiMocks.listPortfolios.mockResolvedValue(MOCK_PORTFOLIOS)
-    apiMocks.getPortfolioAssets.mockResolvedValue(MOCK_ASSETS)
+    // Solo SPY ya en cartera — AAPL y BTC-USD quedan libres para los tests
+    // de "añadir activo nuevo" de este describe (ver ownership check R-004.7/.8).
+    apiMocks.getPortfolioAssets.mockResolvedValue([MOCK_ASSETS[2]])
     apiMocks.searchAssets.mockResolvedValue({ query: "AAPL", results: [{ ticker: "AAPL", name: "Apple Inc", type: "stock", price: 195, currency: "USD", change_pct: 0.01 }] })
     apiMocks.addAsset.mockResolvedValue({ id: "a4", symbol: "AAPL", asset_type: "stock", name: "Apple", quantity: 5 })
   })
@@ -438,6 +440,43 @@ describe("Portfolio Workspace — R-004 Añadir activo", () => {
     await waitFor(() => {
       expect(apiMocks.addAsset).toHaveBeenCalledWith("p1", expect.objectContaining({ symbol: "DOT-USD", asset_type: "crypto" }))
     })
+  })
+
+  it("R-004.7 marca 'En cartera' un resultado de búsqueda ya poseído y no permite seleccionarlo", async () => {
+    apiMocks.searchAssets.mockResolvedValue({ query: "SPY", results: [{ ticker: "SPY", name: "S&P 500 ETF", type: "etf", price: 543, currency: "USD", change_pct: 0.01 }] })
+
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByRole("button", { name: "Mi cartera" }))
+
+    fireEvent.click(screen.getByText(/añadir activo/i))
+    await waitFor(() => screen.getByPlaceholderText(/buscar/i))
+
+    fireEvent.change(screen.getByPlaceholderText(/buscar/i), { target: { value: "SPY" } })
+
+    const spyButton = await waitFor(() => screen.getByRole("button", { name: /S&P 500 ETF/i }))
+    expect(spyButton).toBeDisabled()
+    expect(screen.getByText(/en cartera/i)).toBeDefined()
+
+    fireEvent.click(spyButton)
+    // El clic en un resultado deshabilitado no debe avanzar a la pantalla de cantidad
+    expect(screen.queryByPlaceholderText(/cantidad/i)).toBeNull()
+  })
+
+  it("R-004.8 chip de cripto ya poseída aparece deshabilitado con marca", async () => {
+    apiMocks.getPortfolioAssets.mockResolvedValue([MOCK_ASSETS[1]]) // BTC-USD
+
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByRole("button", { name: "Mi cartera" }))
+
+    fireEvent.click(screen.getByText(/añadir activo/i))
+    await waitFor(() => screen.getByPlaceholderText(/buscar/i))
+
+    const btcChip = screen.getByRole("button", { name: /Bitcoin/i })
+    expect(btcChip).toBeDisabled()
+    expect(btcChip.textContent).toContain("✓")
+
+    fireEvent.click(btcChip)
+    expect(screen.queryByPlaceholderText(/cantidad/i)).toBeNull()
   })
 })
 

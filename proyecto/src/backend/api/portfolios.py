@@ -117,6 +117,11 @@ async def add_asset(
     except ValueError as e:
         if "ASSET_LIMIT_REACHED" in str(e):
             raise HTTPException(status_code=422, detail="Máximo de 50 activos por cartera")
+        if "ASSET_ALREADY_EXISTS" in str(e):
+            raise HTTPException(
+                status_code=409,
+                detail=f"{data.symbol} ya está en esta cartera. Edita la cantidad desde la tabla de activos en vez de añadirlo de nuevo.",
+            )
         raise HTTPException(status_code=400, detail=str(e))
 
 

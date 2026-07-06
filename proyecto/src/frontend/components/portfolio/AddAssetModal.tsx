@@ -6,6 +6,7 @@ import { api, type AssetResult, type AssetCreateInput } from "@/lib/api"
 interface Props {
   open: boolean
   portfolioId: string
+  existingSymbols?: string[]
   onClose: () => void
   onAdded: () => void
 }
@@ -41,7 +42,8 @@ function ChangePct({ value }: { value: number | null }) {
   )
 }
 
-export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: Props) {
+export default function AddAssetModal({ open, portfolioId, existingSymbols = [], onClose, onAdded }: Props) {
+  const owned = new Set(existingSymbols.map((s) => s.toUpperCase()))
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<AssetResult[]>([])
   const [selected, setSelected] = useState<AssetResult | null>(null)
@@ -133,35 +135,52 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
             />
             <div className="flex items-center gap-2 flex-wrap">
               <span className="label-caps" style={{ opacity: 0.6 }}>Cripto:</span>
-              {POPULAR_CRYPTO.map((c) => (
-                <button
-                  key={c.ticker}
-                  onClick={() => setSelected(c)}
-                  className="rounded-full border border-divider px-3 py-1 text-xs text-on-surface-variant hover:border-accent-terra hover:text-accent-terra transition-colors"
-                >
-                  {c.name}
-                </button>
-              ))}
+              {POPULAR_CRYPTO.map((c) => {
+                const isOwned = owned.has(c.ticker)
+                return (
+                  <button
+                    key={c.ticker}
+                    onClick={() => !isOwned && setSelected(c)}
+                    disabled={isOwned}
+                    title={isOwned ? "Ya está en esta cartera" : undefined}
+                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                      isOwned
+                        ? "border-divider text-on-surface-variant opacity-40 cursor-not-allowed"
+                        : "border-divider text-on-surface-variant hover:border-accent-terra hover:text-accent-terra"
+                    }`}
+                  >
+                    {c.name}{isOwned ? " ✓" : ""}
+                  </button>
+                )
+              })}
             </div>
             {results.length > 0 && (
               <div className="max-h-64 overflow-y-auto space-y-1">
-                {results.map((r) => (
-                  <button
-                    key={r.ticker}
-                    onClick={() => setSelected(r)}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded hover:bg-surface-container transition-colors text-left"
-                  >
-                    <div className="min-w-0">
-                      <span className="data-value-sm">{r.ticker}</span>
-                      <span className="ml-2 text-on-surface-variant text-sm truncate">{r.name}</span>
-                      <span className="label-caps ml-2">{r.type}</span>
-                    </div>
-                    <div className="text-right shrink-0 ml-3">
-                      <p className="data-value-sm">{formatPrice(r.price, r.currency)}</p>
-                      <p className="text-xs"><ChangePct value={r.change_pct} /></p>
-                    </div>
-                  </button>
-                ))}
+                {results.map((r) => {
+                  const isOwned = owned.has(r.ticker.toUpperCase())
+                  return (
+                    <button
+                      key={r.ticker}
+                      onClick={() => !isOwned && setSelected(r)}
+                      disabled={isOwned}
+                      title={isOwned ? "Ya está en esta cartera — edita la cantidad desde la tabla de activos" : undefined}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded transition-colors text-left ${
+                        isOwned ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="data-value-sm">{r.ticker}</span>
+                        <span className="ml-2 text-on-surface-variant text-sm truncate">{r.name}</span>
+                        <span className="label-caps ml-2">{r.type}</span>
+                        {isOwned && <span className="label-caps ml-2 text-accent-terra">En cartera</span>}
+                      </div>
+                      <div className="text-right shrink-0 ml-3">
+                        <p className="data-value-sm">{formatPrice(r.price, r.currency)}</p>
+                        <p className="text-xs"><ChangePct value={r.change_pct} /></p>
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
             )}
           </>

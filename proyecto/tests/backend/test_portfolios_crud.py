@@ -189,3 +189,56 @@ async def test_update_portfolio_name_only_does_not_touch_default():
     assert out is not None
     assert out.name == "Renamed"
     assert mock_db.execute.call_count == 1
+
+
+# ── Activo duplicado en la misma cartera (UNIQUE portfolio_id, symbol) ──
+
+@pytest.mark.asyncio
+async def test_add_asset_duplicate_symbol_raises_value_error():
+    """El servicio traduce la IntegrityError de la constraint UNIQUE en un
+    ValueError legible, en vez de dejar propagar la excepción de SQLAlchemy
+    (que el endpoint no captura y acaba en un 500 sin cabeceras CORS)."""
+    from sqlalchemy.exc import IntegrityError
+    from schemas.portfolio import AssetCreate
+    from services.portfolio_crud_service import add_asset
+
+    mock_db = AsyncMock()
+    owner_result = MagicMock()
+    owner_result.first.return_value = {"id": "p1"}
+    count_result = MagicMock()
+    count_result.scalar_one.return_value = 3
+    mock_db.execute.side_effect = [
+        owner_result, count_result,
+        IntegrityError("INSERT ...", {}, Exception("duplicate key")),
+    ]
+
+    with pytest.raises(ValueError, match="ASSET_ALREADY_EXISTS"):
+        await add_asset(TEST_USER_ID, "p1", AssetCreate(symbol="AAPL", quantity=1), mock_db)
+
+    mock_db.rollback.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_add_asset_duplicate_symbol_returns_409_with_clear_message(async_client):
+    """El endpoint devuelve 409 con un mensaje accionable, no un 500 opaco."""
+    with patch(
+        "services.portfolio_crud_service.add_asset",
+        new_callable=AsyncMock,
+        side_effect=ValueError("ASSET_ALREADY_EXISTS"),
+    ):
+        async def override_session():
+            yield AsyncMock()
+
+        app.dependency_overrides[get_session] = override_session
+        try:
+            response = await async_client.post(
+                "/api/v1/portfolios/p1/assets",
+                json={"symbol": "AAPL", "quantity": 1},
+                headers=_auth_headers(),
+            )
+        finally:
+            app.dependency_overrides.pop(get_session, None)
+
+    assert response.status_code == 409
+    assert "AAPL" in response.json()["detail"]
+    assert "ya está" in response.json()["detail"]

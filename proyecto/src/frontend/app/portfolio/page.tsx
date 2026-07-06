@@ -540,6 +540,7 @@ function PortfolioPageInner() {
         <AddAssetModal
           open={addModalOpen}
           portfolioId={selectedId}
+          existingSymbols={assets.map((a) => a.symbol)}
           onClose={() => setAddModalOpen(false)}
           onAdded={() => loadAssets(selectedId)}
         />
