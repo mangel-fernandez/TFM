@@ -12,15 +12,26 @@ INDUSTRY_TO_TYPE = {
     "crypto": "crypto",
 }
 
+# Nombres legibles para las criptos más buscadas; no es un allowlist — cualquier
+# ticker con forma "XXX-USD" se trata como cripto (ver _is_crypto) y cae aquí
+# con su propio símbolo como nombre si no está en el diccionario.
 CRYPTO_LABELS = {
     "BTC-USD": "Bitcoin",
     "ETH-USD": "Ethereum",
     "SOL-USD": "Solana",
+    "XRP-USD": "XRP",
+    "ADA-USD": "Cardano",
+    "DOGE-USD": "Dogecoin",
+    "BNB-USD": "BNB",
+    "LTC-USD": "Litecoin",
 }
 
 
 def _is_crypto(symbol: str) -> bool:
-    return symbol.upper().endswith("-USD") and symbol.upper() in CRYPTO_LABELS
+    # Convención de ticker cripto de Yahoo Finance: "<SÍMBOLO>-USD". Ningún
+    # ticker bursátil real usa este sufijo, así que basta con el patrón.
+    upper = symbol.upper()
+    return upper.endswith("-USD") and 4 <= len(upper) <= 12
 
 
 def _asset_type(profile_data: dict | None, symbol: str) -> str:

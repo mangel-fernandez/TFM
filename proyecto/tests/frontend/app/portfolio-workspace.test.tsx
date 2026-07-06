@@ -400,6 +400,45 @@ describe("Portfolio Workspace — R-004 Añadir activo", () => {
       expect(apiMocks.addAsset).toHaveBeenCalledWith("p1", expect.objectContaining({ symbol: "BTC-USD", asset_type: "crypto" }))
     })
   })
+
+  it("R-004.5 muestra chips de acceso rápido para varias criptos populares", async () => {
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByRole("button", { name: "Mi cartera" }))
+
+    fireEvent.click(screen.getByText(/añadir activo/i))
+    await waitFor(() => screen.getByPlaceholderText(/buscar/i))
+
+    expect(screen.getByRole("button", { name: "Bitcoin" })).toBeDefined()
+    expect(screen.getByRole("button", { name: "XRP" })).toBeDefined()
+    expect(screen.getByRole("button", { name: "Cardano" })).toBeDefined()
+    expect(screen.getByRole("button", { name: "Dogecoin" })).toBeDefined()
+  })
+
+  it("R-004.6 permite añadir un ticker cripto genérico escrito a mano (fuera de la lista de chips)", async () => {
+    apiMocks.searchAssets.mockResolvedValue({ query: "DOT-USD", results: [] })
+    apiMocks.addAsset.mockResolvedValue({ id: "a6", symbol: "DOT-USD", asset_type: "crypto", name: "DOT-USD", quantity: 2 })
+
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByRole("button", { name: "Mi cartera" }))
+
+    fireEvent.click(screen.getByText(/añadir activo/i))
+    await waitFor(() => screen.getByPlaceholderText(/buscar/i))
+
+    fireEvent.change(screen.getByPlaceholderText(/buscar/i), { target: { value: "DOT-USD" } })
+
+    await waitFor(() => screen.getByRole("button", { name: /DOT-USD/i }))
+    fireEvent.click(screen.getByRole("button", { name: /DOT-USD/i }))
+
+    await waitFor(() => screen.getByPlaceholderText(/cantidad/i))
+    fireEvent.change(screen.getByPlaceholderText(/cantidad/i), { target: { value: "2" } })
+
+    const confirmButtons = screen.getAllByText(/^añadir$/i)
+    fireEvent.click(confirmButtons[confirmButtons.length - 1])
+
+    await waitFor(() => {
+      expect(apiMocks.addAsset).toHaveBeenCalledWith("p1", expect.objectContaining({ symbol: "DOT-USD", asset_type: "crypto" }))
+    })
+  })
 })
 
 describe("Portfolio Workspace — R-005 Editar/eliminar activo", () => {

@@ -83,3 +83,45 @@ async def test_asset_history_not_found(async_client):
         response = await async_client.get("/api/v1/assets/ZZZZNOEXISTE/history")
 
     assert response.status_code == 404
+
+
+# ── Cripto genérica (opción B): cualquier ticker "XXX-USD", no un allowlist ──
+
+@pytest.mark.asyncio
+async def test_asset_detail_generic_crypto_ticker_not_in_labels(async_client):
+    """Un ticker cripto fuera de CRYPTO_LABELS (ej: DOT-USD) debe resolverse
+    igualmente vía Yahoo, mostrando su propio símbolo como nombre."""
+    yahoo_quote_mock = {"c": 7.25, "dp": 1.5}
+    with patch("services.asset_service.fh.yahoo_quote", new_callable=AsyncMock, return_value=yahoo_quote_mock):
+        response = await async_client.get("/api/v1/assets/DOT-USD")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ticker"] == "DOT-USD"
+    assert data["type"] == "crypto"
+    assert data["name"] == "DOT-USD"
+    assert data["price"] == 7.25
+
+
+@pytest.mark.asyncio
+async def test_asset_detail_known_crypto_uses_friendly_name(async_client):
+    """Un ticker cripto SÍ presente en CRYPTO_LABELS muestra su nombre legible."""
+    yahoo_quote_mock = {"c": 62000.0, "dp": 2.1}
+    with patch("services.asset_service.fh.yahoo_quote", new_callable=AsyncMock, return_value=yahoo_quote_mock):
+        response = await async_client.get("/api/v1/assets/BTC-USD")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["name"] == "Bitcoin"
+
+
+@pytest.mark.parametrize("symbol", ["AAPL", "BRK.B", "MSFT"])
+def test_is_crypto_rejects_stock_tickers(symbol):
+    from services.asset_service import _is_crypto
+    assert _is_crypto(symbol) is False
+
+
+@pytest.mark.parametrize("symbol", ["BTC-USD", "DOT-USD", "shib-usd"])
+def test_is_crypto_accepts_any_usd_pair(symbol):
+    from services.asset_service import _is_crypto
+    assert _is_crypto(symbol) is True

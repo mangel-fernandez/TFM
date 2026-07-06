@@ -10,13 +10,36 @@ interface Props {
   onAdded: () => void
 }
 
-// Finnhub no devuelve tickers cripto estilo Yahoo (BTC-USD); son los únicos
-// soportados por el backend, así que se ofrecen como acceso directo local.
+// Chips de acceso rápido a las criptos más buscadas. No es un allowlist: el
+// backend acepta cualquier ticker con forma "XXX-USD" (ver asset_service._is_crypto),
+// así que cualquier otra cripto puede añadirse escribiendo su ticker directamente.
 const POPULAR_CRYPTO: AssetResult[] = [
   { ticker: "BTC-USD", name: "Bitcoin", type: "crypto", price: null, currency: "USD", change_pct: null },
   { ticker: "ETH-USD", name: "Ethereum", type: "crypto", price: null, currency: "USD", change_pct: null },
   { ticker: "SOL-USD", name: "Solana", type: "crypto", price: null, currency: "USD", change_pct: null },
+  { ticker: "XRP-USD", name: "XRP", type: "crypto", price: null, currency: "USD", change_pct: null },
+  { ticker: "ADA-USD", name: "Cardano", type: "crypto", price: null, currency: "USD", change_pct: null },
+  { ticker: "DOGE-USD", name: "Dogecoin", type: "crypto", price: null, currency: "USD", change_pct: null },
+  { ticker: "BNB-USD", name: "BNB", type: "crypto", price: null, currency: "USD", change_pct: null },
+  { ticker: "LTC-USD", name: "Litecoin", type: "crypto", price: null, currency: "USD", change_pct: null },
 ]
+
+// Ticker cripto genérico escrito a mano, ej: "DOT-USD" o "dot-usd"
+const RAW_CRYPTO_TICKER = /^[A-Z0-9]{2,10}-USD$/
+
+function formatPrice(price: number | null, currency: string | null): string {
+  if (price == null) return "—"
+  return `${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency || ""}`.trim()
+}
+
+function ChangePct({ value }: { value: number | null }) {
+  if (value == null) return <span className="text-on-surface-variant">—</span>
+  return (
+    <span className={value >= 0 ? "metric-up" : "metric-down"}>
+      {value >= 0 ? "+" : ""}{value.toFixed(2)}%
+    </span>
+  )
+}
 
 export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: Props) {
   const [query, setQuery] = useState("")
@@ -43,12 +66,17 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
     if (query.length < 2) { setResults([]); return }
     clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => {
-      const q = query.toLowerCase()
+      const q = query.trim().toLowerCase()
       const cryptoMatches = POPULAR_CRYPTO.filter(
         (c) => c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().startsWith(q)
       )
+      // Ticker cripto escrito a mano que no está en la lista de accesos rápidos
+      const rawTicker = query.trim().toUpperCase()
+      if (RAW_CRYPTO_TICKER.test(rawTicker) && !cryptoMatches.some((c) => c.ticker === rawTicker)) {
+        cryptoMatches.push({ ticker: rawTicker, name: rawTicker, type: "crypto", price: null, currency: "USD", change_pct: null })
+      }
       api.searchAssets(query)
-        .then((data) => setResults([...cryptoMatches, ...data.results.slice(0, 8)]))
+        .then((data) => setResults([...cryptoMatches, ...data.results]))
         .catch(() => setResults(cryptoMatches))
     }, 300)
     return () => clearTimeout(debounceRef.current)
@@ -82,9 +110,9 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="card w-full max-w-md p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+      <div className="card w-full max-w-xl p-8 space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h3 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "18px" }}>Añadir activo</h3>
+          <h3 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "20px" }}>Añadir activo</h3>
           <button onClick={onClose} className="text-on-surface-variant hover:text-ink-primary">
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -92,8 +120,8 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
 
         {!selected ? (
           <>
-            <p className="text-on-surface-variant text-xs">
-              Busca acciones y ETFs por ticker o nombre (ej: AAPL, Vanguard), o usa los accesos directos de criptomonedas.
+            <p className="text-on-surface-variant text-sm">
+              Busca acciones y ETFs por ticker o nombre (ej: AAPL, Vanguard), usa los accesos directos de criptomonedas, o escribe cualquier otro ticker cripto en formato SÍMBOLO-USD (ej: DOT-USD).
             </p>
             <input
               type="text"
@@ -103,7 +131,7 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
               className="input"
               autoFocus
             />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="label-caps" style={{ opacity: 0.6 }}>Cripto:</span>
               {POPULAR_CRYPTO.map((c) => (
                 <button
@@ -116,18 +144,22 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
               ))}
             </div>
             {results.length > 0 && (
-              <div className="max-h-48 overflow-y-auto space-y-1">
+              <div className="max-h-64 overflow-y-auto space-y-1">
                 {results.map((r) => (
                   <button
                     key={r.ticker}
                     onClick={() => setSelected(r)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded hover:bg-surface-container transition-colors text-left"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded hover:bg-surface-container transition-colors text-left"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <span className="data-value-sm">{r.ticker}</span>
-                      <span className="ml-2 text-on-surface-variant text-sm">{r.name}</span>
+                      <span className="ml-2 text-on-surface-variant text-sm truncate">{r.name}</span>
+                      <span className="label-caps ml-2">{r.type}</span>
                     </div>
-                    <span className="label-caps">{r.type}</span>
+                    <div className="text-right shrink-0 ml-3">
+                      <p className="data-value-sm">{formatPrice(r.price, r.currency)}</p>
+                      <p className="text-xs"><ChangePct value={r.change_pct} /></p>
+                    </div>
                   </button>
                 ))}
               </div>
