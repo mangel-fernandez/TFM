@@ -15,3 +15,13 @@ if (typeof URL.revokeObjectURL !== "function") {
 if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => undefined
 }
+
+// jsdom no implementa ResizeObserver (requerido por recharts
+// ResponsiveContainer en PerformanceChart). Stub no-op.
+if (typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}

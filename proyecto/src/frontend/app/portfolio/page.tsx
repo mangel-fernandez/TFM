@@ -8,14 +8,22 @@ import AddAssetModal from "@/components/portfolio/AddAssetModal"
 import RiskTab from "@/components/portfolio/RiskTab"
 import StressTestTab from "@/components/portfolio/StressTestTab"
 import RebalanceTab from "@/components/portfolio/RebalanceTab"
+import PerformanceChart from "@/components/portfolio/PerformanceChart"
 
 const TABS = [
-  { key: "holdings", label: "Holdings" },
-  { key: "risk", label: "Riesgo" },
-  { key: "stress", label: "Stress Test" },
-  { key: "rebalance", label: "Rebalanceo" },
+  { key: "holdings", label: "Holdings", hint: "Activos de la cartera con su precio actual y la ganancia frente a tu precio medio de compra." },
+  { key: "risk", label: "Riesgo", hint: "Concentración (HHI), exposición por sectores y correlaciones entre tus activos." },
+  { key: "stress", label: "Stress Test", hint: "Simula el impacto de escenarios de mercado (caídas por activo o sector) sobre el valor actual de la cartera." },
+  { key: "rebalance", label: "Rebalanceo", hint: "Define pesos objetivo por activo y calcula las operaciones necesarias para alcanzarlos." },
 ] as const
 type TabKey = (typeof TABS)[number]["key"]
+
+// Benchmarks soportados: ETFs que replican los índices del monitor de mercado
+const BENCHMARKS = [
+  { value: "SPY", label: "SPY — S&P 500" },
+  { value: "QQQ", label: "QQQ — Nasdaq-100" },
+  { value: "DIA", label: "DIA — Dow Jones" },
+] as const
 
 function fmtPct(n: number | null | undefined): string {
   if (n == null) return "—"
@@ -44,6 +52,7 @@ export default function PortfolioPage() {
   // ── Edit portfolio state ──────────────────────
   const [editingPortfolio, setEditingPortfolio] = useState(false)
   const [editName, setEditName] = useState("")
+  const [editBenchmark, setEditBenchmark] = useState("SPY")
 
   // ── Edit asset state ──────────────────────────
   const [editingAssetId, setEditingAssetId] = useState<string | null>(null)
@@ -116,7 +125,7 @@ export default function PortfolioPage() {
   const handleUpdatePortfolio = async () => {
     if (!selectedId || !editName.trim()) return
     try {
-      const updated = await api.updatePortfolio(selectedId, { name: editName.trim() })
+      const updated = await api.updatePortfolio(selectedId, { name: editName.trim(), benchmark: editBenchmark })
       setPortfolios((prev) => prev.map((p) => (p.id === selectedId ? { ...p, ...updated } : p)))
       setEditingPortfolio(false)
     } catch { /* ignore */ }
@@ -276,16 +285,39 @@ export default function PortfolioPage() {
 
       {/* Create form */}
       {showCreateForm && (
-        <div className="card p-5 space-y-3">
-          <h3 className="label-caps">Crear cartera</h3>
-          <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre de la cartera" className="input" autoFocus />
-          <div className="flex gap-3">
-            <select value={newCurrency} onChange={(e) => setNewCurrency(e.target.value)} className="input w-28">
-              <option value="EUR">EUR</option>
-              <option value="USD">USD</option>
-              <option value="GBP">GBP</option>
-            </select>
-            <input type="text" value={newBenchmark} onChange={(e) => setNewBenchmark(e.target.value)} placeholder="Benchmark" className="input flex-1" />
+        <div className="card p-5 space-y-4">
+          <div>
+            <h3 className="label-caps">Crear cartera</h3>
+            <p className="text-on-surface-variant text-sm mt-1">
+              Una cartera agrupa tus posiciones reales (acciones, ETFs y cripto) para seguir su valor, ganancia y riesgo.
+            </p>
+          </div>
+          <div>
+            <label className="label-caps block mb-1.5" htmlFor="new-portfolio-name">Nombre</label>
+            <input id="new-portfolio-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre de la cartera" className="input" autoFocus />
+            <p className="text-on-surface-variant text-xs mt-1">Un nombre descriptivo, por ejemplo &quot;Largo plazo&quot; o &quot;Tecnología&quot;.</p>
+          </div>
+          <div className="flex gap-3 flex-wrap">
+            <div>
+              <label className="label-caps block mb-1.5" htmlFor="new-portfolio-currency">Divisa</label>
+              <select id="new-portfolio-currency" value={newCurrency} onChange={(e) => setNewCurrency(e.target.value)} className="input w-28">
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+              </select>
+              <p className="text-on-surface-variant text-xs mt-1">Divisa de referencia de la cartera.</p>
+            </div>
+            <div className="flex-1 min-w-48">
+              <label className="label-caps block mb-1.5" htmlFor="new-portfolio-benchmark">Benchmark</label>
+              <select id="new-portfolio-benchmark" value={newBenchmark} onChange={(e) => setNewBenchmark(e.target.value)} className="input w-full">
+                {BENCHMARKS.map((b) => (
+                  <option key={b.value} value={b.value}>{b.label}</option>
+                ))}
+              </select>
+              <p className="text-on-surface-variant text-xs mt-1">
+                Índice de referencia contra el que se compara el rendimiento de tu cartera en el gráfico de evolución.
+              </p>
+            </div>
           </div>
           {createError && <p className="text-error text-sm">{createError}</p>}
           <div className="flex gap-2">
@@ -330,8 +362,13 @@ export default function PortfolioPage() {
           <div className="card p-5">
             <div className="flex items-center justify-between">
               {editingPortfolio ? (
-                <div className="flex items-center gap-2 flex-1">
-                  <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)} className="input flex-1" />
+                <div className="flex items-center gap-2 flex-1 flex-wrap">
+                  <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)} className="input flex-1" aria-label="Nombre de la cartera" />
+                  <select value={editBenchmark} onChange={(e) => setEditBenchmark(e.target.value)} className="input w-44" aria-label="Benchmark de la cartera">
+                    {BENCHMARKS.map((b) => (
+                      <option key={b.value} value={b.value}>{b.label}</option>
+                    ))}
+                  </select>
                   <button onClick={handleUpdatePortfolio} className="btn-primary text-sm">Guardar</button>
                   <button onClick={() => setEditingPortfolio(false)} className="btn-secondary text-sm">Cancelar</button>
                 </div>
@@ -340,11 +377,11 @@ export default function PortfolioPage() {
                   <div>
                     <h2 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "20px" }}>{selected.name}</h2>
                     <p className="text-on-surface-variant text-sm mt-1">
-                      {selected.asset_count} activos · {selected.currency} {selected.benchmark ? `· vs ${selected.benchmark}` : ""}
+                      {selected.asset_count} activos · {selected.currency} {selected.benchmark ? `· comparada con ${selected.benchmark}` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button aria-label="Editar cartera" onClick={() => { setEditingPortfolio(true); setEditName(selected.name) }} className="text-on-surface-variant hover:text-ink-primary">
+                    <button aria-label="Editar cartera" onClick={() => { setEditingPortfolio(true); setEditName(selected.name); setEditBenchmark(selected.benchmark || "SPY") }} className="text-on-surface-variant hover:text-ink-primary">
                       <span className="material-symbols-outlined text-[20px]">edit</span>
                     </button>
                     <button aria-label="Eliminar cartera" onClick={() => { setConfirmDelete("portfolio"); setDeleteTargetId(selectedId) }} className="text-on-surface-variant hover:text-error">
@@ -357,20 +394,25 @@ export default function PortfolioPage() {
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-4 border-b border-divider pb-2">
-            {TABS.map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`label-caps pb-2 border-b-2 transition-colors ${
-                  activeTab === tab.key
-                    ? "text-ink-primary border-accent-terra font-bold"
-                    : "text-on-surface-variant border-transparent hover:text-ink-primary"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="border-b border-divider pb-2">
+            <div className="flex gap-4">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`label-caps pb-2 border-b-2 transition-colors ${
+                    activeTab === tab.key
+                      ? "text-ink-primary border-accent-terra font-bold"
+                      : "text-on-surface-variant border-transparent hover:text-ink-primary"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-on-surface-variant text-xs mt-2">
+              {TABS.find((t) => t.key === activeTab)?.hint}
+            </p>
           </div>
 
           {/* Tab content */}
@@ -447,6 +489,10 @@ export default function PortfolioPage() {
                     </table>
                   </div>
                 </div>
+              )}
+
+              {assets.length > 0 && (
+                <PerformanceChart assets={assets} benchmark={selected.benchmark} />
               )}
             </div>
           )}

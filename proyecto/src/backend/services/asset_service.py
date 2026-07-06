@@ -89,7 +89,8 @@ async def _get_quote(symbol: str) -> dict | None:
     cached = mem_get(ck)
     if cached is not None:
         return cached
-    q = await fh.quote(symbol)
+    # Finnhub no cotiza tickers cripto estilo Yahoo (BTC-USD)
+    q = await fh.yahoo_quote(symbol) if _is_crypto(symbol) else await fh.quote(symbol)
     if q:
         mem_set(ck, q)
     return q

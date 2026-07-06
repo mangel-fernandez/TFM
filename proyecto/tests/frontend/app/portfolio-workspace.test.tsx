@@ -47,6 +47,9 @@ vi.mock("@/lib/api", () => ({
     riskAnalyze: (...a: unknown[]) => apiMocks.riskAnalyze(...a),
     stressTest: (...a: unknown[]) => apiMocks.stressTest(...a),
     rebalance: (...a: unknown[]) => apiMocks.rebalance(...a),
+    // Stub estático: PerformanceChart pide histórico al montar Holdings;
+    // sin datos el gráfico muestra el mensaje de "sin histórico suficiente".
+    assetHistory: () => Promise.resolve([]),
   },
 }))
 

@@ -92,6 +92,9 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
 
         {!selected ? (
           <>
+            <p className="text-on-surface-variant text-xs">
+              Busca acciones y ETFs por ticker o nombre (ej: AAPL, Vanguard), o usa los accesos directos de criptomonedas.
+            </p>
             <input
               type="text"
               value={query}
@@ -137,24 +140,34 @@ export default function AddAssetModal({ open, portfolioId, onClose, onAdded }: P
               <span className="text-on-surface-variant text-sm">{selected.name}</span>
               <button onClick={() => setSelected(null)} className="ml-auto text-xs text-accent-terra hover:underline">Cambiar</button>
             </div>
-            <input
-              type="number"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-              placeholder="Cantidad"
-              min="0"
-              step="any"
-              className="input"
-            />
-            <input
-              type="number"
-              value={avgPrice}
-              onChange={(e) => setAvgPrice(e.target.value)}
-              placeholder="Precio medio compra (opcional)"
-              min="0"
-              step="any"
-              className="input"
-            />
+            <div>
+              <input
+                type="number"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                placeholder="Cantidad"
+                min="0"
+                step="any"
+                className="input"
+              />
+              <p className="text-on-surface-variant text-xs mt-1">
+                Unidades que posees. Admite decimales (ej: 0.05 BTC).
+              </p>
+            </div>
+            <div>
+              <input
+                type="number"
+                value={avgPrice}
+                onChange={(e) => setAvgPrice(e.target.value)}
+                placeholder="Precio medio compra (opcional)"
+                min="0"
+                step="any"
+                className="input"
+              />
+              <p className="text-on-surface-variant text-xs mt-1">
+                Lo que pagaste de media por unidad — se usa para calcular tu ganancia o pérdida.
+              </p>
+            </div>
             {error && <p className="text-error text-sm">{error}</p>}
             <button
               onClick={handleAdd}
