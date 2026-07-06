@@ -47,6 +47,7 @@ class PortfolioUpdate(BaseModel):
     description: str | None = None
     currency: str | None = None
     benchmark: str | None = None
+    is_default: bool | None = None
 
 
 class PortfolioOut(BaseModel):

@@ -84,7 +84,7 @@ async def get_portfolio(user_id: str, portfolio_id: str, db: AsyncSession) -> Po
     )
 
 
-PORTFOLIO_UPDATE_FIELDS = {"name", "description", "currency", "benchmark"}
+PORTFOLIO_UPDATE_FIELDS = {"name", "description", "currency", "benchmark", "is_default"}
 ASSET_UPDATE_FIELDS = {"quantity", "avg_buy_price", "notes"}
 
 
@@ -93,6 +93,13 @@ async def update_portfolio(user_id: str, portfolio_id: str, data: PortfolioUpdat
     fields = {k: v for k, v in fields.items() if k in PORTFOLIO_UPDATE_FIELDS}
     if not fields:
         return await get_portfolio(user_id, portfolio_id, db)
+
+    # Solo puede haber una cartera principal por usuario
+    if fields.get("is_default") is True:
+        await db.execute(text("""
+            UPDATE portfolios SET is_default = false
+            WHERE user_id = :uid AND id != :pid AND is_default = true
+        """), {"uid": user_id, "pid": portfolio_id})
 
     sets = ", ".join(f"{k} = :{k}" for k in fields)
     fields["pid"] = portfolio_id

@@ -135,3 +135,57 @@ async def test_rebalance_requires_auth(async_client):
         json={"targets": [{"symbol": "AAPL", "target_weight": 0.5}]},
     )
     assert response.status_code == 401
+
+
+# ── Cartera principal (is_default) ───────────
+
+@pytest.mark.asyncio
+async def test_update_portfolio_set_default_unsets_others():
+    """Marcar una cartera como principal desmarca las demás del usuario."""
+    from datetime import datetime, timezone
+
+    from schemas.portfolio import PortfolioUpdate
+    from services.portfolio_crud_service import update_portfolio
+
+    now = datetime.now(tz=timezone.utc)
+    update_result = MagicMock()
+    update_result.mappings.return_value.first.return_value = {
+        "id": "p1", "name": "Test", "description": None, "currency": "EUR",
+        "benchmark": "SPY", "is_default": True, "created_at": now, "updated_at": now,
+    }
+    mock_db = AsyncMock()
+    # 1ª query: desmarcar otras; 2ª query: UPDATE de la cartera
+    mock_db.execute.side_effect = [MagicMock(), update_result]
+
+    out = await update_portfolio(TEST_USER_ID, "p1", PortfolioUpdate(is_default=True), mock_db)
+
+    assert out is not None
+    assert out.is_default is True
+    assert mock_db.execute.call_count == 2
+    unset_sql = str(mock_db.execute.call_args_list[0].args[0])
+    assert "is_default = false" in unset_sql
+    assert "id != :pid" in unset_sql
+
+
+@pytest.mark.asyncio
+async def test_update_portfolio_name_only_does_not_touch_default():
+    """Actualizar solo el nombre no ejecuta el desmarcado de otras carteras."""
+    from datetime import datetime, timezone
+
+    from schemas.portfolio import PortfolioUpdate
+    from services.portfolio_crud_service import update_portfolio
+
+    now = datetime.now(tz=timezone.utc)
+    update_result = MagicMock()
+    update_result.mappings.return_value.first.return_value = {
+        "id": "p1", "name": "Renamed", "description": None, "currency": "EUR",
+        "benchmark": "SPY", "is_default": False, "created_at": now, "updated_at": now,
+    }
+    mock_db = AsyncMock()
+    mock_db.execute.side_effect = [update_result]
+
+    out = await update_portfolio(TEST_USER_ID, "p1", PortfolioUpdate(name="Renamed"), mock_db)
+
+    assert out is not None
+    assert out.name == "Renamed"
+    assert mock_db.execute.call_count == 1

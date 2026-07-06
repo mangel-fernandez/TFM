@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { api, type AssetNews, type PortfolioResponse } from "@/lib/api"
 import { RiskBadge } from "@/components/RiskBadge"
@@ -13,6 +13,8 @@ import { useAuth } from "@/lib/auth"
 export default function Home() {
   const { user } = useAuth()
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null)
+  const [portfolioName, setPortfolioName] = useState<string | null>(null)
+  const [analyzing, setAnalyzing] = useState(false)
   const [marketNews, setMarketNews] = useState<AssetNews[]>([])
 
   useEffect(() => {
@@ -27,42 +29,43 @@ export default function Home() {
       })
       .catch(() => {})
 
+    // Placeholder mientras llega el análisis fresco (o resultado de simulación anónima)
     const stored = sessionStorage.getItem("portfolio_analysis")
     if (stored) {
       try { setPortfolio(JSON.parse(stored)) } catch { /* ignore */ }
+      setPortfolioName(sessionStorage.getItem("portfolio_analysis_name"))
     }
   }, [])
 
-  useEffect(() => {
-    if (!user || portfolio) return
-    const stored = sessionStorage.getItem("portfolio_analysis")
-    if (stored) return
+  // Análisis de la cartera principal, ponderada por valor actual de cada posición
+  const analyzeDefaultPortfolio = useCallback(async () => {
+    if (!user) return
+    setAnalyzing(true)
+    try {
+      const portfolios = await api.listPortfolios()
+      const defaultP = portfolios.find((p) => p.is_default) || portfolios[0]
+      if (!defaultP || defaultP.asset_count === 0) return
+      const assets = await api.getPortfolioAssets(defaultP.id)
+      const valued = assets.map((a) => ({
+        ticker: a.symbol,
+        value: (a.current_price ?? a.avg_buy_price ?? 0) * a.quantity,
+      }))
+      const total = valued.reduce((s, v) => s + v.value, 0)
+      if (total <= 0) return
+      const holdings = valued.map((v) => ({ ticker: v.ticker, weight: v.value / total }))
+      const result = await api.analyzePortfolio(holdings)
+      setPortfolio(result)
+      setPortfolioName(defaultP.name)
+      sessionStorage.setItem("portfolio_analysis", JSON.stringify(result))
+      sessionStorage.setItem("portfolio_analysis_name", defaultP.name)
+    } catch {
+      // se mantiene el placeholder si lo había
+    } finally {
+      setAnalyzing(false)
+    }
+  }, [user])
 
-    api.listPortfolios()
-      .then((portfolios) => {
-        const defaultP = portfolios.find((p) => p.is_default) || portfolios[0]
-        if (!defaultP || defaultP.asset_count === 0) return
-        return api.getPortfolioAssets(defaultP.id).then((assets) => {
-          const holdings = assets.map((a) => ({
-            ticker: a.symbol,
-            weight: a.quantity,
-          }))
-          const totalWeight = holdings.reduce((s, h) => s + h.weight, 0)
-          const normalized = holdings.map((h) => ({
-            ticker: h.ticker,
-            weight: totalWeight > 0 ? h.weight / totalWeight : 0,
-          }))
-          return api.analyzePortfolio(normalized)
-        })
-      })
-      .then((result) => {
-        if (result) {
-          setPortfolio(result)
-          sessionStorage.setItem("portfolio_analysis", JSON.stringify(result))
-        }
-      })
-      .catch(() => {})
-  }, [user, portfolio])
+  useEffect(() => { analyzeDefaultPortfolio() }, [analyzeDefaultPortfolio])
 
   return (
     <div className="animate-fade-in space-y-8">
@@ -81,7 +84,7 @@ export default function Home() {
       {/* Portfolio cards (F-022 R-008) */}
       <PortfolioCards />
 
-      {/* Portfolio summary (simulation) */}
+      {/* Portfolio summary */}
       {portfolio && (
         <section>
           <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">
@@ -89,7 +92,22 @@ export default function Home() {
           </h2>
           <div className="card">
             <div className="card-header flex items-center justify-between">
-              <span className="font-headline-md text-headline-md text-ink-primary">Métricas</span>
+              <div className="flex items-center gap-3">
+                <span className="font-headline-md text-headline-md text-ink-primary">
+                  {portfolioName ? `Métricas — ${portfolioName}` : "Métricas"}
+                </span>
+                {user && (
+                  <button
+                    onClick={analyzeDefaultPortfolio}
+                    disabled={analyzing}
+                    aria-label="Recalcular análisis"
+                    title="Recalcular con los datos actuales de tu cartera principal"
+                    className="text-on-surface-variant hover:text-ink-primary disabled:opacity-40 transition-colors"
+                  >
+                    <span className={`material-symbols-outlined text-[18px] ${analyzing ? "animate-spin" : ""}`}>refresh</span>
+                  </button>
+                )}
+              </div>
               {portfolio.hhi != null && (
                 <RiskBadge level={portfolio.hhi < 0.15 ? "ok" : portfolio.hhi < 0.25 ? "warn" : "high"} />
               )}

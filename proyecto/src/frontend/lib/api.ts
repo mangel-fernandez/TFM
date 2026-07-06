@@ -412,6 +412,7 @@ export interface PortfolioUpdateInput {
   description?: string
   currency?: string
   benchmark?: string
+  is_default?: boolean
 }
 
 export interface AssetCreateInput {

@@ -131,6 +131,14 @@ export default function PortfolioPage() {
     } catch { /* ignore */ }
   }
 
+  const handleSetDefault = async () => {
+    if (!selectedId) return
+    try {
+      await api.updatePortfolio(selectedId, { is_default: true })
+      setPortfolios((prev) => prev.map((p) => ({ ...p, is_default: p.id === selectedId })))
+    } catch { /* ignore */ }
+  }
+
   const handleDeletePortfolio = async () => {
     if (!selectedId) return
     try {
@@ -375,10 +383,22 @@ export default function PortfolioPage() {
               ) : (
                 <>
                   <div>
-                    <h2 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "20px" }}>{selected.name}</h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "20px" }}>{selected.name}</h2>
+                      {selected.is_default && <span className="label-caps text-accent-terra">Principal</span>}
+                    </div>
                     <p className="text-on-surface-variant text-sm mt-1">
                       {selected.asset_count} activos · {selected.currency} {selected.benchmark ? `· comparada con ${selected.benchmark}` : ""}
                     </p>
+                    {!selected.is_default && (
+                      <button
+                        onClick={handleSetDefault}
+                        title="La cartera principal es la que se analiza en el resumen del dashboard"
+                        className="text-accent-terra text-xs hover:underline mt-1"
+                      >
+                        Marcar como principal
+                      </button>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <button aria-label="Editar cartera" onClick={() => { setEditingPortfolio(true); setEditName(selected.name); setEditBenchmark(selected.benchmark || "SPY") }} className="text-on-surface-variant hover:text-ink-primary">
