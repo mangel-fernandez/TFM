@@ -60,6 +60,9 @@ async def stress_test(
             scenario=scenario.name,
             shock_pct=scenario.shock_pct,
             portfolio_impact_pct=round(portfolio_impact * 100, 2),
+            current_value=round(total_value, 2),
+            stressed_value=round(total_value * (1 + portfolio_impact), 2),
+            impact_value=round(total_value * portfolio_impact, 2),
             per_asset=per_asset,
         ))
 

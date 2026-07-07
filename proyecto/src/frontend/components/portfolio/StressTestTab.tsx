@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { api, type StressResultOut, type StressHistoryOut } from "@/lib/api"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell } from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell, Legend } from "recharts"
 
 const DISCLAIMER = "Los valores mostrados son el resultado matemático de aplicar los shocks introducidos. No constituyen recomendaciones de inversión. Los escenarios no son probabilísticos."
 
@@ -127,7 +127,7 @@ export default function StressTestTab({ portfolioId }: Props) {
 
           <div className="px-4 pb-6 pt-2 h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={results} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
+              <BarChart data={results} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.6} />
                 <XAxis
                   dataKey="scenario"
@@ -139,17 +139,18 @@ export default function StressTestTab({ portfolioId }: Props) {
                   tick={{ fontSize: 11, fill: '#6B7280' }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(val) => `${val}%`}
+                  tickFormatter={(val) => val >= 1000 ? `$${(val / 1000).toFixed(0)}k` : `$${val}`}
                 />
                 <Tooltip
                   cursor={{ fill: 'rgba(0,0,0,0.02)' }}
                   contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                  formatter={(value: number) => [`${value.toFixed(2)}%`, "Impacto"]}
+                  formatter={(value: number, name: string) => [value ? `$${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : '-', name === 'current_value' ? 'Valor Actual' : 'Valor Estresado']}
                 />
-                <ReferenceLine y={0} stroke="#9CA3AF" />
-                <Bar dataKey="portfolio_impact_pct" radius={[4, 4, 4, 4]} maxBarSize={60}>
+                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="current_value" name="Valor Actual" fill="#9CA3AF" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                <Bar dataKey="stressed_value" name="Valor Estresado" radius={[4, 4, 0, 0]} maxBarSize={40}>
                   {results.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.portfolio_impact_pct < 0 ? '#ef4444' : '#10b981'} />
+                    <Cell key={`cell-${index}`} fill={(entry.impact_value || 0) < 0 ? '#ef4444' : '#10b981'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -160,9 +161,12 @@ export default function StressTestTab({ portfolioId }: Props) {
             <table className="w-full text-sm table-fixed">
               <thead>
                 <tr className="bg-paper-base">
-                  <th className="w-1/2 label-caps px-4 py-3 text-left">Escenario Delineado</th>
-                  <th className="w-1/4 label-caps px-4 py-3 text-right">Shock Base</th>
-                  <th className="w-1/4 label-caps px-4 py-3 text-right">Impacto Cartera</th>
+                  <th className="w-[25%] label-caps px-4 py-3 text-left">Escenario Delineado</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">Shock Base</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">Impacto %</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">Valor Actual</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">Valor Estresado</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">Impacto $</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-divider">
@@ -173,6 +177,17 @@ export default function StressTestTab({ portfolioId }: Props) {
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end w-full tabular-nums font-bold ${r.portfolio_impact_pct < 0 ? "text-error metric-down" : "text-success metric-up"}`}>
                         {r.portfolio_impact_pct > 0 ? "+" : ""}{r.portfolio_impact_pct.toFixed(2)}%
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right data-value-sm">
+                      {r.current_value ? `$${r.current_value.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : "-"}
+                    </td>
+                    <td className="px-4 py-3 text-right data-value-sm">
+                      {r.stressed_value ? `$${r.stressed_value.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : "-"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className={`flex items-center justify-end w-full tabular-nums font-bold ${(r.impact_value || 0) < 0 ? "text-error metric-down" : "text-success metric-up"}`}>
+                        {(r.impact_value || 0) > 0 ? "+" : ""}{r.impact_value ? `$${Math.abs(r.impact_value).toLocaleString('en-US', { maximumFractionDigits: 0 })}` : "-"}
                       </div>
                     </td>
                   </tr>

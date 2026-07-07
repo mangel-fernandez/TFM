@@ -109,6 +109,9 @@ class StressResult(BaseModel):
     scenario: str
     shock_pct: float
     portfolio_impact_pct: float
+    current_value: float = Field(default=0.0)
+    stressed_value: float = Field(default=0.0)
+    impact_value: float = Field(default=0.0)
     per_asset: list[dict]
 
 

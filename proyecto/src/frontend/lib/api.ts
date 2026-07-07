@@ -450,7 +450,10 @@ export interface StressResultOut {
   scenario: string
   shock_pct: number
   portfolio_impact_pct: number
-  per_asset: Record<string, unknown>[]
+  current_value: number
+  stressed_value: number
+  impact_value: number
+  per_asset: Record<string, any>[]
 }
 
 export interface StressHistoryOut {
