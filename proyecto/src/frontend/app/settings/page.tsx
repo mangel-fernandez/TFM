@@ -106,8 +106,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (!user) return
     api.userMe().then((me) => {
-      const lang = me.preferences?.language
-      if (lang === "es" || lang === "en") setLanguageState(lang)
+      // F-019: Leemos la prefrencia de IA
       const pref = me.preferences?.llm_model
       if (pref) setSelectedModel(pref)
     }).catch(() => { /* silencioso */ })
@@ -168,8 +167,8 @@ export default function SettingsPage() {
                 key={t.id}
                 onClick={() => setTheme(t.id)}
                 className={`text-left rounded-xl p-4 border-2 transition-all duration-200 bg-surface-container-lowest ${isActive
-                    ? "border-accent-terra shadow-sm"
-                    : "border-divider hover:border-outline-variant"
+                  ? "border-accent-terra shadow-sm"
+                  : "border-divider hover:border-outline-variant"
                   }`}
               >
                 {/* Mini preview del tema */}
@@ -223,8 +222,8 @@ export default function SettingsPage() {
                 onClick={() => handleLanguage(l.id)}
                 disabled={savingLang}
                 className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-sm font-medium ${isActive
-                    ? "border-accent-terra bg-surface-container text-ink-primary shadow-sm"
-                    : "border-divider bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant"
+                  ? "border-accent-terra bg-surface-container text-ink-primary shadow-sm"
+                  : "border-divider bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant"
                   }`}
               >
                 <FlagIcon lang={l.id} />
@@ -260,8 +259,8 @@ export default function SettingsPage() {
                   onClick={() => handleModel(m.id)}
                   disabled={savingModel}
                   className={`text-left rounded-xl px-4 py-3 border-2 transition-all duration-200 bg-surface-container-lowest ${isActive
-                      ? "border-accent-terra shadow-sm"
-                      : "border-divider hover:border-outline-variant"
+                    ? "border-accent-terra shadow-sm"
+                    : "border-divider hover:border-outline-variant"
                     }`}
                 >
                   <div className="flex items-center justify-between mb-0.5">
