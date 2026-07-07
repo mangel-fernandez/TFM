@@ -112,6 +112,15 @@ class StressResult(BaseModel):
     per_asset: list[dict]
 
 
+class StressHistoryOut(BaseModel):
+    id: str
+    portfolio_id: str
+    name: str | None = None
+    scenarios: list[dict]
+    results: list[dict]
+    created_at: datetime
+
+
 class RebalanceTarget(BaseModel):
     symbol: str
     target_weight: float = Field(ge=0, le=1)

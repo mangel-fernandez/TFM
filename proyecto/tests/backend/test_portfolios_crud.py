@@ -105,6 +105,7 @@ async def test_portfolios_endpoints_exist(async_client):
         ("GET", "/api/v1/portfolios/fake-id/assets"),
         ("POST", "/api/v1/portfolios/fake-id/assets"),
         ("POST", "/api/v1/portfolios/fake-id/stress-test"),
+        ("GET", "/api/v1/portfolios/fake-id/stress-tests"),
         ("POST", "/api/v1/portfolios/fake-id/rebalance"),
     ]
     for method, path in endpoints:

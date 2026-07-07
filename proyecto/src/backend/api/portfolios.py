@@ -10,7 +10,7 @@ from db.session import get_session
 from schemas.portfolio import (
     PortfolioCreate, PortfolioUpdate, PortfolioOut,
     AssetCreate, AssetUpdate, AssetOut,
-    StressTestRequest, StressResult,
+    StressTestRequest, StressResult, StressHistoryOut,
     RebalanceRequest, RebalanceResult,
 )
 from services import portfolio_crud_service as crud
@@ -165,6 +165,24 @@ async def stress_test(
         return await wealth_service.stress_test(user.user_id, portfolio_id, req, db)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/{portfolio_id}/stress-tests", response_model=list[StressHistoryOut])
+async def get_stress_tests(
+    portfolio_id: str,
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    history = await wealth_service.list_stress_tests(user.user_id, portfolio_id, db)
+    # The SQLAlchemy mapping is automatically parsed to list[dict] with proper UUID stringification
+    # except uuid might need converting. SQLAlchemy handles uuid transparently, but we cast mapping to dict.
+    return [
+        {
+            **h,
+            "id": str(h["id"]),
+            "portfolio_id": str(h["portfolio_id"])
+        } for h in history
+    ]
 
 
 @router.post("/{portfolio_id}/rebalance")

@@ -332,6 +332,8 @@ export const api = {
     fetchUserApi<void>(`/portfolios/${encodeURIComponent(portfolioId)}/assets/${encodeURIComponent(assetId)}`, {
       method: "DELETE",
     }),
+  getStressTestHistory: (portfolioId: string) =>
+    fetchUserApi<StressHistoryOut[]>(`/portfolios/${encodeURIComponent(portfolioId)}/stress-tests`),
   stressTest: (portfolioId: string, data: StressTestInput) =>
     fetchUserApi<StressResultOut[]>(`/portfolios/${encodeURIComponent(portfolioId)}/stress-test`, {
       method: "POST",
@@ -445,6 +447,15 @@ export interface StressResultOut {
   shock_pct: number
   portfolio_impact_pct: number
   per_asset: Record<string, unknown>[]
+}
+
+export interface StressHistoryOut {
+  id: string
+  portfolio_id: string
+  name: string | null
+  scenarios: StressScenarioInput[]
+  results: StressResultOut[]
+  created_at: string
 }
 
 export interface RebalanceTargetInput {

@@ -62,7 +62,34 @@ async def stress_test(
             portfolio_impact_pct=round(portfolio_impact * 100, 2),
             per_asset=per_asset,
         ))
+
+    try:
+        import json
+        await db.execute(text("""
+            INSERT INTO portfolio_stress_tests (user_id, portfolio_id, scenarios, results)
+            VALUES (:uid, :pid, :scenarios, :results)
+        """), {
+            "uid": user_id,
+            "pid": portfolio_id,
+            "scenarios": json.dumps([s.model_dump() for s in req.scenarios]),
+            "results": json.dumps([r.model_dump() for r in results]),
+        })
+        await db.commit()
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).error("Failed to save stress test history: %s", str(e))
+
     return results
+
+async def list_stress_tests(user_id: str, portfolio_id: str, db: AsyncSession) -> list[dict]:
+    result = await db.execute(text("""
+        SELECT id, portfolio_id, name, scenarios, results, created_at
+        FROM portfolio_stress_tests
+        WHERE user_id = :uid AND portfolio_id = :pid
+        ORDER BY created_at DESC
+        LIMIT 50
+    """), {"uid": user_id, "pid": portfolio_id})
+    return [dict(r) for r in result.mappings().all()]
 
 
 def _calc_beta(asset_series: dict | None, bench_series: dict | None) -> float:
