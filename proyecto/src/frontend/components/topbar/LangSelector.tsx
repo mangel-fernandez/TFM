@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
+import { useLocale } from "next-intl"
 import { api } from "@/lib/api"
 import { setUserLocale } from "@/lib/locale"
 
@@ -33,7 +34,8 @@ function FlagIcon({ lang }: { lang: Lang }) {
 }
 
 export default function LangSelector({ isAuthenticated }: { isAuthenticated: boolean }) {
-  const [lang, setLang] = useState<Lang>("es")
+  const locale = useLocale()
+  const [lang, setLang] = useState<Lang>((locale as Lang) || "es")
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const router = useRouter()
@@ -43,10 +45,15 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
     api.userMe()
       .then((me) => {
         const l = me.preferences?.language
-        if (l === "es" || l === "en") setLang(l)
+        if (l === "es" || l === "en") {
+          setLang(l)
+          if (l !== locale) {
+            setUserLocale(l).then(() => router.refresh())
+          }
+        }
       })
       .catch(() => { })
-  }, [isAuthenticated])
+  }, [isAuthenticated, locale, router])
 
   useEffect(() => {
     if (!open) return

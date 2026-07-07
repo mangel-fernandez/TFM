@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useLocale } from "next-intl"
+import { setUserLocale } from "@/lib/locale"
 import { supabase } from "@/lib/supabase"
 import { api, type ChatModelInfo } from "@/lib/api"
 import { useTheme, type Theme } from "@/lib/theme/ThemeProvider"
@@ -45,41 +47,42 @@ const THEMES: {
   text: string
   dark: boolean
 }[] = [
-  {
-    id: "warm",
-    label: "Cálido",
-    description: "Tonos crema y tierra. Interfaz clásica.",
-    surface: "#fcf9ef",
-    accent: "#D97757",
-    text: "#141413",
-    dark: false,
-  },
-  {
-    id: "dark",
-    label: "Oscuro",
-    description: "Terminal oscuro. Ideal para sesiones largas.",
-    surface: "#0f0f0d",
-    accent: "#D97757",
-    text: "#f0ede4",
-    dark: true,
-  },
-  {
-    id: "indigo",
-    label: "Índigo",
-    description: "Azul institucional. Tono financiero clásico.",
-    surface: "#f8f9ff",
-    accent: "#4338ca",
-    text: "#0b1c30",
-    dark: false,
-  },
-]
+    {
+      id: "warm",
+      label: "Cálido",
+      description: "Tonos crema y tierra. Interfaz clásica.",
+      surface: "#fcf9ef",
+      accent: "#D97757",
+      text: "#141413",
+      dark: false,
+    },
+    {
+      id: "dark",
+      label: "Oscuro",
+      description: "Terminal oscuro. Ideal para sesiones largas.",
+      surface: "#0f0f0d",
+      accent: "#D97757",
+      text: "#f0ede4",
+      dark: true,
+    },
+    {
+      id: "indigo",
+      label: "Índigo",
+      description: "Azul institucional. Tono financiero clásico.",
+      surface: "#f8f9ff",
+      accent: "#4338ca",
+      text: "#0b1c30",
+      dark: false,
+    },
+  ]
 
 export default function SettingsPage() {
   const router = useRouter()
   const { theme, setTheme } = useTheme()
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
-  const [language, setLanguageState] = useState<Lang>("es")
+  const locale = useLocale()
+  const [language, setLanguageState] = useState<Lang>((locale as Lang) || "es")
   const [savingLang, setSavingLang] = useState(false)
   // F-019: selección de modelo del asistente IA
   const [models, setModels] = useState<ChatModelInfo[]>([])
@@ -137,6 +140,8 @@ export default function SettingsPage() {
     setLanguageState(lang)
     setSavingLang(true)
     try {
+      await setUserLocale(lang)
+      router.refresh()
       await api.updatePreferences({ language: lang })
     } catch { /* silencioso */ } finally {
       setSavingLang(false)
@@ -162,11 +167,10 @@ export default function SettingsPage() {
               <button
                 key={t.id}
                 onClick={() => setTheme(t.id)}
-                className={`text-left rounded-xl p-4 border-2 transition-all duration-200 bg-surface-container-lowest ${
-                  isActive
+                className={`text-left rounded-xl p-4 border-2 transition-all duration-200 bg-surface-container-lowest ${isActive
                     ? "border-accent-terra shadow-sm"
                     : "border-divider hover:border-outline-variant"
-                }`}
+                  }`}
               >
                 {/* Mini preview del tema */}
                 <div
@@ -218,11 +222,10 @@ export default function SettingsPage() {
                 key={l.id}
                 onClick={() => handleLanguage(l.id)}
                 disabled={savingLang}
-                className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-sm font-medium ${
-                  isActive
+                className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-sm font-medium ${isActive
                     ? "border-accent-terra bg-surface-container text-ink-primary shadow-sm"
                     : "border-divider bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant"
-                }`}
+                  }`}
               >
                 <FlagIcon lang={l.id} />
                 {l.label}
@@ -256,11 +259,10 @@ export default function SettingsPage() {
                   aria-checked={isActive}
                   onClick={() => handleModel(m.id)}
                   disabled={savingModel}
-                  className={`text-left rounded-xl px-4 py-3 border-2 transition-all duration-200 bg-surface-container-lowest ${
-                    isActive
+                  className={`text-left rounded-xl px-4 py-3 border-2 transition-all duration-200 bg-surface-container-lowest ${isActive
                       ? "border-accent-terra shadow-sm"
                       : "border-divider hover:border-outline-variant"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between mb-0.5">
                     <span className="text-sm font-medium text-ink-primary">
