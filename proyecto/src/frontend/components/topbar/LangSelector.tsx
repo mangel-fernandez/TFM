@@ -35,25 +35,9 @@ function FlagIcon({ lang }: { lang: Lang }) {
 
 export default function LangSelector({ isAuthenticated }: { isAuthenticated: boolean }) {
   const locale = useLocale()
-  const [lang, setLang] = useState<Lang>((locale as Lang) || "es")
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const router = useRouter()
-
-  useEffect(() => {
-    if (!isAuthenticated) return
-    api.userMe()
-      .then((me) => {
-        const l = me.preferences?.language
-        if (l === "es" || l === "en") {
-          setLang(l)
-          if (l !== locale) {
-            setUserLocale(l).then(() => router.refresh())
-          }
-        }
-      })
-      .catch(() => { })
-  }, [isAuthenticated, locale, router])
 
   useEffect(() => {
     if (!open) return
@@ -69,11 +53,12 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
   if (!isAuthenticated) return null
 
   async function handleSelect(id: Lang) {
-    setLang(id)
     setOpen(false)
     await setUserLocale(id)
     router.refresh()
-    await api.updatePreferences({ language: id })
+    try {
+      await api.updatePreferences({ language: id })
+    } catch { /* silently ignore if DB fails */ }
   }
 
   return (
@@ -83,7 +68,7 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1 p-2 text-on-surface-variant hover:text-ink-primary transition-colors"
       >
-        <FlagIcon lang={lang} />
+        <FlagIcon lang={(locale as Lang) || "es"} />
         <span className="material-symbols-outlined text-[14px]">arrow_drop_down</span>
       </button>
 
@@ -93,7 +78,7 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
             <button
               key={l.id}
               onClick={() => handleSelect(l.id)}
-              className={`w-full px-3 py-2 text-left text-sm flex items-center gap-2 transition-colors ${lang === l.id
+              className={`w-full px-3 py-2 text-left text-sm flex items-center gap-2 transition-colors ${locale === l.id
                 ? "bg-surface-container-high text-ink-primary font-medium"
                 : "text-on-surface-variant hover:bg-surface-container-high"
                 }`}
