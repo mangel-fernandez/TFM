@@ -125,12 +125,12 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                     <td className="px-4 py-3 text-right font-medium text-ink-primary dark:text-white">{(r.target_weight * 100).toFixed(1)}%</td>
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end font-bold tabular-nums ${r.delta_units >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
-                        {r.delta_units > 0 ? "+" : ""}{r.delta_units.toFixed(2)}
+                        {r.delta_units > 0 ? "+" : ""}{r.delta_units.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end font-bold tabular-nums ${r.delta_value >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
-                        {r.delta_value > 0 ? "+" : ""}${Math.abs(r.delta_value).toFixed(0)}
+                        {r.delta_value > 0 ? "+" : ""}${Math.abs(r.delta_value).toLocaleString('en-US', { maximumFractionDigits: 0 })}
                       </div>
                     </td>
                   </tr>
