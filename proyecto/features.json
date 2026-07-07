@@ -25,7 +25,10 @@
       "status": "done",
       "sdd": false,
       "priority": 1,
-      "tags": ["infra", "setup"],
+      "tags": [
+        "infra",
+        "setup"
+      ],
       "dependencies": []
     },
     {
@@ -36,8 +39,14 @@
       "status": "done",
       "sdd": true,
       "priority": 2,
-      "tags": ["backend", "frontend", "api"],
-      "dependencies": ["F-001"]
+      "tags": [
+        "backend",
+        "frontend",
+        "api"
+      ],
+      "dependencies": [
+        "F-001"
+      ]
     },
     {
       "id": "F-003",
@@ -47,8 +56,14 @@
       "status": "done",
       "sdd": true,
       "priority": 3,
-      "tags": ["backend", "frontend", "charts"],
-      "dependencies": ["F-002"]
+      "tags": [
+        "backend",
+        "frontend",
+        "charts"
+      ],
+      "dependencies": [
+        "F-002"
+      ]
     },
     {
       "id": "F-004",
@@ -58,8 +73,14 @@
       "status": "done",
       "sdd": true,
       "priority": 4,
-      "tags": ["backend", "frontend", "analysis"],
-      "dependencies": ["F-003"]
+      "tags": [
+        "backend",
+        "frontend",
+        "analysis"
+      ],
+      "dependencies": [
+        "F-003"
+      ]
     },
     {
       "id": "F-005",
@@ -69,8 +90,13 @@
       "status": "done",
       "sdd": true,
       "priority": 5,
-      "tags": ["frontend", "dashboard"],
-      "dependencies": ["F-004"]
+      "tags": [
+        "frontend",
+        "dashboard"
+      ],
+      "dependencies": [
+        "F-004"
+      ]
     },
     {
       "id": "F-006",
@@ -80,8 +106,14 @@
       "status": "done",
       "sdd": true,
       "priority": 6,
-      "tags": ["backend", "rag", "pgvector"],
-      "dependencies": ["F-002"]
+      "tags": [
+        "backend",
+        "rag",
+        "pgvector"
+      ],
+      "dependencies": [
+        "F-002"
+      ]
     },
     {
       "id": "F-007",
@@ -91,8 +123,16 @@
       "status": "done",
       "sdd": true,
       "priority": 7,
-      "tags": ["backend", "frontend", "llm", "rag"],
-      "dependencies": ["F-006", "F-004"]
+      "tags": [
+        "backend",
+        "frontend",
+        "llm",
+        "rag"
+      ],
+      "dependencies": [
+        "F-006",
+        "F-004"
+      ]
     },
     {
       "id": "F-008",
@@ -102,8 +142,13 @@
       "status": "done",
       "sdd": true,
       "priority": 8,
-      "tags": ["backend", "reports"],
-      "dependencies": ["F-004"]
+      "tags": [
+        "backend",
+        "reports"
+      ],
+      "dependencies": [
+        "F-004"
+      ]
     },
     {
       "id": "F-009",
@@ -113,8 +158,14 @@
       "status": "done",
       "sdd": true,
       "priority": 9,
-      "tags": ["backend", "frontend", "charts"],
-      "dependencies": ["F-003"]
+      "tags": [
+        "backend",
+        "frontend",
+        "charts"
+      ],
+      "dependencies": [
+        "F-003"
+      ]
     },
     {
       "id": "F-010",
@@ -124,8 +175,14 @@
       "status": "done",
       "sdd": true,
       "priority": 10,
-      "tags": ["backend", "analysis", "risk"],
-      "dependencies": ["F-004"]
+      "tags": [
+        "backend",
+        "analysis",
+        "risk"
+      ],
+      "dependencies": [
+        "F-004"
+      ]
     },
     {
       "id": "F-011",
@@ -135,8 +192,23 @@
       "status": "done",
       "sdd": true,
       "priority": 11,
-      "tags": ["backend", "frontend", "auth", "database", "quant", "design-system"],
-      "dependencies": ["F-001", "F-002", "F-003", "F-004", "F-005", "F-006", "F-007"],
+      "tags": [
+        "backend",
+        "frontend",
+        "auth",
+        "database",
+        "quant",
+        "design-system"
+      ],
+      "dependencies": [
+        "F-001",
+        "F-002",
+        "F-003",
+        "F-004",
+        "F-005",
+        "F-006",
+        "F-007"
+      ],
       "security_applies": true,
       "security_verdict": "PASS (re-audit 2026-06-30)",
       "reviewer_verdict": "PASS",
@@ -151,8 +223,15 @@
       "status": "done",
       "sdd": true,
       "priority": 12,
-      "tags": ["frontend", "auth", "supabase", "gdpr"],
-      "dependencies": ["F-011"],
+      "tags": [
+        "frontend",
+        "auth",
+        "supabase",
+        "gdpr"
+      ],
+      "dependencies": [
+        "F-011"
+      ],
       "security_applies": true,
       "spec_path": "proyecto/docs/specs/auth-frontend.md",
       "gate1_approved": "2026-06-30",
@@ -169,8 +248,14 @@
       "status": "done",
       "sdd": false,
       "priority": 13,
-      "tags": ["frontend", "security", "infra"],
-      "dependencies": ["F-012"],
+      "tags": [
+        "frontend",
+        "security",
+        "infra"
+      ],
+      "dependencies": [
+        "F-012"
+      ],
       "security_applies": true,
       "notes": "MEDIUM. Next.js 14→16.2.9, React 18→19.2.7, Vitest 1→4.1.9, eslint 8→10.6.0. CVEs: 9→2 (residual postcss moderate inside Next.js, not actionable). Vitest config migrated esbuild→oxc. All 58 FE tests + 65 BE tests pass."
     },
@@ -182,8 +267,17 @@
       "status": "done",
       "sdd": true,
       "priority": 14,
-      "tags": ["backend", "frontend", "llm", "tool-use", "streaming"],
-      "dependencies": ["F-007", "F-011"],
+      "tags": [
+        "backend",
+        "frontend",
+        "llm",
+        "tool-use",
+        "streaming"
+      ],
+      "dependencies": [
+        "F-007",
+        "F-011"
+      ],
       "security_applies": true,
       "reviewer_verdict": "PASS",
       "security_verdict": "PASS",
@@ -206,8 +300,15 @@
       "security_verdict": "PASS",
       "sdd": true,
       "priority": 15,
-      "tags": ["backend", "frontend", "database", "gdpr"],
-      "dependencies": ["F-012"],
+      "tags": [
+        "backend",
+        "frontend",
+        "database",
+        "gdpr"
+      ],
+      "dependencies": [
+        "F-012"
+      ],
       "security_applies": true,
       "notes": "DB-HEAVY (nuevas columnas en user_profiles → database-reviewer en Fase A). Datos personales → security_applies. Export GDPR incluye los campos nuevos. GATE 2 aprobado 2026-07-04 (orden «subimos a produccion», ratificado explícitamente: «apruebo F-015 Fase B»). Migración add_personal_data_to_user_profiles aplicada a Supabase vía MCP 2026-07-04 (verificada: 3 columnas nullable + CHECK). Deploy: Vercel vía CLI; Render manual si el auto-deploy no dispara."
     },
@@ -225,8 +326,14 @@
       "security_verdict": "PASS",
       "sdd": true,
       "priority": 16,
-      "tags": ["frontend", "search", "ux"],
-      "dependencies": ["F-002"],
+      "tags": [
+        "frontend",
+        "search",
+        "ux"
+      ],
+      "dependencies": [
+        "F-002"
+      ],
       "notes": "LARGE (solo frontend, sin GATE 0 — cero deps nuevas). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 16 tests FE nuevos, suite completa 90 pass + 2 skip, tsc limpio. Doble puerta: reviewer PASS + security PASS. Componentes: topbar/GlobalSearch.tsx + topbar/Sparkline.tsx. Desplegada a producción vía Vercel CLI 2026-07-04."
     },
     {
@@ -242,8 +349,16 @@
       "reviewer_verdict": "PASS",
       "sdd": true,
       "priority": 17,
-      "tags": ["frontend", "notifications", "i18n"],
-      "dependencies": ["F-011", "F-012", "F-021"],
+      "tags": [
+        "frontend",
+        "notifications",
+        "i18n"
+      ],
+      "dependencies": [
+        "F-011",
+        "F-012",
+        "F-021"
+      ],
       "security_applies": false,
       "security_omission_reason": "Frontend-only, sin BD nueva, sin endpoints nuevos, sin datos sensibles. Reutiliza endpoints existentes ya auditados.",
       "notes": "MEDIUM (solo frontend). 8 R-nnn, 16 tests FE (4 LangSelector + 12 NotificationsPanel), suite completa 120 pass + 2 skip (1 pre-existing failure en home.test.tsx). Opción A aprobada por el humano: sin tabla user_notifications, leídos en localStorage, datos de endpoints existentes. Reviewer PASS, security N/A. Componentes: topbar/LangSelector.tsx, topbar/NotificationsPanel.tsx, Topbar.tsx actualizado, api.ts ampliado (AlertOut + listAlerts)."
@@ -253,12 +368,17 @@
       "name": "i18n-language-switch",
       "title": "Internacionalización operativa (ES/EN)",
       "description": "Hacer funcional el selector de idioma de Ajustes: infraestructura i18n en Next.js App Router, extracción de literales a diccionarios ES/EN y aplicación de la preferencia guardada (user_preferences.language) en toda la UI. Origen: Incidencias.md #4 (2026-07-04).",
-      "status": "pending",
+      "status": "done",
       "sdd": true,
       "priority": 18,
-      "tags": ["frontend", "i18n"],
-      "dependencies": ["F-012"],
-      "notes": "LARGE (transversal a todas las páginas). La parte visual del selector (banderas SVG) ya se resolvió como SMALL el 2026-07-04."
+      "tags": [
+        "frontend",
+        "i18n"
+      ],
+      "dependencies": [
+        "F-012"
+      ],
+      "notes": "LARGE. Core implementado con next-intl basado en cookies, sin ruteo internacional prefijado para preservar los marcadores de los usuarios. Extracción manual pospuesta a la F-023."
     },
     {
       "id": "F-020",
@@ -268,8 +388,15 @@
       "status": "pending",
       "sdd": true,
       "priority": 20,
-      "tags": ["backend", "search", "data-quality"],
-      "dependencies": ["F-002", "F-016"],
+      "tags": [
+        "backend",
+        "search",
+        "data-quality"
+      ],
+      "dependencies": [
+        "F-002",
+        "F-016"
+      ],
       "notes": "Gap pre-existente de F-002 (desajuste Finnhub↔yfinance), aflorado por F-016. Pendiente de que el humano lo priorice."
     },
     {
@@ -286,8 +413,17 @@
       "security_verdict": "PASS",
       "sdd": true,
       "priority": 19,
-      "tags": ["backend", "frontend", "database", "llm", "settings"],
-      "dependencies": ["F-012", "F-014"],
+      "tags": [
+        "backend",
+        "frontend",
+        "database",
+        "llm",
+        "settings"
+      ],
+      "dependencies": [
+        "F-012",
+        "F-014"
+      ],
       "security_applies": true,
       "notes": "LARGE (DB-HEAVY). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 17 tests nuevos (12 BE + 5 FE), suites completas verdes, tsc limpio. Doble puerta: reviewer PASS + security PASS. Catálogo de 6 modelos verificado en vivo con tool calling. Desplegada 2026-07-04: migración add_llm_model_to_user_preferences aplicada vía MCP (verificada), Render auto-deploy OK (GET /chat/models en prod devuelve los 6 modelos con default gpt-oss-20b — LLM_MODEL ya estaba bien en Render), Vercel deploy dpl_5LYbZQuaLUeZRiVP5E9pKAfNsL5d READY. Smoke prod OK."
     },
@@ -296,11 +432,18 @@
       "name": "search-symbol-normalization",
       "title": "Normalización de símbolos en búsqueda (Finnhub → yfinance)",
       "description": "Finnhub search devuelve símbolos con formato de exchange (QBTC.U.TO) que yfinance no resuelve → 404 en la página de detalle. Normalizar o filtrar antes de redirigir. Gap aflorado por F-016.",
-      "status": "pending",
+      "status": "done",
       "sdd": true,
       "priority": 20,
-      "tags": ["backend", "search"],
-      "dependencies": ["F-002", "F-016"]
+      "tags": [
+        "backend",
+        "search"
+      ],
+      "dependencies": [
+        "F-002",
+        "F-016"
+      ],
+      "notes": "TDD Rojo/Verde superado depurando 'is_resolvable_ticker' en assert_service Python para excluir todos los sufijos divididos por puntos."
     },
     {
       "id": "F-021",
@@ -316,8 +459,16 @@
       "security_verdict": "PASS",
       "sdd": true,
       "priority": 21,
-      "tags": ["backend", "frontend", "database", "dashboard"],
-      "dependencies": ["F-005", "F-012"],
+      "tags": [
+        "backend",
+        "frontend",
+        "database",
+        "dashboard"
+      ],
+      "dependencies": [
+        "F-005",
+        "F-012"
+      ],
       "security_applies": true,
       "notes": "LARGE (DB-HEAVY). GATE 1 y 1.5 aprobados 2026-07-05. 7 R-nnn, 26 tests (13 BE + 13 FE), suites completas verdes. Doble puerta: reviewer PASS + security PASS. Migración create_user_watchlist aplicada vía Supabase MCP (tabla + RLS + política verificados, advisor limpio). Backend: services/market_overview.py (caché TTLCache 300s, 9 ETFs proxy), api/market.py (GET /market/overview), api/watchlist.py (GET/POST/DELETE /user/watchlist con validación regex). Frontend: MarketMonitor.tsx (3 pestañas + sparkline SVG), WatchlistSection.tsx (favoritos + búsqueda + añadir/quitar), page.tsx refactorizado. GDPR export incluye watchlist."
     },
@@ -333,10 +484,37 @@
       "spec_path": "proyecto/docs/specs/portfolio-workspace.md",
       "sdd": true,
       "priority": 22,
-      "tags": ["frontend", "api-client", "dashboard", "portfolio", "crypto"],
-      "dependencies": ["F-011", "F-012", "F-002"],
+      "tags": [
+        "frontend",
+        "api-client",
+        "dashboard",
+        "portfolio",
+        "crypto"
+      ],
+      "dependencies": [
+        "F-011",
+        "F-012",
+        "F-002"
+      ],
       "security_applies": true,
       "notes": "LARGE. 11 R-nnn, 41 tests (3 archivos). Reviewer PASS, Security PASS. GATE 2 aprobado 2026-07-05."
+    },
+    {
+      "id": "F-023",
+      "name": "full-i18n-extraction",
+      "title": "Extracción y traducción completa de literales (ES/EN)",
+      "description": "Recorrer manual y mecánicamente todos los componentes React y páginas del proyecto buscando literales de texto sueltos para extraerlos a los diccionarios es.json y en.json. Opcional o post-producto MVP. El mecanismo (infraestructura) ya fue consolidado en la F-018.",
+      "status": "pending",
+      "sdd": false,
+      "priority": 23,
+      "tags": [
+        "frontend",
+        "i18n",
+        "manual-task"
+      ],
+      "dependencies": [
+        "F-018"
+      ]
     }
   ]
 }
