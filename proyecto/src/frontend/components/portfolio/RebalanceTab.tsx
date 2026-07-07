@@ -123,11 +123,15 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                     <td className="px-4 py-3 font-medium text-ink-primary dark:text-gray-100">{r.symbol}</td>
                     <td className="px-4 py-3 text-right">{(r.current_weight * 100).toFixed(1)}%</td>
                     <td className="px-4 py-3 text-right font-medium text-ink-primary dark:text-white">{(r.target_weight * 100).toFixed(1)}%</td>
-                    <td className={`px-4 py-3 text-right tabular-nums font-bold ${r.delta_units >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
-                      {r.delta_units > 0 ? "+" : ""}{r.delta_units.toFixed(2)}
+                    <td className="px-4 py-3">
+                      <div className={`flex items-center justify-end font-bold tabular-nums ${r.delta_units >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
+                        {r.delta_units > 0 ? "+" : ""}{r.delta_units.toFixed(2)}
+                      </div>
                     </td>
-                    <td className={`px-4 py-3 text-right tabular-nums font-bold ${r.delta_value >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
-                      {r.delta_value > 0 ? "+" : ""}${Math.abs(r.delta_value).toFixed(0)}
+                    <td className="px-4 py-3">
+                      <div className={`flex items-center justify-end font-bold tabular-nums ${r.delta_value >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
+                        {r.delta_value > 0 ? "+" : ""}${Math.abs(r.delta_value).toFixed(0)}
+                      </div>
                     </td>
                   </tr>
                 ))}

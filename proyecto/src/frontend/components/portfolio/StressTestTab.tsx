@@ -170,8 +170,10 @@ export default function StressTestTab({ portfolioId }: Props) {
                   <tr key={r.scenario} className="hover:bg-surface-container/30 transition-colors">
                     <td className="px-4 py-3 font-medium truncate" title={r.scenario}>{r.scenario}</td>
                     <td className="px-4 py-3 text-right data-value-sm text-ink-primary font-mono">{r.shock_pct}%</td>
-                    <td className={`px-4 py-3 text-right font-bold w-full tabular-nums ${r.portfolio_impact_pct < 0 ? "text-error metric-down" : "text-success metric-up"}`}>
-                      {r.portfolio_impact_pct > 0 ? "+" : ""}{r.portfolio_impact_pct.toFixed(2)}%
+                    <td className="px-4 py-3">
+                      <div className={`flex items-center justify-end w-full tabular-nums font-bold ${r.portfolio_impact_pct < 0 ? "text-error metric-down" : "text-success metric-up"}`}>
+                        {r.portfolio_impact_pct > 0 ? "+" : ""}{r.portfolio_impact_pct.toFixed(2)}%
+                      </div>
                     </td>
                   </tr>
                 ))}
