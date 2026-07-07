@@ -90,7 +90,7 @@ export default function Home() {
       {portfolio && (
         <section>
           <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">
-            Resumen de cartera
+            Resumen de cartera principal
           </h2>
           <div className="card">
             <div className="card-header flex items-center justify-between">
@@ -115,16 +115,30 @@ export default function Home() {
               )}
             </div>
             <div className="p-6 grid grid-cols-2 gap-6 md:grid-cols-4">
-              <MetricCard label="Sharpe Ratio" value={portfolio.sharpe_ratio?.toFixed(2) ?? "—"} />
+              <MetricCard
+                label="Sharpe Ratio"
+                value={portfolio.sharpe_ratio?.toFixed(2) ?? "—"}
+                rawValue={portfolio.sharpe_ratio ?? null}
+                legend="Retorno frente a riesgo. >1 es excelente."
+              />
               <MetricCard
                 label="Volatilidad"
                 value={portfolio.annualized_volatility != null ? `${(portfolio.annualized_volatility * 100).toFixed(1)}%` : "—"}
+                rawValue={portfolio.annualized_volatility ?? null}
+                legend="Fluctuación anual estimada."
               />
               <MetricCard
                 label="Máx. Drawdown"
                 value={portfolio.max_drawdown != null ? `${(portfolio.max_drawdown * 100).toFixed(1)}%` : "—"}
+                rawValue={portfolio.max_drawdown ?? null}
+                legend="Peor caída libre desde el pico histórico."
               />
-              <MetricCard label="HHI" value={portfolio.hhi?.toFixed(2) ?? "—"} />
+              <MetricCard
+                label="HHI"
+                value={portfolio.hhi?.toFixed(2) ?? "—"}
+                rawValue={portfolio.hhi ?? null}
+                legend="Concentración. <0.15 significa bien diversificado."
+              />
             </div>
           </div>
         </section>
@@ -173,11 +187,19 @@ export default function Home() {
   )
 }
 
-function MetricCard({ label, value }: { label: string; value: string }) {
+function MetricCard({ label, value, legend, rawValue }: { label: string; value: string; legend: string; rawValue: number | null }) {
+  const isNegative = rawValue != null && rawValue < 0;
   return (
     <div>
-      <p className="label-caps">{label}</p>
-      <p className="data-value mt-1.5">{value}</p>
+      <p className="label-caps flex items-center justify-between">
+        {label}
+      </p>
+      <p className={`data-value mt-1.5 ${isNegative ? "text-red-600 dark:text-red-400" : ""}`}>
+        {value}
+      </p>
+      <p className="text-[11px] text-on-surface-variant opacity-80 mt-1.5 leading-tight">
+        {legend}
+      </p>
     </div>
   )
 }
