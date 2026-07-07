@@ -91,6 +91,16 @@ async def list_stress_tests(user_id: str, portfolio_id: str, db: AsyncSession) -
     """), {"uid": user_id, "pid": portfolio_id})
     return [dict(r) for r in result.mappings().all()]
 
+async def delete_stress_test(user_id: str, portfolio_id: str, test_id: str, db: AsyncSession) -> None:
+    result = await db.execute(text("""
+        DELETE FROM portfolio_stress_tests
+        WHERE id = :id AND user_id = :uid AND portfolio_id = :pid
+    """), {"id": test_id, "uid": user_id, "pid": portfolio_id})
+    
+    if result.rowcount == 0:
+        raise ValueError("Stress test history not found or unauthorized")
+    await db.commit()
+
 
 def _calc_beta(asset_series: dict | None, bench_series: dict | None) -> float:
     if not asset_series or not bench_series:

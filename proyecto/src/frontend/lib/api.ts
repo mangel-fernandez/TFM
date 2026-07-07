@@ -334,6 +334,10 @@ export const api = {
     }),
   getStressTestHistory: (portfolioId: string) =>
     fetchUserApi<StressHistoryOut[]>(`/portfolios/${encodeURIComponent(portfolioId)}/stress-tests`),
+  deleteStressTestHistory: (portfolioId: string, testId: string) =>
+    fetchUserApi<void>(`/portfolios/${encodeURIComponent(portfolioId)}/stress-tests/${encodeURIComponent(testId)}`, {
+      method: "DELETE",
+    }),
   stressTest: (portfolioId: string, data: StressTestInput) =>
     fetchUserApi<StressResultOut[]>(`/portfolios/${encodeURIComponent(portfolioId)}/stress-test`, {
       method: "POST",

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { api, type PortfolioAssetOut, type RebalanceResponse } from "@/lib/api"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
 
 interface Props {
   portfolioId: string
@@ -38,8 +39,11 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="card p-5">
-        <h3 className="mb-3 label-caps">Peso objetivo</h3>
+      <div className="card p-5 border-l-4 border-l-accent-terra">
+        <h3 className="mb-2 label-caps">Configurador de pesos objetivo</h3>
+        <p className="text-sm text-on-surface-variant font-body-sm mb-4 leading-relaxed tracking-tight">
+          Define el peso ideal para cada activo. El sistema calculará matemáticamente la diferencia monetaria y en unidades que debes ajustar para cuadrar la cartera.
+        </p>
         <div className="space-y-2">
           {assets.map((a) => (
             <div key={a.symbol} className="flex items-center gap-3">
@@ -66,32 +70,64 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
       {error && <p className="text-error text-sm">{error}</p>}
 
       {result && (
-        <div className="card overflow-hidden">
-          <div className="card-header">
-            <h3 className="label-caps">Resultado de rebalanceo</h3>
+        <div className="card overflow-hidden mt-8">
+          <div className="card-header pb-2 border-none">
+            <h3 className="label-caps mb-1">Impacto del Rebalanceo</h3>
+            <p className="text-sm text-on-surface-variant font-body-sm mb-4">
+              Comparativa visual: Peso Actual frente a Objetivo proyectado.
+            </p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+
+          <div className="px-4 pb-6 pt-2 h-[280px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={result.results} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.6} />
+                <XAxis
+                  dataKey="symbol"
+                  tick={{ fontSize: 11, fill: '#6B7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#6B7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(val) => `${(val * 100).toFixed(0)}%`}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(0,0,0,0.02)' }}
+                  contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
+                  formatter={(value: number, name: string) => [`${(value * 100).toFixed(1)}%`, name === 'current_weight' ? 'Peso Actual' : 'Peso Objetivo']}
+                />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="current_weight" name="Peso Actual" fill="#9CA3AF" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                <Bar dataKey="target_weight" name="Peso Objetivo" fill="#accent-terra" radius={[4, 4, 0, 0]} maxBarSize={40} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="overflow-x-auto border-t border-divider">
+            <table className="w-full text-sm table-fixed">
               <thead>
                 <tr className="bg-paper-base">
-                  <th className="label-caps px-4 py-2.5 text-left">Símbolo</th>
-                  <th className="label-caps px-4 py-2.5 text-right">Peso actual</th>
-                  <th className="label-caps px-4 py-2.5 text-right">Peso objetivo</th>
-                  <th className="label-caps px-4 py-2.5 text-right">Delta uds.</th>
-                  <th className="label-caps px-4 py-2.5 text-right">Delta valor</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-left">Símbolo</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-right">Peso actual</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-right">Peso objetivo</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-right">Delta uds.</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-right">Delta valor</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-divider">
                 {result.results.map((r) => (
-                  <tr key={r.symbol}>
-                    <td className="px-4 py-2.5 data-value-sm">{r.symbol}</td>
-                    <td className="px-4 py-2.5 text-right">{(r.current_weight * 100).toFixed(1)}%</td>
-                    <td className="px-4 py-2.5 text-right">{(r.target_weight * 100).toFixed(1)}%</td>
-                    <td className={`px-4 py-2.5 text-right ${r.delta_units >= 0 ? "metric-up" : "metric-down"}`}>
-                      {r.delta_units >= 0 ? "+" : ""}{r.delta_units.toFixed(2)}
+                  <tr key={r.symbol} className="hover:bg-surface-container/30 transition-colors">
+                    <td className="px-4 py-3 font-medium text-ink-primary dark:text-gray-100">{r.symbol}</td>
+                    <td className="px-4 py-3 text-right">{(r.current_weight * 100).toFixed(1)}%</td>
+                    <td className="px-4 py-3 text-right font-medium text-ink-primary dark:text-white">{(r.target_weight * 100).toFixed(1)}%</td>
+                    <td className={`px-4 py-3 text-right tabular-nums font-bold ${r.delta_units >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
+                      {r.delta_units > 0 ? "+" : ""}{r.delta_units.toFixed(2)}
                     </td>
-                    <td className={`px-4 py-2.5 text-right ${r.delta_value >= 0 ? "metric-up" : "metric-down"}`}>
-                      {r.delta_value >= 0 ? "+" : ""}${Math.abs(r.delta_value).toFixed(0)}
+                    <td className={`px-4 py-3 text-right tabular-nums font-bold ${r.delta_value >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
+                      {r.delta_value > 0 ? "+" : ""}${Math.abs(r.delta_value).toFixed(0)}
                     </td>
                   </tr>
                 ))}
@@ -99,7 +135,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
             </table>
           </div>
           <div className="p-4 border-t border-divider">
-            <p className="text-xs text-on-surface-variant">{result.disclaimer}</p>
+            <p className="text-[11px] font-body-sm text-on-surface-variant leading-relaxed">{result.disclaimer}</p>
           </div>
         </div>
       )}

@@ -185,6 +185,19 @@ async def get_stress_tests(
     ]
 
 
+@router.delete("/{portfolio_id}/stress-tests/{test_id}", status_code=204)
+async def delete_stress_test(
+    portfolio_id: str,
+    test_id: str,
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: AsyncSession = Depends(get_session),
+):
+    try:
+        await wealth_service.delete_stress_test(user.user_id, portfolio_id, test_id, db)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
 @router.post("/{portfolio_id}/rebalance")
 @limiter.limit("10/minute")
 async def rebalance(

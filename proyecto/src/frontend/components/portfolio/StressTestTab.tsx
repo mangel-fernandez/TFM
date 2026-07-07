@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { api, type StressResultOut, type StressHistoryOut } from "@/lib/api"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell } from "recharts"
 
 const DISCLAIMER = "Los valores mostrados son el resultado matemático de aplicar los shocks introducidos. No constituyen recomendaciones de inversión. Los escenarios no son probabilísticos."
 
@@ -29,6 +30,16 @@ export default function StressTestTab({ portfolioId }: Props) {
   useEffect(() => {
     loadHistory()
   }, [portfolioId])
+
+  const handleDeleteHistory = async (e: React.MouseEvent, testId: string) => {
+    e.stopPropagation()
+    try {
+      await api.deleteStressTestHistory(portfolioId, testId)
+      setHistory((prev) => prev.filter(h => h.id !== testId))
+    } catch (e) {
+      console.error(e)
+    }
+  }
 
   const addScenario = () => {
     const name = scenarioName.trim()
@@ -106,26 +117,61 @@ export default function StressTestTab({ portfolioId }: Props) {
       {error && <p className="text-error text-sm">{error}</p>}
 
       {results && (
-        <div className="card overflow-hidden">
-          <div className="card-header">
-            <h3 className="label-caps">Resultados</h3>
+        <div className="card overflow-hidden mt-8">
+          <div className="card-header pb-2 border-none">
+            <h3 className="label-caps mb-1">Visualización de Impactos</h3>
+            <p className="text-sm text-on-surface-variant font-body-sm mb-4">
+              Distribución gráfica del impacto por escenario
+            </p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+
+          <div className="px-4 pb-6 pt-2 h-[280px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={results} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.6} />
+                <XAxis
+                  dataKey="scenario"
+                  tick={{ fontSize: 11, fill: '#6B7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#6B7280' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(val) => `${val}%`}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(0,0,0,0.02)' }}
+                  contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
+                  formatter={(value: number) => [`${value.toFixed(2)}%`, "Impacto"]}
+                />
+                <ReferenceLine y={0} stroke="#9CA3AF" />
+                <Bar dataKey="portfolio_impact_pct" radius={[4, 4, 4, 4]} maxBarSize={60}>
+                  {results.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.portfolio_impact_pct < 0 ? '#ef4444' : '#10b981'} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="overflow-x-auto border-t border-divider">
+            <table className="w-full text-sm table-fixed">
               <thead>
                 <tr className="bg-paper-base">
-                  <th className="label-caps px-4 py-2.5 text-left">Escenario</th>
-                  <th className="label-caps px-4 py-2.5 text-right">Shock</th>
-                  <th className="label-caps px-4 py-2.5 text-right">Impacto cartera</th>
+                  <th className="w-1/2 label-caps px-4 py-3 text-left">Escenario Delineado</th>
+                  <th className="w-1/4 label-caps px-4 py-3 text-right">Shock Base</th>
+                  <th className="w-1/4 label-caps px-4 py-3 text-right">Impacto Cartera</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-divider">
                 {results.map((r) => (
-                  <tr key={r.scenario}>
-                    <td className="px-4 py-2.5">{r.scenario}</td>
-                    <td className="px-4 py-2.5 text-right data-value-sm">{r.shock_pct}%</td>
-                    <td className={`px-4 py-2.5 text-right ${r.portfolio_impact_pct < 0 ? "metric-down" : "metric-up"}`}>
-                      {r.portfolio_impact_pct.toFixed(2)}%
+                  <tr key={r.scenario} className="hover:bg-surface-container/30 transition-colors">
+                    <td className="px-4 py-3 font-medium truncate" title={r.scenario}>{r.scenario}</td>
+                    <td className="px-4 py-3 text-right data-value-sm text-ink-primary font-mono">{r.shock_pct}%</td>
+                    <td className={`px-4 py-3 text-right font-bold w-full tabular-nums ${r.portfolio_impact_pct < 0 ? "text-error metric-down" : "text-success metric-up"}`}>
+                      {r.portfolio_impact_pct > 0 ? "+" : ""}{r.portfolio_impact_pct.toFixed(2)}%
                     </td>
                   </tr>
                 ))}
@@ -145,20 +191,27 @@ export default function StressTestTab({ portfolioId }: Props) {
             {history.map((h) => (
               <button
                 key={h.id}
-                className="group flex flex-col items-start bg-paper-base border border-divider hover:border-accent-terra/50 hover:bg-surface-container rounded p-3 transition-all text-left"
+                className="relative group flex flex-col items-start bg-paper-base border border-divider hover:border-accent-terra/50 hover:bg-surface-container rounded p-3 transition-all text-left"
                 onClick={() => {
                   setScenarios(h.scenarios as any)
                   setResults(h.results as any)
                 }}
               >
-                <div className="flex items-center justify-between w-full">
-                  <span className="font-headline-md text-sm text-ink-primary">
+                <div className="flex items-center justify-between w-full pr-6">
+                  <span className="font-headline-md text-sm text-ink-primary truncate">
                     {h.scenarios.map((s: any) => s.name || `Shock ${s.shock_pct}%`).join(" + ")}
                   </span>
-                  <span className="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">visibility</span>
+                  <span className="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">refresh</span>
                 </div>
                 <span className="text-[11px] text-on-surface-variant mt-1.5 opacity-80">
                   Ejecutado el {new Date(h.created_at).toLocaleDateString()} a las {new Date(h.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+                <span
+                  onClick={(e) => handleDeleteHistory(e, h.id)}
+                  className="absolute top-2 right-2 p-1 text-on-surface-variant opacity-0 group-hover:opacity-100 hover:text-error hover:bg-surface-container rounded transition-all"
+                  title="Eliminar historial"
+                >
+                  <span className="material-symbols-outlined text-[16px] block">delete</span>
                 </span>
               </button>
             ))}
