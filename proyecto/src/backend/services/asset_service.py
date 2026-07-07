@@ -63,6 +63,21 @@ async def search_assets(query: str) -> list[AssetResult]:
     results = []
     seen = set()
 
+    # Inyección nativa de Criptomonedas principales si la query coincide
+    # (Finnhub usa un formato cripto con ':' que nosotros bloqueamos y a YFinance no le gusta)
+    q_lower = query.lower()
+    for symbol, label in CRYPTO_LABELS.items():
+        if q_lower in symbol.lower() or q_lower in label.lower():
+            seen.add(symbol)
+            results.append(AssetResult(
+                ticker=symbol,
+                name=label,
+                type="crypto",
+                price=None,
+                currency=None,
+                change_pct=None,
+            ))
+
     for item in raw[:20]:
         symbol = item.get("symbol", "")
         if not symbol or symbol in seen:
