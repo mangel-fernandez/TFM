@@ -25,15 +25,33 @@ async def stress_test(
         value = float(r["quantity"]) * price
         total_value += value
 
-        series = await get_price_series(r["symbol"], days=365)
+        series = await get_price_series(r["symbol"], days=40)
         assets_info.append({
             "symbol": r["symbol"],
+            "quantity": float(r["quantity"]),
             "value": value,
             "series": series,
         })
 
     if total_value == 0:
         raise ValueError("Portfolio has no market value")
+
+    # Build 30-day historical time-series for the portfolio
+    all_dates = set()
+    for a in assets_info:
+        all_dates.update(a["series"].keys())
+    sorted_dates = sorted(list(all_dates))[-30:]
+
+    historical_series = []
+    for d in sorted_dates:
+        daily_val = 0.0
+        for a in assets_info:
+            price = a["series"].get(d)
+            if price is None:
+                prev_dates = [xd for xd in a["series"].keys() if xd < d]
+                price = a["series"][max(prev_dates)] if prev_dates else 0.0
+            daily_val += a["quantity"] * price
+        historical_series.append({"date": d, "value": round(daily_val, 2)})
 
     benchmark_q = await _get_quote("SPY")
     bench_symbol = "SPY"
@@ -63,6 +81,7 @@ async def stress_test(
             current_value=round(total_value, 2),
             stressed_value=round(total_value * (1 + portfolio_impact), 2),
             impact_value=round(total_value * portfolio_impact, 2),
+            historical_series=historical_series,
             per_asset=per_asset,
         ))
 

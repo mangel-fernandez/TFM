@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { api, type PortfolioAssetOut, type RebalanceResponse } from "@/lib/api"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
 
@@ -10,15 +10,18 @@ interface Props {
 }
 
 export default function RebalanceTab({ portfolioId, assets }: Props) {
-  const [targets, setTargets] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {}
-    const equal = assets.length > 0 ? (100 / assets.length).toFixed(1) : "0"
-    assets.forEach((a) => { initial[a.symbol] = equal })
-    return initial
-  })
+  const [targets, setTargets] = useState<Record<string, string>>({})
   const [result, setResult] = useState<RebalanceResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const initial: Record<string, string> = {}
+    const equal = assets.length > 0 ? (100 / assets.length).toFixed(1) : "0"
+    assets.forEach((a) => { initial[a.symbol] = equal })
+    setTargets(initial)
+    setResult(null)
+  }, [portfolioId, assets])
 
   const calculate = async () => {
     setLoading(true)
@@ -101,7 +104,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                 <Bar dataKey="current_weight" name="Peso Actual" fill="#9CA3AF" radius={[4, 4, 0, 0]} maxBarSize={40} />
-                <Bar dataKey="target_weight" name="Peso Objetivo" fill="#accent-terra" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                <Bar dataKey="target_weight" name="Peso Objetivo" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { api, type StressResultOut, type StressHistoryOut } from "@/lib/api"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell, Legend } from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
 
 const DISCLAIMER = "Los valores mostrados son el resultado matemático de aplicar los shocks introducidos. No constituyen recomendaciones de inversión. Los escenarios no son probabilísticos."
 
@@ -119,41 +119,70 @@ export default function StressTestTab({ portfolioId }: Props) {
       {results && (
         <div className="card overflow-hidden mt-8">
           <div className="card-header pb-2 border-none">
-            <h3 className="label-caps mb-1">Visualización de Impactos</h3>
+            <h3 className="label-caps mb-1">Impacto Histórico y Proyección de Estrés</h3>
             <p className="text-sm text-on-surface-variant font-body-sm mb-4">
-              Distribución gráfica del impacto por escenario
+              Desplome proyectado sobre el valor del último mes de fluctuación de tu cartera.
             </p>
           </div>
 
-          <div className="px-4 pb-6 pt-2 h-[280px] w-full">
+          <div className="px-4 pb-6 pt-2 h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={results} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.6} />
-                <XAxis
-                  dataKey="scenario"
-                  tick={{ fontSize: 11, fill: '#6B7280' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: '#6B7280' }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(val) => val >= 1000 ? `$${(val / 1000).toFixed(0)}k` : `$${val}`}
-                />
-                <Tooltip
-                  cursor={{ fill: 'rgba(0,0,0,0.02)' }}
-                  contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                  formatter={(value: number, name: string) => [value ? `$${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : '-', name === 'current_value' ? 'Valor Actual' : 'Valor Estresado']}
-                />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="current_value" name="Valor Actual" fill="#9CA3AF" radius={[4, 4, 0, 0]} maxBarSize={40} />
-                <Bar dataKey="stressed_value" name="Valor Estresado" radius={[4, 4, 0, 0]} maxBarSize={40}>
-                  {results.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={(entry.impact_value || 0) < 0 ? '#ef4444' : '#10b981'} />
-                  ))}
-                </Bar>
-              </BarChart>
+              {(() => {
+                const baseHistory = (results && results.length > 0 && results[0].historical_series) || []
+                const chartData = baseHistory.map((h, i) => {
+                  const isLast = i === baseHistory.length - 1
+                  const point: any = { date: h.date?.substring(5), Cartera: h.value }
+                  if (isLast) {
+                    results.forEach(r => { point[r.scenario] = r.current_value })
+                  }
+                  return point
+                })
+
+                if (baseHistory.length > 0) {
+                  const proj: any = { date: "Simulación" }
+                  results.forEach(r => { proj[r.scenario] = r.stressed_value })
+                  chartData.push(proj)
+                }
+                const COLORS = ['#ef4444', '#f97316', '#eab308', '#3b82f6', '#ec4899', '#8b5cf6']
+
+                return (
+                  <LineChart data={chartData} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.6} />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 11, fill: '#6B7280' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: '#6B7280' }}
+                      axisLine={false}
+                      tickLine={false}
+                      domain={['auto', 'auto']}
+                      tickFormatter={(val) => val >= 1000 ? `$${(val / 1000).toFixed(0)}k` : `$${val}`}
+                    />
+                    <Tooltip
+                      cursor={{ stroke: 'rgba(0,0,0,0.1)', strokeWidth: 1, strokeDasharray: '4 4' }}
+                      contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
+                      formatter={(value: number, name: string) => [`$${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`, name]}
+                    />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                    <Line type="monotone" dataKey="Cartera" stroke="#9CA3AF" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+                    {results.map((r, i) => (
+                      <Line
+                        key={r.scenario}
+                        type="monotone"
+                        dataKey={r.scenario}
+                        stroke={COLORS[i % COLORS.length]}
+                        strokeWidth={2.5}
+                        strokeDasharray="5 5"
+                        dot={{ r: 4, strokeWidth: 2 }}
+                        activeDot={{ r: 6 }}
+                      />
+                    ))}
+                  </LineChart>
+                )
+              })()}
             </ResponsiveContainer>
           </div>
 

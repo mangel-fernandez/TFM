@@ -112,6 +112,7 @@ class StressResult(BaseModel):
     current_value: float = Field(default=0.0)
     stressed_value: float = Field(default=0.0)
     impact_value: float = Field(default=0.0)
+    historical_series: list[dict] = Field(default_factory=list)
     per_asset: list[dict]
 
 

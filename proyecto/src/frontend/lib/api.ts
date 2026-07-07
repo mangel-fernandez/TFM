@@ -453,6 +453,7 @@ export interface StressResultOut {
   current_value: number
   stressed_value: number
   impact_value: number
+  historical_series?: { date: string; value: number }[]
   per_asset: Record<string, any>[]
 }
 
