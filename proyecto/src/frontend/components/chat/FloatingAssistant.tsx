@@ -11,6 +11,7 @@ interface Message {
 
 export default function FloatingAssistant() {
     const [isOpen, setIsOpen] = useState(false)
+    const [isExpanded, setIsExpanded] = useState(false)
     const [messages, setMessages] = useState<Message[]>([])
     const [input, setInput] = useState("")
     const [loading, setLoading] = useState(false)
@@ -101,14 +102,28 @@ export default function FloatingAssistant() {
 
             {/* Ventana Flotante */}
             <div
-                className={`mb-4 w-[380px] h-[550px] max-w-[calc(100vw-3rem)] max-h-[calc(100vh-8rem)] bg-paper-base shadow-2xl rounded-2xl border border-divider/50 flex flex-col shadow-ink-primary/10 transition-all duration-300 origin-bottom-right ${isOpen ? "scale-100 opacity-100" : "scale-50 opacity-0 pointer-events-none"}`}
+                className={`mb-4 max-w-[calc(100vw-3rem)] max-h-[calc(100vh-8rem)] bg-paper-base shadow-2xl rounded-2xl border border-divider/50 flex flex-col shadow-ink-primary/10 transition-all duration-300 origin-bottom-right ${isOpen ? "scale-100 opacity-100" : "scale-50 opacity-0 pointer-events-none"} ${isExpanded ? "w-[750px] h-[80vh]" : "w-[380px] h-[550px]"}`}
             >
-                <header className="px-5 py-4 border-b border-divider flex items-center justify-between rounded-t-2xl bg-surface-container/60 shrink-0">
+                <header className="px-5 py-3 border-b border-divider flex items-center justify-between rounded-t-2xl bg-surface-container/60 shrink-0">
                     <div>
-                        <h3 className="font-headline-md text-ink-primary text-[16px] font-bold">Asistente IA</h3>
-                        <p className="text-[12px] mt-0.5 text-on-surface-variant">Inteligencia contextual activa</p>
+                        <h3 className="font-headline-md text-ink-primary text-[15px] font-bold flex items-center gap-2">
+                            <span className="material-symbols-outlined text-accent-terra opacity-90 text-[18px]">auto_awesome</span>
+                            Asistente IA
+                        </h3>
+                        <p className="-mt-0.5 text-[11px] text-on-surface-variant font-medium">Inteligencia contextual activa</p>
                     </div>
-                    <span className="material-symbols-outlined text-accent-terra opacity-80">auto_awesome</span>
+
+                    <div className="flex items-center gap-1">
+                        <button
+                            onClick={() => setIsExpanded(!isExpanded)}
+                            className="w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center text-on-surface-variant transition-colors"
+                            title={isExpanded ? "Reducir ventana" : "Expandir ventana"}
+                        >
+                            <span className="material-symbols-outlined text-[18px]">
+                                {isExpanded ? "close_fullscreen" : "open_in_full"}
+                            </span>
+                        </button>
+                    </div>
                 </header>
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -138,8 +153,8 @@ export default function FloatingAssistant() {
                             <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                                 <div
                                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.role === "user"
-                                            ? "bg-accent-terra text-white rounded-br-sm"
-                                            : "bg-surface-container border border-divider/50 text-ink-primary rounded-bl-sm shadow-sm"
+                                        ? "bg-accent-terra text-white rounded-br-sm"
+                                        : "bg-surface-container border border-divider/50 text-ink-primary rounded-bl-sm shadow-sm"
                                         }`}
                                 >
                                     {m.content}
