@@ -10,6 +10,7 @@ export default function NewsPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [searching, setSearching] = useState(false)
   const [fetching, setFetching] = useState(false)
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null)
 
   const loadRecent = useCallback(async () => {
     setLoading(true)
@@ -45,14 +46,16 @@ export default function NewsPage() {
 
   const handleFetch = async () => {
     setFetching(true)
+    setFeedback(null)
     try {
       const data = await api.fetchNews(["SPY", "AAPL", "MSFT", "GOOGL", "TSLA"])
-      alert(`Importadas ${data.fetched} noticias nuevas`)
+      setFeedback({ type: "success", message: `Importadas ${data.fetched} noticias nuevas` })
       await loadRecent()
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Error al obtener noticias")
+      setFeedback({ type: "error", message: e instanceof Error ? e.message : "Error al obtener noticias" })
     } finally {
       setFetching(false)
+      setTimeout(() => setFeedback(null), 4000)
     }
   }
 
@@ -63,9 +66,18 @@ export default function NewsPage() {
           <h1 className="font-headline-md text-headline-md text-ink-primary">Noticias financieras</h1>
           <p className="mt-1 font-body-md text-body-md text-on-surface-variant">Búsqueda semántica de noticias</p>
         </div>
-        <button onClick={handleFetch} disabled={fetching} className="btn-secondary text-xs">
-          {fetching ? "Importando..." : "Importar noticias"}
-        </button>
+        <div className="flex flex-col items-end gap-2">
+          <button onClick={handleFetch} disabled={fetching} className="btn-secondary text-xs transition-opacity hover:opacity-80">
+            {fetching ? "Importando..." : "Importar noticias"}
+          </button>
+          <div className="h-4">
+            {feedback && (
+              <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full animate-fade-in ${feedback.type === 'success' ? 'bg-ink-primary/10 text-ink-primary' : 'bg-signal-error/10 text-signal-error'}`}>
+                {feedback.message}
+              </span>
+            )}
+          </div>
+        </div>
       </header>
 
       <div className="flex gap-3">
