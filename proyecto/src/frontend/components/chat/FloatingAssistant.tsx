@@ -228,7 +228,7 @@ export default function FloatingAssistant() {
                 {isOpen ? (
                     <span className="material-symbols-outlined text-[24px]">keyboard_arrow_down</span>
                 ) : (
-                    <span className="material-symbols-outlined text-[24px]">custom_typography</span>
+                    <span className="material-symbols-outlined text-[26px]">auto_awesome</span>
                 )}
             </button>
 
