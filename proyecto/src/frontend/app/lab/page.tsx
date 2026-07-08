@@ -170,9 +170,9 @@ export default function LabPage() {
                         return (
                           <div className="bg-paper-base p-4 border border-divider shadow-md rounded-xl">
                             <p className="font-headline-md border-b border-divider pb-2 mb-2">Horizonte: Día {label}</p>
-                            <p className="text-sm text-positive font-medium">P90 Optimista: ${payload[0].payload.range[1].toFixed(2)}</p>
-                            <p className="text-sm border-l-4 border-ink-primary pl-2 my-2 font-bold opacity-80">P50 Mediana: ${payload[1].value.toFixed(2)}</p>
-                            <p className="text-sm text-accent-terra font-medium">P10 Pesimista: ${payload[0].payload.range[0].toFixed(2)}</p>
+                            <p className="text-sm text-positive font-medium">P90 Optimista: ${Number(payload[0]?.payload?.range?.[1] || 0).toFixed(2)}</p>
+                            <p className="text-sm border-l-4 border-ink-primary pl-2 my-2 font-bold opacity-80">P50 Mediana: ${Number(payload[1]?.value || 0).toFixed(2)}</p>
+                            <p className="text-sm text-accent-terra font-medium">P10 Pesimista: ${Number(payload[0]?.payload?.range?.[0] || 0).toFixed(2)}</p>
                           </div>
                         )
                       }
