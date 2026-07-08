@@ -152,6 +152,7 @@ export default function FloatingAssistant() {
                         .map((m, i) => (
                             <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                                 <div
+                                    data-ai-generated={m.role === "assistant" ? "true" : undefined}
                                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.role === "user"
                                         ? "bg-accent-terra text-white rounded-br-sm"
                                         : "bg-surface-container border border-divider/50 text-ink-primary rounded-bl-sm shadow-sm"

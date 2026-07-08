@@ -21,6 +21,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+        {/* EU AI Act Transparency Meta Tags */}
+        <meta name="ai-generated" content="partial" />
+        <meta name="ai-transparency" content="Compliant with EU AI Act Art.50" />
       </head>
       <body className="min-h-screen">
         <Providers>

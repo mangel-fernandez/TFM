@@ -14,9 +14,15 @@ function Footer() {
       style={{ width: "calc(100% - 16rem)" }}
     >
       <div className="flex items-center justify-between">
-        <p className="label-caps" style={{ opacity: 0.5 }}>
-          La información proporcionada tiene carácter exclusivamente informativo y educativo. No constituye asesoramiento financiero.
-        </p>
+        <div className="flex items-center gap-2">
+          <p className="label-caps" style={{ opacity: 0.5 }}>
+            La información proporcionada tiene carácter exclusivamente informativo y educativo. No constituye asesoramiento financiero.
+          </p>
+          <p className="label-caps flex items-center gap-1 border-l border-divider/50 pl-2 ml-1" style={{ opacity: 0.6 }} title="Cumplimiento con EU AI Act">
+            <span className="material-symbols-outlined text-[13px]">psychology</span>
+            IA-Assisted Content
+          </p>
+        </div>
         <div className="flex gap-4">
           <a href="/privacy" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
             Privacidad
