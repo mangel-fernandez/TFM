@@ -54,28 +54,36 @@ export default function ComparePage() {
 
   return (
     <div className="animate-fade-in space-y-8">
-      <header>
-        <h1 className="font-headline-md text-headline-md text-ink-primary">Auditoría Competitiva</h1>
-        <p className="mt-1 font-body-md text-body-md text-on-surface-variant max-w-3xl">
-          Enfrenta directamente el rendimiento de mercado de hasta 6 activos en un Cuadrilátero Financiero. El sistema alinea automáticamente todas sus curvas cotizadas fijando un <strong>Punto Base 0%</strong> al principio del histórico, permitiéndote auditar transparentemente qué empresas acumulan realmente más ganancia porcentual y cuál se hunde.
-        </p>
+      <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <h1 className="font-headline-md text-headline-md text-ink-primary">Auditoría Competitiva</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">— Combate Base 100 de Rendimientos</span>
+        </div>
+        <MifidBadge />
       </header>
+
+      <div className="card p-5 bg-neutral-warn-subtle border-status-gold/20">
+        <p className="font-body-md text-on-surface-variant text-ink-primary">
+          Enfrenta directamente el rendimiento de mercado de hasta 6 activos en un Cuadrilátero Financiero. El sistema alinea automáticamente todas sus curvas cotizadas fijando un <strong>Punto Base 0%</strong> al principio del histórico, permitiéndote auditar visualmente y de forma transparente qué empresas acumulan matemáticamente más ganancia porcentual en el mismo tramo de tiempo.
+        </p>
+      </div>
 
       <section className="card p-6 overflow-visible shadow-sm">
         <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">Selecciona a los contrincantes ({tickers.length}/6)</h2>
 
         <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
-          <div className="flex-1 w-full max-w-2xl">
+          <div className="flex-1 w-full max-w-xl">
             <SearchBar onSelectAsset={(t) => { if (!tickers.includes(t) && tickers.length < 6) setTickers(prev => [...prev, t]) }} />
-            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Puedes teclear abiertamente, por ejemplo "Apple" o "Monero", sin necesidad de aprenderte los tickers de memoria.</p>
+            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Puedes teclear abiertamente, por ejemplo "Apple" o "Monero", sin necesidad de memorizar los tickers. Límite de combate de 6 activos máximos.</p>
           </div>
 
           <button
+            className="btn-primary w-full sm:w-auto h-[42px] px-8 shrink-0 flex items-center justify-center gap-2"
             onClick={compare}
             disabled={tickers.length < 2 || loading}
-            className="btn-primary shadow-sm px-6 w-full sm:w-auto h-[42px] shrink-0"
           >
-            {loading ? "Calculando algoritmos..." : "Lanzar Comparativa Definitiva"}
+            {loading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">query_stats</span>}
+            {loading ? "Calculando algoritmos..." : "Lanzar Comparativa"}
           </button>
         </div>
 
