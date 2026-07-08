@@ -64,45 +64,41 @@ export default function ComparePage() {
       <section className="card p-6 overflow-visible shadow-sm">
         <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">Selecciona a los contrincantes ({tickers.length}/6)</h2>
 
-        <div className="flex gap-4">
-          <div className="flex-1 relative z-10 w-full max-w-2xl">
+        <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
+          <div className="flex-1 w-full max-w-2xl">
             <SearchBar onSelectAsset={(t) => { if (!tickers.includes(t) && tickers.length < 6) setTickers(prev => [...prev, t]) }} />
             <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Puedes teclear abiertamente, por ejemplo "Apple" o "Monero", sin necesidad de aprenderte los tickers de memoria.</p>
           </div>
+
+          <button
+            onClick={compare}
+            disabled={tickers.length < 2 || loading}
+            className="btn-primary shadow-sm px-6 w-full sm:w-auto h-[42px] shrink-0"
+          >
+            {loading ? "Calculando algoritmos..." : "Lanzar Comparativa Definitiva"}
+          </button>
         </div>
 
         {tickers.length > 0 && (
-          <div className="mt-6 flex flex-col sm:flex-row gap-4 items-stretch">
-            <div className="flex-1 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
-              <div className="flex flex-col gap-3">
-                <span className="label-caps opacity-60 block">Participantes a batir:</span>
-                <div className="flex flex-wrap gap-2">
-                  {tickers.map((t, i) => (
-                    <span
-                      key={t}
-                      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset"
-                      style={{
-                        backgroundColor: `${COLORS[i % COLORS.length]}10`,
-                        color: COLORS[i % COLORS.length],
-                        borderColor: `${COLORS[i % COLORS.length]}30`
-                      }}
-                    >
-                      {t}
-                      <button onClick={() => removeTicker(t)} className="opacity-60 hover:opacity-100 flex items-center justify-center p-0.5 rounded hover:bg-black/5"><span className="material-symbols-outlined text-[14px]">close</span></button>
-                    </span>
-                  ))}
-                </div>
+          <div className="mt-6 p-4 rounded-xl bg-surface-container/60 border border-divider/50 relative z-0">
+            <div className="flex flex-col gap-3">
+              <span className="label-caps opacity-60 block">Participantes a batir:</span>
+              <div className="flex flex-wrap gap-2">
+                {tickers.map((t, i) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset"
+                    style={{
+                      backgroundColor: `${COLORS[i % COLORS.length]}10`,
+                      color: COLORS[i % COLORS.length],
+                      borderColor: `${COLORS[i % COLORS.length]}30`
+                    }}
+                  >
+                    {t}
+                    <button onClick={() => removeTicker(t)} className="opacity-60 hover:opacity-100 flex items-center justify-center p-0.5 rounded hover:bg-black/5"><span className="material-symbols-outlined text-[14px]">close</span></button>
+                  </span>
+                ))}
               </div>
-            </div>
-
-            <div className="flex shrink-0">
-              <button
-                onClick={compare}
-                disabled={tickers.length < 2 || loading}
-                className="btn-primary shadow-sm px-6 w-full sm:w-auto min-h-[3rem] h-full flex items-center justify-center"
-              >
-                {loading ? "Calculando algoritmos..." : "Lanzar Comparativa Definitiva"}
-              </button>
             </div>
           </div>
         )}
