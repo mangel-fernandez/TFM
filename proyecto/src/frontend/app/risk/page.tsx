@@ -2,30 +2,16 @@
 
 import { useState } from "react"
 import { api, type RiskResponse } from "@/lib/api"
+import SearchBar from "@/components/SearchBar"
 
 export default function RiskPage() {
   const [holdings, setHoldings] = useState<{ ticker: string; weight: string }[]>([])
-  const [tickerInput, setTickerInput] = useState("")
-  const [weightInput, setWeightInput] = useState("")
   const [result, setResult] = useState<RiskResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const addHolding = () => {
-    const t = tickerInput.trim().toUpperCase()
-    const w = parseFloat(weightInput)
-    if (!t || isNaN(w) || w <= 0) return
-    setHoldings((prev) => {
-      const existing = prev.find((h) => h.ticker === t)
-      if (existing) {
-        return prev.map((h) =>
-          h.ticker === t ? { ...h, weight: String(parseFloat(h.weight) + w) } : h
-        )
-      }
-      return [...prev, { ticker: t, weight: weightInput }]
-    })
-    setTickerInput("")
-    setWeightInput("")
+  const updateWeight = (t: string, w: string) => {
+    setHoldings(prev => prev.map(h => h.ticker === t ? { ...h, weight: w } : h))
   }
 
   const removeHolding = (t: string) => {
@@ -58,43 +44,40 @@ export default function RiskPage() {
   return (
     <div className="animate-fade-in space-y-8">
       <header>
-        <h1 className="font-headline-md text-headline-md text-ink-primary">Análisis de riesgos</h1>
-        <p className="mt-1 font-body-md text-body-md text-on-surface-variant">Concentración, correlación y exposición sectorial</p>
+        <h1 className="font-headline-md text-headline-md text-ink-primary">Test de Estrés y Riesgo (V@R)</h1>
+        <p className="mt-2 font-body-md text-body-md text-on-surface-variant max-w-3xl">
+          Construye un portfolio teórico o replica el tuyo para someterlo a un escaneo de rayos X. Calculamos la concentración (HHI), correlación matemática histórica entre activos y tu riesgo de hundimiento por exposición a un único sector.
+        </p>
       </header>
 
-      <section className="card p-5">
-        <h2 className="mb-4 label-caps">Holdings</h2>
-        <div className="flex flex-wrap gap-3">
-          <input
-            type="text"
-            value={tickerInput}
-            onChange={(e) => setTickerInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && addHolding()}
-            placeholder="Ticker"
-            className="input flex-1"
-          />
-          <input
-            type="number"
-            value={weightInput}
-            onChange={(e) => setWeightInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && addHolding()}
-            placeholder="Peso %"
-            className="input w-28"
-          />
-          <button onClick={addHolding} disabled={!tickerInput.trim() || !weightInput} className="btn-primary">
-            Añadir
-          </button>
+      <section className="card p-6 overflow-visible shadow-sm">
+        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">1. Selecciona Activos y Asigna Pesos (%)</h2>
+
+        <div className="flex gap-4">
+          <div className="flex-1 relative z-10 w-full max-w-2xl">
+            <SearchBar onSelectAsset={(t) => { if (!holdings.find(h => h.ticker === t)) setHoldings(prev => [...prev, { ticker: t, weight: "20" }]) }} />
+            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Puedes buscar por empresa, índice, ETF o criptomoneda. Se añadirán por defecto con un peso del 20%.</p>
+          </div>
         </div>
 
         {holdings.length > 0 && (
-          <div className="mt-4 space-y-1">
+          <div className="mt-6 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
+            <span className="label-caps opacity-60">Activos en custodia:</span>
             {holdings.map((h) => (
-              <div key={h.ticker} className="flex items-center justify-between rounded bg-surface-container px-3 py-2 text-sm">
-                <span className="data-value-sm">{h.ticker}</span>
-                <div className="flex items-center gap-4">
-                  <span className="text-on-surface-variant">{h.weight}%</span>
-                  <button onClick={() => removeHolding(h.ticker)} className="text-xs text-error hover:underline">
-                    Eliminar
+              <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-2 text-sm">
+                <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center">
+                    <input
+                      type="number"
+                      className="input w-24 h-[36px] text-right font-medium mr-2"
+                      value={h.weight}
+                      onChange={(e) => updateWeight(h.ticker, e.target.value)}
+                    />
+                    <span className="text-on-surface-variant font-medium text-xs">%</span>
+                  </div>
+                  <button onClick={() => removeHolding(h.ticker)} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded hover:bg-error/10 transition-colors">
+                    <span className="material-symbols-outlined text-[18px]">delete</span>
                   </button>
                 </div>
               </div>
@@ -102,92 +85,108 @@ export default function RiskPage() {
           </div>
         )}
 
-        <button onClick={analyze} disabled={holdings.length === 0 || loading} className="btn-primary mt-4 w-full">
-          {loading ? "Analizando..." : "Analizar riesgos"}
-        </button>
+        <div className="mt-6 flex flex-col items-end">
+          <button
+            onClick={analyze}
+            disabled={holdings.length === 0 || loading || Math.abs(100 - holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1}
+            className="btn-primary w-full md:w-auto h-[42px] px-8 shadow-sm shrink-0"
+          >
+            {loading ? "Calculando matriz..." : "Ejecutar Motor de Riesgos"}
+          </button>
+
+          {holdings.length > 0 && Math.abs(100 - holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1 && (
+            <p className="text-xs text-signal-error font-medium mt-3 bg-error/10 px-3 py-1 rounded">
+              La suma de los pesos de la cartera debe ser exactamente 100% (Actual: {holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)}%)
+            </p>
+          )}
+        </div>
       </section>
 
-      {error && (
-        <div className="rounded border border-error/40 bg-negative-subtle px-4 py-3 font-body-md text-body-md text-error">
-          {error}
-        </div>
-      )}
-
-      {result && (
-        <>
-          <section className="card p-5">
-            <h2 className="mb-4 label-caps">Resumen</h2>
-            <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">{result.summary}</p>
-          </section>
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              { label: "HHI", value: result.hhi.toFixed(4) },
-              { label: "Top holding", value: `${result.top_holding_pct}%` },
-              { label: "Sectores", value: String(result.num_sectors) },
-            ].map((m) => (
-              <div key={m.label} className="card p-5 text-center">
-                <p className="label-caps">{m.label}</p>
-                <p className="mt-2 data-value text-2xl">{m.value}</p>
-              </div>
-            ))}
+      {
+        error && (
+          <div className="rounded border border-error/40 bg-negative-subtle px-4 py-3 font-body-md text-body-md text-error">
+            {error}
           </div>
+        )
+      }
 
-          <div className="grid gap-6 md:grid-cols-2">
+      {
+        result && (
+          <>
             <section className="card p-5">
-              <h2 className="mb-4 label-caps">Exposición sectorial</h2>
-              <div className="space-y-3">
-                {result.sector_exposure.map((s) => (
-                  <div key={s.sector}>
-                    <div className="mb-1 flex justify-between text-xs">
-                      <span className="text-on-surface-variant">{s.sector}</span>
-                      <span className="data-value-sm">{s.exposure_pct}%</span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-surface-container-high">
-                      <div
-                        className="h-full rounded-full bg-accent-terra transition-all duration-500"
-                        style={{ width: `${s.exposure_pct}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <h2 className="mb-4 label-caps">Resumen</h2>
+              <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">{result.summary}</p>
             </section>
 
-            <section className="card p-5">
-              <h2 className="mb-4 label-caps">Correlaciones</h2>
-              {result.correlation_matrix.length === 0 ? (
-                <p className="text-xs text-on-surface-variant">No hay suficientes datos históricos.</p>
-              ) : (
-                <div className="space-y-2">
-                  {result.correlation_matrix.map((c) => {
-                    const intensity = Math.abs(c.correlation) / Math.max(maxCorr, 0.01)
-                    const isPositive = c.correlation >= 0
-                    return (
-                      <div
-                        key={`${c.asset_1}-${c.asset_2}`}
-                        className="flex items-center justify-between rounded px-3 py-2 text-xs transition-colors"
-                        style={{
-                          backgroundColor: isPositive
-                            ? `rgba(46, 125, 50, ${0.08 + intensity * 0.15})`
-                            : `rgba(217, 119, 87, ${0.08 + intensity * 0.15})`,
-                        }}
-                      >
-                        <span className="font-medium text-on-surface">
-                          {c.asset_1} / {c.asset_2}
-                        </span>
-                        <span className={isPositive ? "metric-up" : "metric-down"}>
-                          {c.correlation.toFixed(2)}
-                        </span>
-                      </div>
-                    )
-                  })}
+            <div className="grid gap-6 md:grid-cols-3">
+              {[
+                { label: "HHI", value: result.hhi.toFixed(4) },
+                { label: "Top holding", value: `${result.top_holding_pct}%` },
+                { label: "Sectores", value: String(result.num_sectors) },
+              ].map((m) => (
+                <div key={m.label} className="card p-5 text-center">
+                  <p className="label-caps">{m.label}</p>
+                  <p className="mt-2 data-value text-2xl">{m.value}</p>
                 </div>
-              )}
-            </section>
-          </div>
-        </>
-      )}
-    </div>
+              ))}
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              <section className="card p-5">
+                <h2 className="mb-4 label-caps">Exposición sectorial</h2>
+                <div className="space-y-3">
+                  {result.sector_exposure.map((s) => (
+                    <div key={s.sector}>
+                      <div className="mb-1 flex justify-between text-xs">
+                        <span className="text-on-surface-variant">{s.sector}</span>
+                        <span className="data-value-sm">{s.exposure_pct}%</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-surface-container-high">
+                        <div
+                          className="h-full rounded-full bg-accent-terra transition-all duration-500"
+                          style={{ width: `${s.exposure_pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="card p-5">
+                <h2 className="mb-4 label-caps">Correlaciones</h2>
+                {result.correlation_matrix.length === 0 ? (
+                  <p className="text-xs text-on-surface-variant">No hay suficientes datos históricos.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {result.correlation_matrix.map((c) => {
+                      const intensity = Math.abs(c.correlation) / Math.max(maxCorr, 0.01)
+                      const isPositive = c.correlation >= 0
+                      return (
+                        <div
+                          key={`${c.asset_1}-${c.asset_2}`}
+                          className="flex items-center justify-between rounded px-3 py-2 text-xs transition-colors"
+                          style={{
+                            backgroundColor: isPositive
+                              ? `rgba(46, 125, 50, ${0.08 + intensity * 0.15})`
+                              : `rgba(217, 119, 87, ${0.08 + intensity * 0.15})`,
+                          }}
+                        >
+                          <span className="font-medium text-on-surface">
+                            {c.asset_1} / {c.asset_2}
+                          </span>
+                          <span className={isPositive ? "metric-up" : "metric-down"}>
+                            {c.correlation.toFixed(2)}
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </section>
+            </div>
+          </>
+        )
+      }
+    </div >
   )
 }

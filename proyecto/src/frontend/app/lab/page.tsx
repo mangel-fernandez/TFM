@@ -3,6 +3,8 @@
 import { useState } from "react"
 import { MifidBadge } from "@/components/DataBadge"
 import { API_BASE } from "@/lib/api"
+import SearchBar from "@/components/SearchBar"
+import { Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ComposedChart } from 'recharts'
 
 const DISCLAIMER =
   "Los rangos mostrados son el resultado de aplicar un modelo estadístico (XGBoost) sobre los retornos históricos del activo. Representan la dispersión histórica de los retornos, NO una predicción del precio futuro. Los mercados financieros son impredecibles. Este análisis tiene carácter exclusivamente académico y estadístico."
@@ -58,60 +60,61 @@ export default function LabPage() {
 
   return (
     <div className="animate-fade-in space-y-8">
-      <header>
+      <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <h1 className="font-headline-md text-headline-md text-ink-primary">Laboratorio Cuantitativo</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">— Análisis estadístico predictivo</span>
+        </div>
         <MifidBadge />
-        <h1 className="font-display-lg text-display-lg text-ink-primary">Laboratorio Cuantitativo</h1>
-        <p className="font-body-lg text-body-lg text-on-surface-variant mt-2">
-          Modelo estadístico de dispersión histórica
-        </p>
       </header>
 
-      <div className="card p-4 bg-neutral-warn-subtle border-status-gold/20">
-        <p className="font-body-md text-body-md text-on-surface-variant">{DISCLAIMER}</p>
+      <div className="card p-5 bg-neutral-warn-subtle border-status-gold/20">
+        <p className="font-body-md text-on-surface-variant mb-3 text-ink-primary">
+          Utiliza modelos estadísticos (Machine Learning XGBoost) sobre los micro-movimientos históricos del activo para calcular conos de probabilidad. El motor traza el P10 (peor escenario) y P90 (mejor escenario) a lo largo del horizonte futuro.
+        </p>
+        <p className="text-[12px] opacity-80 border-l-2 border-accent-terra pl-3 italic text-on-surface-variant">
+          {DISCLAIMER} No supone una predicción del precio futuro garantizada.
+        </p>
       </div>
 
-      <div className="card p-6">
-        <div className="flex gap-4 items-end">
-          <div className="flex-1">
-            <label className="label-caps block mb-2">Símbolo</label>
-            <input
-              type="text"
-              className="input"
-              placeholder="AAPL, MSFT, TSLA..."
-              value={symbol}
-              onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-              onKeyDown={(e) => e.key === "Enter" && runModel()}
-            />
+      <section className="card p-6 overflow-visible shadow-sm">
+        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">1. Parametriza el Modelo ML</h2>
+
+        <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
+          <div className="flex-1 w-full max-w-xl">
+            <SearchBar onSelectAsset={(t) => setSymbol(t)} />
+            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Buscar ticker o criptoactivo (Ej: AMD, Litecoin...)</p>
           </div>
-          <div className="w-32">
-            <label className="label-caps block mb-2">Horizonte</label>
+
+          <div className="w-full sm:w-48 shrink-0">
             <select
-              className="input"
+              className="input w-full h-[42px]"
               value={horizon}
               onChange={(e) => setHorizon(Number(e.target.value))}
             >
-              <option value={15}>15 días</option>
-              <option value={30}>30 días</option>
-              <option value={60}>60 días</option>
-              <option value={90}>90 días</option>
+              <option value={15}>15 días (Corto Plazo)</option>
+              <option value={30}>30 días (Medio Plazo)</option>
+              <option value={60}>60 días (Tendencia)</option>
+              <option value={90}>90 días (Trimestral)</option>
             </select>
           </div>
+
           <button
-            className="btn-primary h-[42px]"
+            className="btn-primary w-full sm:w-auto h-[42px] px-8 shrink-0 flex items-center justify-center gap-2"
             onClick={runModel}
-            disabled={loading || !symbol.trim()}
+            disabled={loading || !symbol}
           >
-            {loading ? (
-              <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
-            ) : (
-              <>
-                <span className="material-symbols-outlined text-[18px] mr-2">biotech</span>
-                Ejecutar
-              </>
-            )}
+            {loading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">biotech</span>}
+            {loading ? "Entrenando ML..." : "Entrenar ML"}
           </button>
         </div>
-      </div>
+
+        {symbol && (
+          <div className="mt-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-container/60 border border-divider/50 text-sm font-medium">
+            Activo objetivo para la Predicción: <span className="text-accent-terra label-caps">{symbol}</span>
+          </div>
+        )}
+      </section>
 
       {error && (
         <div className="card p-4 bg-error-container border-error/20">
@@ -150,33 +153,36 @@ export default function LabPage() {
                 </div>
               </div>
 
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-divider">
-                    <th className="label-caps py-2 text-left">Día</th>
-                    <th className="label-caps py-2 text-right">P10</th>
-                    <th className="label-caps py-2 text-right">P50</th>
-                    <th className="label-caps py-2 text-right">P90</th>
-                    <th className="label-caps py-2 text-right">Rango</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.cone.days.filter((_, i) => i % 5 === 4 || i === 0).map((day, i) => {
-                    const idx = result!.cone.days.indexOf(day)
-                    return (
-                      <tr key={day} className="border-b border-divider/50">
-                        <td className="data-value-sm py-2">{day}</td>
-                        <td className="data-value-sm py-2 text-right text-accent-terra">${result!.cone.p10[idx].toFixed(2)}</td>
-                        <td className="data-value-sm py-2 text-right">${result!.cone.p50[idx].toFixed(2)}</td>
-                        <td className="data-value-sm py-2 text-right text-positive">${result!.cone.p90[idx].toFixed(2)}</td>
-                        <td className="data-value-sm py-2 text-right text-on-surface-variant">
-                          ${(result!.cone.p90[idx] - result!.cone.p10[idx]).toFixed(2)}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+              <div style={{ width: '100%', height: 350 }} className="mt-6">
+                <ResponsiveContainer>
+                  <ComposedChart data={result.cone.days.map((day, ix) => ({
+                    day,
+                    p50: result.cone.p50[ix],
+                    range: [result.cone.p10[ix], result.cone.p90[ix]]
+                  }))}
+                    margin={{ top: 20, right: 10, bottom: 0, left: 0 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
+                    <XAxis dataKey="day" tickFormatter={(tick) => `Día ${tick}`} axisLine={false} tickLine={false} tick={{ fontSize: 13, fill: '#666' }} />
+                    <YAxis domain={['dataMin - 10', 'dataMax + 10']} tickFormatter={(tick) => `$${tick}`} axisLine={false} tickLine={false} tick={{ fontSize: 13, fill: '#666' }} />
+                    <Tooltip content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-paper-base p-4 border border-divider shadow-md rounded-xl">
+                            <p className="font-headline-md border-b border-divider pb-2 mb-2">Horizonte: Día {label}</p>
+                            <p className="text-sm text-positive font-medium">P90 Optimista: ${payload[0].payload.range[1].toFixed(2)}</p>
+                            <p className="text-sm border-l-4 border-ink-primary pl-2 my-2 font-bold opacity-80">P50 Mediana: ${payload[1].value.toFixed(2)}</p>
+                            <p className="text-sm text-accent-terra font-medium">P10 Pesimista: ${payload[0].payload.range[0].toFixed(2)}</p>
+                          </div>
+                        )
+                      }
+                      return null;
+                    }} />
+                    <Area type="monotone" dataKey="range" stroke="none" fill="#D97757" fillOpacity={0.15} isAnimationActive={true} />
+                    <Line type="monotone" dataKey="p50" stroke="#1A1A1A" strokeWidth={3} dot={false} activeDot={{ r: 5, fill: '#1A1A1A', stroke: 'white', strokeWidth: 2 }} isAnimationActive={true} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </div>
 
