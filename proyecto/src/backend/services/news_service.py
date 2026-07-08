@@ -139,6 +139,9 @@ async def search_news(query: str, db: AsyncSession | None, limit: int = 10) -> l
         )
         result = await db.execute(stmt)
         rows = result.all()
+        if not rows:
+            return await search_news_fallback(query, limit)
+            
         return [
             {
                 "url": r.NewsArticle.url,
@@ -151,6 +154,38 @@ async def search_news(query: str, db: AsyncSession | None, limit: int = 10) -> l
             for r in rows
         ]
     except Exception:
+        # Fallback to pure SQL LIKE search if HuggingFace/AI fails
+        query_words = [f"%{w.lower()}%" for w in query.split()]
+        if not query_words:
+            return []
+            
+        # Simplistic SQL matching since vector failed
+        from sqlalchemy import or_, func
+        conditions = [func.lower(NewsArticle.title).like(w) for w in query_words]
+        stmt = (
+            select(NewsArticle)
+            .where(or_(*conditions))
+            .order_by(desc(NewsArticle.published_at))
+            .limit(limit)
+        )
+        try:
+            res = await db.execute(stmt)
+            fallback_rows = res.scalars().all()
+            if fallback_rows:
+                return [
+                    {
+                        "url": r.url,
+                        "ticker": r.ticker,
+                        "title": r.title,
+                        "publisher": r.publisher,
+                        "published_at": r.published_at,
+                        "score": 0.5, # Mid-score for lexical fallback
+                    }
+                    for r in fallback_rows
+                ]
+        except Exception:
+            pass
+            
         return await search_news_fallback(query, limit)
 
 
@@ -165,6 +200,11 @@ async def recent_news(db: AsyncSession | None, limit: int = 20) -> list[dict]:
         )
         result = await db.execute(stmt)
         rows = result.scalars().all()
+        
+        # If the Database is completely empty, grab raw Finnhub news instead of returning []
+        if not rows:
+            return await recent_news_fallback(limit)
+            
         return [
             {
                 "url": r.url,
