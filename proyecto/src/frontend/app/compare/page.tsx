@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { api, type CompareResult } from "@/lib/api"
 import SearchBar from "@/components/SearchBar"
+import { MifidBadge } from "@/components/DataBadge"
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts"

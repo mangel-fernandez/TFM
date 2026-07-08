@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { api, type PortfolioOut, type PortfolioAssetOut, type PortfolioResponse } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
+import { MifidBadge } from "@/components/DataBadge"
 import AddAssetModal from "@/components/portfolio/AddAssetModal"
 import RiskTab from "@/components/portfolio/RiskTab"
 import StressTestTab from "@/components/portfolio/StressTestTab"
@@ -233,11 +234,12 @@ function PortfolioPageInner() {
   if (!user) {
     return (
       <div className="animate-fade-in space-y-8">
-        <header>
-          <h1 className="font-headline-md text-headline-md text-ink-primary">Simulación de cartera</h1>
-          <p className="mt-1 font-body-md text-body-md text-on-surface-variant">
-            Construye una cartera y analiza métricas de riesgo-retorno
-          </p>
+        <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <h1 className="font-headline-md text-headline-md text-ink-primary">Simulación de cartera</h1>
+            <span className="text-on-surface-variant font-body-md text-body-md">— Analítica anónima de riesgo-retorno</span>
+          </div>
+          <MifidBadge />
         </header>
 
         <div className="card p-5 border-l-4 border-accent-terra">
@@ -295,12 +297,18 @@ function PortfolioPageInner() {
   // ── Authenticated mode ────────────────────────
   return (
     <div className="animate-fade-in space-y-6">
-      <header className="flex items-center justify-between">
-        <h1 className="font-headline-md text-headline-md text-ink-primary">Mis carteras</h1>
-        <button onClick={() => setShowCreateForm(true)} className="btn-primary">
-          <span className="material-symbols-outlined text-[18px] mr-1">add</span>
-          Nueva cartera
-        </button>
+      <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <h1 className="font-headline-md text-headline-md text-ink-primary">Mis carteras</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">— Centro de administración de activos</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <MifidBadge />
+          <button onClick={() => setShowCreateForm(true)} className="btn-primary shadow-sm shrink-0">
+            <span className="material-symbols-outlined text-[18px] mr-1">add</span>
+            Nueva cartera
+          </button>
+        </div>
       </header>
 
       {/* Create form */}
@@ -363,11 +371,10 @@ function PortfolioPageInner() {
             <button
               key={p.id}
               onClick={() => setSelectedId(p.id)}
-              className={`px-4 py-2 rounded transition-colors ${
-                selectedId === p.id
+              className={`px-4 py-2 rounded transition-colors ${selectedId === p.id
                   ? "bg-ink-primary text-paper-base font-bold"
                   : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
-              }`}
+                }`}
             >
               {p.name}
             </button>
@@ -432,11 +439,10 @@ function PortfolioPageInner() {
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`label-caps pb-2 border-b-2 transition-colors ${
-                    activeTab === tab.key
+                  className={`label-caps pb-2 border-b-2 transition-colors ${activeTab === tab.key
                       ? "text-ink-primary border-accent-terra font-bold"
                       : "text-on-surface-variant border-transparent hover:text-ink-primary"
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>

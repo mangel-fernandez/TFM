@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
 import { api, type NewsArticleOut } from "@/lib/api"
+import { MifidBadge } from "@/components/DataBadge"
 
 export default function NewsPage() {
   const [articles, setArticles] = useState<NewsArticleOut[]>([])
@@ -61,21 +62,25 @@ export default function NewsPage() {
 
   return (
     <div className="animate-fade-in space-y-8">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="font-headline-md text-headline-md text-ink-primary">Noticias financieras</h1>
-          <p className="mt-1 font-body-md text-body-md text-on-surface-variant">Búsqueda semántica de noticias</p>
+      <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <h1 className="font-headline-md text-headline-md text-ink-primary">Radar de Mercado</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">— Análisis de sentimiento con Inteligencia Artificial</span>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <button onClick={handleFetch} disabled={fetching} className="btn-secondary text-xs transition-opacity hover:opacity-80">
-            {fetching ? "Importando..." : "Importar noticias"}
-          </button>
-          <div className="h-4">
-            {feedback && (
-              <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full animate-fade-in ${feedback.type === 'success' ? 'bg-ink-primary/10 text-ink-primary' : 'bg-signal-error/10 text-signal-error'}`}>
-                {feedback.message}
-              </span>
-            )}
+
+        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-4 relative">
+          <MifidBadge />
+          <div className="flex flex-col items-end gap-1">
+            <button onClick={handleFetch} disabled={fetching} className="btn-secondary h-[34px] px-6 text-xs transition-opacity hover:opacity-80 flex items-center justify-center shrink-0">
+              {fetching ? "Importando..." : "Sincronizar Hoy"}
+            </button>
+            <div className="h-4 absolute -bottom-5 right-0">
+              {feedback && (
+                <span className={`text-[10px] whitespace-nowrap font-medium px-2 py-0.5 rounded-full animate-fade-in ${feedback.type === 'success' ? 'bg-ink-primary/10 text-ink-primary' : 'bg-signal-error/10 text-signal-error'}`}>
+                  {feedback.message}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </header>
