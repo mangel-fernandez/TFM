@@ -50,9 +50,9 @@ async def search_news_fallback(query: str, limit: int = 10) -> list[dict]:
         import numpy as np
         from services.embedding_service import get_embedding, get_embeddings
 
-        q_emb = np.array(get_embedding(query))
+        q_emb = np.array(await get_embedding(query))
         texts = [f"{n['ticker']}: {n['title']}" for n in news]
-        n_embs = np.array(get_embeddings(texts))
+        n_embs = np.array(await get_embeddings(texts))
         sims = n_embs @ q_emb
         top_idx = np.argsort(sims)[-limit:][::-1]
         return [
@@ -91,7 +91,7 @@ async def fetch_news_for_tickers(tickers: list[str], db: AsyncSession | None) ->
         if texts and db is not None:
             try:
                 from services.embedding_service import get_embeddings
-                embs = get_embeddings(texts)
+                embs = await get_embeddings(texts)
             except Exception:
                 embs = [None] * len(texts)
             for art, emb in zip(articles, embs):
@@ -127,7 +127,7 @@ async def search_news(query: str, db: AsyncSession | None, limit: int = 10) -> l
         return await search_news_fallback(query, limit)
     try:
         from services.embedding_service import get_embedding
-        emb = get_embedding(query)
+        emb = await get_embedding(query)
         stmt = (
             select(
                 NewsArticle,

@@ -91,6 +91,7 @@ async def security_headers(request: Request, call_next):
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(assets_router, prefix="/api/v1")
 app.include_router(portfolio_router, prefix="/api/v1")
+app.include_router(news_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1")
 app.include_router(reports_router, prefix="/api/v1")
 app.include_router(compare_router, prefix="/api/v1")

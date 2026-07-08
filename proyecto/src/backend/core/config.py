@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     finnhub_api_key: str = ""
     coingecko_demo_api_key: str = ""
     fred_api_key: str = ""
+    huggingface_api_key: str = ""
 
     # Proveedor LLM agnóstico (F-014): cualquier endpoint compatible OpenAI.
     # Defaults: NVIDIA NIM free tier. Anthropic enchufable vía su endpoint
