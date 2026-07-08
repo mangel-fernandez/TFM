@@ -224,6 +224,7 @@ export default function FloatingAssistant() {
                 onClick={() => setIsOpen(!isOpen)}
                 className={`rounded-full h-14 w-14 shadow-lg flex items-center justify-center transition-all duration-300 ${isOpen ? "bg-surface-container text-ink-primary hover:bg-surface-container-high border border-divider" : "bg-ink-primary text-paper-base hover:scale-105"}`}
                 aria-label="Alternar Asistente Inteligente"
+                title={isOpen ? "Cerrar Asistente" : "Asistente AI Portfolio Analyzer"}
             >
                 {isOpen ? (
                     <span className="material-symbols-outlined text-[24px]">keyboard_arrow_down</span>
