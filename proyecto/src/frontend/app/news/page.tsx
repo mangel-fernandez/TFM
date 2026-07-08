@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
 import { api, type NewsArticleOut } from "@/lib/api"
-import { MifidBadge } from "@/components/DataBadge"
 
 export default function NewsPage() {
   const [articles, setArticles] = useState<NewsArticleOut[]>([])
@@ -69,7 +68,6 @@ export default function NewsPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-end sm:items-center gap-4 relative">
-          <MifidBadge />
           <div className="flex flex-col items-end gap-1">
             <button onClick={handleFetch} disabled={fetching} className="btn-secondary h-[34px] px-6 text-xs transition-opacity hover:opacity-80 flex items-center justify-center shrink-0">
               {fetching ? "Importando..." : "Sincronizar Hoy"}
