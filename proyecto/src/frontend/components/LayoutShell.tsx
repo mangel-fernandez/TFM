@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation"
 import Sidebar from "./Sidebar"
 import Topbar from "./Topbar"
+import FloatingAssistant from "./chat/FloatingAssistant"
 
 const AUTH_PATHS = ["/login", "/signup", "/onboarding", "/reset-password"]
 
@@ -49,6 +50,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
         </main>
         <Footer />
       </div>
+      <FloatingAssistant />
     </div>
   )
 }

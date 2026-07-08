@@ -8,7 +8,6 @@ const NAV_ITEMS = [
   { href: "/portfolio", label: "Cartera", icon: "pie_chart" },
   { href: "/news", label: "Noticias", icon: "article" },
   { href: "/compare", label: "Comparar", icon: "compare_arrows" },
-  { href: "/chat", label: "Asistente IA", icon: "auto_awesome" },
   { href: "/risk", label: "Riesgos", icon: "warning" },
   { href: "/lab", label: "Laboratorio", icon: "biotech" },
 ]
