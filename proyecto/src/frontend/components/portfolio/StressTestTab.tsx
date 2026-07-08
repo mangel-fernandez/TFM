@@ -28,6 +28,10 @@ export default function StressTestTab({ portfolioId }: Props) {
   }
 
   useEffect(() => {
+    setScenarios([])
+    setResults(null)
+    setScenarioName("")
+    setShockPct("")
     loadHistory()
   }, [portfolioId])
 
