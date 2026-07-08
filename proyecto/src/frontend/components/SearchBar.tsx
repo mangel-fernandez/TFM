@@ -1,10 +1,14 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useRef, useEffect } from "react"
 import Link from "next/link"
 import { api, type AssetResult } from "@/lib/api"
 
-export default function SearchBar() {
+export interface SearchBarProps {
+  onSelectAsset?: (ticker: string) => void
+}
+
+export default function SearchBar({ onSelectAsset }: SearchBarProps) {
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<AssetResult[]>([])
   const [loading, setLoading] = useState(false)
@@ -55,7 +59,7 @@ export default function SearchBar() {
       </div>
 
       {query.trim().length > 0 && query.trim().length < 2 && (
-        <p className="mt-1.5 text-xs text-on-surface-variant">Introduce al menos 2 caracteres para buscar</p>
+        <p className="mt-1.5 text-xs text-on-surface-variant">Escribe el nombre de la empresa, cripto o ticker</p>
       )}
 
       {error && (
@@ -79,35 +83,45 @@ export default function SearchBar() {
             <span>Precio</span>
             <span>Var.</span>
           </div>
-          {results.map((asset) => (
-            <Link
-              key={asset.ticker}
-              href={`/asset/${asset.ticker}`}
-              className="grid grid-cols-6 gap-2 border-b border-divider px-4 py-2.5 text-sm last:border-0 transition-colors hover:bg-surface-container"
-            >
-              <span className="font-medium text-accent-terra">{asset.ticker}</span>
-              <span className="col-span-2 truncate text-on-surface">{asset.name}</span>
-              <span className="capitalize text-on-surface-variant">{asset.type}</span>
-              <span className="data-value-sm">
-                {asset.price != null
-                  ? `${asset.price.toLocaleString()} ${asset.currency || ""}`
-                  : "—"}
-              </span>
-              <span
-                className={
-                  asset.change_pct != null
-                    ? asset.change_pct >= 0
-                      ? "metric-up"
-                      : "metric-down"
-                    : ""
-                }
-              >
-                {asset.change_pct != null
-                  ? `${asset.change_pct >= 0 ? "+" : ""}${asset.change_pct.toFixed(2)}%`
-                  : "—"}
-              </span>
-            </Link>
-          ))}
+          {results.map((asset) => {
+            const inner = (
+              <>
+                <span className="font-medium text-accent-terra">{asset.ticker}</span>
+                <span className="col-span-2 truncate text-on-surface">{asset.name}</span>
+                <span className="capitalize text-on-surface-variant">{asset.type}</span>
+                <span className="data-value-sm">
+                  {asset.price != null ? `${asset.price.toLocaleString()} ${asset.currency || ""}` : "—"}
+                </span>
+                <span className={asset.change_pct != null ? (asset.change_pct >= 0 ? "metric-up" : "metric-down") : ""}>
+                  {asset.change_pct != null ? `${asset.change_pct >= 0 ? "+" : ""}${asset.change_pct.toFixed(2)}%` : "—"}
+                </span>
+              </>
+            )
+            const className = "grid grid-cols-6 gap-2 border-b border-divider px-4 py-2.5 text-sm last:border-0 transition-colors hover:bg-surface-container w-full text-left"
+
+            if (onSelectAsset) {
+              return (
+                <button
+                  key={asset.ticker}
+                  className={className}
+                  onClick={() => {
+                    onSelectAsset(asset.ticker)
+                    setQuery("")
+                    setResults([])
+                    setSearched(false)
+                  }}
+                >
+                  {inner}
+                </button>
+              )
+            }
+
+            return (
+              <Link key={asset.ticker} href={`/asset/${asset.ticker}`} className={className}>
+                {inner}
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>

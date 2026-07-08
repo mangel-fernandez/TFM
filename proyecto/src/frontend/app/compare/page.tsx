@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { api, type CompareResult } from "@/lib/api"
+import SearchBar from "@/components/SearchBar"
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts"
@@ -9,18 +10,12 @@ import {
 const COLORS = ["#D97757", "#2e7d32", "#6366f1", "#EDA100", "#a78bfa", "#ec4899"]
 
 export default function ComparePage() {
-  const [tickerInput, setTickerInput] = useState("")
   const [tickers, setTickers] = useState<string[]>([])
   const [results, setResults] = useState<CompareResult[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const addTicker = () => {
-    const t = tickerInput.trim().toUpperCase()
-    if (!t || tickers.includes(t) || tickers.length >= 6) return
-    setTickers((prev) => [...prev, t])
-    setTickerInput("")
-  }
+  // Se eliminó tickerInput, se inyecta directo desde SearchBar
 
   const removeTicker = (t: string) => {
     setTickers((prev) => prev.filter((x) => x !== t))
@@ -60,45 +55,51 @@ export default function ComparePage() {
   return (
     <div className="animate-fade-in space-y-8">
       <header>
-        <h1 className="font-headline-md text-headline-md text-ink-primary">Comparador de activos</h1>
-        <p className="mt-1 font-body-md text-body-md text-on-surface-variant">Compara rendimiento de hasta 6 activos</p>
+        <h1 className="font-headline-md text-headline-md text-ink-primary">Auditoría Competitiva</h1>
+        <p className="mt-1 font-body-md text-body-md text-on-surface-variant max-w-3xl">
+          Enfrenta directamente el rendimiento de mercado de hasta 6 activos en un Cuadrilátero Financiero. El sistema alinea automáticamente todas sus curvas cotizadas fijando un <strong>Punto Base 0%</strong> al principio del histórico, permitiéndote auditar transparentemente qué empresas acumulan realmente más ganancia porcentual y cuál se hunde.
+        </p>
       </header>
 
-      <section className="card p-5">
-        <div className="flex flex-wrap gap-3">
-          <input
-            type="text"
-            value={tickerInput}
-            onChange={(e) => setTickerInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && addTicker()}
-            placeholder="Ticker (ej: AAPL)"
-            className="input flex-1"
-          />
-          <button onClick={addTicker} disabled={!tickerInput.trim() || tickers.length >= 6} className="btn-secondary">
-            Añadir
-          </button>
-          <button onClick={compare} disabled={tickers.length < 2 || loading} className="btn-primary">
-            {loading ? "Cargando..." : "Comparar"}
-          </button>
+      <section className="card p-6 overflow-visible shadow-sm">
+        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">1. Selecciona a los contrincantes ({tickers.length}/6)</h2>
+
+        <div className="flex gap-4">
+          <div className="flex-1 relative z-10 w-full max-w-2xl">
+            <SearchBar onSelectAsset={(t) => { if (!tickers.includes(t) && tickers.length < 6) setTickers(prev => [...prev, t]) }} />
+            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Puedes teclear abiertamente, por ejemplo "Apple" o "Monero", sin necesidad de aprenderte los tickers de memoria.</p>
+          </div>
         </div>
 
         {tickers.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {tickers.map((t, i) => (
-              <span
-                key={t}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-                style={{
-                  backgroundColor: `${COLORS[i % COLORS.length]}20`,
-                  color: COLORS[i % COLORS.length],
-                }}
-              >
-                {t}
-                <button onClick={() => removeTicker(t)} className="opacity-60 hover:opacity-100">&times;</button>
-              </span>
-            ))}
+          <div className="mt-6 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
+            <div className="flex flex-col gap-3">
+              <span className="label-caps opacity-60 block">Participantes a batir:</span>
+              <div className="flex flex-wrap gap-2">
+                {tickers.map((t, i) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset"
+                    style={{
+                      backgroundColor: `${COLORS[i % COLORS.length]}10`,
+                      color: COLORS[i % COLORS.length],
+                      borderColor: `${COLORS[i % COLORS.length]}30`
+                    }}
+                  >
+                    {t}
+                    <button onClick={() => removeTicker(t)} className="opacity-60 hover:opacity-100 flex items-center justify-center p-0.5 rounded hover:bg-black/5"><span className="material-symbols-outlined text-[14px]">close</span></button>
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         )}
+
+        <div className="mt-6 flex justify-end">
+          <button onClick={compare} disabled={tickers.length < 2 || loading} className="btn-primary shadow-sm px-6">
+            {loading ? "Calculando algoritmos..." : "Lanzar Comparativa Definitiva"}
+          </button>
+        </div>
       </section>
 
       {error && (
