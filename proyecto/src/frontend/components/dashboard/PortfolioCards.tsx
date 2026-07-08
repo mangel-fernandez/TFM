@@ -62,14 +62,17 @@ export default function PortfolioCards() {
   const [cards, setCards] = useState<CardData[]>([])
 
   useEffect(() => {
-    if (!user) return
+    if (!user) {
+      setCards([])
+      return
+    }
     api.listPortfolios()
       .then((data) => {
         const top = data.filter((p) => p.asset_count > 0).slice(0, 3)
         return Promise.all(top.map(buildCardData))
       })
       .then(setCards)
-      .catch(() => {})
+      .catch(() => { })
   }, [user])
 
   if (!user || cards.length === 0) return null

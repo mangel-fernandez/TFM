@@ -67,7 +67,16 @@ export default function Home() {
     }
   }, [user])
 
-  useEffect(() => { analyzeDefaultPortfolio() }, [analyzeDefaultPortfolio])
+  useEffect(() => {
+    if (!user) {
+      setPortfolio(null)
+      setPortfolioName(null)
+      sessionStorage.removeItem("portfolio_analysis")
+      sessionStorage.removeItem("portfolio_analysis_name")
+    } else {
+      analyzeDefaultPortfolio()
+    }
+  }, [user, analyzeDefaultPortfolio])
 
   return (
     <div className="animate-fade-in space-y-8">
