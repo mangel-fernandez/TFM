@@ -1,3 +1,9 @@
+# NOTA: este fichero define rangos (>=) para desarrollo. Para instalacion
+# reproducible (misma resolucion que el entorno local verificado) usar:
+#   pip install -r requirements.lock.txt
+# El lock es un snapshot de pip freeze del venv local con las suites en verde
+# (regenerar tras cada cambio de dependencias).
+
 # ── Web framework ────────────────────────────
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0

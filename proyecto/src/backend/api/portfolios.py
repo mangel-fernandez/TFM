@@ -11,7 +11,7 @@ from schemas.portfolio import (
     PortfolioCreate, PortfolioUpdate, PortfolioOut,
     AssetCreate, AssetUpdate, AssetOut,
     StressTestRequest, StressResult, StressHistoryOut,
-    RebalanceRequest, RebalanceResult,
+    RebalanceRequest,
 )
 from services import portfolio_crud_service as crud
 from services import wealth_service

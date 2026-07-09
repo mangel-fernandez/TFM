@@ -10,6 +10,11 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://localhost:5432/portfolio_analyzer"
     database_url_sync: str = "postgresql://localhost:5432/portfolio_analyzer"
+    # create_all + DDL ad-hoc en el lifespan (útil en local/primer arranque).
+    # En producción el esquema se gestiona vía migraciones (infra/migrations/ +
+    # MCP de Supabase); poner DB_AUTO_CREATE=false en Render para que el
+    # arranque no intente DDL contra la BD real.
+    db_auto_create: bool = True
 
     supabase_url: str = ""
     supabase_key: str = ""

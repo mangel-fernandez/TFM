@@ -5,7 +5,16 @@ from core.config import get_settings
 
 settings = get_settings()
 
-engine = create_async_engine(settings.database_url, echo=settings.debug)
+# pool_pre_ping: Render free duerme el servicio tras 15 min; al despertar, las
+# conexiones del pool contra el Session Pooler de Supabase pueden estar muertas
+# y el primer request fallaría antes del retry del frontend. pool_recycle
+# renueva conexiones antes de que el pooler las cierre por inactividad.
+engine = create_async_engine(
+    settings.database_url,
+    echo=settings.debug,
+    pool_pre_ping=True,
+    pool_recycle=300,
+)
 async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 

@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas.news import FetchRequest, FetchResponse, NewsArticleOut, SearchResponse, RecentResponse
 from services.news_service import fetch_news_for_tickers, search_news, recent_news
-from db.session import get_session, get_session_fallback
+from db.session import get_session_fallback
 
 router = APIRouter(prefix="/news", tags=["news"])
 

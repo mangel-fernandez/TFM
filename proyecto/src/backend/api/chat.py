@@ -6,7 +6,6 @@ from cachetools import TTLCache
 from fastapi import APIRouter, Depends, Request, HTTPException
 from fastapi.responses import StreamingResponse
 from slowapi import Limiter
-from slowapi.util import get_remote_address
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas.chat import ChatRequest, ChatResponse
@@ -15,6 +14,7 @@ from services.model_catalog import MODEL_CATALOG, allowed_models
 from db.session import get_session
 from core.auth import AuthenticatedUser, get_optional_user
 from core.config import get_settings
+from core.net import client_ip
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -24,7 +24,7 @@ _guest_counts: TTLCache = TTLCache(maxsize=10000, ttl=86400)
 
 
 def _check_guest_limit(request: Request):
-    ip = request.client.host if request.client else "unknown"
+    ip = client_ip(request)
     today = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
     key = f"{today}:{ip}"
     count = _guest_counts.get(key, 0) + 1
@@ -36,7 +36,7 @@ def _check_guest_limit(request: Request):
         )
 
 
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_ip)
 
 
 @router.get("/models")

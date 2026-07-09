@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Query, HTTPException
-from schemas.asset import AssetDetail, HistoryPoint
+from schemas.asset import HistoryPoint
 from services.asset_service import get_asset_detail_batch, get_asset_history
 
 router = APIRouter(prefix="/compare", tags=["compare"])

@@ -1,15 +1,16 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy import text
 
 from core.config import get_settings
+from core.net import client_ip
 from db.session import engine, Base
-from models.news import NewsArticle
+from models.news import NewsArticle  # noqa: F401 — import con efecto lateral: registra el modelo en Base.metadata para create_all
 from api.routes import router as health_router
 from api.assets import router as assets_router
 from api.portfolio import router as portfolio_router
@@ -26,34 +27,36 @@ from api.market import router as market_router
 from api.watchlist import router as watchlist_router
 
 settings = get_settings()
+logger = logging.getLogger("main")
 
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_ip)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if not settings.supabase_jwt_secret:
-        print("[lifespan] WARNING: SUPABASE_JWT_SECRET not configured — auth endpoints will fail")
-    try:
-        async with engine.begin() as conn:
-            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
+        logger.warning("[lifespan] SUPABASE_JWT_SECRET not configured — auth endpoints will fail")
+    if settings.db_auto_create:
         try:
             async with engine.begin() as conn:
-                await conn.execute(text("""
-                    DO $$ BEGIN
-                        ALTER TABLE chat_history ADD CONSTRAINT chat_history_user_id_fk
-                        FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-                    EXCEPTION
-                        WHEN duplicate_object THEN NULL;
-                        WHEN undefined_table THEN NULL;
-                    END $$;
-                """))
+                await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+            try:
+                async with engine.begin() as conn:
+                    await conn.execute(text("""
+                        DO $$ BEGIN
+                            ALTER TABLE chat_history ADD CONSTRAINT chat_history_user_id_fk
+                            FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+                        EXCEPTION
+                            WHEN duplicate_object THEN NULL;
+                            WHEN undefined_table THEN NULL;
+                        END $$;
+                    """))
+            except Exception as e:
+                logger.warning("[lifespan] chat_history CASCADE constraint check: %s", e)
         except Exception as e:
-            print(f"[lifespan] chat_history CASCADE constraint check: {e}")
-    except Exception as e:
-        print(f"[lifespan] DB not available: {e}")
+            logger.warning("[lifespan] DB not available: %s", e)
     yield
     try:
         from services.finnhub_client import close as fh_close
@@ -85,6 +88,8 @@ async def security_headers(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    # Los navegadores ignoran HSTS sobre http plano, así que es inocua en local.
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
 
 
