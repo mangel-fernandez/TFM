@@ -182,5 +182,16 @@
         "active_pending": "Active — pending",
         "error_create": "Error creating alert",
         "error_delete": "Error deleting alert"
+    },
+    "notifications": {
+        "title": "Notifications",
+        "loading": "Loading...",
+        "empty": "You're all caught up",
+        "section_alerts": "Alerts",
+        "alert_supero": "soared above",
+        "alert_cayo": "dropped below",
+        "section_news": "News",
+        "section_movements": "Movements",
+        "manage_alerts": "Manage alerts"
     }
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef, useCallback } from "react"
 import { api, type AssetDetail } from "@/lib/api"
 import ManageAlertsModal from "@/components/alerts/ManageAlertsModal"
+import { useTranslations } from "next-intl"
 
 interface Alert {
   id: string
@@ -63,6 +64,7 @@ function moveId(m: Movement) {
 }
 
 export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsChange }: NotificationsPanelProps) {
+  const t = useTranslations("notifications")
   const [open, setOpen] = useState(false)
   const [manageOpen, setManageOpen] = useState(false)
   const [triggeredAlerts, setTriggeredAlerts] = useState<Alert[]>([])
@@ -164,7 +166,7 @@ export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsCh
   return (
     <div className="relative" ref={ref}>
       <button
-        aria-label="Notificaciones"
+        aria-label={t("title")}
         onClick={handleOpen}
         className="relative p-2 text-on-surface-variant hover:text-ink-primary transition-colors"
       >
@@ -183,26 +185,26 @@ export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsCh
         <div className="absolute right-0 top-full mt-1 w-80 max-h-[28rem] overflow-y-auto bg-surface-container rounded-xl shadow-lg border border-divider z-50">
           <div className="p-3 border-b border-divider">
             <h3 className="font-headline-md text-ink-primary" style={{ fontSize: "14px" }}>
-              Notificaciones
+              {t("title")}
             </h3>
           </div>
 
           {!loaded ? (
             <div className="p-6 text-center">
-              <span className="text-on-surface-variant text-sm">Cargando...</span>
+              <span className="text-on-surface-variant text-sm">{t("loading")}</span>
             </div>
           ) : isEmpty ? (
             <div className="p-8 text-center">
               <span className="material-symbols-outlined text-on-surface-variant text-[32px] mb-2">
                 check_circle
               </span>
-              <p className="text-on-surface-variant text-sm">Ya estás al día</p>
+              <p className="text-on-surface-variant text-sm">{t("empty")}</p>
             </div>
           ) : (
             <div className="divide-y divide-divider">
               {hasAlerts && (
                 <div className="p-3">
-                  <h4 className="label-caps mb-2 text-accent-terra">Alertas</h4>
+                  <h4 className="label-caps mb-2 text-accent-terra">{t("section_alerts")}</h4>
                   <div className="space-y-2">
                     {triggeredAlerts.map((a) => (
                       <div key={a.id} className="flex items-start gap-2 text-sm">
@@ -213,7 +215,7 @@ export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsCh
                           <p className="text-ink-primary font-medium">
                             {a.symbol}{" "}
                             <span className="text-on-surface-variant font-normal">
-                              {a.alert_type === "price_above" ? "superó" : "cayó bajo"} ${a.threshold}
+                              {a.alert_type === "price_above" ? t("alert_supero") : t("alert_cayo")} ${a.threshold}
                             </span>
                           </p>
                           <p className="text-on-surface-variant text-xs">
@@ -228,7 +230,7 @@ export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsCh
 
               {hasNews && (
                 <div className="p-3">
-                  <h4 className="label-caps mb-2 text-accent-terra">Noticias</h4>
+                  <h4 className="label-caps mb-2 text-accent-terra">{t("section_news")}</h4>
                   <div className="space-y-2">
                     {watchlistNews.map((n, i) => (
                       <a
@@ -250,7 +252,7 @@ export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsCh
 
               {hasMovements && (
                 <div className="p-3">
-                  <h4 className="label-caps mb-2 text-accent-terra">Movimientos</h4>
+                  <h4 className="label-caps mb-2 text-accent-terra">{t("section_movements")}</h4>
                   <div className="space-y-2">
                     {movements.map((m) => {
                       const pct = m.change_pct * 100
@@ -281,7 +283,7 @@ export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsCh
                 onClick={() => { setOpen(false); setManageOpen(true) }}
                 className="w-full text-center label-caps text-accent-terra hover:text-ink-primary transition-colors py-1"
               >
-                Gestionar alertas
+                {t("manage_alerts")}
               </button>
             </div>
           )}

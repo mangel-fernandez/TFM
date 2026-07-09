@@ -182,5 +182,16 @@
         "active_pending": "Activa — pendiente",
         "error_create": "Error al crear la alerta",
         "error_delete": "Error al eliminar la alerta"
+    },
+    "notifications": {
+        "title": "Notificaciones",
+        "loading": "Cargando...",
+        "empty": "Ya estás al día",
+        "section_alerts": "Alertas",
+        "alert_supero": "superó",
+        "alert_cayo": "cayó bajo",
+        "section_news": "Noticias",
+        "section_movements": "Movimientos",
+        "manage_alerts": "Gestionar alertas"
     }
 }
