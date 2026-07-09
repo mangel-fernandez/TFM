@@ -29,6 +29,8 @@ import Page from "@/app/page"
 describe("Home page", () => {
   it("renders the dashboard heading", () => {
     render(<Page />)
-    expect(screen.getByText("Dashboard")).toBeDefined()
+    // F-023: el título pasó del literal "Dashboard" a la clave i18n
+    // dashboard.title ("Mi Panel" en es.json).
+    expect(screen.getByText("Mi Panel")).toBeDefined()
   })
 })

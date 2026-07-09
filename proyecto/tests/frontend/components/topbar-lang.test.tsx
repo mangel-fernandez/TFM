@@ -21,6 +21,16 @@ vi.mock("@/lib/api", () => ({
   },
 }))
 
+// F-023: LangSelector usa useRouter().refresh() tras cambiar el locale y
+// setUserLocale (server action de cookie) — ninguno disponible en jsdom.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+}))
+vi.mock("@/lib/locale", () => ({
+  setUserLocale: vi.fn().mockResolvedValue(undefined),
+  getUserLocale: vi.fn().mockResolvedValue("es"),
+}))
+
 import LangSelector from "@/components/topbar/LangSelector"
 
 describe("LangSelector — R-001", () => {

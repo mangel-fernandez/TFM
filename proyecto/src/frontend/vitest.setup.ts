@@ -1,4 +1,41 @@
 import "@testing-library/jest-dom"
+import { vi } from "vitest"
+import esMessages from "./messages/es.json"
+
+// Mock global de next-intl (F-023): los componentes usan useTranslations pero
+// los tests renderizan sin NextIntlClientProvider (que exige contexto de
+// servidor). Resolvemos las claves contra el es.json REAL, de modo que los
+// tests siguen aservando los literales españoles visibles por el usuario y
+// una clave inexistente devuelve su propio path (fallo visible en el assert).
+vi.mock("next-intl", () => {
+  const resolve = (path: string): unknown =>
+    path.split(".").reduce<unknown>(
+      (node, part) =>
+        typeof node === "object" && node !== null
+          ? (node as Record<string, unknown>)[part]
+          : undefined,
+      esMessages,
+    )
+  const useTranslations = (namespace?: string) => {
+    const t = (key: string, values?: Record<string, unknown>) => {
+      const full = namespace ? `${namespace}.${key}` : key
+      const raw = resolve(full)
+      let text = typeof raw === "string" ? raw : full
+      if (values) {
+        for (const [k, v] of Object.entries(values)) {
+          text = text.replaceAll(`{${k}}`, String(v))
+        }
+      }
+      return text
+    }
+    return t
+  }
+  return {
+    useTranslations,
+    useLocale: () => "es",
+    NextIntlClientProvider: ({ children }: { children: unknown }) => children,
+  }
+})
 
 // jsdom no implementa URL.createObjectURL / revokeObjectURL, pero tests R-008.4
 // (F-012) los espían para verificar el flujo de descarga blob. Añadimos stubs

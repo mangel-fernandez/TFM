@@ -17,6 +17,11 @@ vi.mock("@/lib/locale", () => ({
     setUserLocale: vi.fn(),
 }))
 
+// F-023: LangSelector usa useRouter().refresh() tras cambiar el locale.
+vi.mock("next/navigation", () => ({
+    useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+}))
+
 describe("LangSelector components (R-018.1 / R-018.2)", () => {
     beforeEach(() => {
         vi.clearAllMocks()
@@ -31,10 +36,8 @@ describe("LangSelector components (R-018.1 / R-018.2)", () => {
     it("should display the current language and handle changing it", async () => {
         render(<LangSelector isAuthenticated={true} />)
 
-        // Initially loads preferences
-        await waitFor(() => {
-            expect(api.userMe).toHaveBeenCalled()
-        })
+        // F-023: el idioma actual llega vía useLocale() (cookie next-intl),
+        // ya no se carga con api.userMe() al montar.
 
         // Open dropdown
         const button = screen.getByRole("button", { name: /seleccionar idioma/i })
@@ -45,10 +48,10 @@ describe("LangSelector components (R-018.1 / R-018.2)", () => {
         expect(enButton).toBeInTheDocument()
         fireEvent.click(enButton)
 
-        // Expect API call
+        // Expect cookie + preference persistence
         await waitFor(() => {
-            expect(api.updatePreferences).toHaveBeenCalledWith({ language: "en" })
             expect(localeLib.setUserLocale).toHaveBeenCalledWith("en")
+            expect(api.updatePreferences).toHaveBeenCalledWith({ language: "en" })
         })
     })
 })

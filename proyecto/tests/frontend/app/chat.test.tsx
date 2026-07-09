@@ -1,8 +1,13 @@
 /**
- * Tests F-014 R-008 — Página de chat con render incremental
+ * Tests F-014 R-008 — Chat con render incremental
  *
  * Spec: proyecto/docs/specs/agentic-chat.md — Escenario R-008
  * `@/lib/chat-stream` se mockea: los callbacks se invocan de forma controlada.
+ *
+ * Nota F-032 (2026-07-09): la página /chat fue eliminada (commit e5fbae4) y el
+ * asistente vive ahora en el widget global FloatingAssistant — los escenarios
+ * R-008 se portan al widget: mismo contrato (chatStream + fallback chatSend),
+ * con el paso previo de abrir el FAB.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react"
@@ -29,7 +34,7 @@ vi.mock("@/lib/api", () => ({
   },
 }))
 
-import ChatPage from "@/app/chat/page"
+import FloatingAssistant from "@/components/chat/FloatingAssistant"
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -39,14 +44,17 @@ afterEach(() => {
   cleanup()
 })
 
-async function sendMessage(text: string) {
-  fireEvent.change(screen.getByPlaceholderText(/escribe tu pregunta/i), {
-    target: { value: text },
-  })
-  fireEvent.click(screen.getByRole("button", { name: /enviar/i }))
+function openAssistant() {
+  fireEvent.click(screen.getByLabelText(/alternar asistente inteligente/i))
 }
 
-describe("R-008 — página de chat", () => {
+async function sendMessage(text: string) {
+  const input = screen.getByPlaceholderText(/pregunta algo/i)
+  fireEvent.change(input, { target: { value: text } })
+  fireEvent.keyDown(input, { key: "Enter" })
+}
+
+describe("R-008 — asistente de chat (FloatingAssistant)", () => {
   it("R-008 renderiza el texto incrementalmente según llegan deltas", async () => {
     let cbs: Callbacks | undefined
     let finish: () => void = () => {}
@@ -57,7 +65,8 @@ describe("R-008 — página de chat", () => {
       })
     })
 
-    render(<ChatPage />)
+    render(<FloatingAssistant />)
+    openAssistant()
     await sendMessage("precio de AAPL")
 
     await waitFor(() => expect(mocks.chatStream).toHaveBeenCalled())
@@ -80,7 +89,8 @@ describe("R-008 — página de chat", () => {
       return new Promise<void>(() => {})
     })
 
-    render(<ChatPage />)
+    render(<FloatingAssistant />)
+    openAssistant()
     await sendMessage("precio de AAPL")
 
     await waitFor(() => expect(mocks.chatStream).toHaveBeenCalled())
@@ -96,7 +106,8 @@ describe("R-008 — página de chat", () => {
       cb.onError?.("El asistente está saturado.")
     })
 
-    render(<ChatPage />)
+    render(<FloatingAssistant />)
+    openAssistant()
     await sendMessage("hola")
 
     await waitFor(() =>
@@ -110,7 +121,8 @@ describe("R-008 — página de chat", () => {
     mocks.chatStream.mockRejectedValue(new TypeError("network"))
     mocks.chatSend.mockResolvedValue({ reply: "respuesta sin streaming", is_guest: true })
 
-    render(<ChatPage />)
+    render(<FloatingAssistant />)
+    openAssistant()
     await sendMessage("hola")
 
     await waitFor(() =>

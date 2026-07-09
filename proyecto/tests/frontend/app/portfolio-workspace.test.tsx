@@ -720,7 +720,7 @@ describe("Portfolio Workspace — R-011 Rebalanceo", () => {
     if (rebalanceTab) fireEvent.click(rebalanceTab)
 
     await waitFor(() => {
-      expect(screen.getByText(/peso objetivo/i)).toBeDefined()
+      expect(screen.getByText("Configurador de pesos objetivo")).toBeDefined()
     })
   })
 
@@ -731,9 +731,9 @@ describe("Portfolio Workspace — R-011 Rebalanceo", () => {
     const rebalanceTab = screen.getAllByText(/rebalance/i).find(el => el.closest("button"))
     if (rebalanceTab) fireEvent.click(rebalanceTab)
 
-    await waitFor(() => screen.getByText(/peso objetivo/i))
+    await waitFor(() => screen.getByText("Configurador de pesos objetivo"))
 
-    fireEvent.click(screen.getByText(/calcular/i))
+    fireEvent.click(screen.getByRole("button", { name: /calcular rebalanceo/i }))
 
     await waitFor(() => {
       expect(apiMocks.rebalance).toHaveBeenCalledWith("p1", expect.objectContaining({
@@ -749,8 +749,8 @@ describe("Portfolio Workspace — R-011 Rebalanceo", () => {
     const rebalanceTab = screen.getAllByText(/rebalance/i).find(el => el.closest("button"))
     if (rebalanceTab) fireEvent.click(rebalanceTab)
 
-    await waitFor(() => screen.getByText(/peso objetivo/i))
-    fireEvent.click(screen.getByText(/calcular/i))
+    await waitFor(() => screen.getByText("Configurador de pesos objetivo"))
+    fireEvent.click(screen.getByRole("button", { name: /calcular rebalanceo/i }))
 
     await waitFor(() => {
       expect(screen.getByText(/no constituyen/i)).toBeDefined()
