@@ -14,6 +14,9 @@ async def list_alerts(
     user: AuthenticatedUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ):
+    # Evaluación perezosa (F-033): sin scheduler en segundo plano, se
+    # comprueban las alertas pendientes justo antes de devolver la lista.
+    await alerts_service.evaluate_alerts(user.user_id, db)
     return await alerts_service.list_alerts(user.user_id, db)
 
 

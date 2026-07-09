@@ -1,9 +1,70 @@
+import asyncio
+import logging
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas.chat import AlertCreate, AlertOut
+from services.asset_service import _get_quote
+
+logger = logging.getLogger(__name__)
 
 MAX_ALERTS = 10
+
+
+async def evaluate_alerts(user_id: str, db: AsyncSession) -> None:
+    """Evaluación perezosa (F-033): comprueba las alertas activas y no
+    disparadas del usuario contra el precio actual y marca `triggered_at` si
+    se cumple la condición. Se llama desde `GET /alerts` — no hay scheduler
+    en segundo plano (Render free duerme el servicio sin tráfico), así que
+    solo se evalúa cuando el usuario ya está consultando sus alertas.
+    """
+    result = await db.execute(text("""
+        SELECT id, symbol, alert_type, threshold
+        FROM alerts
+        WHERE user_id = :uid AND is_active = true AND triggered_at IS NULL
+    """), {"uid": user_id})
+    pending = result.mappings().all()
+    if not pending:
+        return
+
+    quotes = await asyncio.gather(
+        *[_get_quote(a["symbol"]) for a in pending], return_exceptions=True
+    )
+
+    triggered_ids = []
+    for alert, quote in zip(pending, quotes):
+        if isinstance(quote, Exception) or not quote:
+            continue
+        price = quote.get("c")
+        change_pct = quote.get("dp")
+        if price is None:
+            continue
+
+        hit = False
+        if alert["alert_type"] == "price_above":
+            hit = price > alert["threshold"]
+        elif alert["alert_type"] == "price_below":
+            hit = price < alert["threshold"]
+        elif alert["alert_type"] == "change_pct":
+            hit = change_pct is not None and abs(change_pct) >= alert["threshold"]
+
+        if hit:
+            triggered_ids.append(alert["id"])
+
+    if not triggered_ids:
+        return
+
+    try:
+        for aid in triggered_ids:
+            await db.execute(text("""
+                UPDATE alerts SET triggered_at = NOW(), is_active = false
+                WHERE id = :aid
+            """), {"aid": aid})
+        await db.commit()
+    except Exception:
+        logger.warning("No se pudieron marcar alertas disparadas", exc_info=True)
+        await db.rollback()
 
 
 async def list_alerts(user_id: str, db: AsyncSession) -> list[AlertOut]:
