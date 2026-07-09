@@ -64,6 +64,8 @@ function contextCopy(context?: string): string {
       return "Para guardar tu cartera necesitas una cuenta gratuita."
     case "export_pdf":
       return "Para exportar el informe en PDF necesitas iniciar sesión."
+    case "create_alert":
+      return "Para crear alertas de precio necesitas una cuenta gratuita."
     case "generic":
     default:
       return "Necesitas iniciar sesión para acceder a esta funcionalidad."

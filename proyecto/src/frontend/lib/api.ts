@@ -239,6 +239,12 @@ export interface AlertOut {
   created_at: string
 }
 
+export interface AlertCreateInput {
+  symbol: string
+  alert_type: string
+  threshold: number
+}
+
 export const api = {
   health: () => fetchApi<{ status: string }>("/health"),
   marketOverview: () => fetchApi<MarketOverviewResponse>("/market/overview"),
@@ -302,6 +308,13 @@ export const api = {
       method: "DELETE",
     }),
   listAlerts: () => fetchApi<AlertOut[]>("/alerts"),
+  createAlert: (data: AlertCreateInput) =>
+    fetchApi<AlertOut>("/alerts", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  deleteAlert: (id: string) =>
+    fetchApi<void>(`/alerts/${encodeURIComponent(id)}`, { method: "DELETE" }),
   listPortfolios: () => fetchUserApi<PortfolioOut[]>("/portfolios"),
   getPortfolioAssets: (id: string) =>
     fetchUserApi<PortfolioAssetOut[]>(`/portfolios/${encodeURIComponent(id)}/assets`),

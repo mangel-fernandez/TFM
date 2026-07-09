@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useAuth } from "@/lib/auth/useAuth"
@@ -17,10 +17,14 @@ export default function Topbar() {
   const isAuthenticated = !!user
   const [alerts, setAlerts] = useState<AlertOut[]>([])
 
-  useEffect(() => {
+  const refreshAlerts = useCallback(() => {
     if (!isAuthenticated) return
     api.listAlerts().then(setAlerts).catch(() => {})
   }, [isAuthenticated])
+
+  useEffect(() => {
+    refreshAlerts()
+  }, [refreshAlerts])
 
   return (
     <header
@@ -33,7 +37,7 @@ export default function Topbar() {
 
       <div className="flex items-center gap-2">
         <LangSelector isAuthenticated={isAuthenticated} />
-        <NotificationsPanel isAuthenticated={isAuthenticated} alerts={alerts} />
+        <NotificationsPanel isAuthenticated={isAuthenticated} alerts={alerts} onAlertsChange={refreshAlerts} />
 
         {user && (
           <Link

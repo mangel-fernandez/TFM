@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react"
 import { api, type AssetDetail } from "@/lib/api"
+import ManageAlertsModal from "@/components/alerts/ManageAlertsModal"
 
 interface Alert {
   id: string
@@ -31,6 +32,7 @@ interface Movement {
 interface NotificationsPanelProps {
   isAuthenticated: boolean
   alerts: Alert[]
+  onAlertsChange?: () => void
 }
 
 const LS_KEY = "notifications_read_ids"
@@ -60,8 +62,9 @@ function moveId(m: Movement) {
   return `move-${m.ticker}-${new Date().toDateString()}`
 }
 
-export default function NotificationsPanel({ isAuthenticated, alerts }: NotificationsPanelProps) {
+export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsChange }: NotificationsPanelProps) {
   const [open, setOpen] = useState(false)
+  const [manageOpen, setManageOpen] = useState(false)
   const [triggeredAlerts, setTriggeredAlerts] = useState<Alert[]>([])
   const [watchlistNews, setWatchlistNews] = useState<NewsItem[]>([])
   const [movements, setMovements] = useState<Movement[]>([])
@@ -271,8 +274,25 @@ export default function NotificationsPanel({ isAuthenticated, alerts }: Notifica
               )}
             </div>
           )}
+
+          {isAuthenticated && (
+            <div className="sticky bottom-0 bg-surface-container border-t border-divider p-2">
+              <button
+                onClick={() => { setOpen(false); setManageOpen(true) }}
+                className="w-full text-center label-caps text-accent-terra hover:text-ink-primary transition-colors py-1"
+              >
+                Gestionar alertas
+              </button>
+            </div>
+          )}
         </div>
       )}
+
+      <ManageAlertsModal
+        open={manageOpen}
+        onClose={() => setManageOpen(false)}
+        onChanged={onAlertsChange}
+      />
     </div>
   )
 }

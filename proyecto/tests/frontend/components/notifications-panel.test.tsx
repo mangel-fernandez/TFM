@@ -13,6 +13,9 @@ const apiMocks = {
   getWatchlist: vi.fn(),
   assetDetail: vi.fn(),
   recentNews: vi.fn(),
+  listAlerts: vi.fn(),
+  createAlert: vi.fn(),
+  deleteAlert: vi.fn(),
 }
 
 vi.mock("@/lib/api", () => ({
@@ -20,6 +23,9 @@ vi.mock("@/lib/api", () => ({
     getWatchlist: (...args: unknown[]) => apiMocks.getWatchlist(...args),
     assetDetail: (...args: unknown[]) => apiMocks.assetDetail(...args),
     recentNews: (...args: unknown[]) => apiMocks.recentNews(...args),
+    listAlerts: (...args: unknown[]) => apiMocks.listAlerts(...args),
+    createAlert: (...args: unknown[]) => apiMocks.createAlert(...args),
+    deleteAlert: (...args: unknown[]) => apiMocks.deleteAlert(...args),
   },
 }))
 
@@ -53,6 +59,7 @@ describe("NotificationsPanel — R-002..R-008", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
+    apiMocks.listAlerts.mockResolvedValue([])
   })
 
   // ── R-002: Badge ─────────────────────────────────────
@@ -295,5 +302,36 @@ describe("NotificationsPanel — R-002..R-008", () => {
     await waitFor(() => {
       expect(screen.queryByText("Movimientos")).toBeNull()
     })
+  })
+
+  // ── F-034: Gestionar alertas ─────────────────────────
+
+  it("F-034.1 usuario autenticado ve 'Gestionar alertas' y abre el modal de gestión", async () => {
+    apiMocks.getWatchlist.mockResolvedValue({ items: [] })
+    apiMocks.recentNews.mockResolvedValue({ results: [] })
+
+    render(<NotificationsPanel isAuthenticated={true} alerts={[]} />)
+
+    fireEvent.click(screen.getByLabelText(/notificaciones/i))
+    await waitFor(() => screen.getByText(/Ya estás al día/))
+
+    fireEvent.click(screen.getByRole("button", { name: /gestionar alertas/i }))
+
+    await waitFor(() => {
+      expect(apiMocks.listAlerts).toHaveBeenCalled()
+      expect(screen.getByText("Gestionar alertas")).toBeInTheDocument()
+    })
+  })
+
+  it("F-034.2 usuario no autenticado no ve 'Gestionar alertas'", async () => {
+    apiMocks.getWatchlist.mockResolvedValue({ items: [] })
+    apiMocks.recentNews.mockResolvedValue({ results: [] })
+
+    render(<NotificationsPanel isAuthenticated={false} alerts={[]} />)
+
+    fireEvent.click(screen.getByLabelText(/notificaciones/i))
+    await waitFor(() => screen.getByText(/Ya estás al día/))
+
+    expect(screen.queryByRole("button", { name: /gestionar alertas/i })).toBeNull()
   })
 })

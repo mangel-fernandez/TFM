@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import { api, type AssetDetail, type HistoryPoint } from "@/lib/api"
+import { useAuth } from "@/lib/auth/useAuth"
+import CreateAlertModal from "@/components/alerts/CreateAlertModal"
+import { RequireAuthModal } from "@/components/auth/RequireAuthModal"
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts"
@@ -25,11 +28,14 @@ function fmt(n: number | null | undefined): string {
 
 export default function AssetPage() {
   const { ticker } = useParams<{ ticker: string }>()
+  const { user } = useAuth()
   const [detail, setDetail] = useState<AssetDetail | null>(null)
   const [history, setHistory] = useState<HistoryPoint[]>([])
   const [period, setPeriod] = useState("1y")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [alertModalOpen, setAlertModalOpen] = useState(false)
+  const [authModalOpen, setAuthModalOpen] = useState(false)
 
   useEffect(() => {
     setLoading(true)
@@ -95,13 +101,34 @@ export default function AssetPage() {
             )}
           </div>
         </div>
-        <a
-          href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"}/reports/asset/${ticker}`}
-          className="btn-secondary text-xs"
-        >
-          Informe PDF
-        </a>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => (user ? setAlertModalOpen(true) : setAuthModalOpen(true))}
+            className="btn-secondary text-xs flex items-center gap-1"
+          >
+            <span className="material-symbols-outlined text-[16px]">notifications_active</span>
+            Crear alerta
+          </button>
+          <a
+            href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"}/reports/asset/${ticker}`}
+            className="btn-secondary text-xs"
+          >
+            Informe PDF
+          </a>
+        </div>
       </header>
+
+      <CreateAlertModal
+        open={alertModalOpen}
+        symbol={detail.ticker}
+        currentPrice={detail.price}
+        onClose={() => setAlertModalOpen(false)}
+      />
+      <RequireAuthModal
+        isOpen={authModalOpen}
+        context="create_alert"
+        onClose={() => setAuthModalOpen(false)}
+      />
 
       <section className="card p-5">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">

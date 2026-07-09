@@ -571,6 +571,25 @@
       "security_applies": false,
       "security_omission_reason": "Solo lectura de cotizaciones ya cacheadas y UPDATE de triggered_at/is_active sobre alertas propias del usuario (misma comprobación de propiedad que el resto del CRUD); sin superficie nueva.",
       "notes": "Implementación directa con tests (sin Spec BDD formal). services/alerts_service.py: evaluate_alerts() — SELECT de alertas is_active=true AND triggered_at IS NULL, _get_quote() por símbolo (return_exceptions=True), compara price_above/price_below/abs(change_pct)>=threshold, UPDATE triggered_at=NOW()+is_active=false por cada disparo. api/alerts.py: GET /alerts llama evaluate_alerts() antes de listar. 6 tests nuevos en tests/backend/test_alerts.py (price_above, price_below, change_pct absoluto, no-disparo, sin pendientes, wiring del endpoint). 140 tests backend pass + 1 xfail. LIMITACIÓN CONOCIDA (evaluación perezosa, no tiempo real): solo se dispara cuando el usuario ya está usando la app — si nadie abre la sesión, la alerta se marca como disparada la próxima vez que se consulte /alerts, no en el instante real. Además: no existe todavía ningún formulario en el frontend para CREAR alertas (POST /alerts nunca se llama desde la UI) — la evaluación queda inerte hasta que se añada esa UI."
+    },
+    {
+      "id": "F-034",
+      "name": "create-manage-alerts-ui",
+      "title": "UI para crear y gestionar alertas de precio",
+      "description": "F-033 dejó la evaluación perezosa funcionando pero inerte: no había ningún formulario en el frontend para crear una alerta (POST /alerts nunca se llamaba). Analizadas 6 posibilidades de ubicación (ficha de activo, watchlist, holdings del portfolio, sección en /settings, página dedicada en Sidebar, menú dentro de la propia campana) — elegida la combinación de menor coste con mejor cobertura: (A) botón 'Crear alerta' en la ficha de activo (/asset/[ticker]), con el ticker ya en contexto; (F) enlace 'Gestionar alertas' en el footer del NotificationsPanel que abre un modal con listado completo + creación manual (ticker+tipo+umbral) + borrado.",
+      "status": "done",
+      "sdd": false,
+      "priority": 34,
+      "tags": [
+        "frontend",
+        "alerts"
+      ],
+      "dependencies": [
+        "F-033"
+      ],
+      "security_applies": false,
+      "security_omission_reason": "Solo UI de cliente sobre endpoints /alerts ya existentes y auditados (ownership por user_id en el backend); sin superficie nueva.",
+      "notes": "lib/api.ts: AlertCreateInput + createAlert()/deleteAlert() (antes solo existía listAlerts()). components/alerts/CreateAlertModal.tsx: formulario con symbol fijo (viene del route param), tipo (price_above/price_below/change_pct) y umbral — usado desde app/asset/[ticker]/page.tsx junto a un nuevo botón 'Crear alerta' en la cabecera; gatea con RequireAuthModal (nuevo contexto 'create_alert') si el usuario no está autenticado. components/alerts/ManageAlertsModal.tsx: listado completo (no solo disparadas) + mini-formulario de creación con ticker libre (validado con la misma regex que el backend) + borrado por alerta — reachable desde un footer sticky nuevo en NotificationsPanel.tsx ('Gestionar alertas', solo visible autenticado). Topbar.tsx expone `refreshAlerts` como callback (antes solo un efecto interno) para que el modal pueda refrescar el badge/lista tras crear o borrar. 14 tests nuevos (create-alert-modal.test.tsx ×4, manage-alerts-modal.test.tsx ×6, notifications-panel.test.tsx +2, asset-detail-alert.test.tsx ×2). 192 tests frontend pass + 2 skip (178→192), tsc limpio, verify.ps1 completo en verde. Backend sin cambios (los endpoints CRUD ya existían)."
     }
   ]
 }
