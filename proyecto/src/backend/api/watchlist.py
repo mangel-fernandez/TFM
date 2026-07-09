@@ -64,6 +64,7 @@ async def add_to_watchlist(
         )
         await db.commit()
     except IntegrityError:
+        await db.rollback()
         raise HTTPException(status_code=409, detail="Ticker already in watchlist")
 
     row = result.mappings().first()

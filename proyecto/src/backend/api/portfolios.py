@@ -2,10 +2,10 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from slowapi import Limiter
-from slowapi.util import get_remote_address
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.auth import AuthenticatedUser, get_current_user
+from core.net import client_ip
 from db.session import get_session
 from schemas.portfolio import (
     PortfolioCreate, PortfolioUpdate, PortfolioOut,
@@ -18,7 +18,7 @@ from services import wealth_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/portfolios", tags=["portfolios"])
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_ip)
 
 DISCLAIMER_REBALANCE = (
     "Los valores mostrados son el resultado matemático de aplicar los pesos objetivo "

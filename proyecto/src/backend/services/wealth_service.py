@@ -53,9 +53,7 @@ async def stress_test(
             daily_val += a["quantity"] * price
         historical_series.append({"date": d, "value": round(daily_val, 2)})
 
-    benchmark_q = await _get_quote("SPY")
-    bench_symbol = "SPY"
-    bench_series = await get_price_series(bench_symbol, days=365)
+    bench_series = await get_price_series("SPY", days=365)
 
     results = []
     for scenario in req.scenarios:

@@ -52,6 +52,7 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const seqRef = useRef(0)
 
   useEffect(() => {
     if (!open) {
@@ -67,6 +68,7 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
   useEffect(() => {
     if (query.length < 2) { setResults([]); return }
     clearTimeout(debounceRef.current)
+    const seq = ++seqRef.current
     debounceRef.current = setTimeout(() => {
       const q = query.trim().toLowerCase()
       const cryptoMatches = POPULAR_CRYPTO.filter(
@@ -78,8 +80,14 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
         cryptoMatches.push({ ticker: rawTicker, name: rawTicker, type: "crypto", price: null, currency: "USD", change_pct: null })
       }
       api.searchAssets(query)
-        .then((data) => setResults([...cryptoMatches, ...data.results]))
-        .catch(() => setResults(cryptoMatches))
+        .then((data) => {
+          if (seqRef.current !== seq) return // respuesta obsoleta
+          setResults([...cryptoMatches, ...data.results])
+        })
+        .catch(() => {
+          if (seqRef.current !== seq) return
+          setResults(cryptoMatches)
+        })
     }, 300)
     return () => clearTimeout(debounceRef.current)
   }, [query])
