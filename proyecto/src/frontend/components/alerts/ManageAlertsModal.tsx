@@ -28,6 +28,8 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
   const [alertType, setAlertType] = useState<AlertType>("price_above")
   const [threshold, setThreshold] = useState("")
   const [creating, setCreating] = useState(false)
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -47,6 +49,8 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
       setThreshold("")
       setAlertType("price_above")
       setError(null)
+      setDeleteError(null)
+      setDeletingIds(new Set())
       return
     }
     load()
@@ -81,12 +85,20 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
   }
 
   const handleDelete = async (id: string) => {
+    setDeleteError(null)
+    setDeletingIds((prev) => new Set(prev).add(id))
     try {
       await api.deleteAlert(id)
       setAlerts((prev) => prev.filter((a) => a.id !== id))
       onChanged?.()
-    } catch {
-      /* la lista se recargará en el próximo open */
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : "Error al eliminar la alerta")
+    } finally {
+      setDeletingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
     }
   }
 
@@ -141,6 +153,8 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
           </button>
         </div>
 
+        {deleteError && <p className="text-error text-sm">{deleteError}</p>}
+
         <div className="max-h-72 overflow-y-auto space-y-2">
           {loading ? (
             <p className="text-on-surface-variant text-sm text-center py-4">Cargando...</p>
@@ -149,31 +163,37 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
               No tienes alertas creadas. Máximo 10.
             </p>
           ) : (
-            alerts.map((a) => (
-              <div key={a.id} className="flex items-center justify-between gap-2 rounded p-2 hover:bg-surface-container">
-                <div className="min-w-0">
-                  <p className="text-sm text-ink-primary font-medium">
-                    {a.symbol}{" "}
-                    <span className="text-on-surface-variant font-normal">
-                      {TYPE_LABELS[a.alert_type] || a.alert_type} {a.threshold}
-                      {a.alert_type === "change_pct" ? "%" : ""}
+            alerts.map((a) => {
+              const isDeleting = deletingIds.has(a.id)
+              return (
+                <div key={a.id} className="flex items-center justify-between gap-2 rounded p-2 hover:bg-surface-container">
+                  <div className="min-w-0">
+                    <p className="text-sm text-ink-primary font-medium">
+                      {a.symbol}{" "}
+                      <span className="text-on-surface-variant font-normal">
+                        {TYPE_LABELS[a.alert_type] || a.alert_type} {a.threshold}
+                        {a.alert_type === "change_pct" ? "%" : ""}
+                      </span>
+                    </p>
+                    <p className="text-on-surface-variant text-xs">
+                      {a.triggered_at
+                        ? `Disparada el ${new Date(a.triggered_at).toLocaleDateString()}`
+                        : "Activa — pendiente"}
+                    </p>
+                  </div>
+                  <button
+                    aria-label={`Eliminar alerta ${a.symbol}`}
+                    onClick={() => handleDelete(a.id)}
+                    disabled={isDeleting}
+                    className="text-on-surface-variant hover:text-error shrink-0 disabled:opacity-50"
+                  >
+                    <span className={`material-symbols-outlined text-[18px] ${isDeleting ? "animate-spin" : ""}`}>
+                      {isDeleting ? "progress_activity" : "delete"}
                     </span>
-                  </p>
-                  <p className="text-on-surface-variant text-xs">
-                    {a.triggered_at
-                      ? `Disparada el ${new Date(a.triggered_at).toLocaleDateString()}`
-                      : "Activa — pendiente"}
-                  </p>
+                  </button>
                 </div>
-                <button
-                  aria-label={`Eliminar alerta ${a.symbol}`}
-                  onClick={() => handleDelete(a.id)}
-                  className="text-on-surface-variant hover:text-error shrink-0"
-                >
-                  <span className="material-symbols-outlined text-[18px]">delete</span>
-                </button>
-              </div>
-            ))
+              )
+            })
           )}
         </div>
       </div>

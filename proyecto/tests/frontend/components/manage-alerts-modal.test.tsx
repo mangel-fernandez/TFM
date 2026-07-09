@@ -92,4 +92,28 @@ describe("ManageAlertsModal", () => {
     })
     expect(screen.queryByText("AAPL")).not.toBeInTheDocument()
   })
+
+  it("deshabilita el botón mientras borra y lo reactiva si falla, mostrando el error", async () => {
+    let rejectDelete: (e: Error) => void = () => {}
+    apiMocks.deleteAlert.mockReturnValue(
+      new Promise((_, reject) => { rejectDelete = reject }),
+    )
+    render(<ManageAlertsModal open={true} onClose={() => {}} />)
+    await screen.findByText("AAPL")
+
+    const deleteBtn = screen.getByLabelText(/Eliminar alerta AAPL/i)
+    fireEvent.click(deleteBtn)
+
+    // Mientras la petición está en curso: deshabilitado (feedback visual)
+    await waitFor(() => expect(deleteBtn).toBeDisabled())
+
+    rejectDelete(new Error("Error de red"))
+
+    await waitFor(() => {
+      expect(screen.getByText("Error de red")).toBeInTheDocument()
+      expect(deleteBtn).not.toBeDisabled()
+    })
+    // La alerta sigue en la lista porque el borrado falló
+    expect(screen.getByText("AAPL")).toBeInTheDocument()
+  })
 })
