@@ -115,5 +115,21 @@
         "holdings": "Activos en custodia:",
         "warning_sum": "⚠️ La suma de los pesos de la cartera debe ser exactamente 100% (Actual: {sum}%)",
         "summary": "Resumen"
+    },
+    "lab": {
+        "description": "Utiliza modelos estadísticos (Machine Learning XGBoost) sobre los micro-movimientos históricos del activo para calcular conos de probabilidad. El motor traza el P10 (peor escenario) y P90 (mejor escenario) a lo largo del horizonte futuro.",
+        "disclaimer": "No supone una predicción del precio futuro garantizada.",
+        "step_1": "1. Parametriza el Modelo ML",
+        "search_hint": "Buscar ticker o criptoactivo (Ej: AMD, Litecoin...)",
+        "horizon_15": "15 días (Corto Plazo)",
+        "horizon_30": "30 días (Medio Plazo)",
+        "horizon_60": "60 días (Tendencia)",
+        "horizon_90": "90 días (Trimestral)",
+        "train_running": "Entrenando ML...",
+        "train_btn": "Entrenar ML",
+        "target_asset": "Activo objetivo para la Predicción:",
+        "cone_title": "Cono de dispersión — {horizon} días",
+        "error_unknown": "Error desconocido",
+        "error_model": "Error del modelo"
     }
 }

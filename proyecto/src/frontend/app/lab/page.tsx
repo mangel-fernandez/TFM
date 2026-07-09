@@ -33,6 +33,7 @@ interface DispersionResult {
 
 export default function LabPage() {
   const t = useTranslations("headers")
+  const l = useTranslations("lab")
   const [symbol, setSymbol] = useState("")
   const [horizon, setHorizon] = useState(30)
   const [loading, setLoading] = useState(false)
@@ -49,12 +50,12 @@ export default function LabPage() {
       const res = await fetch(`${API_BASE}/quant/dispersion/${symbol.toUpperCase()}?horizon=${horizon}`)
       if (!res.ok) {
         const data = await res.json()
-        throw new Error(data.detail || "Error del modelo")
+        throw new Error(data.detail || l("error_model"))
       }
       const data = await res.json()
       setResult(data)
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Error desconocido")
+      setError(e instanceof Error ? e.message : l("error_unknown"))
     } finally {
       setLoading(false)
     }
@@ -72,20 +73,20 @@ export default function LabPage() {
 
       <div className="card p-5 bg-neutral-warn-subtle border-status-gold/20">
         <p className="font-body-md text-on-surface-variant mb-3 text-ink-primary">
-          Utiliza modelos estadísticos (Machine Learning XGBoost) sobre los micro-movimientos históricos del activo para calcular conos de probabilidad. El motor traza el P10 (peor escenario) y P90 (mejor escenario) a lo largo del horizonte futuro.
+          {l("description")}
         </p>
         <p className="text-[12px] opacity-80 border-l-2 border-accent-terra pl-3 italic text-on-surface-variant">
-          {DISCLAIMER} No supone una predicción del precio futuro garantizada.
+          {DISCLAIMER} {l("disclaimer")}
         </p>
       </div>
 
       <section className="card p-6 overflow-visible shadow-sm">
-        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">1. Parametriza el Modelo ML</h2>
+        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">{l("step_1")}</h2>
 
         <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
           <div className="flex-1 w-full max-w-xl">
             <SearchBar onSelectAsset={(t) => setSymbol(t)} />
-            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Buscar ticker o criptoactivo (Ej: AMD, Litecoin...)</p>
+            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">{l("search_hint")}</p>
           </div>
 
           <div className="w-full sm:w-48 shrink-0">
@@ -94,10 +95,10 @@ export default function LabPage() {
               value={horizon}
               onChange={(e) => setHorizon(Number(e.target.value))}
             >
-              <option value={15}>15 días (Corto Plazo)</option>
-              <option value={30}>30 días (Medio Plazo)</option>
-              <option value={60}>60 días (Tendencia)</option>
-              <option value={90}>90 días (Trimestral)</option>
+              <option value={15}>{l("horizon_15")}</option>
+              <option value={30}>{l("horizon_30")}</option>
+              <option value={60}>{l("horizon_60")}</option>
+              <option value={90}>{l("horizon_90")}</option>
             </select>
           </div>
 
@@ -107,13 +108,13 @@ export default function LabPage() {
             disabled={loading || !symbol}
           >
             {loading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">biotech</span>}
-            {loading ? "Entrenando ML..." : "Entrenar ML"}
+            {loading ? l("train_running") : l("train_btn")}
           </button>
         </div>
 
         {symbol && (
           <div className="mt-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-container/60 border border-divider/50 text-sm font-medium">
-            Activo objetivo para la Predicción: <span className="text-accent-terra label-caps">{symbol}</span>
+            {l("target_asset")} <span className="text-accent-terra label-caps">{symbol}</span>
           </div>
         )}
       </section>
@@ -136,7 +137,7 @@ export default function LabPage() {
           <div className="card">
             <div className="card-header">
               <span className="font-headline-md text-headline-md text-ink-primary">
-                Cono de dispersión — {horizon} días
+                {l("cone_title", { horizon })}
               </span>
             </div>
             <div className="p-6">
