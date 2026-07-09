@@ -165,6 +165,9 @@ async function fetchApi<T>(path: string, init?: RequestInit, retries = RETRY_MAX
         const err = await res.json().catch(() => ({ detail: res.statusText }))
         throw new Error(err.detail || `API error: ${res.status}`)
       }
+      // 204 No Content (ej. DELETE /alerts/{id}) no tiene cuerpo — res.json()
+      // lanzaría "Unexpected end of JSON input" aunque la petición fue OK.
+      if (res.status === 204) return undefined as T
       return res.json()
     } catch (e) {
       const isNetwork = e instanceof TypeError

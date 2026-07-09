@@ -188,4 +188,21 @@ describe("R-006 — Interceptor JWT en lib/api.ts", () => {
     // El interceptor relee la sesión al menos una vez por intento (no se cachea el header).
     expect(mocks.getSession.mock.calls.length).toBeGreaterThanOrEqual(2)
   }, 15000)
+
+  // ───────────────────────────────────────────────────────────────────────
+  // 204 No Content — DELETE /alerts/{id} (y cualquier otro 204 vía fetchApi)
+  // no tiene cuerpo; res.json() lanzaba "Unexpected end of JSON input"
+  // incluso con la petición en éxito (bug real reportado por el humano).
+  // ───────────────────────────────────────────────────────────────────────
+  it("fetchApi resuelve sin lanzar ante una respuesta 204 sin cuerpo (deleteAlert)", async () => {
+    mocks.getSession.mockResolvedValue({
+      data: { session: { access_token: "TOKEN_X", token_type: "bearer" } },
+      error: null,
+    })
+    fetchSpy.mockImplementation(async () => new Response(null, { status: 204 }))
+
+    const { api } = await loadApi()
+
+    await expect(api.deleteAlert("a1")).resolves.toBeUndefined()
+  })
 })
