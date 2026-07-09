@@ -3,7 +3,10 @@
         "loading": "Loading...",
         "error": "An error occurred",
         "search": "Search asset...",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "footer_disclaimer": "The provided information is exclusively for informational and educational purposes. It does not constitute financial advice.",
+        "footer_privacy": "Privacy",
+        "footer_terms": "Terms"
     },
     "dashboard": {
         "title": "My Dashboard",

@@ -3,7 +3,10 @@
         "loading": "Cargando...",
         "error": "Ha ocurrido un error",
         "search": "Buscar activo...",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "footer_disclaimer": "La información proporcionada tiene carácter exclusivamente informativo y educativo. No constituye asesoramiento financiero.",
+        "footer_privacy": "Privacidad",
+        "footer_terms": "Términos"
     },
     "dashboard": {
         "title": "Mi Panel",
