@@ -13,7 +13,8 @@ import { useTranslations } from "next-intl"
 
 export default function Home() {
   const { user } = useAuth()
-  const t = useTranslations("dashboard")
+  const d = useTranslations("dashboard")
+  const t = useTranslations("dashboard_home")
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null)
   const [portfolioName, setPortfolioName] = useState<string | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
@@ -82,8 +83,8 @@ export default function Home() {
     <div className="animate-fade-in space-y-8">
       <header className="flex items-center justify-between">
         <div className="flex items-baseline gap-2">
-          <h1 className="font-headline-md text-headline-md text-ink-primary">{t("title")}</h1>
-          <span className="text-on-surface-variant font-body-md text-body-md">— Resumen de mercado y cartera</span>
+          <h1 className="font-headline-md text-headline-md text-ink-primary">{d("title")}</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">— {d("title")}</span>
         </div>
         <MifidBadge />
       </header>
@@ -99,13 +100,13 @@ export default function Home() {
       {portfolio && (
         <section>
           <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">
-            Resumen de cartera principal
+            {t("summary_title")}
           </h2>
           <div className="card">
             <div className="card-header flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="font-headline-md text-headline-md text-ink-primary">
-                  {portfolioName ? `Métricas — ${portfolioName}` : "Métricas"}
+                  {portfolioName ? `${t("metrics")} — ${portfolioName}` : t("metrics")}
                 </span>
                 {user && (
                   <button
@@ -155,21 +156,21 @@ export default function Home() {
 
       {/* Quick access */}
       <section>
-        <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">Acceso rápido</h2>
+        <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">{t("quick_access")}</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <QuickCard href="/portfolio" icon="pie_chart" title="Mi cartera" description="Analiza riesgos y métricas" />
-          <QuickCard href="/news" icon="article" title="Noticias" description="Búsqueda semántica de noticias" />
-          <QuickCard href="/compare" icon="compare_arrows" title="Comparador" description="Compara activos lado a lado" />
-          <QuickCard href="/asset/AAPL" icon="search" title="Buscar activos" description="Acciones, ETFs y criptos" />
-          <QuickCard href="/risk" icon="warning" title="Riesgos" description="Concentración y correlación" />
-          <QuickCard href="/chat" icon="auto_awesome" title="Asistente IA" description="Consulta con IA financiera" />
+          <QuickCard href="/portfolio" icon="pie_chart" title={t("quick_portfolio_title")} description={t("quick_portfolio_desc")} />
+          <QuickCard href="/news" icon="article" title={t("quick_news_title")} description={t("quick_news_desc")} />
+          <QuickCard href="/compare" icon="compare_arrows" title={t("quick_compare_title")} description={t("quick_compare_desc")} />
+          <QuickCard href="/asset/AAPL" icon="search" title={t("quick_search_title")} description={t("quick_search_desc")} />
+          <QuickCard href="/risk" icon="warning" title={t("quick_risk_title")} description={t("quick_risk_desc")} />
+          <QuickCard href="/chat" icon="auto_awesome" title={t("quick_chat_title")} description={t("quick_chat_desc")} />
         </div>
       </section>
 
       {/* News */}
       {marketNews.length > 0 && (
         <section>
-          <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">Noticias de mercado</h2>
+          <h2 className="font-headline-md text-headline-md text-ink-primary mb-4">{t("market_news")}</h2>
           <div className="space-y-2">
             {marketNews.map((item, i) => (
               <a

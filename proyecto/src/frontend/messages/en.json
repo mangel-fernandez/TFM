@@ -47,5 +47,33 @@
         "risk_subtitle": "— Analytical stress and parametric exposure",
         "lab_title": "Model Laboratory",
         "lab_subtitle": "— Machine Learning probabilistic projections"
+    },
+    "dashboard_home": {
+        "summary_title": "Main Portfolio Summary",
+        "metrics": "Metrics",
+        "quick_access": "Quick Access",
+        "market_news": "Market News",
+        "market_monitor_title": "Markets Today",
+        "market_monitor_no_data": "No market data available",
+        "tab_popular": "Popular Indices",
+        "tab_top": "Top Gainers",
+        "tab_under": "Top Losers",
+        "tab_crypto": "Crypto",
+        "portfolios_title": "My Portfolios",
+        "portfolios_new": "+ New Portfolio",
+        "watchlist_title": "My Watchlist",
+        "watchlist_add": "Add your favorite assets",
+        "quick_portfolio_title": "My Portfolio",
+        "quick_portfolio_desc": "Analyze risks and metrics",
+        "quick_news_title": "News",
+        "quick_news_desc": "Semantic news search",
+        "quick_compare_title": "Compare",
+        "quick_compare_desc": "Compare assets side by side",
+        "quick_search_title": "Search assets",
+        "quick_search_desc": "Stocks, ETFs, and Crypto",
+        "quick_risk_title": "Risk",
+        "quick_risk_desc": "Concentration and correlation",
+        "quick_chat_title": "AI Assistant",
+        "quick_chat_desc": "Ask AI financial insights"
     }
 }

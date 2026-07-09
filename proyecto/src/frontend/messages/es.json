@@ -47,5 +47,33 @@
         "risk_subtitle": "— Estrés analítico y exposición paramétrica",
         "lab_title": "Laboratorio de Modelos",
         "lab_subtitle": "— Proyecciones probabilísticas Machine Learning"
+    },
+    "dashboard_home": {
+        "summary_title": "Resumen de cartera principal",
+        "metrics": "Métricas",
+        "quick_access": "Acceso rápido",
+        "market_news": "Noticias de mercado",
+        "market_monitor_title": "Hoy en los mercados",
+        "market_monitor_no_data": "Sin datos de mercado disponibles",
+        "tab_popular": "Índices populares",
+        "tab_top": "Mejores del día",
+        "tab_under": "Peores del día",
+        "tab_crypto": "Cripto",
+        "portfolios_title": "Mis carteras",
+        "portfolios_new": "+ Nueva cartera",
+        "watchlist_title": "Mis favoritos",
+        "watchlist_add": "Añade tus activos favoritos",
+        "quick_portfolio_title": "Mi cartera",
+        "quick_portfolio_desc": "Analiza riesgos y métricas",
+        "quick_news_title": "Noticias",
+        "quick_news_desc": "Búsqueda semántica de noticias",
+        "quick_compare_title": "Comparador",
+        "quick_compare_desc": "Compara activos lado a lado",
+        "quick_search_title": "Buscar activos",
+        "quick_search_desc": "Acciones, ETFs y criptos",
+        "quick_risk_title": "Riesgos",
+        "quick_risk_desc": "Concentración y correlación",
+        "quick_chat_title": "Asistente IA",
+        "quick_chat_desc": "Consulta con IA financiera"
     }
 }

@@ -4,12 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { api, type MarketIndex } from "@/lib/api"
 import { CardSkeleton } from "@/components/Skeleton"
+import { useTranslations } from "next-intl"
 
 const TABS = [
-  { key: "popular", label: "Índices populares" },
-  { key: "top", label: "Mejores del día" },
-  { key: "under", label: "Peores del día" },
-  { key: "crypto", label: "Cripto" },
+  { key: "popular", label: "tab_popular" },
+  { key: "top", label: "tab_top" },
+  { key: "under", label: "tab_under" },
+  { key: "crypto", label: "tab_crypto" },
 ] as const
 
 type TabKey = (typeof TABS)[number]["key"]
@@ -210,6 +211,7 @@ function timeAgo(ts: number): string {
 
 // ── Main Component ───────────────────────────────────────────────────────
 export default function MarketMonitor() {
+  const t = useTranslations("dashboard_home")
   const [indices, setIndices] = useState<MarketIndex[]>([])
   const [crypto, setCrypto] = useState<MarketIndex[]>([])
   const [displayIndices, setDisplayIndices] = useState<MarketIndex[]>([])
@@ -242,7 +244,7 @@ export default function MarketMonitor() {
         }
         setTimeout(() => setFlashColor(null), 900)
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false))
   }, [indices])
 
@@ -251,7 +253,7 @@ export default function MarketMonitor() {
     fetchData()
     intervalRef.current = setInterval(fetchData, REFRESH_INTERVAL)
     return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Micro-ticking between real refreshes
@@ -282,7 +284,7 @@ export default function MarketMonitor() {
       <div className="mb-4 border-b border-divider pb-2">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-headline-md text-headline-md text-ink-primary">
-            Hoy en los mercados
+            {t("market_monitor_title")}
           </h2>
           {lastUpdate > 0 && (
             <span className="inline-flex items-center gap-2 text-[11px] text-on-surface-variant/60">
@@ -300,13 +302,12 @@ export default function MarketMonitor() {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`label-caps pb-2 border-b-2 transition-colors ${
-                activeTab === tab.key
+              className={`label-caps pb-2 border-b-2 transition-colors ${activeTab === tab.key
                   ? "text-ink-primary border-accent-terra font-bold"
                   : "text-on-surface-variant border-transparent hover:text-ink-primary"
-              }`}
+                }`}
             >
-              {tab.label}
+              {t(tab.label)}
             </button>
           ))}
         </div>
@@ -319,7 +320,7 @@ export default function MarketMonitor() {
           <CardSkeleton />
         </div>
       ) : items.length === 0 ? (
-        <p className="text-on-surface-variant font-body-md">Sin datos de mercado disponibles</p>
+        <p className="text-on-surface-variant font-body-md">{t("market_monitor_no_data")}</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-3">
           {items.map((item) => (

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { api, type PortfolioOut } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
+import { useTranslations } from "next-intl"
 
 interface CardData {
   portfolio: PortfolioOut
@@ -59,6 +60,7 @@ function formatMoney(value: number, currency: string): string {
 
 export default function PortfolioCards() {
   const { user } = useAuth()
+  const t = useTranslations("dashboard_home")
   const [cards, setCards] = useState<CardData[]>([])
 
   useEffect(() => {
@@ -80,9 +82,9 @@ export default function PortfolioCards() {
   return (
     <section>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-headline-md text-headline-md text-ink-primary">Mis carteras</h2>
+        <h2 className="font-headline-md text-headline-md text-ink-primary">{t("portfolios_title")}</h2>
         <Link href="/portfolio" className="label-caps text-accent-terra hover:underline">
-          + Nueva cartera
+          {t("portfolios_new")}
         </Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
