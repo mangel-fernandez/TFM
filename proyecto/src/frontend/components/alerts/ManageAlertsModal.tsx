@@ -143,7 +143,8 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
       <div className="card w-full max-w-lg p-8 space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h3 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "20px" }}>
+          <h3 className="font-headline-md text-headline-md text-ink-primary flex items-center gap-2" style={{ fontSize: "20px" }}>
+            <span className="material-symbols-outlined text-accent-terra text-[22px]">notifications_active</span>
             Gestionar alertas
           </h3>
           <button onClick={onClose} className="text-on-surface-variant hover:text-ink-primary">
