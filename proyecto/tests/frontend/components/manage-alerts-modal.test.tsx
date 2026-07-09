@@ -9,6 +9,7 @@ const apiMocks = {
   listAlerts: vi.fn(),
   createAlert: vi.fn(),
   deleteAlert: vi.fn(),
+  searchAssets: vi.fn(),
 }
 
 vi.mock("@/lib/api", () => ({
@@ -16,6 +17,7 @@ vi.mock("@/lib/api", () => ({
     listAlerts: (...args: unknown[]) => apiMocks.listAlerts(...args),
     createAlert: (...args: unknown[]) => apiMocks.createAlert(...args),
     deleteAlert: (...args: unknown[]) => apiMocks.deleteAlert(...args),
+    searchAssets: (...args: unknown[]) => apiMocks.searchAssets(...args),
   },
 }))
 
@@ -30,6 +32,7 @@ describe("ManageAlertsModal", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     apiMocks.listAlerts.mockResolvedValue([SAMPLE_ALERT])
+    apiMocks.searchAssets.mockResolvedValue({ query: "", results: [] })
   })
 
   it("no renderiza nada si open=false", () => {
@@ -49,13 +52,20 @@ describe("ManageAlertsModal", () => {
     expect(await screen.findByText(/No tienes alertas creadas/)).toBeInTheDocument()
   })
 
-  it("crea una alerta nueva con el ticker/tipo/umbral introducidos y recarga la lista", async () => {
+  it("busca por nombre/ticker y crea la alerta con el activo seleccionado de la lista", async () => {
+    apiMocks.searchAssets.mockResolvedValue({
+      query: "tesla",
+      results: [{ ticker: "TSLA", name: "Tesla Inc", type: "stock", price: 280, currency: "USD", change_pct: -0.001 }],
+    })
     apiMocks.createAlert.mockResolvedValue({ ...SAMPLE_ALERT, id: "a2", symbol: "TSLA" })
     const onChanged = vi.fn()
     render(<ManageAlertsModal open={true} onClose={() => {}} onChanged={onChanged} />)
     await waitFor(() => expect(apiMocks.listAlerts).toHaveBeenCalledTimes(1))
 
-    fireEvent.change(screen.getByPlaceholderText(/ticker/i), { target: { value: "tsla" } })
+    fireEvent.change(screen.getByPlaceholderText(/busca por nombre o ticker/i), { target: { value: "tesla" } })
+    await waitFor(() => expect(apiMocks.searchAssets).toHaveBeenCalledWith("tesla"))
+
+    fireEvent.click(await screen.findByText("Tesla Inc"))
     fireEvent.change(screen.getByPlaceholderText(/umbral/i), { target: { value: "300" } })
     fireEvent.click(screen.getByRole("button", { name: /nueva alerta/i }))
 
@@ -66,15 +76,14 @@ describe("ManageAlertsModal", () => {
     expect(apiMocks.listAlerts).toHaveBeenCalledTimes(2) // recarga tras crear
   })
 
-  it("rechaza un ticker con formato inválido sin llamar a la API", async () => {
+  it("el botón de crear queda deshabilitado mientras no se haya seleccionado un activo de la búsqueda", async () => {
     render(<ManageAlertsModal open={true} onClose={() => {}} />)
     await waitFor(() => expect(apiMocks.listAlerts).toHaveBeenCalledTimes(1))
 
-    fireEvent.change(screen.getByPlaceholderText(/ticker/i), { target: { value: "not valid!!" } })
+    fireEvent.change(screen.getByPlaceholderText(/busca por nombre o ticker/i), { target: { value: "asdkjasd" } })
     fireEvent.change(screen.getByPlaceholderText(/umbral/i), { target: { value: "10" } })
-    fireEvent.click(screen.getByRole("button", { name: /nueva alerta/i }))
 
-    expect(await screen.findByText(/Ticker no válido/)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /nueva alerta/i })).toBeDisabled()
     expect(apiMocks.createAlert).not.toHaveBeenCalled()
   })
 

@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
-import { api, type AlertOut } from "@/lib/api"
+import { useEffect, useState, useCallback, useRef } from "react"
+import { api, type AlertOut, type AssetResult } from "@/lib/api"
 
 type AlertType = "price_above" | "price_below" | "change_pct"
 
@@ -10,8 +10,6 @@ interface Props {
   onClose: () => void
   onChanged?: () => void
 }
-
-const TICKER_RE = /^[A-Za-z0-9.\-^]{1,20}$/
 
 const TYPE_LABELS: Record<string, string> = {
   price_above: "Sube por encima de",
@@ -24,12 +22,28 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const [symbol, setSymbol] = useState("")
+  // Búsqueda por nombre/ticker (en vez de texto libre): evita crear alertas
+  // para símbolos con typos que Finnhub nunca resuelve (ej. "APPL").
+  const [symbolQuery, setSymbolQuery] = useState("")
+  const [symbolResults, setSymbolResults] = useState<AssetResult[]>([])
+  const [selectedAsset, setSelectedAsset] = useState<AssetResult | null>(null)
+  const [searching, setSearching] = useState(false)
+  const seqRef = useRef(0)
+
   const [alertType, setAlertType] = useState<AlertType>("price_above")
   const [threshold, setThreshold] = useState("")
   const [creating, setCreating] = useState(false)
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
   const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  const resetForm = useCallback(() => {
+    setSymbolQuery("")
+    setSymbolResults([])
+    setSelectedAsset(null)
+    setThreshold("")
+    setAlertType("price_above")
+    setError(null)
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -45,36 +59,59 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
 
   useEffect(() => {
     if (!open) {
-      setSymbol("")
-      setThreshold("")
-      setAlertType("price_above")
-      setError(null)
+      resetForm()
       setDeleteError(null)
       setDeletingIds(new Set())
       return
     }
     load()
-  }, [open, load])
+  }, [open, load, resetForm])
+
+  // Búsqueda debounced con guarda de respuestas fuera de orden (mismo patrón
+  // que AddAssetModal/GlobalSearch): si el usuario sigue escribiendo, la
+  // respuesta lenta de una búsqueda anterior no debe pisar la más reciente.
+  useEffect(() => {
+    if (selectedAsset || symbolQuery.trim().length < 2) {
+      setSymbolResults([])
+      return
+    }
+    const seq = ++seqRef.current
+    setSearching(true)
+    const timer = setTimeout(() => {
+      api.searchAssets(symbolQuery)
+        .then((data) => {
+          if (seqRef.current !== seq) return
+          setSymbolResults(data.results)
+        })
+        .catch(() => {
+          if (seqRef.current !== seq) return
+          setSymbolResults([])
+        })
+        .finally(() => {
+          if (seqRef.current === seq) setSearching(false)
+        })
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [symbolQuery, selectedAsset])
 
   if (!open) return null
 
   const handleCreate = async () => {
-    const cleaned = symbol.trim().toUpperCase()
-    const value = parseFloat(threshold)
-    if (!TICKER_RE.test(cleaned)) {
-      setError("Ticker no válido (letras, números, puntos o guiones, máx. 20 caracteres)")
+    if (!selectedAsset) {
+      setError("Selecciona un activo de la búsqueda")
       return
     }
+    const value = parseFloat(threshold)
     if (!threshold || Number.isNaN(value) || value <= 0) {
       setError("Introduce un valor numérico mayor que 0")
       return
     }
+    const cleaned = selectedAsset.ticker
     setCreating(true)
     setError(null)
     try {
       await api.createAlert({ symbol: cleaned, alert_type: alertType, threshold: value })
-      setSymbol("")
-      setThreshold("")
+      resetForm()
       await load()
       onChanged?.()
     } catch (e) {
@@ -115,18 +152,54 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
         </div>
 
         <div className="space-y-2 border-b border-divider pb-4">
+          {!selectedAsset ? (
+            <div className="relative">
+              <input
+                type="text"
+                value={symbolQuery}
+                onChange={(e) => setSymbolQuery(e.target.value)}
+                placeholder="Busca por nombre o ticker (ej: Apple, AAPL)"
+                className="input w-full"
+              />
+              {symbolQuery.trim().length >= 2 && (
+                <div className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-surface-container rounded-lg shadow-lg border border-divider">
+                  {searching ? (
+                    <p className="text-on-surface-variant text-sm p-3">Buscando...</p>
+                  ) : symbolResults.length === 0 ? (
+                    <p className="text-on-surface-variant text-sm p-3">Sin resultados</p>
+                  ) : (
+                    symbolResults.map((r) => (
+                      <button
+                        key={r.ticker}
+                        onClick={() => { setSelectedAsset(r); setSymbolResults([]) }}
+                        className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-surface-container-high transition-colors"
+                      >
+                        <span className="text-sm text-ink-primary">{r.name}</span>
+                        <span className="label-caps text-on-surface-variant ml-2 shrink-0">{r.ticker}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 p-2 bg-surface-container rounded">
+              <span className="text-sm text-ink-primary font-medium">{selectedAsset.name}</span>
+              <span className="label-caps text-on-surface-variant">{selectedAsset.ticker}</span>
+              <button
+                onClick={() => { setSelectedAsset(null); setSymbolQuery("") }}
+                className="ml-auto text-xs text-accent-terra hover:underline"
+              >
+                Cambiar
+              </button>
+            </div>
+          )}
+
           <div className="flex gap-2">
-            <input
-              type="text"
-              value={symbol}
-              onChange={(e) => setSymbol(e.target.value)}
-              placeholder="Ticker (ej: AAPL)"
-              className="input flex-1"
-            />
             <select
               value={alertType}
               onChange={(e) => setAlertType(e.target.value as AlertType)}
-              className="input w-auto"
+              className="input flex-1"
               aria-label="Tipo de alerta"
             >
               {Object.entries(TYPE_LABELS).map(([value, label]) => (
@@ -146,7 +219,7 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
           {error && <p className="text-error text-sm">{error}</p>}
           <button
             onClick={handleCreate}
-            disabled={!symbol || !threshold || creating}
+            disabled={!selectedAsset || !threshold || creating}
             className="btn-secondary text-sm"
           >
             {creating ? "Creando..." : "+ Nueva alerta"}
