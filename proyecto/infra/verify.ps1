@@ -46,7 +46,12 @@ $inProgress = @($data.features | Where-Object { $_.status -eq "in_progress" })
 if ($data.rules.one_feature_at_a_time -eq $true -and $inProgress.Count -gt 1) {
     Write-Fail "Hay $($inProgress.Count) features in_progress (máximo 1)"
 }
-Write-Ok "features.json válido ($($data.features.Count) features)"
+
+$dupIds = @($data.features | Group-Object -Property id | Where-Object { $_.Count -gt 1 })
+if ($dupIds.Count -gt 0) {
+    Write-Fail "IDs de feature duplicados: $(($dupIds | ForEach-Object { $_.Name }) -join ', ')"
+}
+Write-Ok "features.json válido ($($data.features.Count) features, IDs únicos)"
 
 $needsSpec = @("awaiting_gate_1", "awaiting_gate_1_5", "in_progress", "awaiting_gate_2")
 foreach ($f in $data.features) {
@@ -85,8 +90,11 @@ $wsPath = Join-Path (Split-Path $Root -Parent) ".harness\workspace_state.md"
 if (-not (Test-Path $wsPath)) {
     Write-Warn "No existe .harness/workspace_state.md - omitiendo C3"
 } else {
-    $wsLines = Get-Content $wsPath
-    $wsFeature = ($wsLines | Where-Object { $_ -match 'feature_id:' } | Select-Object -First 1) -replace '.*feature_id:\*\*\s*', '' -replace '[\*\[\]_]', '' -replace '\s.*$', '' -replace 'ninguno.*', ''
+    # -Encoding UTF8: sin él, PS 5.1 lee el fichero como ANSI y el em-dash (—)
+    # usado como placeholder llega como mojibake, rompiendo la detección de
+    # "sin feature activa".
+    $wsLines = Get-Content $wsPath -Encoding UTF8
+    $wsFeature = ($wsLines | Where-Object { $_ -match 'feature_id:' } | Select-Object -First 1) -replace '.*feature_id:\*\*\s*', '' -replace '[\*\[\]_]', '' -replace '\s.*$', '' -replace 'ninguno.*', '' -replace [string][char]0x2014, '' -replace '^-+$', ''
     $wsGate = ($wsLines | Where-Object { $_ -match 'gate_pending:' } | Select-Object -First 1) -replace '.*gate_pending:\*\*\s*', '' -replace '[\*\[\]_]', '' -replace '\s.*$', ''
     $active = @($data.features | Where-Object { $_.status -in @('awaiting_gate_1','awaiting_gate_1_5','in_progress','awaiting_gate_2','blocked') })
     $activeOne = $active | Select-Object -First 1
@@ -126,24 +134,38 @@ if ($stack -match '## 7\.') {
 if (-not $section7Complete) {
     Write-Warn "stack-tecnico.md seccion 7 incompleta - omitiendo tests (normal antes de GATE 0)"
 } else {
-    $testCmd = $null
-    if ($stack -match '\|\s*Ejecutar tests\s*\|\s*([^|]+)\|') {
-        $testCmd = $Matches[1].Trim()
+    # Ejecución directa de ambas suites. El diseño anterior (leer el comando de la
+    # tabla §2 de stack-tecnico.md) estaba roto por partida doble: el regex exigía
+    # la celda exacta "Ejecutar tests" (no casaba con "Ejecutar tests backend/
+    # frontend") y los comandos de la tabla usan sintaxis bash (`cd X && pytest`)
+    # que Invoke-Expression en PowerShell 5.1 no puede parsear. Resultado: este
+    # paso llevaba sin ejecutar ninguna suite. Detectado y corregido 2026-07-09.
+
+    # -- Backend: pytest desde la raíz (pyproject.toml: testpaths=["tests"]) --
+    $pytestExe = Join-Path $Root "src\backend\.venv\Scripts\pytest.exe"
+    if (-not (Test-Path $pytestExe)) { $pytestExe = "pytest" }
+    Write-Host "Ejecutando: $pytestExe tests/backend -q"
+    Push-Location $Root
+    try {
+        & $pytestExe tests/backend -q
+        if ($LASTEXITCODE -ne 0) { Write-Fail "Tests backend en rojo (exit $LASTEXITCODE)" }
+        Write-Ok "Suite backend en verde"
+    } finally {
+        Pop-Location
     }
-    if ([string]::IsNullOrWhiteSpace($testCmd) -or $testCmd -match '^\s*$') {
-        Write-Warn "No hay comando de tests en stack-tecnico.md §2"
-    } else {
-        Write-Host "Ejecutando: $testCmd"
-        Push-Location $Root
-        try {
-            Invoke-Expression $testCmd
-            if ($LASTEXITCODE -ne 0) { Write-Fail "Tests en rojo (exit $LASTEXITCODE)" }
-            Write-Ok "Suite en verde"
-        } catch {
-            Write-Fail "Error ejecutando tests: $_"
-        } finally {
-            Pop-Location
-        }
+
+    # -- Frontend: vitest en modo run (sin --run, `npm test` queda en watch) --
+    # Se lanza vía cmd /c con stderr fusionado: jsdom emite warnings benignos por
+    # stderr ("Not implemented: navigation") y PowerShell 5.1 con EAP=Stop los
+    # convierte en NativeCommandError terminal aunque la suite esté en verde.
+    Write-Host "Ejecutando: npm test -- --run (src/frontend)"
+    Push-Location (Join-Path $Root "src\frontend")
+    try {
+        cmd /c "npm test -- --run 2>&1"
+        if ($LASTEXITCODE -ne 0) { Write-Fail "Tests frontend en rojo (exit $LASTEXITCODE)" }
+        Write-Ok "Suite frontend en verde"
+    } finally {
+        Pop-Location
     }
 }
 

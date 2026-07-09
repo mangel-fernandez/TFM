@@ -31,6 +31,10 @@ if not valid:
 in_prog = [x for x in data["features"] if x.get("status") == "in_progress"]
 if data.get("rules", {}).get("one_feature_at_a_time") and len(in_prog) > 1:
     print(f"[FAIL]  {len(in_prog)} features in_progress (máximo 1)"); sys.exit(1)
+ids = [x.get("id") for x in data["features"]]
+dups = sorted({i for i in ids if ids.count(i) > 1})
+if dups:
+    print(f"[FAIL]  IDs de feature duplicados: {', '.join(dups)}"); sys.exit(1)
 needs_spec = {"awaiting_gate_1", "awaiting_gate_1_5", "in_progress", "awaiting_gate_2"}
 for feat in data["features"]:
     st = feat.get("status")
@@ -110,14 +114,20 @@ fi
 if [ "$SECTION7_OK" -eq 0 ]; then
   warn "stack-tecnico.md §7 incompleta — omitiendo tests (normal antes de GATE 0)"
 else
-  TEST_CMD=$(grep -E '^\|\s*Ejecutar tests\s*\|' "$STACK" | head -1 | sed 's/^|[^|]*|//;s/|.*$//' | xargs)
-  if [ -z "$TEST_CMD" ]; then
-    warn "No hay comando de tests en stack-tecnico.md §2"
-  else
-    echo "Ejecutando: $TEST_CMD"
-    eval "$TEST_CMD" || fail "Tests en rojo"
-    ok "Suite en verde"
-  fi
+  # Ejecución directa de ambas suites. El diseño anterior (leer el comando de la
+  # tabla §2) estaba roto: el regex exigía la celda exacta "Ejecutar tests" y no
+  # casaba con "Ejecutar tests backend/frontend" — este paso llevaba sin ejecutar
+  # ninguna suite. Detectado y corregido 2026-07-09 (paridad con verify.ps1).
+  PYTEST_BIN="src/backend/.venv/Scripts/pytest.exe"
+  [ -x "$PYTEST_BIN" ] || PYTEST_BIN="src/backend/.venv/bin/pytest"
+  [ -x "$PYTEST_BIN" ] || PYTEST_BIN="pytest"
+  echo "Ejecutando: $PYTEST_BIN tests/backend -q"
+  "$PYTEST_BIN" tests/backend -q || fail "Tests backend en rojo"
+  ok "Suite backend en verde"
+
+  echo "Ejecutando: npm test -- --run (src/frontend)"
+  (cd src/frontend && npm test -- --run) || fail "Tests frontend en rojo"
+  ok "Suite frontend en verde"
 fi
 
 echo ""
