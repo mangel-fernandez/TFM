@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl"
 
 export default function RiskPage() {
   const t = useTranslations("headers")
+  const r = useTranslations("risk")
   const [holdings, setHoldings] = useState<{ ticker: string; weight: string }[]>([])
   const [result, setResult] = useState<RiskResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -56,17 +57,17 @@ export default function RiskPage() {
 
       <div className="card p-5 bg-neutral-warn-subtle border-status-gold/20">
         <p className="font-body-md text-on-surface-variant text-ink-primary">
-          Construye un portfolio teórico o replica el tuyo para someterlo a un escaneo algorítmico de rayos X. Calculamos la concentración de HHI, la correlación matemática histórica entre tus activos y tu riesgo de hundimiento por culpa de una excesiva exposición a un único sector.
+          {r("description")}
         </p>
       </div>
 
       <section className="card p-6 overflow-visible shadow-sm">
-        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">1. Selecciona Activos y Asigna Pesos (%)</h2>
+        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">{r("select")}</h2>
 
         <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
           <div className="flex-1 w-full max-w-xl">
             <SearchBar onSelectAsset={(t) => { if (!holdings.find(h => h.ticker === t)) setHoldings(prev => [...prev, { ticker: t, weight: "20" }]) }} />
-            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Busca por nombre de empresa (Ej: Nvidia, Apple) e inyecta el 20%.</p>
+            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">{r("hint")}</p>
           </div>
 
           <button
@@ -75,13 +76,13 @@ export default function RiskPage() {
             disabled={holdings.length === 0 || loading || Math.abs(100 - holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1}
           >
             {loading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">query_stats</span>}
-            {loading ? "Analizando..." : "Ejecutar Motor"}
+            {loading ? r("calculating") : r("launch")}
           </button>
         </div>
 
         {holdings.length > 0 && (
           <div className="mt-6 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
-            <span className="label-caps opacity-60">Activos en custodia:</span>
+            <span className="label-caps opacity-60">{r("holdings")}</span>
             {holdings.map((h) => (
               <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-2 text-sm">
                 <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
@@ -107,7 +108,7 @@ export default function RiskPage() {
         {holdings.length > 0 && Math.abs(100 - holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1 && (
           <div className="mt-6 flex justify-end">
             <p className="text-xs text-signal-error font-medium bg-error/10 px-3 py-1.5 rounded inline-block shadow-sm">
-              ⚠️ La suma de los pesos de la cartera debe ser exactamente 100% (Actual: {holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)}%)
+              {r("warning_sum", { sum: holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0) })}
             </p>
           </div>
         )}
@@ -125,7 +126,7 @@ export default function RiskPage() {
         result && (
           <>
             <section className="card p-5">
-              <h2 className="mb-4 label-caps">Resumen</h2>
+              <h2 className="mb-4 label-caps">{r("summary")}</h2>
               <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">{result.summary}</p>
             </section>
 

@@ -90,5 +90,30 @@
         "search_placeholder": "Buscar noticias semánticamente...",
         "search_button": "Buscar",
         "searching": "Buscando..."
+    },
+    "search": {
+        "placeholder": "Buscar por ticker o nombre (ej: AAPL, Bitcoin)...",
+        "searching": "Buscando...",
+        "button": "Buscar",
+        "error": "Error al buscar"
+    },
+    "compare": {
+        "description": "Enfrenta directamente el rendimiento de mercado de hasta 6 activos en un Cuadrilátero Financiero. El sistema alinea automáticamente todas sus curvas cotizadas fijando un Punto Base 0% al principio del histórico, permitiéndote auditar visualmente y de forma transparente qué empresas acumulan matemáticamente más ganancia porcentual en el mismo tramo de tiempo.",
+        "select": "Selecciona a los contrincantes",
+        "hint": "Puedes teclear abiertamente, por ejemplo \"Apple\" o \"Monero\", sin necesidad de memorizar los tickers. Límite de combate de 6 activos máximos.",
+        "calculating": "Calculando algoritmos...",
+        "launch": "Lanzar Comparativa",
+        "opponents": "Participantes a batir:",
+        "data_table": "Datos comparativos"
+    },
+    "risk": {
+        "description": "Construye un portfolio teórico o replica el tuyo para someterlo a un escaneo algorítmico de rayos X. Calculamos la concentración de HHI, la correlación matemática histórica entre tus activos y tu riesgo de hundimiento por culpa de una excesiva exposición a un único sector.",
+        "select": "1. Selecciona Activos y Asigna Pesos (%)",
+        "hint": "Busca por nombre de empresa (Ej: Nvidia, Apple) e inyecta el 20%.",
+        "calculating": "Analizando...",
+        "launch": "Ejecutar Motor",
+        "holdings": "Activos en custodia:",
+        "warning_sum": "⚠️ La suma de los pesos de la cartera debe ser exactamente 100% (Actual: {sum}%)",
+        "summary": "Resumen"
     }
 }

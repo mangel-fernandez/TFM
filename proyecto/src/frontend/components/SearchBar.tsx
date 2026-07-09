@@ -3,12 +3,14 @@
 import { useState, useCallback, useRef, useEffect } from "react"
 import Link from "next/link"
 import { api, type AssetResult } from "@/lib/api"
+import { useTranslations } from "next-intl"
 
 export interface SearchBarProps {
   onSelectAsset?: (ticker: string) => void
 }
 
 export default function SearchBar({ onSelectAsset }: SearchBarProps) {
+  const t = useTranslations("search")
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<AssetResult[]>([])
   const [loading, setLoading] = useState(false)
@@ -25,7 +27,7 @@ export default function SearchBar({ onSelectAsset }: SearchBarProps) {
       const data = await api.searchAssets(q)
       setResults(data.results)
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al buscar")
+      setError(e instanceof Error ? e.message : t("error"))
       setResults([])
     } finally {
       setLoading(false)
@@ -44,7 +46,7 @@ export default function SearchBar({ onSelectAsset }: SearchBarProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Buscar por ticker o nombre (ej: AAPL, Bitcoin)..."
+          placeholder={t("placeholder")}
           className="input pl-10"
           minLength={2}
         />
@@ -54,7 +56,7 @@ export default function SearchBar({ onSelectAsset }: SearchBarProps) {
           disabled={loading || query.trim().length < 2}
           className="btn-primary"
         >
-          {loading ? "Buscando..." : "Buscar"}
+          {loading ? t("searching") : t("button")}
         </button>
       </div>
 

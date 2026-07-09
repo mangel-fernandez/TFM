@@ -90,5 +90,30 @@
         "search_placeholder": "Search news semantically...",
         "search_button": "Search",
         "searching": "Searching..."
+    },
+    "search": {
+        "placeholder": "Search by ticker or name (e.g. AAPL, Bitcoin)...",
+        "searching": "Searching...",
+        "button": "Search",
+        "error": "Error during search"
+    },
+    "compare": {
+        "description": "Directly compare the market performance of up to 6 assets in a Financial Ring. The system automatically aligns all price curves by setting a 0% Base Point at the beginning of the history, allowing you to visually and transparently audit which companies mathematically accumulate the highest percentage gain in the exact same timeframe.",
+        "select": "Select your contenders",
+        "hint": "You can freely type names, like \"Apple\" or \"Monero\", without needing to memorize tickers. Maximum combat limit of 6 active assets.",
+        "calculating": "Running algorithms...",
+        "launch": "Launch Comparison",
+        "opponents": "Participants to beat:",
+        "data_table": "Comparative Data"
+    },
+    "risk": {
+        "description": "Build a theoretical portfolio or replicate yours to submit it to an algorithmic X-ray scan. We calculate HHI concentration, historical mathematical correlation between your assets and your risk of sinking due to excessive exposure to a single sector.",
+        "select": "1. Select Assets and Assign Weights (%)",
+        "hint": "Search by company name (e.g. Nvidia, Apple) and inject 20%.",
+        "calculating": "Analyzing...",
+        "launch": "Execute Engine",
+        "holdings": "Assets safely held:",
+        "warning_sum": "⚠️ The sum of portfolio weights must explicitly equal 100% (Current: {sum}%)",
+        "summary": "Summary"
     }
 }

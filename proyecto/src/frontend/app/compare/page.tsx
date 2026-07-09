@@ -13,6 +13,7 @@ const COLORS = ["#D97757", "#2e7d32", "#6366f1", "#EDA100", "#a78bfa", "#ec4899"
 
 export default function ComparePage() {
   const t = useTranslations("headers")
+  const c = useTranslations("compare")
   const [tickers, setTickers] = useState<string[]>([])
   const [results, setResults] = useState<CompareResult[]>([])
   const [loading, setLoading] = useState(false)
@@ -67,17 +68,17 @@ export default function ComparePage() {
 
       <div className="card p-5 bg-neutral-warn-subtle border-status-gold/20">
         <p className="font-body-md text-on-surface-variant text-ink-primary">
-          Enfrenta directamente el rendimiento de mercado de hasta 6 activos en un Cuadrilátero Financiero. El sistema alinea automáticamente todas sus curvas cotizadas fijando un <strong>Punto Base 0%</strong> al principio del histórico, permitiéndote auditar visualmente y de forma transparente qué empresas acumulan matemáticamente más ganancia porcentual en el mismo tramo de tiempo.
+          {c("description")}
         </p>
       </div>
 
       <section className="card p-6 overflow-visible shadow-sm">
-        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">Selecciona a los contrincantes ({tickers.length}/6)</h2>
+        <h2 className="label-caps mb-4 pb-3 border-b border-divider text-ink-primary">{c("select")} ({tickers.length}/6)</h2>
 
         <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
           <div className="flex-1 w-full max-w-xl">
             <SearchBar onSelectAsset={(t) => { if (!tickers.includes(t) && tickers.length < 6) setTickers(prev => [...prev, t]) }} />
-            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Puedes teclear abiertamente, por ejemplo "Apple" o "Monero", sin necesidad de memorizar los tickers. Límite de combate de 6 activos máximos.</p>
+            <p className="mt-2 text-xs opacity-60 text-on-surface-variant">{c("hint")}</p>
           </div>
 
           <button
@@ -86,14 +87,14 @@ export default function ComparePage() {
             disabled={tickers.length < 2 || loading}
           >
             {loading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">query_stats</span>}
-            {loading ? "Calculando algoritmos..." : "Lanzar Comparativa"}
+            {loading ? c("calculating") : c("launch")}
           </button>
         </div>
 
         {tickers.length > 0 && (
           <div className="mt-6 p-4 rounded-xl bg-surface-container/60 border border-divider/50 relative z-0">
             <div className="flex flex-col gap-3">
-              <span className="label-caps opacity-60 block">Participantes a batir:</span>
+              <span className="label-caps opacity-60 block">{c("opponents")}</span>
               <div className="flex flex-wrap gap-2">
                 {tickers.map((t, i) => (
                   <span
@@ -125,7 +126,7 @@ export default function ComparePage() {
         <>
           <section className="card overflow-hidden">
             <div className="card-header">
-              <h2 className="label-caps">Datos comparativos</h2>
+              <h2 className="label-caps">{c("data_table")}</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
