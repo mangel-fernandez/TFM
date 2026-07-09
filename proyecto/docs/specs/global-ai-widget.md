@@ -29,7 +29,9 @@ Transformar la actual ruta aislada del chat de IA (`/chat`) en un componente uni
 1. Crear el componente `components/chat/FloatingAssistant.tsx` trasladando todo el estado interno de persistencia.
 2. Anclar el componente dentro del HOC `components/LayoutShell.tsx` (después de las rutas condicionales de autenticación).
 3. Purgar `app/chat/*`.
-4. (Opcional TDD): Redactar suites en Pytest si hubiera cambios en Backend, o en Cypress/Playwright para Frontend si el Harness lo exige (al ser lógica de cliente puro, confiaremos en React Testing o testing visual empírico al no haber Jest configurado).
+4. (Opcional TDD): Redactar suites en Pytest si hubiera cambios en Backend, o en Cypress/Playwright para Frontend si el Harness lo exige (al ser lógica de cliente puro, confiaremos en React Testing o testing visual empírico).
+
+> **Corrección 2026-07-09:** el punto 4 asumía que no había test runner de frontend configurado — es inexacto, el proyecto usa Vitest (`vitest.config.ts`) con 178 tests en verde (ver `stack-tecnico.md` §2). El problema real no era la ausencia de herramienta, sino que **ningún test basado en jsdom puede detectar esta clase de bug**: jsdom no calcula layout real ni el hit-testing que resulta de combinar `transform: scale()` con `pointer-events` — por eso la regresión pasó los tests existentes y solo se detectó en producción. Cerrar esta brecha de verdad requiere un E2E contra un navegador real (ver F-025 `e2e-smoke` en `features.json`, aún pendiente).
 
 ## 🐛 Bug Retrospective (Lessons Learned)
 

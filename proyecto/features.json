@@ -533,6 +533,27 @@
         "F-012"
       ],
       "notes": "Registrada 2026-07-09 desde el análisis de mejoras. Valor: red de seguridad pre-deploy dado que no hay CI (decisión humana: deploys manuales por límites del plan free de Render)."
+    },
+    {
+      "id": "F-032",
+      "name": "global-ai-widget",
+      "title": "Asistente IA flotante global (FloatingAssistant)",
+      "description": "Sustituye la ruta aislada /chat por un widget flotante (FAB) anclado a LayoutShell, disponible desde cualquier ruta protegida, que preserva el historial de conversación en memoria de React al navegar entre páginas. Reutiliza íntegramente el backend de chat agentic (F-014): mismo streaming SSE vía api/chat.py, sin cambios de contrato.",
+      "status": "done",
+      "sdd": true,
+      "spec_path": "proyecto/docs/specs/global-ai-widget.md",
+      "priority": 32,
+      "tags": [
+        "frontend",
+        "ai",
+        "ui"
+      ],
+      "dependencies": [
+        "F-014"
+      ],
+      "security_applies": false,
+      "security_omission_reason": "Widget de UI puro que reutiliza sin cambios el backend de chat ya auditado en F-014; sin datos nuevos ni superficie de ataque adicional.",
+      "notes": "Implementado sin pipeline harness (sin Gates, sin reviewer/security-auditor formales) — mismo patrón que F-011. Commits: e5fbae4 (extracción de /chat a FloatingAssistant), 96a526b (expandir/colapsar), 1ed96a1 (marca EU AI Act). Regresión detectada tras el despliegue: el wrapper `fixed z-50` del widget quedaba siempre montado en el DOM (oculto solo con opacity-0/scale-50, no desmontado), y su hitbox invisible capturaba clics del Topbar inferior (z-30) — logout, buscador global y accesos rápidos dejaron de responder. Corregido en `ec48f07` (pointer-events-none en el wrapper + pointer-events-auto explícito en FAB y ventana) y documentado en `docs/specs/global-ai-widget.md` §Bug Retrospective (`0fd365f`). Verificado en producción tras redeploy manual del humano: el bundle servido en `tfm-frontend-plum.vercel.app` contiene el patrón `pointer-events-auto`/`pointer-events-none` corregido. Barrido de otros overlays de la app (GlobalSearch, NotificationsPanel, RequireAuthModal, AddAssetModal) sin el mismo riesgo — todos usan montaje condicional. Sin test de regresión: esta clase de bug (layout/hit-testing con transform+pointer-events) es invisible para Vitest/jsdom y solo la detectaría un E2E real — ver F-025."
     }
   ]
 }
