@@ -83,5 +83,12 @@
         "cancel": "Cancel",
         "save": "Save",
         "new_portfolio": "New portfolio"
+    },
+    "news": {
+        "sync_today": "Sync Today",
+        "syncing": "Importing...",
+        "search_placeholder": "Search news semantically...",
+        "search_button": "Search",
+        "searching": "Searching..."
     }
 }

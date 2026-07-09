@@ -83,5 +83,12 @@
         "cancel": "Cancelar",
         "save": "Guardar",
         "new_portfolio": "Nueva cartera"
+    },
+    "news": {
+        "sync_today": "Sincronizar Hoy",
+        "syncing": "Importando...",
+        "search_placeholder": "Buscar noticias semánticamente...",
+        "search_button": "Buscar",
+        "searching": "Buscando..."
     }
 }

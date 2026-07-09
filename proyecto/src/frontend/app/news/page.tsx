@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 
 export default function NewsPage() {
   const t = useTranslations("headers")
+  const n = useTranslations("news")
   const [articles, setArticles] = useState<NewsArticleOut[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
@@ -72,7 +73,7 @@ export default function NewsPage() {
         <div className="flex flex-col sm:flex-row items-end sm:items-center gap-4 relative">
           <div className="flex flex-col items-end gap-1">
             <button onClick={handleFetch} disabled={fetching} className="btn-secondary h-[34px] px-6 text-xs transition-opacity hover:opacity-80 flex items-center justify-center shrink-0">
-              {fetching ? "Importando..." : "Sincronizar Hoy"}
+              {fetching ? n("syncing") : n("sync_today")}
             </button>
             <div className="h-4 absolute -bottom-5 right-0">
               {feedback && (
@@ -91,11 +92,11 @@ export default function NewsPage() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-          placeholder="Buscar noticias semánticamente..."
-          className="input"
+          placeholder={n("search_placeholder")}
+          className="input flex-1"
         />
-        <button onClick={handleSearch} disabled={searching} className="btn-primary">
-          {searching ? "Buscando..." : "Buscar"}
+        <button onClick={handleSearch} disabled={searching} className="btn-primary w-28 shrink-0 flex items-center justify-center">
+          {searching ? n("searching") : n("search_button")}
         </button>
       </div>
 
