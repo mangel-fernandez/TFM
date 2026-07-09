@@ -47,9 +47,12 @@ Sin feature activa. F-023 full-i18n-extraction cerrada por confirmación humana 
 
 | 2026-07-10 | orchestrator | **Tercer bug real, esta vez con mensaje explícito**: "Failed to execute 'json' on 'Response': Unexpected end of JSON input" al borrar. **Causa raíz de fondo del "segundo bug" de más arriba**: `fetchApi()` en `lib/api.ts` llamaba `res.json()` incondicionalmente incluso en `204 No Content` (sin cuerpo) — que es justo lo que devuelve `DELETE /alerts/{id}`. El borrado en el backend SIEMPRE había funcionado; el cliente lanzaba esta excepción justo después de recibir el 204 correcto, lo que también explica por qué el estado local no se actualizaba antes de añadir el `deleteError`. `fetchUserApi` (la otra variante) ya tenía el caso 204 cubierto — `fetchApi` no. **Fix**: añadido el mismo `if (res.status === 204) return undefined as T` antes de `res.json()`. 1 test de regresión nuevo en `api.test.ts` que reproduce el error exacto (`new Response(null, {status:204})`) y confirma que sin el fix lanza `SyntaxError: Unexpected end of JSON input` (verificado manualmente con Node antes de dar el test por bueno). 194 FE pass + 2 skip, tsc limpio, `verify.ps1` completo en verde. |
 
+| 2026-07-10 | orchestrator | Deploy manual a Vercel del lote de alertas (`dpl_7piG8rmkNuDJs671SG4FKbifwWco`), verificado en producción. Fix adicional a petición del humano: icono `picture_as_pdf` en el botón "Informe PDF" de la ficha de activo para igualar tamaño con "Crear alerta" (commit `072bd83`). |
+| 2026-07-10 | orchestrator | **El humano confirma que el auto-deploy Git de Vercel ya funciona** (reconectado/reparado en el dashboard). **Verificado en vivo**: el commit `072bd83` (icono PDF) se desplegó solo a producción sin ningún `npx vercel --prod` — confirmado descargando el bundle real y encontrando `picture_as_pdf`. Pendiente crónico desde 2026-07-02 **RESUELTO** en `workspace_state.md` §4. Los cambios de frontend ya no requieren deploy manual, igual que Render. |
+
 ## Próximo paso
 
-Esperar siguiente instrucción del humano. El ciclo de alertas de precio queda cerrado y verificado con datos reales de producción, incluyendo la mejora de búsqueda-y-selección y el fix de fondo del bug de borrado (204 sin cuerpo en `fetchApi`). Pendiente sin decidir: deploy a Vercel de todo este lote (100% frontend, requiere `npx vercel --prod` manual). Backlog abierto sin feature activa: F-024 (i18n fase 2), F-025 (e2e-smoke).
+Esperar siguiente instrucción del humano. El ciclo de alertas de precio queda cerrado, desplegado y verificado en producción. Con Render y Vercel ambos en auto-deploy, ya no hay pasos manuales de despliegue pendientes tras cada push. Backlog abierto sin feature activa: F-024 (i18n fase 2), F-025 (e2e-smoke).
 
 ## Bloqueos
 
