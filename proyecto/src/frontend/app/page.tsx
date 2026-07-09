@@ -163,7 +163,7 @@ export default function Home() {
           <QuickCard href="/compare" icon="compare_arrows" title={t("quick_compare_title")} description={t("quick_compare_desc")} />
           <QuickCard href="/asset/AAPL" icon="search" title={t("quick_search_title")} description={t("quick_search_desc")} />
           <QuickCard href="/risk" icon="warning" title={t("quick_risk_title")} description={t("quick_risk_desc")} />
-          <QuickCard href="/chat" icon="auto_awesome" title={t("quick_chat_title")} description={t("quick_chat_desc")} />
+          <QuickCard href="/lab" icon="biotech" title={t("quick_lab_title")} description={t("quick_lab_desc")} />
         </div>
       </section>
 

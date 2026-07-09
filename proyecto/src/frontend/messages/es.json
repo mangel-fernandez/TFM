@@ -73,8 +73,8 @@
         "quick_search_desc": "Acciones, ETFs y criptos",
         "quick_risk_title": "Riesgos",
         "quick_risk_desc": "Concentración y correlación",
-        "quick_chat_title": "Asistente IA",
-        "quick_chat_desc": "Consulta con IA financiera"
+        "quick_lab_title": "Laboratorio ML",
+        "quick_lab_desc": "Proyecciones probabilísticas con IA"
     },
     "portfolio_empty": {
         "no_portfolios": "No tienes carteras todavía",

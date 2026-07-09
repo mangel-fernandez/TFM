@@ -73,8 +73,8 @@
         "quick_search_desc": "Stocks, ETFs, and Crypto",
         "quick_risk_title": "Risk",
         "quick_risk_desc": "Concentration and correlation",
-        "quick_chat_title": "AI Assistant",
-        "quick_chat_desc": "Ask AI financial insights"
+        "quick_lab_title": "Quant Lab",
+        "quick_lab_desc": "Probabilistic AI projections"
     },
     "portfolio_empty": {
         "no_portfolios": "You don't have any portfolios yet",
