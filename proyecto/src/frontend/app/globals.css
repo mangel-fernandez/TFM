@@ -114,6 +114,14 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Los navegadores renderizan <button> con cursor "default" (flecha), no
+     "pointer" — a diferencia de <a>. Sin esto, cualquier botón sin la
+     utilidad cursor-pointer explícita parece no interactivo (reportado con
+     "Cerrar sesión", pero afectaba a la mayoría de botones de la app). */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   ::selection {
     background-color: rgb(var(--c-accent-terra));
     color: white;
