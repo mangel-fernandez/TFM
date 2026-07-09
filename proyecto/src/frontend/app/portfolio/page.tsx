@@ -238,8 +238,8 @@ function PortfolioPageInner() {
       <div className="animate-fade-in space-y-8">
         <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <h1 className="font-headline-md text-headline-md text-ink-primary">Simulación de cartera</h1>
-            <span className="text-on-surface-variant font-body-md text-body-md">— Analítica anónima de riesgo-retorno</span>
+            <h1 className="font-headline-md text-headline-md text-ink-primary">{t("sim_title")}</h1>
+            <span className="text-on-surface-variant font-body-md text-body-md">{t("sim_subtitle")}</span>
           </div>
         </header>
 
@@ -300,13 +300,13 @@ function PortfolioPageInner() {
     <div className="animate-fade-in space-y-6">
       <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <h1 className="font-headline-md text-headline-md text-ink-primary">Mis carteras</h1>
-          <span className="text-on-surface-variant font-body-md text-body-md">— Centro de administración de activos</span>
+          <h1 className="font-headline-md text-headline-md text-ink-primary">{t("portfolio_title")}</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">{t("portfolio_subtitle")}</span>
         </div>
         <div className="flex items-center gap-4">
           <button onClick={() => setShowCreateForm(true)} className="btn-primary shadow-sm shrink-0">
             <span className="material-symbols-outlined text-[18px] mr-1">add</span>
-            Nueva cartera
+            {p("new_portfolio")}
           </button>
         </div>
       </header>

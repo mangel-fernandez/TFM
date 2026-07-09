@@ -81,6 +81,7 @@
         "create_first": "Create your first portfolio",
         "create": "Create",
         "cancel": "Cancel",
-        "save": "Save"
+        "save": "Save",
+        "new_portfolio": "New portfolio"
     }
 }

@@ -81,6 +81,7 @@
         "create_first": "Crear tu primera cartera",
         "create": "Crear",
         "cancel": "Cancelar",
-        "save": "Guardar"
+        "save": "Guardar",
+        "new_portfolio": "Nueva cartera"
     }
 }
