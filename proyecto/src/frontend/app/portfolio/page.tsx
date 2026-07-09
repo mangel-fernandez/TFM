@@ -10,6 +10,7 @@ import RiskTab from "@/components/portfolio/RiskTab"
 import StressTestTab from "@/components/portfolio/StressTestTab"
 import RebalanceTab from "@/components/portfolio/RebalanceTab"
 import PerformanceChart from "@/components/portfolio/PerformanceChart"
+import { useTranslations } from "next-intl"
 
 const TABS = [
   { key: "holdings", label: "Holdings", hint: "Activos de la cartera con su precio actual y la ganancia frente a tu precio medio de compra." },
@@ -44,6 +45,7 @@ function PortfolioPageInner() {
   const { user } = useAuth()
   const searchParams = useSearchParams()
   const requestedId = searchParams.get("id")
+  const t = useTranslations("headers")
 
   // ── Authenticated mode state ──────────────────
   const [portfolios, setPortfolios] = useState<PortfolioOut[]>([])

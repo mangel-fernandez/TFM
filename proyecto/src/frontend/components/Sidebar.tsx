@@ -2,18 +2,20 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
 
 const NAV_ITEMS = [
-  { href: "/", label: "Inicio", icon: "home" },
-  { href: "/portfolio", label: "Cartera", icon: "pie_chart" },
-  { href: "/news", label: "Noticias", icon: "article" },
-  { href: "/compare", label: "Comparar", icon: "compare_arrows" },
-  { href: "/risk", label: "Riesgos", icon: "warning" },
-  { href: "/lab", label: "Laboratorio", icon: "biotech" },
+  { href: "/", label: "home", icon: "home" },
+  { href: "/portfolio", label: "portfolio", icon: "pie_chart" },
+  { href: "/news", label: "news", icon: "article" },
+  { href: "/compare", label: "compare", icon: "compare_arrows" },
+  { href: "/risk", label: "risk", icon: "warning" },
+  { href: "/lab", label: "lab", icon: "biotech" },
 ]
 
 export default function Sidebar() {
   const pathname = usePathname()
+  const t = useTranslations("navigation")
 
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-divider bg-paper-base">
@@ -21,7 +23,7 @@ export default function Sidebar() {
         <span className="material-symbols-outlined text-accent-terra text-[28px]">terminal</span>
         <div>
           <p className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "16px" }}>
-            Terminal
+            {t("terminal")}
           </p>
           <p className="label-caps" style={{ opacity: 0.7 }}>Institutional Access</p>
         </div>
@@ -42,7 +44,7 @@ export default function Sidebar() {
               >
                 {item.icon}
               </span>
-              {item.label}
+              {t(item.label)}
             </Link>
           )
         })}
@@ -51,7 +53,7 @@ export default function Sidebar() {
       <div className="px-4 pb-4">
         <Link href="/portfolio" className="btn-primary w-full text-center justify-center">
           <span className="material-symbols-outlined text-[18px] mr-2">add</span>
-          Nuevo análisis
+          {t("new_analysis")}
         </Link>
       </div>
 

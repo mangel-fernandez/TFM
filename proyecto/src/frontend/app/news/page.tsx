@@ -3,8 +3,10 @@
 import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
 import { api, type NewsArticleOut } from "@/lib/api"
+import { useTranslations } from "next-intl"
 
 export default function NewsPage() {
+  const t = useTranslations("headers")
   const [articles, setArticles] = useState<NewsArticleOut[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
@@ -63,8 +65,8 @@ export default function NewsPage() {
     <div className="animate-fade-in space-y-8">
       <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <h1 className="font-headline-md text-headline-md text-ink-primary">Radar de Mercado</h1>
-          <span className="text-on-surface-variant font-body-md text-body-md">— Análisis de sentimiento con Inteligencia Artificial</span>
+          <h1 className="font-headline-md text-headline-md text-ink-primary">{t("news_title")}</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">{t("news_subtitle")}</span>
         </div>
 
         <div className="flex flex-col sm:flex-row items-end sm:items-center gap-4 relative">

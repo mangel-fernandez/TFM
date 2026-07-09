@@ -7,10 +7,12 @@ import { MifidBadge } from "@/components/DataBadge"
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts"
+import { useTranslations } from "next-intl"
 
 const COLORS = ["#D97757", "#2e7d32", "#6366f1", "#EDA100", "#a78bfa", "#ec4899"]
 
 export default function ComparePage() {
+  const t = useTranslations("headers")
   const [tickers, setTickers] = useState<string[]>([])
   const [results, setResults] = useState<CompareResult[]>([])
   const [loading, setLoading] = useState(false)
@@ -57,8 +59,8 @@ export default function ComparePage() {
     <div className="animate-fade-in space-y-8">
       <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <h1 className="font-headline-md text-headline-md text-ink-primary">Auditoría Competitiva</h1>
-          <span className="text-on-surface-variant font-body-md text-body-md">— Combate Base 100 de Rendimientos</span>
+          <h1 className="font-headline-md text-headline-md text-ink-primary">{t("compare_title")}</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">{t("compare_subtitle")}</span>
         </div>
         <MifidBadge />
       </header>

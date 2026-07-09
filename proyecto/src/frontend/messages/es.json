@@ -9,5 +9,43 @@
         "title": "Mi Panel",
         "market": "Mercado",
         "portfolio": "Mi Cartera"
+    },
+    "navigation": {
+        "home": "Inicio",
+        "portfolio": "Cartera",
+        "news": "Noticias",
+        "compare": "Comparar",
+        "chat": "Asistente IA",
+        "risk": "Riesgos",
+        "lab": "Laboratorio",
+        "terminal": "Terminal",
+        "new_analysis": "Nuevo análisis"
+    },
+    "topbar": {
+        "search_placeholder": "Busca tokens, portfolios...",
+        "greeting": "Bienvenido,"
+    },
+    "floating_assistant": {
+        "title": "Asistente IA",
+        "subtitle": "Inteligencia contextual activa",
+        "placeholder": "Pregunta algo al algoritmo...",
+        "tooltip_expand": "Expandir ventana",
+        "tooltip_shrink": "Reducir ventana",
+        "tooltip_close": "Minimizar",
+        "question_prompt": "¿Qué deseas consultar?"
+    },
+    "headers": {
+        "news_title": "Radar de Mercado",
+        "news_subtitle": "— Análisis de sentimiento con Inteligencia Artificial",
+        "portfolio_title": "Mis carteras",
+        "portfolio_subtitle": "— Centro de administración de activos",
+        "sim_title": "Simulación de cartera",
+        "sim_subtitle": "— Analítica anónima de riesgo-retorno",
+        "compare_title": "Comparativa de Activos",
+        "compare_subtitle": "— Contraste financiero y correlación directa",
+        "risk_title": "Perfil de Riesgo",
+        "risk_subtitle": "— Estrés analítico y exposición paramétrica",
+        "lab_title": "Laboratorio de Modelos",
+        "lab_subtitle": "— Proyecciones probabilísticas Machine Learning"
     }
 }

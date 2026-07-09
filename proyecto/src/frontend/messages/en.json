@@ -9,5 +9,43 @@
         "title": "My Dashboard",
         "market": "Market",
         "portfolio": "My Portfolio"
+    },
+    "navigation": {
+        "home": "Home",
+        "portfolio": "Portfolio",
+        "news": "News",
+        "compare": "Compare",
+        "chat": "AI Assistant",
+        "risk": "Risk",
+        "lab": "Quant Lab",
+        "terminal": "Terminal",
+        "new_analysis": "New analysis"
+    },
+    "topbar": {
+        "search_placeholder": "Search tokens, portfolios...",
+        "greeting": "Welcome,"
+    },
+    "floating_assistant": {
+        "title": "AI Assistant",
+        "subtitle": "Active contextual intelligence",
+        "placeholder": "Ask the algorithm anything...",
+        "tooltip_expand": "Expand window",
+        "tooltip_shrink": "Shrink window",
+        "tooltip_close": "Minimize",
+        "question_prompt": "What would you like to ask?"
+    },
+    "headers": {
+        "news_title": "Market Radar",
+        "news_subtitle": "— Sentiment analysis with Artificial Intelligence",
+        "portfolio_title": "My Portfolios",
+        "portfolio_subtitle": "— Asset administration center",
+        "sim_title": "Portfolio Simulation",
+        "sim_subtitle": "— Anonymous risk-return analytics",
+        "compare_title": "Asset Comparison",
+        "compare_subtitle": "— Financial contrast and direct correlation",
+        "risk_title": "Risk Profile",
+        "risk_subtitle": "— Analytical stress and parametric exposure",
+        "lab_title": "Model Laboratory",
+        "lab_subtitle": "— Machine Learning probabilistic projections"
     }
 }

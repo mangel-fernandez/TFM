@@ -5,6 +5,7 @@ import { MifidBadge } from "@/components/DataBadge"
 import { API_BASE } from "@/lib/api"
 import SearchBar from "@/components/SearchBar"
 import { Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ComposedChart } from 'recharts'
+import { useTranslations } from "next-intl"
 
 const DISCLAIMER =
   "Los rangos mostrados son el resultado de aplicar un modelo estadístico (XGBoost) sobre los retornos históricos del activo. Representan la dispersión histórica de los retornos, NO una predicción del precio futuro. Los mercados financieros son impredecibles. Este análisis tiene carácter exclusivamente académico y estadístico."
@@ -31,6 +32,7 @@ interface DispersionResult {
 }
 
 export default function LabPage() {
+  const t = useTranslations("headers")
   const [symbol, setSymbol] = useState("")
   const [horizon, setHorizon] = useState(30)
   const [loading, setLoading] = useState(false)
@@ -62,8 +64,8 @@ export default function LabPage() {
     <div className="animate-fade-in space-y-8">
       <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <h1 className="font-headline-md text-headline-md text-ink-primary">Laboratorio Cuantitativo</h1>
-          <span className="text-on-surface-variant font-body-md text-body-md">— Análisis estadístico predictivo</span>
+          <h1 className="font-headline-md text-headline-md text-ink-primary">{t("lab_title")}</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">{t("lab_subtitle")}</span>
         </div>
         <MifidBadge />
       </header>

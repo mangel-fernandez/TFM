@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react"
 import { api } from "@/lib/api"
 import { chatStream } from "@/lib/chat-stream"
+import { useTranslations } from "next-intl"
 
 interface Message {
     role: "user" | "assistant"
@@ -18,6 +19,7 @@ export default function FloatingAssistant() {
     const [toolLabel, setToolLabel] = useState<string | null>(null)
     const [toolHistory, setToolHistory] = useState<string[]>([])
     const [elapsed, setElapsed] = useState(0)
+    const t = useTranslations("floating_assistant")
 
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
     const bottomRef = useRef<HTMLDivElement>(null)
@@ -129,7 +131,7 @@ export default function FloatingAssistant() {
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                     {messages.length === 0 && (
                         <div className="p-4 border border-divider/50 bg-surface-container rounded-xl">
-                            <p className="font-body-md text-sm font-medium text-ink-primary mb-3">¿Qué deseas consultar?</p>
+                            <p className="font-body-md text-sm font-medium text-ink-primary mb-3">{t("question_prompt")}</p>
                             <ul className="space-y-2">
                                 {[
                                     "¿Cuál es el precio de AAPL?",
@@ -205,7 +207,7 @@ export default function FloatingAssistant() {
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={(e) => e.key === "Enter" && send()}
-                            placeholder="Pregunta algo al algoritmo..."
+                            placeholder={t("placeholder")}
                             className="input flex-1 text-sm rounded-xl py-2 px-3 shadow-none focus:ring-1"
                         />
                         <button

@@ -4,8 +4,10 @@ import { useState } from "react"
 import { api, type RiskResponse } from "@/lib/api"
 import SearchBar from "@/components/SearchBar"
 import { MifidBadge } from "@/components/DataBadge"
+import { useTranslations } from "next-intl"
 
 export default function RiskPage() {
+  const t = useTranslations("headers")
   const [holdings, setHoldings] = useState<{ ticker: string; weight: string }[]>([])
   const [result, setResult] = useState<RiskResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -46,8 +48,8 @@ export default function RiskPage() {
     <div className="animate-fade-in space-y-8">
       <header className="flex items-start md:items-center justify-between flex-col md:flex-row gap-4">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <h1 className="font-headline-md text-headline-md text-ink-primary">Test de Estrés y Riesgo (V@R)</h1>
-          <span className="text-on-surface-variant font-body-md text-body-md">— Concentración, correlación y hundimiento sectorial</span>
+          <h1 className="font-headline-md text-headline-md text-ink-primary">{t("risk_title")}</h1>
+          <span className="text-on-surface-variant font-body-md text-body-md">{t("risk_subtitle")}</span>
         </div>
         <MifidBadge />
       </header>
