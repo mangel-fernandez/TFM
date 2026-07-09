@@ -155,5 +155,32 @@
         "account_title": "Account",
         "account_email": "Email",
         "account_user_id": "User ID"
+    },
+    "alerts": {
+        "title_create": "Create alert — {symbol}",
+        "title_manage": "Manage alerts",
+        "price_above": "Rises above",
+        "price_below": "Drops below",
+        "change_pct": "Daily variation greater than",
+        "current_price": "Current price:",
+        "placeholder_pct": "Threshold in % (e.g. 5)",
+        "placeholder_val": "Price threshold",
+        "desc_pct": "Triggers if the daily variation exceeds this percentage, upward or downward.",
+        "desc_val": "We will notify you next time you check your notifications after crossing this price.",
+        "error_num": "Enter a numeric value greater than 0",
+        "btn_creating": "Creating...",
+        "btn_create": "Create alert",
+        "error_select": "Select an asset from the search",
+        "search_placeholder": "Search by name or ticker (e.g. Apple, AAPL)",
+        "search_searching": "Searching...",
+        "search_empty": "No results",
+        "search_change": "Change",
+        "btn_new": "+ New alert",
+        "list_loading": "Loading...",
+        "list_empty": "You have no active alerts. Maximum 10.",
+        "triggered_on": "Triggered on {date}",
+        "active_pending": "Active — pending",
+        "error_create": "Error creating alert",
+        "error_delete": "Error deleting alert"
     }
 }

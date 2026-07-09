@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react"
 import { api, type AlertOut, type AssetResult } from "@/lib/api"
+import { useTranslations } from "next-intl"
 
 type AlertType = "price_above" | "price_below" | "change_pct"
 
@@ -11,13 +12,8 @@ interface Props {
   onChanged?: () => void
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  price_above: "Sube por encima de",
-  price_below: "Baja por debajo de",
-  change_pct: "Variación diaria mayor que",
-}
-
 export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
+  const t = useTranslations("alerts")
   const [alerts, setAlerts] = useState<AlertOut[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -98,12 +94,12 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
 
   const handleCreate = async () => {
     if (!selectedAsset) {
-      setError("Selecciona un activo de la búsqueda")
+      setError(t("error_select"))
       return
     }
     const value = parseFloat(threshold)
     if (!threshold || Number.isNaN(value) || value <= 0) {
-      setError("Introduce un valor numérico mayor que 0")
+      setError(t("error_num"))
       return
     }
     const cleaned = selectedAsset.ticker
@@ -115,7 +111,7 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
       await load()
       onChanged?.()
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al crear la alerta")
+      setError(e instanceof Error ? e.message : t("error_create"))
     } finally {
       setCreating(false)
     }
@@ -129,7 +125,7 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
       setAlerts((prev) => prev.filter((a) => a.id !== id))
       onChanged?.()
     } catch (e) {
-      setDeleteError(e instanceof Error ? e.message : "Error al eliminar la alerta")
+      setDeleteError(e instanceof Error ? e.message : t("error_delete"))
     } finally {
       setDeletingIds((prev) => {
         const next = new Set(prev)
@@ -145,7 +141,7 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
         <div className="flex items-center justify-between">
           <h3 className="font-headline-md text-headline-md text-ink-primary flex items-center gap-2" style={{ fontSize: "20px" }}>
             <span className="material-symbols-outlined text-accent-terra text-[22px]">notifications_active</span>
-            Gestionar alertas
+            {t("title_manage")}
           </h3>
           <button onClick={onClose} className="text-on-surface-variant hover:text-ink-primary">
             <span className="material-symbols-outlined">close</span>
@@ -159,15 +155,15 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
                 type="text"
                 value={symbolQuery}
                 onChange={(e) => setSymbolQuery(e.target.value)}
-                placeholder="Busca por nombre o ticker (ej: Apple, AAPL)"
+                placeholder={t("search_placeholder")}
                 className="input w-full"
               />
               {symbolQuery.trim().length >= 2 && (
                 <div className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-surface-container rounded-lg shadow-lg border border-divider">
                   {searching ? (
-                    <p className="text-on-surface-variant text-sm p-3">Buscando...</p>
+                    <p className="text-on-surface-variant text-sm p-3">{t("search_searching")}</p>
                   ) : symbolResults.length === 0 ? (
-                    <p className="text-on-surface-variant text-sm p-3">Sin resultados</p>
+                    <p className="text-on-surface-variant text-sm p-3">{t("search_empty")}</p>
                   ) : (
                     symbolResults.map((r) => (
                       <button
@@ -191,7 +187,7 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
                 onClick={() => { setSelectedAsset(null); setSymbolQuery("") }}
                 className="ml-auto text-xs text-accent-terra hover:underline"
               >
-                Cambiar
+                {t("search_change")}
               </button>
             </div>
           )}
@@ -203,8 +199,10 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
               className="input flex-1"
               aria-label="Tipo de alerta"
             >
-              {Object.entries(TYPE_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+              {(["price_above", "price_below", "change_pct"] as const).map((value) => (
+                <option key={value} value={value}>
+                  {value === "price_above" ? t("price_above") : value === "price_below" ? t("price_below") : t("change_pct")}
+                </option>
               ))}
             </select>
             <input
@@ -223,7 +221,7 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
             disabled={!selectedAsset || !threshold || creating}
             className="btn-secondary text-sm"
           >
-            {creating ? "Creando..." : "+ Nueva alerta"}
+            {creating ? t("btn_creating") : t("btn_new")}
           </button>
         </div>
 
@@ -231,10 +229,10 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
 
         <div className="max-h-72 overflow-y-auto space-y-2">
           {loading ? (
-            <p className="text-on-surface-variant text-sm text-center py-4">Cargando...</p>
+            <p className="text-on-surface-variant text-sm text-center py-4">{t("list_loading")}</p>
           ) : alerts.length === 0 ? (
             <p className="text-on-surface-variant text-sm text-center py-4">
-              No tienes alertas creadas. Máximo 10.
+              {t("list_empty")}
             </p>
           ) : (
             alerts.map((a) => {
@@ -245,14 +243,14 @@ export default function ManageAlertsModal({ open, onClose, onChanged }: Props) {
                     <p className="text-sm text-ink-primary font-medium">
                       {a.symbol}{" "}
                       <span className="text-on-surface-variant font-normal">
-                        {TYPE_LABELS[a.alert_type] || a.alert_type} {a.threshold}
+                        {a.alert_type === "price_above" ? t("price_above") : a.alert_type === "price_below" ? t("price_below") : a.alert_type === "change_pct" ? t("change_pct") : a.alert_type} {a.threshold}
                         {a.alert_type === "change_pct" ? "%" : ""}
                       </span>
                     </p>
                     <p className="text-on-surface-variant text-xs">
                       {a.triggered_at
-                        ? `Disparada el ${new Date(a.triggered_at).toLocaleDateString()}`
-                        : "Activa — pendiente"}
+                        ? t("triggered_on", { date: new Date(a.triggered_at).toLocaleDateString() })
+                        : t("active_pending")}
                     </p>
                   </div>
                   <button

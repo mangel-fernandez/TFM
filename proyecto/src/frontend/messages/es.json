@@ -155,5 +155,32 @@
         "account_title": "Cuenta",
         "account_email": "Email",
         "account_user_id": "ID de usuario"
+    },
+    "alerts": {
+        "title_create": "Crear alerta — {symbol}",
+        "title_manage": "Gestionar alertas",
+        "price_above": "Sube por encima de",
+        "price_below": "Baja por debajo de",
+        "change_pct": "Variación diaria mayor que",
+        "current_price": "Precio actual:",
+        "placeholder_pct": "Umbral en % (ej: 5)",
+        "placeholder_val": "Precio umbral",
+        "desc_pct": "Se dispara si la variación diaria supera este porcentaje, al alza o a la baja.",
+        "desc_val": "Te avisaremos la próxima vez que consultes tus notificaciones tras cruzar este precio.",
+        "error_num": "Introduce un valor numérico mayor que 0",
+        "btn_creating": "Creando...",
+        "btn_create": "Crear alerta",
+        "error_select": "Selecciona un activo de la búsqueda",
+        "search_placeholder": "Busca por nombre o ticker (ej: Apple, AAPL)",
+        "search_searching": "Buscando...",
+        "search_empty": "Sin resultados",
+        "search_change": "Cambiar",
+        "btn_new": "+ Nueva alerta",
+        "list_loading": "Cargando...",
+        "list_empty": "No tienes alertas creadas. Máximo 10.",
+        "triggered_on": "Disparada el {date}",
+        "active_pending": "Activa — pendiente",
+        "error_create": "Error al crear la alerta",
+        "error_delete": "Error al eliminar la alerta"
     }
 }
