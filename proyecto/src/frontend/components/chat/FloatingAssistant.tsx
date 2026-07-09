@@ -100,11 +100,11 @@ export default function FloatingAssistant() {
     }
 
     return (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
 
             {/* Ventana Flotante */}
             <div
-                className={`mb-4 max-w-[calc(100vw-3rem)] max-h-[calc(100vh-8rem)] bg-paper-base shadow-2xl rounded-2xl border border-divider/50 flex flex-col shadow-ink-primary/10 transition-all duration-300 origin-bottom-right ${isOpen ? "scale-100 opacity-100" : "scale-50 opacity-0 pointer-events-none"} ${isExpanded ? "w-[750px] h-[80vh]" : "w-[380px] h-[550px]"}`}
+                className={`mb-4 max-w-[calc(100vw-3rem)] max-h-[calc(100vh-8rem)] bg-paper-base shadow-2xl rounded-2xl border border-divider/50 flex flex-col shadow-ink-primary/10 transition-all duration-300 origin-bottom-right pointer-events-auto ${isOpen ? "scale-100 opacity-100" : "scale-50 opacity-0 !pointer-events-none"} ${isExpanded ? "w-[750px] h-[80vh]" : "w-[380px] h-[550px]"}`}
             >
                 <header className="px-5 py-3 border-b border-divider flex items-center justify-between rounded-t-2xl bg-surface-container/60 shrink-0">
                     <div>
@@ -224,7 +224,7 @@ export default function FloatingAssistant() {
             {/* Botón Trigger Disparador FAB */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`rounded-full h-14 w-14 shadow-lg flex items-center justify-center transition-all duration-300 ${isOpen ? "bg-surface-container text-ink-primary hover:bg-surface-container-high border border-divider" : "bg-ink-primary text-paper-base hover:scale-105"}`}
+                className={`pointer-events-auto rounded-full h-14 w-14 shadow-lg flex items-center justify-center transition-all duration-300 ${isOpen ? "bg-surface-container text-ink-primary hover:bg-surface-container-high border border-divider" : "bg-ink-primary text-paper-base hover:scale-105"}`}
                 aria-label="Alternar Asistente Inteligente"
                 title={isOpen ? "Cerrar Asistente" : "Asistente AI Portfolio Analyzer"}
             >
