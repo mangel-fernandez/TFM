@@ -381,25 +381,6 @@
       "notes": "LARGE. Core implementado con next-intl basado en cookies, sin ruteo internacional prefijado para preservar los marcadores de los usuarios. Extracción manual pospuesta a la F-023."
     },
     {
-      "id": "F-020",
-      "name": "search-symbol-normalization",
-      "title": "Normalizar símbolos de /assets/search para que el detalle siempre resuelva",
-      "description": "La búsqueda (Finnhub) devuelve símbolos con formato de exchange (p. ej. QBTC.U.TO) que GET /assets/{ticker} (yfinance) no resuelve → la página de detalle muestra 'Activo no encontrado' (404). Reproducido en producción 2026-07-04: search 'bitcoin' → QBTC.U.TO → detalle 404 (GBTC OK). Opciones a evaluar en Fase A: mapear formato Finnhub→yfinance (sufijos de exchange, guiones), filtrar símbolos no resolubles en el backend de search, o validar resolubilidad con la caché. Detectada tras F-016 (el buscador global hace visible el gap de F-002).",
-      "status": "pending",
-      "sdd": true,
-      "priority": 20,
-      "tags": [
-        "backend",
-        "search",
-        "data-quality"
-      ],
-      "dependencies": [
-        "F-002",
-        "F-016"
-      ],
-      "notes": "Gap pre-existente de F-002 (desajuste Finnhub↔yfinance), aflorado por F-016. Pendiente de que el humano lo priorice."
-    },
-    {
       "id": "F-019",
       "name": "chat-model-selection",
       "title": "Selección de modelo LLM del chat por usuario registrado",
@@ -504,7 +485,7 @@
       "name": "full-i18n-extraction",
       "title": "Extracción y traducción completa de literales (ES/EN)",
       "description": "Recorrer manual y mecánicamente todos los componentes React y páginas del proyecto buscando literales de texto sueltos para extraerlos a los diccionarios es.json y en.json. Opcional o post-producto MVP. El mecanismo (infraestructura) ya fue consolidado en la F-018.",
-      "status": "pending",
+      "status": "done",
       "sdd": false,
       "priority": 23,
       "tags": [
@@ -514,7 +495,44 @@
       ],
       "dependencies": [
         "F-018"
-      ]
+      ],
+      "notes": "Cerrada por confirmación del humano 2026-07-09. 10 commits (2745352..35283d3): nav/Sidebar/FloatingAssistant, home (cards+MarketMonitor), portfolio (empty state+cabecera), news, lab, risk/compare/SearchBar, footer disclaimer (LayoutShell), formularios de /settings. en.json/es.json ampliados en paralelo en cada commit. Tarea manual (sdd:false), sin Gates ni tests dedicados. Regla de dominio añadida en rules/proyecto.md: toda nueva UI debe incluir sus literales en los diccionarios desde el primer commit."
+    },
+    {
+      "id": "F-024",
+      "name": "i18n-phase-2",
+      "title": "i18n fase 2 — flujos auth, onboarding, pestañas de portfolio, perfil y detalle de activo",
+      "description": "Alcance residual detectado en el análisis 2026-07-09 tras cerrar F-023: solo 14 de 57 componentes usan useTranslations. Quedan con literales españoles hardcodeados: flujo auth completo (LoginCard/LoginForm/SignupForm/ResetPassword/ForgotPassword/VerifyEmail/PasswordRulesHint/RequireAuthModal), onboarding (wizard + 3 steps + nav), pestañas de portfolio (StressTestTab/RebalanceTab/RiskTab/AddAssetModal/PerformanceChart), ProfileView, asset/[ticker], /privacy, DataBadge/PriceDisplay (~60 literales candidatos). Con locale EN la UI queda mixta ES/EN en esas superficies.",
+      "status": "pending",
+      "sdd": false,
+      "priority": 24,
+      "tags": [
+        "frontend",
+        "i18n",
+        "manual-task"
+      ],
+      "dependencies": [
+        "F-023"
+      ],
+      "notes": "Registrada 2026-07-09 para que el alcance restante quede visible. El humano decidirá cuándo priorizarla."
+    },
+    {
+      "id": "F-025",
+      "name": "e2e-smoke",
+      "title": "Smoke E2E con Playwright contra build de producción",
+      "description": "Un único spec (login → dashboard → portfolio) ejecutado contra `next build && next start` para cazar la clase de bugs que solo aparecen en build de producción y no en `next dev` ni en Vitest/jsdom — ya ocurrió dos veces con useSearchParams sin <Suspense> (2026-07-02 en /login y 2026-07-06 en /portfolio). Requiere mini-GATE 0 (dependencia nueva @playwright/test).",
+      "status": "pending",
+      "sdd": false,
+      "priority": 25,
+      "tags": [
+        "frontend",
+        "testing",
+        "e2e"
+      ],
+      "dependencies": [
+        "F-012"
+      ],
+      "notes": "Registrada 2026-07-09 desde el análisis de mejoras. Valor: red de seguridad pre-deploy dado que no hay CI (decisión humana: deploys manuales por límites del plan free de Render)."
     }
   ]
 }

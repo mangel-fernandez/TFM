@@ -13,7 +13,7 @@
 | Framework principal | FastAPI | 0.115+ | Backend REST |
 | **Framework de testing** | pytest (backend) / Vitest (frontend) | última | **Crítico** — qa-engineer, tester |
 | Base de datos | PostgreSQL vía Supabase Free | 16 | pgvector para búsqueda semántica |
-| Auth | Supabase JWT (HS256) + python-jose | 3.3+ | Verificación server-side, RLS en tablas de usuario |
+| Auth | Supabase JWT **ES256 vía JWKS** (+ fallback legacy HS256) + python-jose | 3.3+ | Supabase firma con JWT signing keys (ES256); el backend valida contra el endpoint JWKS público con caché 1h (`core/auth.py`, hotfix 2026-07-03). RLS en tablas de usuario |
 | Cache | cachetools (TTLCache in-memory) | 5.3+ | L1 con TTL 30s, maxsize 512 |
 | Rate limiting | slowapi + TTLCache manual | 0.1.9+ | slowapi para endpoints globales, TTLCache para guests |
 | Datos de mercado | Finnhub API (free tier) | — | 60 req/min, 20min delay US stocks |
@@ -34,8 +34,8 @@
 | Design system | Stitch ("Institutional Terminal") | Estética profesional financiera, tokens en Tailwind |
 | Tipografías | Hanken Grotesk (texto) + JetBrains Mono (datos) | Legibilidad + distinción visual datos numéricos |
 | Iconografía | Material Symbols Outlined (variable font) | Sistema extensible, peso/relleno configurable |
-| Estado global | Zustand | Ligero, sin boilerplate, TypeScript nativo |
-| Fetching de datos | React Query (TanStack Query) | Caching, re-fetch, estados loading/error integrados |
+| Estado global | Estado local React (`useState`/`useEffect`) — **sin librería** | Decisión vigente: no se instaló Zustand; el alcance actual no lo justifica |
+| Fetching de datos | Capa propia `lib/api.ts` (`fetchApi` con retry ante cold start de Render + interceptor JWT) — **sin React Query** | Decisión vigente: la capa manual cubre el MVP. `fetchUserApi`/`fetchUserRaw` son variantes deliberadas para `/user/*` (R-006 de auth-frontend exige que NO compartan el retry de `fetchApi`) |
 | Estilos | Tailwind CSS v3 con tokens Stitch | Utilidades + tokens semánticos (surface, ink, accent-terra) |
 | Componentes servidor/cliente | Server Components por defecto; Client solo para interactividad | Rendimiento, menor JS bundle |
 | Nombrado de componentes | PascalCase, sufijo descriptivo (`Table`, `Chart`, `Form`, `Card`) | Consistencia, legibilidad |
@@ -49,11 +49,11 @@
 |---|---|---|
 | ORM | SQLAlchemy 2.0 + asyncpg | Modelos declarativos y queries raw SQL |
 | Vector DB | pgvector (extensión PostgreSQL) | RAG para noticias — embeddings 384 dims |
-| Embeddings | sentence-transformers (local) | Sin API externa, modelo local |
+| Embeddings | HF Inference API (`all-MiniLM-L6-v2`) vía httpx | `services/embedding_service.py` llama a `api-inference.huggingface.co` (NO es modelo local). ⚠️ Endpoint legacy — HF migra a `router.huggingface.co`; riesgo de rotura futura |
 | LLM | NVIDIA NIM `openai/gpt-oss-120b` vía SDK `openai` (base_url configurable) | Free tier NVIDIA (mini-GATE 0 F-014, 2026-07-02). Proveedor intercambiable por env vars — Anthropic enchufable vía endpoint de compatibilidad OpenAI |
 | Gráficos | Recharts (React) | Librería nativa React |
 | Búsqueda semántica | pgvector + sentence-transformers | RAG sobre noticias y activos |
-| Auth | Supabase JWT HS256 (python-jose) | `get_current_user` (obligatorio) / `get_optional_user` (opcional). RLS en tablas de usuario |
+| Auth | Supabase JWT ES256/JWKS + fallback HS256 (python-jose) | `get_current_user` (obligatorio) / `get_optional_user` (opcional). RLS en tablas de usuario |
 | Auth (cliente frontend) | `@supabase/supabase-js` ^2.45 + `@supabase/ssr` ^0.5 | Cliente JS oficial para `signUp`, `signInWithPassword`, `signInWithOtp` (magic link), `signOut`, `onAuthStateChange`, `getSession`. `@supabase/ssr` para cookies SSR en App Router (`createBrowserClient`/`createServerClient`). Usa `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
 | Market data | Finnhub API (httpx async) | quote, profile, metrics, candles, search, company_news, general_news, peers |
 | Cache L1 | cachetools TTLCache | 512 entradas, TTL 30s. Keys: quote, profile, candles, news, search |
@@ -82,7 +82,7 @@
 | Ejecutar tests frontend | `cd src/frontend && npm test` |
 | Ejecutar tests un fichero (backend) | `cd src/backend && pytest tests/ruta/test.py -v` |
 | Ejecutar tests un fichero (frontend) | `cd src/frontend && npm test -- --run ruta/test.tsx` |
-| Verificar proyecto | `.\infra\verify.ps1` o `./infra/verify.sh` |
+| Verificar proyecto | `.\infra\verify.ps1` o `./infra/verify.sh` — **ejecuta ambas suites** (pytest + vitest run) además de estructura/C3/Tanda B |
 | Smoke bootstrap | `.\infra\smoke_bootstrap.ps1` o `./infra/smoke_bootstrap.sh` |
 | Linter backend | `cd src/backend && ruff check .` |
 | Linter frontend | `cd src/frontend && npm run lint` |
@@ -127,50 +127,36 @@
 
 ## 4. Estado actual
 
-**Fase:** Post v1.6 — features F-001 a F-013 completadas (ver `features.json`)
-
-### Features
-
-| ID | Nombre | Estado | Descripción breve |
-|---|---|---|---|
-| F-001 | base-technical-setup | done | Monorepo, Docker Compose, FastAPI, Next.js, conexión BD, verify |
-| F-002 | asset-search | done | Búsqueda de activos por ticker/nombre (Finnhub + CoinGecko) |
-| F-003 | asset-detail | done | Ficha de activo: métricas, gráficos, históricos, noticias |
-| F-004 | portfolio-analysis | done | Análisis de cartera: Sharpe, volatilidad, drawdown, concentración |
-| F-005 | dashboard | done | Panel principal con resumen de mercado y cartera activa |
-| F-006 | financial-news | done | Noticias financieras con embeddings pgvector (RAG) |
-| F-007 | ai-chat-assistant | done | Chat conversacional RAG + Claude Haiku, rate limiting guests |
-| F-008 | report-generation | done | Informes PDF/Markdown descargables |
-| F-009 | asset-comparator | done | Comparativa lado a lado (2-6 activos) |
-| F-010 | risk-analysis | done | Concentración, correlación, exposición sectorial |
-| F-011 | v16-refactorization | done | 6 fases: Finnhub, auth JWT, CRUD, chat+alertas, Stitch, XGBoost |
+**Fase:** MVP en producción — **F-001 a F-023 completadas** (fuente de verdad única: `features.json`; pendientes F-024 i18n-phase-2 y F-025 e2e-smoke). No se duplica aquí la tabla de features para evitar drift.
 
 ### Funcionando
 
 - **Market data:** Finnhub API (quote, profile, metrics, candles, search, company_news, general_news, peers) con cache L1 TTLCache (30s TTL)
-- **Auth:** Supabase JWT HS256 verificado server-side con python-jose. Dos dependencias: `get_current_user` (401 si no auth) y `get_optional_user` (None si no auth)
+- **Auth:** Supabase JWT ES256 verificado server-side vía JWKS (fallback HS256 legacy) con python-jose. Dos dependencias: `get_current_user` (401 si no auth) y `get_optional_user` (None si no auth)
 - **Portfolio CRUD:** Crear/leer/actualizar/eliminar carteras y activos. Límites: 5 carteras, 50 activos/cartera. Cotización en tiempo real con gain_pct y tax_loss_flag
 - **Wealth management:** stress-test (beta x shock por escenario) y rebalance (delta units/value con disclaimer legal). Rate limited 10/min
 - **Chat RAG:** Contexto de cartera del usuario + noticias semánticas + datos de mercado. Historial persistido en `chat_history`. Guests: 10 msg/día por IP
 - **Alertas:** CRUD con max 10 por usuario, tipos price_above/price_below/change_pct
 - **Quant lab:** Modelo de dispersión XGBoost — cono p10/p50/p90, media móvil óptima, benchmark stats, model stats con MAPE CV. Timeout 10s
-- **Noticias:** Finnhub company_news + general_news, almacenamiento con embeddings (sentence-transformers, 384 dims), búsqueda semántica pgvector
+- **Noticias:** Finnhub company_news + general_news, almacenamiento con embeddings (HF Inference API, 384 dims), búsqueda semántica pgvector
 - **Informes:** PDF descargable para cartera y activo individual (fpdf2)
 - **Comparador:** 2-6 activos lado a lado con detalle + historial
 - **Riesgos:** HHI, concentración top holding/top3, exposición sectorial, correlación entre activos, resumen textual
-- **UI:** Design system Stitch aplicado — Sidebar fija con navegación, Topbar con búsqueda, Footer con disclaimer
-- **Security headers:** X-Content-Type-Options, X-Frame-Options, Referrer-Policy en middleware HTTP
+- **UI:** Design system Stitch aplicado — Sidebar fija, Topbar con GlobalSearch (Ctrl+K) + NotificationsPanel + LangSelector, FloatingAssistant (chat IA global), Footer con disclaimer + marca EU AI Act
+- **i18n:** next-intl basado en cookie `NEXT_LOCALE` (ES/EN), diccionarios `messages/{es,en}.json` en paridad. Superficies principales extraídas (F-023); resto en F-024
+- **Security headers:** X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Strict-Transport-Security en middleware HTTP
+- **Chat agentic:** tool use nativo (6 tools solo lectura) + streaming SSE (`POST /chat/stream`), modelo por usuario (F-019) con whitelist server-side
 
 ### Pendiente / backlog
 
-- Configurar ANTHROPIC_API_KEY en Render para chat con Claude (funciona en local con .env)
-- Tests de frontend pendientes de escribir
-- Ver `features.json` para detalle
+- Ver `features.json` (fuente de verdad): F-024 i18n-phase-2, F-025 e2e-smoke
+- Operativos: auto-deploy Vercel/Render roto (deploys manuales, decisión humana), Supabase Email Templates
 
 ### Deuda técnica
 
 - SEC-10 a SEC-13 (informativos) — documentados en audit de seguridad F-011
-- Tanda B (secretos, audit deps, SAST) marcado como N/A pendiente de justificar
+- Tanda B (secretos, audit deps, SAST) manual pre-GATE 2 (sin CI por decisión humana 2026-07-09 — límites de deploy del plan free de Render)
+- Embeddings sobre endpoint legacy de HF Inference API (ver §1 Componentes)
 
 ---
 
@@ -185,7 +171,7 @@
 | Docker Compose para entorno local | Despliegue simple y reproducible |
 | Python + FastAPI para backend | Stack solicitado por el alumno |
 | Next.js + React + TypeScript para frontend | Stack solicitado por el alumno |
-| Auth vía Supabase JWT | Verificación server-side HS256, sin gestión propia de contraseñas |
+| Auth vía Supabase JWT | Verificación server-side ES256/JWKS (fallback HS256), sin gestión propia de contraseñas |
 | Rate limiting para guests | 10 msg/día por IP en chat, 30/min global. Protección contra abuso |
 
 ### 5.1 Delta F-012 — Supabase JS en frontend (pendiente mini-GATE 0)
@@ -250,13 +236,16 @@ Todos los routers montados bajo `/api/v1` en `main.py`. Middleware global: CORS,
 | assets | `/assets` | ninguna | `GET /assets/search?q=`, `GET /assets/batch?tickers=`, `GET /assets/{ticker}`, `GET /assets/{ticker}/history?period=` |
 | portfolio | `/portfolio` | ninguna | `POST /portfolio/analyze` — análisis ad-hoc por holdings |
 | news | `/news` | ninguna | `POST /news/fetch`, `GET /news/search?q=`, `GET /news/recent?limit=` |
-| chat | `/chat` | `get_optional_user` | `POST /chat` — RAG chat. Auth opcional (guest rate limit si no auth) |
+| chat | `/chat` | `get_optional_user` | `POST /chat` (RAG, bloque completo), `POST /chat/stream` (SSE agentic F-014), `GET /chat/models` (catálogo F-019). Guest rate limit si no auth |
 | reports | `/reports` | ninguna | `GET /reports/portfolio?holdings=`, `GET /reports/asset/{ticker}` |
 | compare | `/compare` | ninguna | `GET /compare?tickers=&period=` |
 | risk | `/risk` | ninguna | `POST /risk/analyze` |
 | portfolios | `/portfolios` | `get_current_user` | **CRUD completo:** `GET/POST /portfolios`, `GET/PUT/DELETE /portfolios/{id}`, `GET/POST /portfolios/{id}/assets`, `PUT/DELETE /portfolios/{id}/assets/{aid}`, `POST /portfolios/{id}/stress-test`, `POST /portfolios/{id}/rebalance` |
 | alerts | `/alerts` | `get_current_user` | `GET/POST /alerts`, `DELETE /alerts/{id}` |
 | quant | `/quant` | ninguna | `GET /quant/dispersion/{symbol}?horizon=` |
+| user | `/user` | `get_current_user` | `GET /user/me`, `PATCH /user/profile`, `PATCH /user/preferences`, export GDPR, `DELETE /user/me` (F-012/F-015/F-019) |
+| market | `/market` | ninguna | `GET /market/overview` — 9 ETFs proxy con caché 300s (F-021) |
+| watchlist | `/user/watchlist` | `get_current_user` | `GET/POST /user/watchlist`, `DELETE /user/watchlist/{symbol}` — máx 3 favoritos (F-021) |
 
 ---
 
@@ -287,18 +276,24 @@ Todos los routers montados bajo `/api/v1` en `main.py`. Middleware global: CORS,
 
 ## 9. Rutas frontend
 
-Todas las páginas usan el design system Stitch. Layout global: `Sidebar` (nav fija 256px) + `Topbar` (búsqueda, notificaciones, settings, login) + `Footer` (disclaimer legal).
+Todas las páginas usan el design system Stitch. Layout global (`LayoutShell`): `Sidebar` (nav fija 256px) + `Topbar` (GlobalSearch Ctrl+K, NotificationsPanel, LangSelector, settings, login) + `FloatingAssistant` (chat IA flotante en todas las rutas) + `Footer` (disclaimer legal + marca EU AI Act).
 
 | Ruta | Página | Icono sidebar | Descripción |
 |---|---|---|---|
-| `/` | `app/page.tsx` | home | Dashboard — inicio |
-| `/portfolio` | `app/portfolio/page.tsx` | pie_chart | Análisis de cartera |
+| `/` | `app/page.tsx` | home | Dashboard — cards de carteras, MarketMonitor, WatchlistSection |
+| `/portfolio` | `app/portfolio/page.tsx` | pie_chart | Workspace de carteras (Holdings/Riesgo/Stress/Rebalanceo, F-022) |
 | `/news` | `app/news/page.tsx` | article | Noticias financieras |
 | `/compare` | `app/compare/page.tsx` | compare_arrows | Comparador de activos |
-| `/chat` | `app/chat/page.tsx` | auto_awesome | Asistente IA (chat RAG) |
 | `/risk` | `app/risk/page.tsx` | warning | Análisis de riesgos |
 | `/lab` | `app/lab/page.tsx` | biotech | Laboratorio quant (dispersión XGBoost) |
-| `/asset/[ticker]` | `app/asset/[ticker]/page.tsx` | — | Ficha de activo (ruta dinámica, no en sidebar) |
+| `/asset/[ticker]` | `app/asset/[ticker]/page.tsx` | — | Ficha de activo (ruta dinámica) |
+| `/login`, `/signup`, `/reset-password`, `/auth/callback` | `app/{login,signup,reset-password,auth}/` | — | Flujo auth Supabase (F-012) |
+| `/onboarding` | `app/onboarding/page.tsx` | — | Wizard post-registro (divisa, riesgo, importación) |
+| `/profile` | `app/profile/page.tsx` | — | Perfil + datos personales + GDPR (F-015) |
+| `/settings` | `app/settings/page.tsx` | — | Ajustes: idioma, modelo LLM (F-019), preferencias |
+| `/privacy` | `app/privacy/page.tsx` | — | Política de privacidad |
+
+> La antigua página `/chat` fue eliminada — el asistente IA es ahora el widget global `FloatingAssistant` (`components/chat/FloatingAssistant.tsx`).
 
 ---
 
@@ -317,5 +312,5 @@ Todas las páginas usan el design system Stitch. Layout global: `Sidebar` (nav f
 
 ---
 
-*Última actualización: 2026-07-01*
-*Responsable: tech-analyst (actualización post v1.6 + F-012 auth + F-013 upgrade deps)*
+*Última actualización: 2026-07-09*
+*Responsable: orchestrator por orden humana (realineación completa tras análisis de drift: auth ES256/JWKS, embeddings HF API, sin Zustand/React Query, §4 estado F-023, §7 routers user/market/watchlist + chat/stream + chat/models, §9 rutas reales post-FloatingAssistant)*

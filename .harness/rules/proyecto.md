@@ -24,6 +24,7 @@ Mapa completo: `proyecto/README.md`
 | yfinance requiere curl_cffi para evitar bloqueo de Yahoo Finance en Render | Yahoo bloquea requests desde IPs de cloud; curl_cffi usa Chrome TLS fingerprinting |
 | Conexión a Supabase vía variables de entorno (SUPABASE_URL, SUPABASE_KEY) | Sin hardcodeo de credenciales; configurado en dashboard de Render |
 | Chat IA con Claude requiere ANTHROPIC_API_KEY configurada en Render | No disponible actualmente — el humano debe proporcionarla |
+| Toda nueva UI (páginas/componentes) debe añadir sus literales a `messages/en.json` y `messages/es.json` (next-intl) en el mismo commit — no dejar texto hardcodeado para una pasada de i18n posterior | F-023 (2026-07-09) cerró la deuda de literales sueltos acumulada desde F-018; evitar que vuelva a acumularse |
 
 ## Excepciones a reglas globales
 
@@ -31,4 +32,4 @@ Mapa completo: `proyecto/README.md`
 
 ---
 
-*Última actualización: 2026-06-28 (reglas de dominio pobladas desde decisions-log.md)*
+*Última actualización: 2026-07-09 (regla i18n añadida tras cierre de F-023)*

@@ -114,12 +114,7 @@
 
 ### 2026-07-04 NIM free tier: latencias >2 min bajo carga no son "modelo caído"; timeouts de diagnóstico ≥180 s
 
-**Estado:** Pendiente
-**Origen:** aclaración (el humano corrigió el diagnóstico con el ejemplo oficial de NVIDIA)
-**Contexto:** Con `LLM_API_KEY` recién puesta, las pruebas contra `openai/gpt-oss-20b/120b` con timeouts de 60–240 s no devolvían bytes y se concluyó (erróneamente) que los modelos estaban caídos, cambiando `LLM_MODEL` a `meta/llama-3.3-70b-instruct`. El humano corrigió: en producción funcionaba y NVIDIA publica el ejemplo con `gpt-oss-120b`. Replicado el ejemplo exacto (SDK `openai`, timeout 180 s): respuesta correcta en 126 s.
-**Feedback:** «esto en prod estaba funcionando. Nvidia publica este ejemplo en su web. Es necesario usar la clave ya guardada» + ejemplo oficial.
-**Aprendizaje:** (1) En NIM free tier los `gpt-oss-*` pueden tardar >2 min por cola compartida — un no-respuesta a 60–90 s NO prueba caída; diagnosticar con timeout ≥180 s. Segundo dato (mismo día, humano confirma que `20b` también funciona en general): `120b` → 126 s; `20b` → >180 s (timeout) minutos después — la latencia depende de la cola de cada modelo en cada momento, no del tamaño; ninguna medición puntual permite declarar un modelo "mejor" o "caído". (2) Método válido que sí queda: clave falsa → 403 en <1 s descarta problemas de autenticación; otro modelo respondiendo descarta problemas de cuenta/red. (3) Antes de cambiar configuración que "en prod funcionaba", replicar el ejemplo oficial del proveedor tal cual — el humano es fuente de verdad sobre lo que funcionaba. (4) Implicación UX: el timeout del cliente LLM del backend (`llm_client.py`) debe contemplar estas latencias, especialmente en la ruta no-streaming.
-**Destino propuesto:** decisions-log.md
+**Estado:** [PROMOVIDO] → decisions-log.md (2026-07-09, dentro de la orden humana de aplicar las mejoras del análisis; el humano ya había confirmado LLM operativa en Render)
 
 <!-- Plantilla de entrada:
 
