@@ -111,8 +111,9 @@ export default function AssetPage() {
           </button>
           <a
             href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"}/reports/asset/${ticker}`}
-            className="btn-secondary text-xs"
+            className="btn-secondary text-xs flex items-center gap-1"
           >
+            <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
             Informe PDF
           </a>
         </div>
