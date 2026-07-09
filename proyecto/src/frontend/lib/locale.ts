@@ -11,5 +11,7 @@ export async function getUserLocale() {
 
 export async function setUserLocale(locale: string) {
     const cookieStore = await cookies()
-    cookieStore.set(COOKIE_NAME, locale)
+    // Sin maxAge la cookie es de sesión y la preferencia de idioma se pierde
+    // al cerrar el navegador — persistimos 1 año.
+    cookieStore.set(COOKIE_NAME, locale, { maxAge: 60 * 60 * 24 * 365, path: "/" })
 }
