@@ -75,5 +75,12 @@
         "quick_risk_desc": "Concentración y correlación",
         "quick_chat_title": "Asistente IA",
         "quick_chat_desc": "Consulta con IA financiera"
+    },
+    "portfolio_empty": {
+        "no_portfolios": "No tienes carteras todavía",
+        "create_first": "Crear tu primera cartera",
+        "create": "Crear",
+        "cancel": "Cancelar",
+        "save": "Guardar"
     }
 }

@@ -46,6 +46,7 @@ function PortfolioPageInner() {
   const searchParams = useSearchParams()
   const requestedId = searchParams.get("id")
   const t = useTranslations("headers")
+  const p = useTranslations("portfolio_empty")
 
   // ── Authenticated mode state ──────────────────
   const [portfolios, setPortfolios] = useState<PortfolioOut[]>([])
@@ -348,8 +349,8 @@ function PortfolioPageInner() {
           </div>
           {createError && <p className="text-error text-sm">{createError}</p>}
           <div className="flex gap-2">
-            <button onClick={handleCreate} disabled={!newName.trim()} className="btn-primary">Crear</button>
-            <button onClick={() => { setShowCreateForm(false); setCreateError(null) }} className="btn-secondary">Cancelar</button>
+            <button onClick={handleCreate} disabled={!newName.trim()} className="btn-primary">{p("create")}</button>
+            <button onClick={() => { setShowCreateForm(false); setCreateError(null) }} className="btn-secondary">{p("cancel")}</button>
           </div>
         </div>
       )}
@@ -358,8 +359,8 @@ function PortfolioPageInner() {
       {!loadingPortfolios && portfolios.length === 0 && !showCreateForm && (
         <div className="card p-8 text-center space-y-4">
           <span className="material-symbols-outlined text-accent-terra text-[48px]">pie_chart</span>
-          <p className="font-body-md text-body-md text-on-surface-variant">No tienes carteras todavía</p>
-          <button onClick={() => setShowCreateForm(true)} className="btn-primary mx-auto">Crear tu primera cartera</button>
+          <p className="font-body-md text-body-md text-on-surface-variant">{p("no_portfolios")}</p>
+          <button onClick={() => setShowCreateForm(true)} className="btn-primary mx-auto">{p("create_first")}</button>
         </div>
       )}
 
@@ -395,8 +396,8 @@ function PortfolioPageInner() {
                       <option key={b.value} value={b.value}>{b.label}</option>
                     ))}
                   </select>
-                  <button onClick={handleUpdatePortfolio} className="btn-primary text-sm">Guardar</button>
-                  <button onClick={() => setEditingPortfolio(false)} className="btn-secondary text-sm">Cancelar</button>
+                  <button onClick={handleUpdatePortfolio} className="btn-primary text-sm">{p("save")}</button>
+                  <button onClick={() => setEditingPortfolio(false)} className="btn-secondary text-sm">{p("cancel")}</button>
                 </div>
               ) : (
                 <>

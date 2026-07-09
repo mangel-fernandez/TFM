@@ -75,5 +75,12 @@
         "quick_risk_desc": "Concentration and correlation",
         "quick_chat_title": "AI Assistant",
         "quick_chat_desc": "Ask AI financial insights"
+    },
+    "portfolio_empty": {
+        "no_portfolios": "You don't have any portfolios yet",
+        "create_first": "Create your first portfolio",
+        "create": "Create",
+        "cancel": "Cancel",
+        "save": "Save"
     }
 }
