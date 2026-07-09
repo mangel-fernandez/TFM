@@ -115,6 +115,9 @@ async def _get_quote(symbol: str) -> dict | None:
         return cached
     # Finnhub no cotiza tickers cripto estilo Yahoo (BTC-USD)
     q = await fh.yahoo_quote(symbol) if _is_crypto(symbol) else await fh.quote(symbol)
+    if not q and not _is_crypto(symbol):
+        # Fallback a Yahoo Finance si Finnhub falla (ej: límites de cuota agotados F-033/Render)
+        q = await fh.yahoo_quote(symbol)
     if q:
         mem_set(ck, q)
     return q
