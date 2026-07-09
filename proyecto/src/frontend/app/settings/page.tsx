@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { setUserLocale } from "@/lib/locale"
 import { supabase } from "@/lib/supabase"
 import { api, type ChatModelInfo } from "@/lib/api"
@@ -79,6 +79,7 @@ const THEMES: {
 export default function SettingsPage() {
   const router = useRouter()
   const { theme, setTheme } = useTheme()
+  const s = useTranslations("settings")
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const locale = useLocale()
@@ -152,16 +153,18 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl mx-auto px-gutter py-stack-lg">
       <div className="mb-stack-lg">
-        <h1 className="font-headline-md text-headline-md text-ink-primary mb-1">Ajustes</h1>
-        <p className="text-on-surface-variant">Personaliza tu experiencia en la plataforma.</p>
+        <h1 className="font-headline-md text-headline-md text-ink-primary mb-1">{s("title")}</h1>
+        <p className="text-on-surface-variant">{s("description")}</p>
       </div>
 
       {/* Apariencia */}
       <section className="mb-stack-lg">
-        <h2 className="label-caps mb-stack-sm">Apariencia</h2>
+        <h2 className="label-caps mb-stack-sm">{s("appearance")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {THEMES.map((t) => {
             const isActive = theme === t.id
+            const label = t.id === "warm" ? s("theme_warm_label") : t.id === "dark" ? s("theme_dark_label") : s("theme_indigo_label")
+            const description = t.id === "warm" ? s("theme_warm_desc") : t.id === "dark" ? s("theme_dark_desc") : s("theme_indigo_desc")
             return (
               <button
                 key={t.id}
@@ -196,14 +199,14 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-sm font-medium text-ink-primary">{t.label}</span>
+                  <span className="text-sm font-medium text-ink-primary">{label}</span>
                   {isActive && (
                     <span className="material-symbols-outlined text-accent-terra text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                       check_circle
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-on-surface-variant">{t.description}</p>
+                <p className="text-xs text-on-surface-variant">{description}</p>
               </button>
             )
           })}
@@ -212,7 +215,7 @@ export default function SettingsPage() {
 
       {/* Idioma */}
       <section className="mb-stack-lg">
-        <h2 className="label-caps mb-stack-sm">Idioma</h2>
+        <h2 className="label-caps mb-stack-sm">{s("language_title")}</h2>
         <div className="flex gap-3">
           {LANGUAGES.map((l) => {
             const isActive = language === l.id
@@ -237,15 +240,15 @@ export default function SettingsPage() {
             )
           })}
         </div>
-        <p className="text-xs text-on-surface-variant mt-2 opacity-70">La interfaz completa en el idioma seleccionado estará disponible próximamente.</p>
+        <p className="text-xs text-on-surface-variant mt-2 opacity-70">{s("language_info")}</p>
       </section>
 
       {/* Modelo del asistente IA (F-019) */}
       <section className="mb-stack-lg">
-        <h2 className="label-caps mb-stack-sm">Modelo del asistente IA</h2>
+        <h2 className="label-caps mb-stack-sm">{s("ai_model_title")}</h2>
         {modelsError ? (
           <p role="alert" className="text-sm text-on-surface-variant bg-surface-container-lowest border border-divider rounded-xl p-4">
-            No se pudo cargar la lista de modelos. Inténtalo de nuevo más tarde.
+            {s("ai_model_error")}
           </p>
         ) : (
           <div role="radiogroup" aria-label="Modelo del asistente IA" className="flex flex-col gap-2">
@@ -267,7 +270,7 @@ export default function SettingsPage() {
                     <span className="text-sm font-medium text-ink-primary">
                       {m.label}
                       {m.id === defaultModel && (
-                        <span className="ml-2 text-xs text-on-surface-variant">(por defecto)</span>
+                        <span className="ml-2 text-xs text-on-surface-variant">{s("ai_model_default")}</span>
                       )}
                     </span>
                     {isActive && (
@@ -283,21 +286,21 @@ export default function SettingsPage() {
           </div>
         )}
         <p className="text-xs text-on-surface-variant mt-2 opacity-70">
-          La velocidad de respuesta varía según la carga del servicio.
-          {modelSaved && <span className="ml-2 text-accent-terra">Guardado ✓</span>}
+          {s("ai_model_speed")}
+          {modelSaved && <span className="ml-2 text-accent-terra">{s("ai_model_saved")}</span>}
         </p>
       </section>
 
       {/* Cuenta */}
       <section>
-        <h2 className="label-caps mb-stack-sm">Cuenta</h2>
+        <h2 className="label-caps mb-stack-sm">{s("account_title")}</h2>
         <div className="bg-surface-container-lowest border border-divider rounded-xl p-4 flex flex-col gap-3">
           <div>
-            <p className="label-caps mb-0.5">Email</p>
+            <p className="label-caps mb-0.5">{s("account_email")}</p>
             <p className="font-data-sm text-data-sm text-ink-primary">{user?.email}</p>
           </div>
           <div className="border-t border-divider pt-3">
-            <p className="label-caps mb-0.5">ID de usuario</p>
+            <p className="label-caps mb-0.5">{s("account_user_id")}</p>
             <p className="font-data-sm text-data-sm text-on-surface-variant truncate">{user?.id}</p>
           </div>
         </div>

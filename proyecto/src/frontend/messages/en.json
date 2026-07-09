@@ -134,5 +134,26 @@
         "cone_title": "Dispersion Cone — {horizon} days",
         "error_unknown": "Unknown error",
         "error_model": "Model error"
+    },
+    "settings": {
+        "title": "Settings",
+        "description": "Personalize your platform experience.",
+        "appearance": "Appearance",
+        "theme_warm_label": "Warm",
+        "theme_warm_desc": "Cream and earth tones. Classic interface.",
+        "theme_dark_label": "Dark",
+        "theme_dark_desc": "Dark terminal. Ideal for long sessions.",
+        "theme_indigo_label": "Indigo",
+        "theme_indigo_desc": "Institutional blue. Classic financial tone.",
+        "language_title": "Language",
+        "language_info": "The complete interface in the selected language will be available shortly.",
+        "ai_model_title": "AI Assistant Model",
+        "ai_model_error": "Could not load the model list. Try again later.",
+        "ai_model_default": "(default)",
+        "ai_model_speed": "Response speed varies depending on service load.",
+        "ai_model_saved": "Saved ✓",
+        "account_title": "Account",
+        "account_email": "Email",
+        "account_user_id": "User ID"
     }
 }

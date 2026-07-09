@@ -134,5 +134,26 @@
         "cone_title": "Cono de dispersión — {horizon} días",
         "error_unknown": "Error desconocido",
         "error_model": "Error del modelo"
+    },
+    "settings": {
+        "title": "Ajustes",
+        "description": "Personaliza tu experiencia en la plataforma.",
+        "appearance": "Apariencia",
+        "theme_warm_label": "Cálido",
+        "theme_warm_desc": "Tonos crema y tierra. Interfaz clásica.",
+        "theme_dark_label": "Oscuro",
+        "theme_dark_desc": "Terminal oscuro. Ideal para sesiones largas.",
+        "theme_indigo_label": "Índigo",
+        "theme_indigo_desc": "Azul institucional. Tono financiero clásico.",
+        "language_title": "Idioma",
+        "language_info": "La interfaz completa en el idioma seleccionado estará disponible próximamente.",
+        "ai_model_title": "Modelo del asistente IA",
+        "ai_model_error": "No se pudo cargar la lista de modelos. Inténtalo de nuevo más tarde.",
+        "ai_model_default": "(por defecto)",
+        "ai_model_speed": "La velocidad de respuesta varía según la carga del servicio.",
+        "ai_model_saved": "Guardado ✓",
+        "account_title": "Cuenta",
+        "account_email": "Email",
+        "account_user_id": "ID de usuario"
     }
 }
