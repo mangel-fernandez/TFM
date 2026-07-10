@@ -20,7 +20,7 @@ export default function Sidebar() {
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-divider bg-paper-base">
       <div className="flex items-center gap-2.5 border-b border-divider px-5 py-4">
-        <span className="material-symbols-outlined text-accent-terra text-[28px]">all_inclusive</span>
+        <span className="material-symbols-outlined text-accent-terra text-[32px]" style={{ fontVariationSettings: "'wght' 600" }}>all_inclusive</span>
         <div className="flex flex-col justify-center">
           <p className="font-headline-md text-headline-md text-ink-primary tracking-tight leading-tight" style={{ fontSize: "16px" }}>
             AI Portfolio Analyzer
