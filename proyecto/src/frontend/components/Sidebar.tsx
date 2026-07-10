@@ -58,7 +58,7 @@ export default function Sidebar() {
       </div>
 
       <div className="border-t border-divider px-4 h-[36px] flex items-center">
-        <p className="text-[10px] uppercase font-medium tracking-wide" style={{ opacity: 0.5 }}>v0.2.0 · TFM</p>
+        <p className="text-xs uppercase font-medium tracking-wide" style={{ opacity: 0.5 }}>v0.2.0 · TFM</p>
       </div>
     </aside>
   )
