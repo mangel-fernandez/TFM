@@ -10,6 +10,7 @@ import RiskTab from "@/components/portfolio/RiskTab"
 import StressTestTab from "@/components/portfolio/StressTestTab"
 import RebalanceTab from "@/components/portfolio/RebalanceTab"
 import PerformanceChart from "@/components/portfolio/PerformanceChart"
+import SearchBar from "@/components/SearchBar"
 import { useTranslations } from "next-intl"
 
 const TABS = [
@@ -78,8 +79,6 @@ function PortfolioPageInner() {
 
   // ── Simulation mode state ─────────────────────
   const [simHoldings, setSimHoldings] = useState<{ ticker: string; weight: string }[]>([])
-  const [simTickerInput, setSimTickerInput] = useState("")
-  const [simWeightInput, setSimWeightInput] = useState("")
   const [simResult, setSimResult] = useState<PortfolioResponse | null>(null)
   const [simLoading, setSimLoading] = useState(false)
   const [simError, setSimError] = useState<string | null>(null)
@@ -186,17 +185,8 @@ function PortfolioPageInner() {
   }
 
   // ── Simulation handlers ───────────────────────
-  const addSimHolding = () => {
-    const t = simTickerInput.trim().toUpperCase()
-    const w = parseFloat(simWeightInput)
-    if (!t || isNaN(w) || w <= 0) return
-    setSimHoldings((prev) => {
-      const existing = prev.find((h) => h.ticker === t)
-      if (existing) return prev.map((h) => h.ticker === t ? { ...h, weight: String(parseFloat(h.weight) + w) } : h)
-      return [...prev, { ticker: t, weight: simWeightInput }]
-    })
-    setSimTickerInput("")
-    setSimWeightInput("")
+  const updateSimWeight = (ticker: string, weight: string) => {
+    setSimHoldings((prev) => prev.map((h) => (h.ticker === ticker ? { ...h, weight } : h)))
   }
 
   const analyzeSimulation = async () => {
@@ -250,29 +240,59 @@ function PortfolioPageInner() {
           </p>
         </div>
 
-        <section className="card p-5">
-          <h2 className="mb-4 label-caps">Añadir activos</h2>
-          <div className="flex flex-wrap gap-3">
-            <input type="text" value={simTickerInput} onChange={(e) => setSimTickerInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addSimHolding()} placeholder="Ticker (ej: AAPL)" className="input flex-1" />
-            <input type="number" value={simWeightInput} onChange={(e) => setSimWeightInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addSimHolding()} placeholder="Peso %" min="0" max="100" className="input w-28" />
-            <button onClick={addSimHolding} disabled={!simTickerInput.trim() || !simWeightInput} className="btn-primary">Añadir</button>
+        <section className="card p-6 overflow-visible shadow-sm">
+          <h2 className="mb-4 label-caps border-b border-divider pb-3">Añadir activos</h2>
+
+          <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
+            <div className="flex-1 w-full max-w-xl">
+              <SearchBar
+                onSelectAsset={(t) => {
+                  if (!simHoldings.find(h => h.ticker === t)) setSimHoldings(prev => [...prev, { ticker: t, weight: "20" }])
+                }}
+              />
+              <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Busca por nombre de empresa o ticker (Ej: Nvidia, Apple) e inyecta progreso.</p>
+            </div>
           </div>
 
           {simHoldings.length > 0 && (
-            <div className="mt-4 space-y-1">
+            <div className="mt-6 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
+              <span className="label-caps opacity-60">Activos en simulación</span>
               {simHoldings.map((h) => (
-                <div key={h.ticker} className="flex items-center justify-between rounded bg-surface-container px-3 py-2 text-sm">
-                  <span className="data-value-sm">{h.ticker}</span>
-                  <div className="flex items-center gap-4">
-                    <span className="text-on-surface-variant">{h.weight}%</span>
-                    <button onClick={() => setSimHoldings((p) => p.filter((x) => x.ticker !== h.ticker))} className="text-xs text-error hover:underline">Eliminar</button>
+                <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-2 text-sm">
+                  <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center">
+                      <input
+                        type="number"
+                        className="input w-24 h-[36px] text-right font-medium mr-2 focus:ring-1 focus:ring-accent-terra"
+                        value={h.weight}
+                        onChange={(e) => updateSimWeight(h.ticker, e.target.value)}
+                      />
+                      <span className="text-on-surface-variant font-medium text-xs">%</span>
+                    </div>
+                    <button onClick={() => setSimHoldings((p) => p.filter((x) => x.ticker !== h.ticker))} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded hover:bg-error/10 transition-colors">
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
           )}
 
-          <button onClick={analyzeSimulation} disabled={simHoldings.length === 0 || simLoading} className="btn-primary mt-4 w-full">
+          {simHoldings.length > 0 && Math.abs(100 - simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1 && (
+            <div className="mt-4 flex justify-end">
+              <p className="text-xs text-signal-error font-medium bg-error/10 px-3 py-1.5 rounded inline-block shadow-sm">
+                ⚠️ La suma de pesos debe ser exactamente 100% (Actual: {simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)}%)
+              </p>
+            </div>
+          )}
+
+          <button
+            onClick={analyzeSimulation}
+            disabled={simHoldings.length === 0 || simLoading || Math.abs(100 - simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1}
+            className="btn-primary mt-6 w-full h-[42px] flex items-center justify-center gap-2"
+          >
+            {simLoading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">query_stats</span>}
             {simLoading ? "Analizando..." : "Analizar cartera"}
           </button>
         </section>
