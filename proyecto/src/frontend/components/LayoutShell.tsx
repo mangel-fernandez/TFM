@@ -20,10 +20,10 @@ function Footer() {
           <p className="label-caps" style={{ opacity: 0.5 }}>
             {c("footer_disclaimer")}
           </p>
-          <p className="label-caps flex items-center gap-1 border-l border-divider/50 pl-2 ml-1" style={{ opacity: 0.6 }} title="Cumplimiento con EU AI Act">
-            <span className="material-symbols-outlined text-[13px]">psychology</span>
-            IA-Assisted Content
-          </p>
+          <div className="flex items-center gap-1.5 border-l border-divider/50 pl-3 ml-2 text-status-gold" title="Cumplimiento con EU AI Act">
+            <span className="material-symbols-outlined text-[15px]">psychology</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider">IA-Assisted Content</span>
+          </div>
         </div>
         <div className="flex gap-4">
           <a href="/privacy" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
