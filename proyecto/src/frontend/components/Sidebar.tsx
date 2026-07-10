@@ -57,7 +57,7 @@ export default function Sidebar() {
         </Link>
       </div>
 
-      <div className="border-t border-divider px-4 py-3">
+      <div className="border-t border-divider px-4 h-[44px] flex items-center">
         <p className="label-caps" style={{ opacity: 0.5 }}>v0.2.0 · TFM</p>
       </div>
     </aside>

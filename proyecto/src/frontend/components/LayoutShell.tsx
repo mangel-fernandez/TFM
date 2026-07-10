@@ -12,7 +12,7 @@ function Footer() {
   const c = useTranslations("common")
   return (
     <footer
-      className="fixed bottom-0 right-0 z-20 border-t border-divider bg-surface-container-low px-gutter py-3"
+      className="fixed bottom-0 right-0 z-20 border-t border-divider bg-surface-container-low px-gutter h-[44px] flex flex-col justify-center"
       style={{ width: "calc(100% - 16rem)" }}
     >
       <div className="flex items-center justify-between">
