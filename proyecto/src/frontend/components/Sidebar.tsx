@@ -19,13 +19,13 @@ export default function Sidebar() {
 
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-divider bg-paper-base">
-      <div className="flex items-center gap-3 border-b border-divider px-5 py-4">
-        <span className="material-symbols-outlined text-accent-terra text-[28px]">terminal</span>
-        <div>
-          <p className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "16px" }}>
-            {t("terminal")}
+      <div className="flex items-center gap-2.5 border-b border-divider px-5 py-4">
+        <span className="material-symbols-outlined text-accent-terra text-[28px]">functions</span>
+        <div className="flex flex-col justify-center">
+          <p className="font-headline-md text-ink-primary tracking-tight leading-tight" style={{ fontSize: "14px" }}>
+            AI Portfolio Analyzer
           </p>
-          <p className="label-caps" style={{ opacity: 0.7 }}>Institutional Access</p>
+          <p className="text-[10px] text-on-surface-variant">v1.2.0-quant</p>
         </div>
       </div>
 
