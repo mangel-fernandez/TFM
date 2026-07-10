@@ -30,13 +30,23 @@ export default function TermsPage() {
 
                 <section className="space-y-4">
                     <h2 className="text-xl font-headline-md text-ink-primary flex items-center gap-2">
+                        <span className="material-symbols-outlined text-accent-terra text-[20px]">psychology</span>
+                        2. Transparencia Algorítmica (EU AI Act)
+                    </h2>
+                    <p className="text-sm text-on-surface-variant leading-relaxed">
+                        En estricto cumplimiento con el <strong>Reglamento Europeo de Inteligencia Artificial (EU AI Act)</strong>, se notifica y advierte expresamente que esta web, sus motores de simulación predictiva (pipelines XGBoost) y el asistente conversacional están implementados y propulsados íntegramente por sistemas de Inteligencia Artificial. Todo el contenido generado por la plataforma (textos, proyecciones de dispersión y alertas) es resultado de cálculo algorítmico automatizado.
+                    </p>
+                </section>
+
+                <section className="space-y-4">
+                    <h2 className="text-xl font-headline-md text-ink-primary flex items-center gap-2">
                         <span className="material-symbols-outlined text-accent-terra text-[20px]">warning</span>
-                        2. Naturaleza Simulada (Exención de Asesoramiento)
+                        3. Exención de Asesoramiento (MiFID II)
                     </h2>
                     <div className="card p-5 bg-neutral-warn-subtle border-l-4 border-status-gold shadow-sm">
                         <p className="text-sm text-ink-primary font-medium leading-relaxed">
-                            La plataforma proporciona herramientas de inferencia estadística basadas en Inteligencia Artificial y matemáticas cuantitativas. Toda la información resultante posee carácter estrictamente académico, simulado e informativo. <br /><br />
-                            Bajo ningún concepto los resultados de la plataforma, el Assistant IA o el Pipeline de Riesgos constituyen Asesoramiento Financiero regulado, recomendaciones de compra de activos ni solicitudes de captación de fondos según lo estipulado por las normativas europeas MIFID-II. Toda inversión real en mercados financieros la asume el usuario bajo su entera y exclusiva responsabilidad y riesgo.
+                            <strong className="block mb-2 text-base">La información proporcionada tiene carácter exclusivamente informativo y educativo. No constituye asesoramiento financiero.</strong>
+                            Bajo ningún concepto los resultados de la plataforma, el Asistente IA o el Laboratorio de Riesgos constituyen recomendaciones de compra de activos ni solicitudes de captación de fondos según lo estipulado por las normativas europeas <strong>MiFID II</strong> (Markets in Financial Instruments Directive). Toda inversión real en mercados financieros la asume el usuario bajo su entera y exclusiva responsabilidad y riesgo.
                         </p>
                     </div>
                 </section>
@@ -44,7 +54,7 @@ export default function TermsPage() {
                 <section className="space-y-4">
                     <h2 className="text-xl font-headline-md text-ink-primary flex items-center gap-2">
                         <span className="material-symbols-outlined text-accent-terra text-[20px]">copyright</span>
-                        3. Propiedad Intelectual
+                        4. Propiedad Intelectual
                     </h2>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
                         Todos los derechos subyacentes sobre el algoritmo interno, arquitectura del código propietario, interfaz gráfica (UI/UX), literales de marca, conectores API, y el abanico de simulación estadística XGBoost pertenecen de forma exclusiva al autor del aplicativo <i>(Proyecto Universitario - TFM)</i>. Queda terminalmente prohibida su re-comercialización, copia, o extracción del entorno sin permisos explícitos documentados.
@@ -54,7 +64,7 @@ export default function TermsPage() {
                 <section className="space-y-4">
                     <h2 className="text-xl font-headline-md text-ink-primary flex items-center gap-2">
                         <span className="material-symbols-outlined text-accent-terra text-[20px]">block</span>
-                        4. Limitación de Responsabilidad
+                        5. Limitación de Responsabilidad
                     </h2>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
                         La plataforma no garantiza una precisión predictiva del 100% ante eventos del mercado al utilizar cotizaciones de mercado simuladas (APIs externas). AI Portfolio Analyzer declina toda responsabilidad por:
@@ -69,7 +79,7 @@ export default function TermsPage() {
                 <section className="space-y-4">
                     <h2 className="text-xl font-headline-md text-ink-primary flex items-center gap-2">
                         <span className="material-symbols-outlined text-accent-terra text-[20px]">balance</span>
-                        5. Jurisdicción y Ley Aplicable
+                        6. Jurisdicción y Ley Aplicable
                     </h2>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
                         Para la resolución de todas las controversias o cuestiones relacionadas con el presente sitio web o de las actividades en él desarrolladas, será de aplicación la legislación española, siendo competentes para la resolución de todos los conflictos de leyes los Juzgados y Tribunales competentes del territorio español.
