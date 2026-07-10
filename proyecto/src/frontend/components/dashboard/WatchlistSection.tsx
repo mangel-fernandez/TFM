@@ -98,8 +98,9 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
 
   return (
     <section>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-headline-md text-headline-md text-ink-primary">
+      <div className="flex items-end justify-between mb-6 pb-4 border-b border-divider">
+        <h2 className="font-headline-md text-headline-md text-ink-primary flex items-center gap-2">
+          <span className="material-symbols-outlined text-[24px]">visibility</span>
           {t("watchlist_title")}
         </h2>
         {assets.length > 0 && assets.length < 3 && (
@@ -169,42 +170,65 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
           </button>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-3">
-          {assets.map((asset) => (
-            <div key={asset.ticker} className="card group relative overflow-hidden p-4">
-              <button
-                aria-label={`quitar ${asset.ticker}`}
-                onClick={() => handleRemove(asset.ticker)}
-                className="absolute top-2 right-2 z-10 w-6 h-6 flex items-center justify-center rounded-full text-on-surface-variant hover:text-ink-primary hover:bg-surface-container-high transition-colors"
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {assets.map((asset) => {
+            const pct = asset.change_pct ?? 0;
+            const isUp = pct >= 0;
+            return (
+              <div
+                key={asset.ticker}
+                className="card group relative overflow-hidden p-6 flex flex-col gap-4 hover:-translate-y-1 hover:border-on-surface-variant hover:shadow-md transition-all duration-300"
               >
-                <span className="material-symbols-outlined text-[16px]">close</span>
-              </button>
-              <Link href={`/asset/${asset.ticker}`}>
-                <div>
-                  <h3 className="font-headline-md text-ink-primary" style={{ fontSize: "16px" }}>
-                    {asset.name || asset.ticker}
-                  </h3>
-                  <p className="label-caps mt-0.5">({asset.ticker})</p>
-                </div>
-                <div className="mt-3 flex items-center justify-between">
-                  <span className="data-value-sm">
-                    {asset.price != null
-                      ? `$${asset.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                      : "—"}
-                  </span>
-                  {asset.change_pct != null && (
-                    <span className={(asset.change_pct ?? 0) >= 0 ? "metric-up" : "metric-down"}>
-                      <span className="material-symbols-outlined text-[14px]">
-                        {(asset.change_pct ?? 0) >= 0 ? "trending_up" : "trending_down"}
+                <button
+                  aria-label={`quitar ${asset.ticker}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleRemove(asset.ticker);
+                  }}
+                  className="absolute top-4 right-4 z-20 w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant opacity-0 group-hover:opacity-100 hover:text-accent-terra hover:bg-surface-container-high transition-all"
+                >
+                  <span className="material-symbols-outlined text-[20px]">close</span>
+                </button>
+                <Link href={`/asset/${asset.ticker}`} className="flex flex-col gap-2 z-10 w-full h-full">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-surface-container-high border border-outline-variant/30 flex items-center justify-center flex-shrink-0">
+                      <span className="font-headline-md text-ink-primary font-bold text-xl">
+                        {asset.ticker.charAt(0).toUpperCase()}
                       </span>
-                      {(asset.change_pct ?? 0) >= 0 ? "+" : ""}
-                      {((asset.change_pct ?? 0) * 100).toFixed(2)}%
-                    </span>
-                  )}
-                </div>
-              </Link>
-            </div>
-          ))}
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="font-headline-md text-[20px] font-bold text-ink-primary tracking-tight leading-tight">
+                        {asset.ticker}
+                      </span>
+                      <span className="text-[14px] text-on-surface-variant truncate max-w-[150px]">
+                        {asset.name || "Asset"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-row items-end justify-between w-full">
+                    <div className="flex flex-col">
+                      <span className="font-headline-md text-[28px] md:text-[32px] font-medium text-ink-primary tracking-tight leading-none">
+                        {asset.price != null
+                          ? `$${asset.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                          : "—"}
+                      </span>
+                    </div>
+                    {asset.change_pct != null && (
+                      <div className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-[14px] font-semibold ${isUp ? 'text-positive bg-positive-subtle border-positive/10' : 'text-accent-terra bg-negative-subtle border-accent-terra/10'}`}>
+                        <span className="material-symbols-outlined text-[18px]">
+                          {isUp ? "arrow_upward" : "arrow_downward"}
+                        </span>
+                        <span>
+                          {isUp ? "+" : ""}
+                          {(pct * 100).toFixed(2)}%
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </Link>
+              </div>
+            );
+          })}
         </div>
       )}
     </section>
