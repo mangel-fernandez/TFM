@@ -208,6 +208,26 @@ describe("NotificationsPanel — R-002..R-008", () => {
     })
   })
 
+  it("R-004.3 icono verde (text-positive) al superar y terracota al caer", async () => {
+    apiMocks.getWatchlist.mockResolvedValue({ items: [] })
+    apiMocks.recentNews.mockResolvedValue({ results: [] })
+
+    render(
+      <NotificationsPanel
+        isAuthenticated={true}
+        alerts={MOCK_ALERTS_TRIGGERED}
+      />,
+    )
+
+    fireEvent.click(screen.getByLabelText(/notificaciones/i))
+
+    await waitFor(() => {
+      // Misma convención que metric-up/metric-down en Movimientos
+      expect(screen.getByText("trending_up").classList).toContain("text-positive")
+      expect(screen.getByText("trending_down").classList).toContain("text-accent-terra")
+    })
+  })
+
   it("R-004.2 sin alertas disparadas no muestra sección", async () => {
     apiMocks.getWatchlist.mockResolvedValue({ items: [] })
     apiMocks.recentNews.mockResolvedValue({ results: [] })

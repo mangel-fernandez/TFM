@@ -208,7 +208,12 @@ export default function NotificationsPanel({ isAuthenticated, alerts, onAlertsCh
                   <div className="space-y-2">
                     {triggeredAlerts.map((a) => (
                       <div key={a.id} className="flex items-start gap-2 text-sm">
-                        <span className="material-symbols-outlined text-[16px] text-accent-terra mt-0.5">
+                        {/* Misma convención de color que metric-up/metric-down: verde al superar, terracota al caer */}
+                        <span
+                          className={`material-symbols-outlined text-[16px] mt-0.5 ${
+                            a.alert_type === "price_above" ? "text-positive" : "text-accent-terra"
+                          }`}
+                        >
                           {a.alert_type === "price_above" ? "trending_up" : "trending_down"}
                         </span>
                         <div className="min-w-0">
