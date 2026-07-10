@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from "react"
 import { api } from "@/lib/api"
 import { chatStream } from "@/lib/chat-stream"
 import { useTranslations } from "next-intl"
+import { useAuth } from "@/lib/auth"
+import Link from "next/link"
 
 interface Message {
     role: "user" | "assistant"
@@ -11,6 +13,7 @@ interface Message {
 }
 
 export default function FloatingAssistant() {
+    const { user } = useAuth()
     const [isOpen, setIsOpen] = useState(false)
     const [isExpanded, setIsExpanded] = useState(false)
     const [messages, setMessages] = useState<Message[]>([])
@@ -201,23 +204,38 @@ export default function FloatingAssistant() {
                 </div>
 
                 <div className="p-4 border-t border-divider bg-paper-base rounded-b-2xl shrink-0">
-                    <div className="flex gap-2">
-                        <input
-                            type="text"
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && send()}
-                            placeholder={t("placeholder")}
-                            className="input flex-1 text-sm rounded-xl py-2 px-3 shadow-none focus:ring-1"
-                        />
-                        <button
-                            onClick={send}
-                            disabled={loading || !input.trim()}
-                            className="btn-primary w-10 h-10 p-0 flex items-center justify-center rounded-xl shrink-0 shadow-sm"
-                        >
-                            <span className="material-symbols-outlined text-[18px]">send</span>
-                        </button>
-                    </div>
+                    {!user ? (
+                        <div className="text-center py-2">
+                            <p className="text-sm font-medium text-ink-primary mb-2 flex items-center justify-center gap-2">
+                                <span className="material-symbols-outlined text-[16px] text-status-gold">workspace_premium</span>
+                                Asistente Premium
+                            </p>
+                            <p className="text-xs text-on-surface-variant mb-4 px-2">
+                                Crea una cuenta gratuita para desbloquear el motor de IA y el análisis avanzado de tu cartera.
+                            </p>
+                            <Link href="/signup" className="btn-primary w-full h-[38px] flex items-center justify-center text-sm shadow-sm transition-colors">
+                                Crear mi cuenta
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="flex gap-2">
+                            <input
+                                type="text"
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                onKeyDown={(e) => e.key === "Enter" && send()}
+                                placeholder={t("placeholder")}
+                                className="input flex-1 text-sm rounded-xl py-2 px-3 shadow-none focus:ring-1"
+                            />
+                            <button
+                                onClick={send}
+                                disabled={loading || !input.trim()}
+                                className="btn-primary w-10 h-10 p-0 flex items-center justify-center rounded-xl shrink-0 shadow-sm"
+                            >
+                                <span className="material-symbols-outlined text-[18px]">send</span>
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
 
