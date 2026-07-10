@@ -179,16 +179,24 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
                 key={asset.ticker}
                 className="card group relative overflow-hidden p-6 flex flex-col gap-4 hover:-translate-y-1 hover:border-on-surface-variant hover:shadow-md transition-all duration-300"
               >
-                <button
-                  aria-label={`quitar ${asset.ticker}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleRemove(asset.ticker);
-                  }}
-                  className="absolute top-4 right-4 z-20 w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant opacity-0 group-hover:opacity-100 hover:text-accent-terra hover:bg-surface-container-high transition-all"
-                >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
-                </button>
+                <div className="absolute top-4 right-4 z-20 flex items-center justify-center w-8 h-8">
+                  {/* Estrella Dorada visible por defecto, se desvanece en hover */}
+                  <span className="material-symbols-outlined text-[20px] text-status-gold absolute transition-all duration-300 opacity-100 group-hover:opacity-0 group-hover:scale-50 pointer-events-none">
+                    star
+                  </span>
+
+                  {/* Botón de Borrar (X) oculto por defecto, aparece rotando en hover */}
+                  <button
+                    aria-label={`quitar ${asset.ticker}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleRemove(asset.ticker);
+                    }}
+                    className="w-full h-full flex items-center justify-center rounded-full text-on-surface-variant opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 hover:text-accent-terra hover:bg-surface-container-high transition-all duration-300"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">close</span>
+                  </button>
+                </div>
                 <Link href={`/asset/${asset.ticker}`} className="flex flex-col gap-2 z-10 w-full h-full">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-surface-container-high border border-outline-variant/30 flex items-center justify-center flex-shrink-0">
