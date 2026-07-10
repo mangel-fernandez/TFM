@@ -111,7 +111,7 @@
     },
     "risk": {
         "description": "Build a theoretical portfolio or replicate yours to submit it to an algorithmic X-ray scan. We calculate HHI concentration, historical mathematical correlation between your assets and your risk of sinking due to excessive exposure to a single sector.",
-        "select": "1. Select Assets and Assign Weights (%)",
+        "select": "Select Assets and Assign Weights (%)",
         "hint": "Search by company name (e.g. Nvidia, Apple) and inject 20%.",
         "calculating": "Analyzing...",
         "launch": "Execute Engine",

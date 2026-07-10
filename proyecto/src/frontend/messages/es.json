@@ -111,7 +111,7 @@
     },
     "risk": {
         "description": "Construye un portfolio teórico o replica el tuyo para someterlo a un escaneo algorítmico de rayos X. Calculamos la concentración de HHI, la correlación matemática histórica entre tus activos y tu riesgo de hundimiento por culpa de una excesiva exposición a un único sector.",
-        "select": "1. Selecciona Activos y Asigna Pesos (%)",
+        "select": "SELECCIONA ACTIVOS Y ASIGNA PESOS (%)",
         "hint": "Busca por nombre de empresa (Ej: Nvidia, Apple) e inyecta el 20%.",
         "calculating": "Analizando...",
         "launch": "Ejecutar Motor",
