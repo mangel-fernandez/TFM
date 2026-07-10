@@ -29,7 +29,7 @@ function Footer() {
           <a href="/privacy" className="text-xs uppercase font-medium tracking-wide hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
             {c("footer_privacy")}
           </a>
-          <a href="#" className="text-xs uppercase font-medium tracking-wide hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
+          <a href="/terms" className="text-xs uppercase font-medium tracking-wide hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
             {c("footer_terms")}
           </a>
         </div>
