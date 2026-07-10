@@ -233,11 +233,46 @@ function PortfolioPageInner() {
           </div>
         </header>
 
-        <div className="card p-5 border-l-4 border-accent-terra">
-          <p className="font-body-md text-body-md text-on-surface-variant">
-            <Link href="/signup" className="text-accent-terra font-semibold hover:underline">Regístrate</Link>
-            {" "}para guardar tus carteras, acceder al análisis de riesgo avanzado y herramientas de rebalanceo.
-          </p>
+        <div className="card overflow-hidden border border-status-gold/20 relative bg-surface-container-low mb-2">
+          {/* Fondo sutil tipo gradiente premium */}
+          <div className="absolute inset-0 bg-gradient-to-r from-status-gold/5 to-transparent pointer-events-none" />
+
+          <div className="relative p-6 md:p-8 flex flex-col xl:flex-row items-start xl:items-center gap-6 justify-between">
+            <div className="space-y-4 flex-1">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-gold/10 text-status-gold text-xs font-semibold uppercase tracking-wider border border-status-gold/20">
+                <span className="material-symbols-outlined text-[14px]">workspace_premium</span>
+                Simulador Invitado
+              </span>
+              <h2 className="text-2xl font-headline-md text-ink-primary tracking-tight">
+                Profesionaliza el rendimiento de tus Inversiones
+              </h2>
+              <p className="text-sm text-on-surface-variant leading-relaxed max-w-2xl">
+                Al crear una cuenta podrás guardar toda esta simulación en la nube y desbloquear el <strong className="text-ink-primary font-medium">Asistente IA Cuantitativo</strong>, una herramienta de grado institucional para la protección del capital y rebalanceo algebraico.
+              </p>
+
+              <div className="flex flex-wrap gap-x-6 gap-y-3 mt-4">
+                <span className="flex items-center gap-2 text-xs font-medium text-ink-primary">
+                  <span className="material-symbols-outlined text-[16px] text-positive">verified</span>
+                  Gestión Multi-Cartera
+                </span>
+                <span className="flex items-center gap-2 text-xs font-medium text-ink-primary">
+                  <span className="material-symbols-outlined text-[16px] text-positive">verified</span>
+                  Asistente IA Interactivo
+                </span>
+                <span className="flex items-center gap-2 text-xs font-medium text-ink-primary">
+                  <span className="material-symbols-outlined text-[16px] text-positive">verified</span>
+                  Alertas y Stress Test
+                </span>
+              </div>
+            </div>
+
+            <div className="shrink-0 w-full xl:w-auto mt-2 xl:mt-0">
+              <Link href="/signup" className="btn-primary w-full xl:w-auto px-10 h-[48px] flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all hover:scale-105 text-[15px]">
+                Desbloquear Premium Gratis
+                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </Link>
+            </div>
+          </div>
         </div>
 
         <section className="card p-6 overflow-visible shadow-sm">
