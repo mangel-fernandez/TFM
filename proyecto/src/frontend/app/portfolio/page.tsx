@@ -78,7 +78,7 @@ function PortfolioPageInner() {
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
 
   // ── Simulation mode state ─────────────────────
-  const [simHoldings, setSimHoldings] = useState<{ ticker: string; weight: string }[]>([])
+  const [simHoldings, setSimHoldings] = useState<{ ticker: string; name?: string; weight: string }[]>([])
   const [simResult, setSimResult] = useState<PortfolioResponse | null>(null)
   const [simLoading, setSimLoading] = useState(false)
   const [simError, setSimError] = useState<string | null>(null)
@@ -259,7 +259,10 @@ function PortfolioPageInner() {
               <span className="label-caps opacity-60">Activos en simulación</span>
               {simHoldings.map((h) => (
                 <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-2 text-sm">
-                  <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
+                  <div className="flex flex-col">
+                    <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
+                    {h.name && <span className="text-xs text-on-surface-variant truncate max-w-[200px]">{h.name}</span>}
+                  </div>
                   <div className="flex items-center gap-3">
                     <div className="flex items-center">
                       <input

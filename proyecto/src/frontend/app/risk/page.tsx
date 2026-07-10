@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl"
 export default function RiskPage() {
   const t = useTranslations("headers")
   const r = useTranslations("risk")
-  const [holdings, setHoldings] = useState<{ ticker: string; weight: string }[]>([])
+  const [holdings, setHoldings] = useState<{ ticker: string; name?: string; weight: string }[]>([])
   const [result, setResult] = useState<RiskResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -66,7 +66,7 @@ export default function RiskPage() {
 
         <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
           <div className="flex-1 w-full max-w-xl">
-            <SearchBar onSelectAsset={(t) => { if (!holdings.find(h => h.ticker === t)) setHoldings(prev => [...prev, { ticker: t, weight: "20" }]) }} />
+            <SearchBar onSelectAsset={(t, n) => { if (!holdings.find(h => h.ticker === t)) setHoldings(prev => [...prev, { ticker: t, name: n, weight: "20" }]) }} />
             <p className="mt-2 text-xs opacity-60 text-on-surface-variant">{r("hint")}</p>
           </div>
 
@@ -85,7 +85,10 @@ export default function RiskPage() {
             <span className="label-caps opacity-60">{r("holdings")}</span>
             {holdings.map((h) => (
               <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-2 text-sm">
-                <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
+                <div className="flex flex-col">
+                  <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
+                  {h.name && <span className="text-xs text-on-surface-variant truncate max-w-[200px]">{h.name}</span>}
+                </div>
                 <div className="flex items-center gap-3">
                   <div className="flex items-center">
                     <input

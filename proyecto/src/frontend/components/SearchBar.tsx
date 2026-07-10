@@ -6,7 +6,7 @@ import { api, type AssetResult } from "@/lib/api"
 import { useTranslations } from "next-intl"
 
 export interface SearchBarProps {
-  onSelectAsset?: (ticker: string) => void
+  onSelectAsset?: (ticker: string, name?: string) => void
 }
 
 export default function SearchBar({ onSelectAsset }: SearchBarProps) {
@@ -107,7 +107,7 @@ export default function SearchBar({ onSelectAsset }: SearchBarProps) {
                   key={asset.ticker}
                   className={className}
                   onClick={() => {
-                    onSelectAsset(asset.ticker)
+                    onSelectAsset(asset.ticker, asset.name)
                     setQuery("")
                     setResults([])
                     setSearched(false)
