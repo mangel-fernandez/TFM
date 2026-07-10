@@ -25,7 +25,7 @@ export default function Sidebar() {
           <p className="font-headline-md text-headline-md text-ink-primary tracking-tight leading-tight" style={{ fontSize: "16px" }}>
             AI Portfolio Analyzer
           </p>
-          <p className="text-[10px] text-on-surface-variant">v1.2.0-quant</p>
+          <p className="label-caps mt-0.5" style={{ opacity: 0.7 }}>Institutional Access</p>
         </div>
       </div>
 
