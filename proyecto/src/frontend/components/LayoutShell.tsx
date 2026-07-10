@@ -17,7 +17,7 @@ function Footer() {
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <p className="label-caps" style={{ opacity: 0.5 }}>
+          <p className="text-[10px] uppercase font-medium tracking-wide" style={{ opacity: 0.5 }}>
             {c("footer_disclaimer")}
           </p>
           <div className="flex items-center gap-1.5 border-l border-divider/50 pl-3 ml-2 text-status-gold" title="Cumplimiento con EU AI Act">
@@ -26,10 +26,10 @@ function Footer() {
           </div>
         </div>
         <div className="flex gap-4">
-          <a href="/privacy" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
+          <a href="/privacy" className="text-[10px] uppercase font-medium tracking-wide hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
             {c("footer_privacy")}
           </a>
-          <a href="#" className="label-caps hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
+          <a href="#" className="text-[10px] uppercase font-medium tracking-wide hover:text-accent-terra transition-colors" style={{ opacity: 0.5 }}>
             {c("footer_terms")}
           </a>
         </div>
