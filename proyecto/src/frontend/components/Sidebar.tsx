@@ -7,10 +7,10 @@ import { useTranslations } from "next-intl"
 const NAV_ITEMS = [
   { href: "/", label: "home", icon: "home" },
   { href: "/portfolio", label: "portfolio", icon: "pie_chart" },
-  { href: "/news", label: "news", icon: "article" },
   { href: "/compare", label: "compare", icon: "compare_arrows" },
   { href: "/risk", label: "risk", icon: "warning" },
   { href: "/lab", label: "lab", icon: "biotech" },
+  { href: "/news", label: "news", icon: "article" },
 ]
 
 export default function Sidebar() {
