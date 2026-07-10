@@ -246,12 +246,21 @@ function PortfolioPageInner() {
           <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
             <div className="flex-1 w-full max-w-xl">
               <SearchBar
-                onSelectAsset={(t) => {
-                  if (!simHoldings.find(h => h.ticker === t)) setSimHoldings(prev => [...prev, { ticker: t, weight: "20" }])
+                onSelectAsset={(t, n) => {
+                  if (!simHoldings.find(h => h.ticker === t)) setSimHoldings(prev => [...prev, { ticker: t, name: n, weight: "20" }])
                 }}
               />
               <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Busca por nombre de empresa o ticker (Ej: Nvidia, Apple) e inyecta progreso.</p>
             </div>
+
+            <button
+              onClick={analyzeSimulation}
+              disabled={simHoldings.length === 0 || simLoading || Math.abs(100 - simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1}
+              className="btn-primary w-full sm:w-auto h-[42px] px-8 shrink-0 flex items-center justify-center gap-2"
+            >
+              {simLoading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">query_stats</span>}
+              {simLoading ? "Analizando..." : "Analizar cartera"}
+            </button>
           </div>
 
           {simHoldings.length > 0 && (
@@ -290,14 +299,6 @@ function PortfolioPageInner() {
             </div>
           )}
 
-          <button
-            onClick={analyzeSimulation}
-            disabled={simHoldings.length === 0 || simLoading || Math.abs(100 - simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1}
-            className="btn-primary mt-6 w-full h-[42px] flex items-center justify-center gap-2"
-          >
-            {simLoading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">query_stats</span>}
-            {simLoading ? "Analizando..." : "Analizar cartera"}
-          </button>
         </section>
 
         {simError && <div className="rounded border border-error/40 bg-negative-subtle px-4 py-3 text-error text-sm">{simError}</div>}
