@@ -28,42 +28,37 @@ async def evaluate_alerts(user_id: str, db: AsyncSession) -> None:
     if not pending:
         return
 
-    print(f"--- EVALUATING ALERTS FOR USER {user_id} ---")
-    print(f"PENDING ALERTS ({len(pending)}): {[dict(a) for a in pending]}")
-    
     quotes = await asyncio.gather(
         *[_get_quote(a["symbol"]) for a in pending], return_exceptions=True
     )
-    print(f"FETCHED QUOTES: {quotes}")
 
     triggered_ids = []
     for alert, quote in zip(pending, quotes):
         if isinstance(quote, Exception) or not quote:
-            print(f"Quote failed for {alert['symbol']}, skipping.")
+            logger.warning(
+                "evaluate_alerts: sin cotización para %s, alerta %s no evaluada",
+                alert["symbol"], alert["id"],
+            )
             continue
         price = quote.get("c")
         change_pct = quote.get("dp")
-        print(f"Evaluating {alert['symbol']}: type={alert['alert_type']}, threshold={alert['threshold']}, cur_price={price}")
         if price is None:
             continue
 
         hit = False
         if alert["alert_type"] == "price_above":
             hit = price > alert["threshold"]
-            print(f"price_above: {price} > {alert['threshold']} -> {hit}")
         elif alert["alert_type"] == "price_below":
             hit = price < alert["threshold"]
-            print(f"price_below: {price} < {alert['threshold']} -> {hit}")
         elif alert["alert_type"] == "change_pct":
             hit = change_pct is not None and abs(change_pct) >= alert["threshold"]
-            print(f"change_pct: {abs(change_pct) if change_pct else None} >= {alert['threshold']} -> {hit}")
 
         if hit:
             triggered_ids.append(alert["id"])
 
-    print(f"TRIGGERED IDS: {triggered_ids}")
     if not triggered_ids:
         return
+    logger.info("evaluate_alerts: %d alertas disparadas: %s", len(triggered_ids), triggered_ids)
 
     try:
         for aid in triggered_ids:

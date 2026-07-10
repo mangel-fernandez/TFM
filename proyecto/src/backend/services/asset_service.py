@@ -4,7 +4,10 @@ from datetime import datetime, timedelta, timezone
 
 from schemas.asset import AssetResult, AssetDetail, HistoryPoint, NewsItem
 from services import finnhub_client as fh
-from services.market_cache import mem_get, mem_set, quote_key, profile_key, search_key, candles_key, news_key
+from services.market_cache import (
+    mem_get, mem_set, slow_get, slow_set, last_good_get,
+    quote_key, profile_key, metrics_key, search_key, candles_key, news_key,
+)
 
 
 INDUSTRY_TO_TYPE = {
@@ -125,13 +128,27 @@ async def _get_quote(symbol: str) -> dict | None:
 
 async def _get_profile(symbol: str) -> dict | None:
     ck = profile_key(symbol)
-    cached = mem_get(ck)
+    cached = slow_get(ck)
     if cached is not None:
         return cached
     p = await fh.profile(symbol)
     if p:
-        mem_set(ck, p)
-    return p
+        slow_set(ck, p)
+        return p
+    # Proveedor caído: mejor un perfil viejo que KPIs vacíos
+    return last_good_get(ck)
+
+
+async def _get_metrics(symbol: str) -> dict | None:
+    ck = metrics_key(symbol)
+    cached = slow_get(ck)
+    if cached is not None:
+        return cached
+    m = await fh.metrics(symbol)
+    if m:
+        slow_set(ck, m)
+        return m
+    return last_good_get(ck)
 
 
 async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
@@ -143,7 +160,7 @@ async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
     quote_data, profile_data, metrics_data = await asyncio.gather(
         _get_quote(symbol),
         _get_profile(symbol),
-        fh.metrics(symbol),
+        _get_metrics(symbol),
     )
 
     if not quote_data and not profile_data:
@@ -163,6 +180,10 @@ async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
         if market_cap:
             market_cap = market_cap * 1_000_000
         currency = profile_data.get("currency", "USD")
+    elif quote_data:
+        # Degradación: el quote de Yahoo trae nombre y moneda en su meta
+        name = quote_data.get("name") or symbol
+        currency = quote_data.get("currency") or "USD"
 
     price = None
     change_pct = None
@@ -178,6 +199,9 @@ async def get_asset_detail(ticker_symbol: str) -> AssetDetail | None:
         pe_ratio = metrics_data.get("peNormalizedAnnual")
         week_52_high = metrics_data.get("52WeekHigh")
         week_52_low = metrics_data.get("52WeekLow")
+    elif quote_data:
+        week_52_high = quote_data.get("wk52h")
+        week_52_low = quote_data.get("wk52l")
 
     volume = None
     if quote_data:

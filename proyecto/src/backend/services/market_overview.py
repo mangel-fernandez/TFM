@@ -2,6 +2,7 @@ import asyncio
 import time
 from cachetools import TTLCache
 from services import finnhub_client as fh
+from services.asset_service import _get_quote
 
 OVERVIEW_CACHE_TTL = 300
 
@@ -48,8 +49,10 @@ async def _fetch_mini_history(symbol: str, days: int = 30) -> list[float]:
 
 async def _fetch_index(etf: dict) -> dict | None:
     ticker = etf["ticker"]
+    # _get_quote y no fh.quote: hereda la caché de 30s y el fallback a Yahoo
+    # cuando Finnhub está en cooldown por rate limit (F-033).
     quote, closes = await asyncio.gather(
-        fh.quote(ticker),
+        _get_quote(ticker),
         _fetch_mini_history(ticker),
     )
     if not quote:
