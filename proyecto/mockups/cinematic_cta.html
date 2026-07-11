@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic CTA Mockup - Warm Theme + Nav</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- HLS.js -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Config & Custom Plugins -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ["'Outfit'", "sans-serif"],
+                        body: ["'Inter'", "sans-serif"],
+                    },
+                    colors: {
+                        terra: '#D97757',
+                        surface: '#fcf9ef',
+                        ink: '#141413'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer base {
+      body {
+        font-family: 'Inter', sans-serif;
+        background: #fcf9ef;
+        color: #141413;
+        margin: 0;
+        padding: 0;
+      }
+      h1, h2, h3 {
+        font-family: 'Outfit', sans-serif;
+      }
+    }
+
+    @layer components {
+      .liquid-glass-strong {
+        background: rgba(255, 255, 255, 0.4);
+        background-blend-mode: luminosity;
+        backdrop-filter: blur(50px);
+        -webkit-backdrop-filter: blur(50px);
+        border: none;
+        box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.1),
+          inset 0 1px 1px rgba(255, 255, 255, 0.8);
+        position: relative;
+        overflow: hidden;
+        color: #141413;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-surface antialiased relative min-h-screen">
+
+    <!-- TOP NAVIGATION -->
+    <nav class="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-5 border-b border-ink/5">
+        <div class="flex items-center gap-3">
+            <!-- Infinity Symbol -->
+            <svg class="overflow-visible" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
+                fill="none" stroke="#D97757" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                    d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4Z" />
+            </svg>
+            <div class="flex flex-col justify-center">
+                <span class="font-heading font-medium text-xl leading-none text-ink tracking-tight mb-[2px]">AI
+                    Portfolio Analyzer</span>
+                <span class="font-body font-medium text-xs tracking-wider text-ink/60 leading-none mt-0.5">Institutional
+                    access</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-6 font-body text-sm pt-1">
+            <a href="#" class="text-ink/60 hover:text-ink transition-colors hidden md:block">Features</a>
+            <a href="#" class="text-ink/60 hover:text-ink transition-colors hidden md:block">Pricing</a>
+            <a href="#" class="text-ink/60 hover:text-ink transition-colors hidden md:block">Metodología</a>
+            <button class="text-ink font-medium hover:text-terra transition-colors ml-4">Inicia Sesión</button>
+            <button
+                class="bg-white border border-[#D97757]/80 shadow-sm rounded-full px-6 py-2 text-sm font-medium text-[#141413] flex items-center gap-2 hover:bg-[#D97757]/5 transition-all font-body cursor-pointer">
+                Comenzar Gratis
+            </button>
+        </div>
+    </nav>
+
+    <section class="relative w-full pt-24 pb-8 px-6 md:px-16 lg:px-24 text-center overflow-hidden">
+
+        <!-- Background HLS Video (With an opacity overlay to blend better into the beige theme) -->
+        <video id="bg-video" autoplay loop muted playsinline
+            class="absolute inset-0 w-full h-full object-cover z-0 opacity-20"></video>
+
+        <!-- Top fade to BEIGE -->
+        <div class="absolute top-0 left-0 right-0 z-[1] pointer-events-none"
+            style="height: 250px; background: linear-gradient(to bottom, #fcf9ef, transparent);"></div>
+        <!-- Bottom fade to BEIGE -->
+        <div class="absolute bottom-0 left-0 right-0 z-[1] pointer-events-none"
+            style="height: 250px; background: linear-gradient(to top, #fcf9ef, transparent);"></div>
+
+        <!-- Content -->
+        <div class="relative z-10 pt-8">
+            <!-- Badge Notification -->
+            <div
+                class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-terra/30 bg-terra/10 text-terra text-xs md:text-sm font-medium mb-6 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-terra animate-pulse shadow-[0_0_8px_rgba(217,119,87,0.8)]"></span>
+                Nuevo: Motor Cuantitativo XGBoost
+            </div>
+
+            <h2
+                class="text-4xl md:text-5xl lg:text-6xl font-heading font-medium text-ink tracking-tight leading-tight max-w-3xl mx-auto mb-4 drop-shadow-[0_4px_24px_rgba(252,249,239,0.8)]">
+                La Vanguardia Analítica empieza aquí.
+            </h2>
+            <p
+                class="text-ink/70 font-body font-medium text-sm md:text-base max-w-xl mx-auto mb-8 drop-shadow-[0_2px_12px_rgba(252,249,239,0.8)]">
+                Visualiza tus riesgos. Predice tus ganancias. Construye un portfolio blindado con Inteligencia
+                Artificial.
+            </p>
+            <div class="flex items-center justify-center gap-6">
+                <!-- Primary CTA Ghost -->
+                <button
+                    class="bg-white/10 backdrop-blur-md border border-[#D97757]/60 text-ink rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2 hover:bg-white/30 transition-all font-body cursor-pointer shadow-sm">
+                    Análisis de Mercado
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 17L17 7" />
+                        <path d="M7 7h10v10" />
+                    </svg>
+                </button>
+                <!-- Secondary CTA Solid -->
+                <button
+                    class="bg-terra border border-terra text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2 hover:opacity-90 transition-opacity font-body cursor-pointer shadow-lg shadow-terra/20">
+                    Definir Cartera
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 17L17 7" />
+                        <path d="M7 7h10v10" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Features Section for Selling the Product -->
+            <div class="mt-16 max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-left relative z-20">
+                <!-- Card 1 -->
+                <div
+                    class="bg-white/5 backdrop-blur-sm border border-ink/10 p-8 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-12 h-12 bg-terra/10 text-terra rounded-2xl flex items-center justify-center mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 14 4-4" />
+                            <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold text-ink mb-3">Monitor de Tensión</h3>
+                    <p class="font-body text-sm text-ink/70 leading-relaxed">
+                        Controla el VaR paramétrico y la volatilidad correlacionada con gráficas vivas generadas bajo
+                        demanda. Reduce tu exposición al riesgo tóxico instantáneamente.
+                    </p>
+                </div>
+                <!-- Card 2 -->
+                <div
+                    class="bg-white/5 backdrop-blur-sm border border-ink/10 p-8 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-terra/5 rounded-full blur-2xl"></div>
+                    <div
+                        class="w-12 h-12 bg-terra/10 text-terra rounded-2xl flex items-center justify-center mb-6 relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                            <path d="M22 12A10 10 0 0 0 12 2v10z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold text-ink mb-3 relative">Inteligencia XGBoost</h3>
+                    <p class="font-body text-sm text-ink/70 leading-relaxed relative">
+                        Algoritmos Cuantitativos entrenados con datos macroeconómicos para encontrar correlaciones
+                        invisibles y trazar las rutas de máxima rentabilidad teórica.
+                    </p>
+                </div>
+                <!-- Card 3 -->
+                <div
+                    class="bg-white/5 backdrop-blur-sm border border-ink/10 p-8 rounded-3xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-12 h-12 bg-terra/10 text-terra rounded-2xl flex items-center justify-center mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold text-ink mb-3">Multi-divisa Nativa</h3>
+                    <p class="font-body text-sm text-ink/70 leading-relaxed">
+                        Arquitectura global que intercepta la base de datos para evaluar tu patrimonio holístico y proxy
+                        de divisas FX, eliminando barreras geográficas.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-16 pt-8 border-t border-ink/10 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-ink/50 font-body font-medium text-xs text-left">
+                    &copy; 2026 AI Analyzer. Todos los derechos reservados.
+                </p>
+                <div class="flex items-center gap-6">
+                    <a href="#"
+                        class="text-ink/60 hover:text-terra font-body font-medium text-xs transition-colors">Privacidad</a>
+                    <a href="#"
+                        class="text-ink/60 hover:text-terra font-body font-medium text-xs transition-colors">Términos</a>
+                    <a href="#"
+                        class="text-ink/60 hover:text-terra font-body font-medium text-xs transition-colors">Aviso
+                        Legal</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const video = document.getElementById('bg-video');
+            const videoSrc = "https://stream.mux.com/8wrHPCX2dC3msyYU9ObwqNdm00u3ViXvOSHUMRYSEe5Q.m3u8";
+
+            if (Hls.isSupported()) {
+                const hls = new Hls();
+                hls.loadSource(videoSrc);
+                hls.attachMedia(video);
+            } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+                // Native support for Safari
+                video.src = videoSrc;
+            }
+        });
+    </script>
+</body>
+
+</html>
