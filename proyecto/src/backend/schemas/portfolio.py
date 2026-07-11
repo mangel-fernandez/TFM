@@ -30,6 +30,11 @@ class PortfolioResponse(BaseModel):
     top_holding_pct: float | None = None
     top3_pct: float | None = None
     hhi: float | None = None
+    # F-043 R-003/R-004: rf usada por el Sharpe (transparencia), Sortino y
+    # VaR 95% histórico diario — adiciones opcionales, contrato intacto.
+    risk_free_rate: float | None = None
+    sortino_ratio: float | None = None
+    var_95: float | None = None
     holdings: list[HoldingResult]
 
 

@@ -46,7 +46,44 @@ def compute_dispersion(prices: dict[str, float], horizon: int = FORECAST_HORIZON
 
     last_price = close.iloc[-1]
     historical_vol = float(returns.std())
-    mean_return = float(returns.mean())
+
+    # Cono browniano geométrico sobre log-retornos: p_q(d) = S0·exp((μ−σ²/2)·d
+    # + z_q·σ·√d). Las bandas crecen con √t — la composición de percentiles
+    # diarios anterior ((1+p10)^d) equivalía a asumir que el peor/mejor día
+    # se repite d veces seguidas y explotaba con el horizonte.
+    log_returns = np.log(close).diff().dropna()
+    mu = float(log_returns.mean())
+    sigma = float(log_returns.std())
+
+    # La predicción del modelo (retorno simple del día siguiente) se integra
+    # como deriva del centro del cono, acotada a μ_hist ± 2σ — un modelo
+    # desbocado no puede inclinar el cono fuera de lo estadísticamente
+    # plausible. Si la predicción no es finita (o log1p no es computable),
+    # se degrada a la deriva histórica sin fallar.
+    predicted_next_pct = None
+    drift_source = "historical"
+    mu_cone = mu
+    try:
+        next_features = pd.DataFrame([{
+            "ret_lag1": returns.iloc[-1],
+            "ret_lag2": returns.iloc[-2],
+            "ret_lag3": returns.iloc[-3],
+            "ret_lag5": returns.iloc[-5],
+            "vol_5d": returns.iloc[-5:].std(),
+            "vol_20d": returns.iloc[-20:].std(),
+            "ma_5d": returns.iloc[-5:].mean(),
+            "ma_20d": returns.iloc[-20:].mean(),
+        }])[X.columns]
+        r_hat = float(model.predict(next_features)[0])
+        mu_model = float(np.log1p(r_hat)) if r_hat > -1 else float("nan")
+        if np.isfinite(mu_model):
+            predicted_next_pct = round(r_hat * 100, 4)
+            mu_cone = float(np.clip(mu_model, mu - 2 * sigma, mu + 2 * sigma))
+            drift_source = "model"
+    except Exception:
+        logger.warning("Predicción del modelo no disponible; deriva histórica", exc_info=True)
+
+    Z90 = 1.2815515655446004  # percentil 90 de la normal estándar
 
     cone_days = list(range(1, horizon + 1))
     p10_prices = []
@@ -54,13 +91,11 @@ def compute_dispersion(prices: dict[str, float], horizon: int = FORECAST_HORIZON
     p90_prices = []
 
     for d in cone_days:
-        p10 = float(last_price * (1 + np.percentile(returns.values, 10)) ** d)
-        p50 = float(last_price * (1 + mean_return) ** d)
-        p90 = float(last_price * (1 + np.percentile(returns.values, 90)) ** d)
-
-        p10_prices.append(round(p10, 4))
-        p50_prices.append(round(p50, 4))
-        p90_prices.append(round(p90, 4))
+        center = (mu_cone - sigma ** 2 / 2) * d
+        spread = Z90 * sigma * np.sqrt(d)
+        p10_prices.append(round(float(last_price * np.exp(center - spread)), 4))
+        p50_prices.append(round(float(last_price * np.exp(center)), 4))
+        p90_prices.append(round(float(last_price * np.exp(center + spread)), 4))
 
     ma_window = _optimal_ma_window(close)
 
@@ -93,6 +128,8 @@ def compute_dispersion(prices: dict[str, float], horizon: int = FORECAST_HORIZON
             "features": list(X.columns),
             "mape_cv": round(float(np.mean(mape_scores)), 2) if mape_scores else None,
             "annualized_volatility_pct": round(float(historical_vol * np.sqrt(252) * 100), 2),
+            "predicted_next_day_return_pct": predicted_next_pct,
+            "drift_source": drift_source,
         },
     }
 

@@ -44,6 +44,9 @@ for feat in data["features"]:
         sp = feat.get("spec_path")
         if not sp:
             print(f"[FAIL]  Feature {feat.get('id')}: falta spec_path"); sys.exit(1)
+        # Convención histórica: spec_path lleva prefijo "proyecto/" (relativo
+        # a la raíz del repo); root ya ES proyecto/, así que se normaliza.
+        sp = sp.removeprefix("proyecto/")
         if not os.path.isfile(os.path.join(root, sp.replace("/", os.sep))):
             print(f"[FAIL]  Feature {feat.get('id')} sin spec: {sp}"); sys.exit(1)
 print(f"[OK]    features.json válido ({len(data['features'])} features)")
@@ -86,11 +89,14 @@ active = [x for x in data["features"] if x.get("status") in (
 exp_gate = {"awaiting_gate_1": "1", "awaiting_gate_1_5": "1.5", "awaiting_gate_2": "2", "in_progress": "ninguno"}
 if active:
     feat = active[0]
+    # workspace_state.feature_id guarda el ID (F-nnn); aceptar también el
+    # name por compatibilidad con estados antiguos.
+    fid = feat.get("id", "")
     fname = feat.get("name", "")
-    if ws_feat and fname and ws_feat != fname and ws_feat != "ninguno":
-        print(f"[WARN]  C3: workspace feature_id '{ws_feat}' ≠ features.json '{fname}'")
+    if ws_feat and ws_feat not in (fid, fname, "ninguno"):
+        print(f"[WARN]  C3: workspace feature_id '{ws_feat}' ≠ features.json '{fid}' ({fname})")
     else:
-        print(f"[OK]    feature_id alineado ({fname or ws_feat})")
+        print(f"[OK]    feature_id alineado ({fid} {fname})")
     st = feat.get("status")
     exp = exp_gate.get(st)
     if exp and ws_gate and ws_gate != exp and st != "blocked":

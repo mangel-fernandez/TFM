@@ -32,6 +32,10 @@ class ModelStats(BaseModel):
     features: list[str]
     mape_cv: float | None
     annualized_volatility_pct: float
+    # F-043 R-002: predicción del modelo (retorno simple del día siguiente,
+    # en %) y origen de la deriva del centro del cono.
+    predicted_next_day_return_pct: float | None = None
+    drift_source: str = "historical"
 
 
 class DispersionResponse(BaseModel):

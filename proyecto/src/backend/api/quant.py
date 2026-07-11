@@ -11,10 +11,12 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/quant", tags=["quant"])
 
 DISCLAIMER = (
-    "Los rangos mostrados son el resultado de aplicar un modelo estadístico (XGBoost) "
-    "sobre los retornos históricos del activo. Representan la dispersión histórica de "
-    "los retornos, NO una predicción del precio futuro. Los mercados financieros son "
-    "impredecibles. Este análisis tiene carácter exclusivamente académico y estadístico."
+    "El cono muestra bandas de dispersión bajo un modelo browniano geométrico "
+    "(percentiles 10/50/90 escalados con la raíz del horizonte) calibrado con la "
+    "volatilidad histórica del activo; la deriva del centro incorpora, acotada, la "
+    "predicción a un día de un modelo XGBoost entrenado sobre los retornos. NO es "
+    "una predicción del precio futuro: los mercados financieros son impredecibles. "
+    "Este análisis tiene carácter exclusivamente académico y estadístico."
 )
 
 TIMEOUT_SECONDS = 10

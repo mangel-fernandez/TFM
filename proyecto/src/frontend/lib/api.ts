@@ -127,6 +127,10 @@ export interface PortfolioResponse {
   top_holding_pct: number | null
   top3_pct: number | null
   hhi: number | null
+  // F-043: rf usada por el Sharpe, Sortino y VaR 95% (opcionales)
+  risk_free_rate?: number | null
+  sortino_ratio?: number | null
+  var_95?: number | null
   holdings: HoldingResult[]
 }
 

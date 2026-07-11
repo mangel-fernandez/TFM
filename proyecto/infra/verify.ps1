@@ -61,6 +61,9 @@ foreach ($f in $data.features) {
     if ($f.sdd -eq $true -and ($f.status -in $needsSpec)) {
         $specRel = $f.spec_path
         if (-not $specRel) { Write-Fail "Feature $($f.id): falta spec_path" }
+        # Convención histórica: spec_path lleva prefijo "proyecto/" (relativo
+        # a la raíz del repo); $Root ya ES proyecto/, así que se normaliza.
+        $specRel = $specRel -replace '^proyecto/', ''
         $specFull = Join-Path $Root ($specRel -replace '/', '\')
         if (-not (Test-Path $specFull)) {
             Write-Fail "Feature $($f.id) ($($f.name)) en $($f.status) sin spec: $specRel"
@@ -106,11 +109,14 @@ if (-not (Test-Path $wsPath)) {
         'blocked' = $null
     }
     if ($activeOne) {
+        # workspace_state.feature_id guarda el ID (F-nnn); aceptar también el
+        # name por compatibilidad con estados antiguos.
+        $fid = [string]$activeOne.id
         $fname = [string]$activeOne.name
-        if ($wsFeature -and $fname -and $wsFeature -ne $fname) {
-            Write-Warn "C3: workspace_state.feature_id '$wsFeature' != features.json activa '$fname'"
+        if ($wsFeature -and $wsFeature -ne $fid -and $wsFeature -ne $fname) {
+            Write-Warn "C3: workspace_state.feature_id '$wsFeature' != features.json activa '$fid' ($fname)"
         } else {
-            Write-Ok "feature_id alineado ($fname)"
+            Write-Ok "feature_id alineado ($fid $fname)"
         }
         $exp = $expectedGate[[string]$activeOne.status]
         if ($exp -and $wsGate -and $wsGate -ne $exp -and $activeOne.status -ne 'blocked') {

@@ -8,23 +8,24 @@ AI Portfolio Analyzer — MVP en producción (F-001–F-034 registradas; F-024/F
 
 ## 2. Clasificación de la tarea actual
 
-- **task_classification:** —
-- **classification_reason:** Sin tarea activa.
+- **task_classification:** LARGE
+- **classification_reason:** F-043 quant-metrics-upgrade — comportamiento observable nuevo (valores del cono, campos de respuesta, integración FRED) en 2+ módulos; requiere Spec y Gates. Plan general ya aprobado por el humano en el análisis del proyecto (lotes 1-3, sesión 2026-07-11).
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** Idle
+- **Fase actual:** Cerrada
 - **Subagente en curso:** —
-- **feature_id:** —
-- **features_json_status:** —
-- **spec_file:** —
+- **feature_id:** F-043
+- **features_json_status:** done
+- **spec_file:** proyecto/docs/specs/quant-metrics-upgrade.md
 - **rnn_active:** —
-- **rnn_completed:** —
+- **rnn_completed:** R-001, R-002, R-003, R-004, R-005
 - **gate_pending:** —
 - **plan_pre_accion:** —
 - **loop_mode:** ninguno
 - **strikes_count:** 0
 - **Últimos cambios:**
+  - 2026-07-11 (4ª parte): **F-043 quant-metrics-upgrade → done (pipeline SDD+TDD completo, 3 Gates + 1.5 aprobados por el humano).** Primera feature ejecutada con el modo `unified-tdd` formalizado: 5 R-nnn rojo→verde (12 tests nuevos), cono GBM √t sobre log-retornos, predicción XGBoost como deriva acotada del centro, FRED T-bill 3M con caché/fallback (`services/macro_service.py`), Sortino+VaR 95, `quant/concentration.py` compartido. Reviewer PASS; security-auditor PASS con **1 ALTA corregida en el pase** (fuga potencial de FRED_API_KEY a logs vía URLs de excepciones httpx — fix + test caplog; aprendizaje capturado en `pending-learnings.md`, propuesto para decisions-log). BE 163+1 xfail, FE 195+2 skip, verify completo en verde. Commit local sin push (deploy controlado por el humano). HUGGINGFACE_API_KEY verificada en vivo y homogeneizada entre los dos `.env` locales.
   - 2026-07-11 (3ª parte): **Specs del muro premium consolidadas (decisión humana) + 4 commits (`c5993a7`, `9113795`, `7b820d4`, `350dd53`, sin push) + Lote 2 "robustez"**: endpoint HF Inference migrado al router vigente (el legacy ya no resuelve — la búsqueda semántica llevaba muerta en silencio; sin key configurada ahora corta sin red y degrada a keywords), beta del stress test sobre 365d (misma ventana que benchmark, comparte caché con analyze/risk), estilo wealth_service + tipado per_asset. 2 tests nuevos. BE 151+1 xfail, FE 195+2 skip, ruff/tsc limpios. **Pendiente operativo nuevo:** configurar `HUGGINGFACE_API_KEY` (token gratuito) en local y Render si se quiere búsqueda semántica real.
   - 2026-07-11 (2ª parte): **Lote 1 "cuota y latencia" (SMALL) + suite FE reparada (80 rojos → verde).** Backend: caché de series históricas nueva (`_series_cache` TTL 600s — `get_price_series` no cacheaba y la clave de `get_asset_history` rotaba cada segundo; los fallos del proveedor no se cachean, fallbacks intactos) + paralelización `asyncio.gather` en portfolio/risk/stress/rebalance (antes 2N llamadas HTTP en serie). BE 149+1 xfail (3 tests de caché nuevos), ruff limpio. Frontend: los commits humanos F-037/F-042 (fuera de pipeline) habían roto la suite — arreglado solo con tests/mocks (dummies Supabase + mock global useCurrency en vitest.setup, auth mock en chat, R-007 reescritos contra la UI nueva, título de settings). FE 195+2 skip, tsc limpio, verify.ps1 completo en verde. ⚠️ **Deriva de Spec pendiente de decisión humana**: F-037 puso el chat detrás de login ("Asistente Premium") — las Specs `agentic-chat.md`/`global-ai-widget.md` siguen diciendo chat de invitado 10/día y el backend lo permite (inalcanzable desde la UI). Detalle en `progress/current.md`.
   - 2026-07-11: **Mantenimiento del arnés por orden explícita del humano** («modifica, documenta y optimiza todo lo que sea necesario») tras auditoría de coherencia harness+SDD+TDD. Cambio principal: la contradicción del **Unified TDD Block** (regla 4 de `sdd_tdd_workflow.md` permitía al orchestrator programar, contra `orchestrator.md`/`feature-dev.md`/Nivel 0) queda resuelta acotando el modo a `developer.md` bajo delegación explícita (`loop_mode` = `unified-tdd`, dominio de `tests/` ampliado solo al R-nnn activo). Secundarios: 6 rutas de classify homogéneas en todos los docs (DB-HEAVY), referencia frágil «feature-dev §59–65» → nombre de sección, fixes de formato (separadores de tabla en `agents.md`/`feature-dev.md`/`orchestrator.md`, fence huérfano en `agents.md`), infografía HTML actualizada (v2026-07-11, 13 agentes, 6 rutas). Decisión completa registrada en `memory/decisions-log.md` 2026-07-11. **Documentación visual regenerada en el mismo pase** (2ª orden del humano): PNGs re-exportados desde fuentes (`npm run diagrams`), infografía HTML corregida además en contenido desactualizado previo (panel de agentes 12→13 con `frontend-designer`, chip de ruta DB-HEAVY añadido, Fase A con `frontend-designer?`, 28+→30+ skills) y `harness-visuals.md` realineado. Verificado visualmente sobre los PNG generados.

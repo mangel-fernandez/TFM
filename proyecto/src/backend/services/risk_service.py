@@ -2,6 +2,7 @@ import asyncio
 
 import numpy as np
 import pandas as pd
+from quant.concentration import concentration_metrics
 from schemas.risk import RiskResponse, SectorExposure, CorrelationPair
 from services.asset_service import get_price_series, _get_profile
 
@@ -37,10 +38,10 @@ async def analyze_risk(holdings: list[dict]) -> RiskResponse:
         for s, w in sorted(sector_map.items(), key=lambda x: -x[1])
     ]
 
-    hhi = round(float((weights ** 2).sum()), 4)
-    sorted_w = sorted(weights, reverse=True)
-    top_holding_pct = round(float(sorted_w[0]) * 100, 1)
-    top3_pct = round(float(sum(sorted_w[:3])) * 100, 1)
+    conc = concentration_metrics(weights)
+    hhi = round(conc["hhi"], 4)
+    top_holding_pct = round(conc["top_holding_pct"], 1)
+    top3_pct = round(conc["top3_pct"], 1)
 
     corr_pairs: list[CorrelationPair] = []
     if len(price_data) >= 2:

@@ -2,8 +2,10 @@ import asyncio
 
 import numpy as np
 import pandas as pd
+from quant.concentration import concentration_metrics
 from schemas.portfolio import PortfolioResponse, HoldingResult
 from services.asset_service import get_price_series, _get_profile
+from services.macro_service import get_risk_free_rate
 
 
 async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
@@ -38,8 +40,19 @@ async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
     annualized_return = float(port_returns.mean() * 252)
     annualized_vol = float(port_returns.std() * np.sqrt(252))
 
-    rf = 0.05
+    # F-043 R-003: T-bill 3M real de FRED (caché 24h, fallback 5%).
+    rf = await get_risk_free_rate()
     sharpe = (annualized_return - rf) / annualized_vol if annualized_vol > 0 else None
+
+    # F-043 R-004: Sortino (downside deviation anualizada — solo retornos
+    # negativos) y VaR 95% histórico (percentil 5 del retorno diario).
+    downside = port_returns[port_returns < 0]
+    sortino = None
+    if len(downside) > 0:
+        downside_dev = float(downside.std() * np.sqrt(252))
+        if downside_dev > 0:
+            sortino = (annualized_return - rf) / downside_dev
+    var_95 = float(np.percentile(port_returns, 5))
 
     cum = (1 + port_returns).cumprod()
     running_max = cum.cummax()
@@ -48,10 +61,10 @@ async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
 
     total_ret = float(cum.iloc[-1] - 1)
 
-    sorted_weights = np.sort(weights)[::-1]
-    top1 = float(sorted_weights[0] * 100)
-    top3 = float(sorted_weights[:3].sum() * 100)
-    hhi_val = float((weights ** 2).sum())
+    conc = concentration_metrics(weights)
+    top1 = conc["top_holding_pct"]
+    top3 = conc["top3_pct"]
+    hhi_val = conc["hhi"]
 
     cov_matrix = returns.cov().values * 252
     port_var_val = weights @ cov_matrix @ weights
@@ -73,7 +86,10 @@ async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
         ))
 
     return PortfolioResponse(
+        risk_free_rate=rf,
         sharpe_ratio=sharpe,
+        sortino_ratio=sortino,
+        var_95=var_95,
         annualized_volatility=annualized_vol,
         max_drawdown=max_dd,
         total_return=total_ret,
