@@ -92,7 +92,9 @@ describe("R-006 — Selector de modelo del asistente IA en Ajustes", () => {
     render(<SettingsPage />)
 
     await waitFor(() => {
-      expect(screen.getByText(/modelo del asistente ia/i)).toBeInTheDocument()
+      // Título actual de la sección (es.json settings.ai_model_title,
+      // renombrado en el rediseño F-037).
+      expect(screen.getByText(/motor de inferencia cuantitativa/i)).toBeInTheDocument()
     })
     await waitFor(() => {
       expect(screen.getByText("GPT-OSS 20B")).toBeInTheDocument()

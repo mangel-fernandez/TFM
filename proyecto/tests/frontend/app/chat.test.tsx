@@ -34,6 +34,17 @@ vi.mock("@/lib/api", () => ({
   },
 }))
 
+// F-037 añadió useAuth a FloatingAssistant y puso el chat detrás de login
+// (muro "Asistente Premium" para invitados). Estos tests ejercitan la
+// mecánica de streaming, no el acceso: sesión autenticada estable.
+vi.mock("@/lib/auth", () => ({
+  useAuth: () => ({
+    user: { id: "u-test", email: "test@test.local" },
+    session: { access_token: "tok-test" },
+    loading: false,
+  }),
+}))
+
 import FloatingAssistant from "@/components/chat/FloatingAssistant"
 
 beforeEach(() => {

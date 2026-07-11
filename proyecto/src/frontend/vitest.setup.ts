@@ -2,6 +2,13 @@ import "@testing-library/jest-dom"
 import { vi } from "vitest"
 import esMessages from "./messages/es.json"
 
+// La suite debe ser hermética: lib/supabase.ts lanza en import si faltan las
+// vars NEXT_PUBLIC_*, y cargar el .env.local real haría depender los tests
+// del entorno de cada máquina. Dummies suficientes para construir el cliente
+// (los tests que ejercitan auth ya mockean supabase).
+process.env.NEXT_PUBLIC_SUPABASE_URL ??= "https://test.supabase.local"
+process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??= "test-anon-key"
+
 // Mock global de next-intl (F-023): los componentes usan useTranslations pero
 // los tests renderizan sin NextIntlClientProvider (que exige contexto de
 // servidor). Resolvemos las claves contra el es.json REAL, de modo que los
@@ -36,6 +43,26 @@ vi.mock("next-intl", () => {
     NextIntlClientProvider: ({ children }: { children: unknown }) => children,
   }
 })
+
+// Mock global del contexto de divisa (F-037/F-042): los componentes usan
+// useCurrency pero los tests renderizan sin CurrencyProvider (mismo patrón
+// que el mock de next-intl). Identidad en USD — convertValue no altera los
+// importes y formatCurrency replica el formato real con símbolo delante,
+// así los asserts existentes sobre precios ($316.22) siguen siendo válidos.
+vi.mock("@/components/providers/CurrencyProvider", () => ({
+  CurrencyProvider: ({ children }: { children: unknown }) => children,
+  useCurrency: () => ({
+    currencyCode: "USD",
+    currencySymbol: "$",
+    setCurrency: vi.fn(),
+    convertValue: (amountInUSD: number) => amountInUSD,
+    formatCurrency: (amountInUSD: number, fractions: number = 2) =>
+      `$${amountInUSD.toLocaleString(undefined, {
+        minimumFractionDigits: fractions,
+        maximumFractionDigits: fractions,
+      })}`,
+  }),
+}))
 
 // jsdom no implementa URL.createObjectURL / revokeObjectURL, pero tests R-008.4
 // (F-012) los espían para verificar el flujo de descarga blob. Añadimos stubs

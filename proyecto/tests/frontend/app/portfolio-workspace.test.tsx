@@ -128,11 +128,31 @@ const MOCK_RISK = {
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
+// La simulación anónima usa búsqueda-y-selección (SearchBar) desde el
+// rediseño F-037/F-042: se busca un ticker, se pulsa su fila de resultados y
+// el activo entra con peso por defecto editable por fila (spinbutton).
+async function addSimAsset(ticker: string) {
+  const searchInput = screen.getByPlaceholderText(/buscar por ticker o nombre/i)
+  fireEvent.change(searchInput, { target: { value: ticker } })
+  fireEvent.keyDown(searchInput, { key: "Enter" })
+  const row = await screen.findByRole("button", { name: new RegExp(`${ticker} Corp`, "i") })
+  fireEvent.click(row)
+}
+
 describe("Portfolio Workspace — R-007 Simulación anónima", () => {
   beforeEach(() => {
     vi.resetAllMocks()
     currentUser = null
     apiMocks.analyzePortfolio.mockResolvedValue(MOCK_ANALYSIS)
+    apiMocks.searchAssets.mockImplementation((q: string) =>
+      Promise.resolve({
+        query: q,
+        results: [{
+          ticker: q.toUpperCase(), name: `${q.toUpperCase()} Corp`,
+          type: "stock", price: 100, currency: "USD", change_pct: 0.01,
+        }],
+      }),
+    )
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {})
     vi.spyOn(Storage.prototype, "getItem").mockReturnValue(null)
   })
@@ -140,27 +160,23 @@ describe("Portfolio Workspace — R-007 Simulación anónima", () => {
   it("R-007.1 usuario no autenticado ve modo simulación", async () => {
     render(<PortfolioPage />)
     await waitFor(() => {
-      expect(screen.getByText(/simul/i)).toBeDefined()
+      expect(screen.getByRole("heading", { level: 1, name: /simulación/i })).toBeDefined()
     })
   })
 
   it("R-007.2 añadir holdings y analizar llama analyzePortfolio", async () => {
     render(<PortfolioPage />)
-    await waitFor(() => screen.getByPlaceholderText(/ticker/i))
+    await waitFor(() => screen.getByPlaceholderText(/buscar por ticker o nombre/i))
 
-    const tickerInput = screen.getByPlaceholderText(/ticker/i)
-    const weightInput = screen.getByPlaceholderText(/peso/i)
-    const addBtn = screen.getByRole("button", { name: /^añadir$/i })
+    await addSimAsset("AAPL")
+    await addSimAsset("MSFT")
 
-    fireEvent.change(tickerInput, { target: { value: "AAPL" } })
-    fireEvent.change(weightInput, { target: { value: "50" } })
-    fireEvent.click(addBtn)
+    const weightInputs = screen.getAllByRole("spinbutton")
+    expect(weightInputs).toHaveLength(2)
+    fireEvent.change(weightInputs[0], { target: { value: "50" } })
+    fireEvent.change(weightInputs[1], { target: { value: "50" } })
 
-    fireEvent.change(tickerInput, { target: { value: "MSFT" } })
-    fireEvent.change(weightInput, { target: { value: "50" } })
-    fireEvent.click(addBtn)
-
-    fireEvent.click(screen.getByRole("button", { name: /analizar/i }))
+    fireEvent.click(screen.getByRole("button", { name: /analizar cartera/i }))
 
     await waitFor(() => {
       expect(apiMocks.analyzePortfolio).toHaveBeenCalledTimes(1)
@@ -168,23 +184,23 @@ describe("Portfolio Workspace — R-007 Simulación anónima", () => {
   })
 
   it("R-007.3 muestra CTA registro para anónimos", async () => {
+    // El CTA de registro es ahora el bloque premium: link a /signup con
+    // "Desbloquear Premium Gratis" (rediseño F-037).
     render(<PortfolioPage />)
     await waitFor(() => {
-      expect(screen.getByText(/reg[ií]stra/i)).toBeDefined()
+      const cta = screen.getByText(/desbloquear premium/i)
+      expect(cta.closest("a")?.getAttribute("href")).toBe("/signup")
     })
   })
 
   it("R-007.4 resultado se guarda en sessionStorage", async () => {
     render(<PortfolioPage />)
-    await waitFor(() => screen.getByPlaceholderText(/ticker/i))
+    await waitFor(() => screen.getByPlaceholderText(/buscar por ticker o nombre/i))
 
-    const tickerInput = screen.getByPlaceholderText(/ticker/i)
-    const weightInput = screen.getByPlaceholderText(/peso/i)
-
-    fireEvent.change(tickerInput, { target: { value: "AAPL" } })
+    await addSimAsset("AAPL")
+    const weightInput = screen.getByRole("spinbutton")
     fireEvent.change(weightInput, { target: { value: "100" } })
-    fireEvent.click(screen.getByRole("button", { name: /^añadir$/i }))
-    fireEvent.click(screen.getByRole("button", { name: /analizar/i }))
+    fireEvent.click(screen.getByRole("button", { name: /analizar cartera/i }))
 
     await waitFor(() => {
       expect(Storage.prototype.setItem).toHaveBeenCalledWith(
