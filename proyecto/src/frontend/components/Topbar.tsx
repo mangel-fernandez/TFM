@@ -8,6 +8,7 @@ import { api, type AlertOut } from "@/lib/api"
 import AuthAction from "./topbar/AuthAction"
 import GlobalSearch from "./topbar/GlobalSearch"
 import LangSelector from "./topbar/LangSelector"
+import CurrencySelector from "./topbar/CurrencySelector"
 import NotificationsPanel from "./topbar/NotificationsPanel"
 
 export default function Topbar() {
@@ -19,7 +20,7 @@ export default function Topbar() {
 
   const refreshAlerts = useCallback(() => {
     if (!isAuthenticated) return
-    api.listAlerts().then(setAlerts).catch(() => {})
+    api.listAlerts().then(setAlerts).catch(() => { })
   }, [isAuthenticated])
 
   useEffect(() => {
@@ -36,17 +37,17 @@ export default function Topbar() {
       </div>
 
       <div className="flex items-center gap-2">
+        <CurrencySelector isAuthenticated={isAuthenticated} />
         <LangSelector isAuthenticated={isAuthenticated} />
         <NotificationsPanel isAuthenticated={isAuthenticated} alerts={alerts} onAlertsChange={refreshAlerts} />
 
         {user && (
           <Link
             href="/settings"
-            className={`p-2 transition-colors rounded-md ${
-              isSettingsActive
+            className={`p-2 transition-colors rounded-md ${isSettingsActive
                 ? "text-accent-terra"
                 : "text-on-surface-variant hover:text-ink-primary"
-            }`}
+              }`}
             aria-label="Ajustes"
           >
             <span

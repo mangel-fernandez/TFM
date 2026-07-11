@@ -7,6 +7,7 @@ import { setUserLocale } from "@/lib/locale"
 import { supabase } from "@/lib/supabase"
 import { api, type ChatModelInfo } from "@/lib/api"
 import { useTheme, type Theme } from "@/lib/theme/ThemeProvider"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 import type { User } from "@supabase/supabase-js"
 
 type Lang = "es" | "en"
@@ -79,6 +80,7 @@ const THEMES: {
 export default function SettingsPage() {
   const router = useRouter()
   const { theme, setTheme } = useTheme()
+  const { currencyCode, setCurrency } = useCurrency()
   const s = useTranslations("settings")
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
@@ -213,34 +215,82 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {/* Idioma */}
+      {/* Preferencias Regionales (Idioma y Divisa) */}
       <section className="mb-stack-lg">
-        <h2 className="label-caps mb-stack-sm">{s("language_title")}</h2>
-        <div className="flex gap-3">
-          {LANGUAGES.map((l) => {
-            const isActive = language === l.id
-            return (
-              <button
-                key={l.id}
-                onClick={() => handleLanguage(l.id)}
-                disabled={savingLang}
-                className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-sm font-medium ${isActive
-                  ? "border-accent-terra bg-surface-container text-ink-primary shadow-sm"
-                  : "border-divider bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant"
-                  }`}
-              >
-                <FlagIcon lang={l.id} />
-                {l.label}
-                {isActive && (
-                  <span className="material-symbols-outlined text-accent-terra text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    check_circle
-                  </span>
-                )}
-              </button>
-            )
-          })}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+          {/* Columna Idioma */}
+          <div>
+            <h2 className="label-caps mb-stack-sm">{s("language_title")}</h2>
+            <div className="flex gap-3">
+              {LANGUAGES.map((l) => {
+                const isActive = language === l.id
+                return (
+                  <button
+                    key={l.id}
+                    onClick={() => handleLanguage(l.id)}
+                    disabled={savingLang}
+                    className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-sm font-medium ${isActive
+                      ? "border-accent-terra bg-surface-container text-ink-primary shadow-sm"
+                      : "border-divider bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant"
+                      }`}
+                  >
+                    <FlagIcon lang={l.id} />
+                    {l.label}
+                    {isActive && (
+                      <span className="material-symbols-outlined text-accent-terra text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        check_circle
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="text-xs text-on-surface-variant mt-2 opacity-70">{s("language_info")}</p>
+          </div>
+
+          {/* Columna Divisa */}
+          <div>
+            <h2 className="label-caps mb-stack-sm">
+              {s("currency_title")}
+            </h2>
+            <p className="text-sm text-on-surface-variant mb-4">
+              {s("currency_info")}
+            </p>
+
+            <div role="radiogroup" aria-label={s("currency_title")} className="flex flex-col gap-3">
+              {[
+                { code: "EUR", label: s("currency_eur"), hint: s("currency_eur_hint") },
+                { code: "GBP", label: s("currency_gbp"), hint: "" },
+                { code: "USD", label: s("currency_usd"), hint: "" }
+              ].map((c) => {
+                const isActive = currencyCode === c.code
+                return (
+                  <label
+                    key={c.code}
+                    className="flex items-center gap-3 cursor-pointer text-sm font-medium text-ink-primary group"
+                  >
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${isActive ? 'border-sky-600' : 'border-outline group-hover:border-outline-variant'}`}>
+                      {isActive && <div className="w-2.5 h-2.5 rounded-full bg-sky-600" />}
+                    </div>
+                    <input
+                      type="radio"
+                      name="currency_selection"
+                      value={c.code}
+                      checked={isActive}
+                      onChange={() => setCurrency(c.code)}
+                      className="sr-only"
+                    />
+                    <span>
+                      {c.label} {c.hint && <span className="text-on-surface-variant font-normal">{c.hint}</span>}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+
         </div>
-        <p className="text-xs text-on-surface-variant mt-2 opacity-70">{s("language_info")}</p>
       </section>
 
       {/* Modelo del asistente IA (F-019) */}

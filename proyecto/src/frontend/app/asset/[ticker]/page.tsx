@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import { api, type AssetDetail, type HistoryPoint } from "@/lib/api"
 import { useAuth } from "@/lib/auth/useAuth"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 import CreateAlertModal from "@/components/alerts/CreateAlertModal"
 import { RequireAuthModal } from "@/components/auth/RequireAuthModal"
 import {
@@ -29,6 +30,7 @@ function fmt(n: number | null | undefined): string {
 export default function AssetPage() {
   const { ticker } = useParams<{ ticker: string }>()
   const { user } = useAuth()
+  const { formatCurrency } = useCurrency()
   const [detail, setDetail] = useState<AssetDetail | null>(null)
   const [history, setHistory] = useState<HistoryPoint[]>([])
   const [period, setPeriod] = useState("1y")
@@ -92,7 +94,7 @@ export default function AssetPage() {
           </div>
           <div className="mt-4 flex items-baseline gap-3">
             <span className="data-value text-3xl">
-              {detail.price != null ? `${detail.price.toLocaleString()} ${detail.currency || ""}` : "—"}
+              {detail.price != null ? formatCurrency(detail.price, 2) : "—"}
             </span>
             {detail.change_pct != null && (
               <span className={`text-lg font-semibold ${isUp ? "metric-up" : "metric-down"}`}>
@@ -137,8 +139,8 @@ export default function AssetPage() {
           <AssetMetric label="P/E Ratio" value={detail.pe_ratio?.toFixed(2) ?? "—"} />
           <AssetMetric label="Volumen" value={fmt(detail.volume)} />
           <AssetMetric label="Currency" value={detail.currency ?? "—"} />
-          <AssetMetric label="52W Mín" value={detail.week_52_low != null ? `$${detail.week_52_low.toLocaleString()}` : "—"} change="down" />
-          <AssetMetric label="52W Máx" value={detail.week_52_high != null ? `$${detail.week_52_high.toLocaleString()}` : "—"} change="up" />
+          <AssetMetric label="52W Mín" value={detail.week_52_low != null ? formatCurrency(detail.week_52_low, 2) : "—"} change="down" />
+          <AssetMetric label="52W Máx" value={detail.week_52_high != null ? formatCurrency(detail.week_52_high, 2) : "—"} change="up" />
           <AssetMetric label="Sector" value={detail.sector ?? "—"} />
           <AssetMetric label="Industria" value={detail.industry ?? "—"} />
         </div>
@@ -153,11 +155,10 @@ export default function AssetPage() {
                 <button
                   key={p.value}
                   onClick={() => setPeriod(p.value)}
-                  className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
-                    period === p.value
+                  className={`rounded px-3 py-1 text-xs font-medium transition-colors ${period === p.value
                       ? "bg-accent-terra/20 text-accent-terra"
                       : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
-                  }`}
+                    }`}
                 >
                   {p.label}
                 </button>
@@ -179,12 +180,12 @@ export default function AssetPage() {
                 tick={{ fontSize: 11, fill: "#464742" }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => `$${v.toLocaleString()}`}
+                tickFormatter={(v) => formatCurrency(v, 2)}
               />
               <Tooltip
                 contentStyle={{ background: "#e8e6dc", border: "1px solid rgba(20,20,19,0.1)", borderRadius: 4, fontSize: 12 }}
                 labelStyle={{ color: "#464742" }}
-                formatter={(value: number) => [`$${value.toLocaleString()}`, "Cierre"]}
+                formatter={(value: number) => [formatCurrency(value, 2), "Cierre"]}
                 labelFormatter={(label) => label?.split("T")[0] ?? ""}
               />
               <Line

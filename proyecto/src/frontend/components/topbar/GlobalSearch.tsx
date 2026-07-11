@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { api, type AssetDetail, type AssetResult } from "@/lib/api"
 import Sparkline from "./Sparkline"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 const RECENTS_KEY = "topbar-recent-searches"
 const MAX_RECENTS = 5
@@ -51,10 +52,6 @@ function saveRecent(asset: RecentAsset): RecentAsset[] {
   return next
 }
 
-function formatPrice(price: number | null | undefined, currency?: string | null): string {
-  if (price == null) return "—"
-  return `${price.toLocaleString()} ${currency || ""}`.trim()
-}
 
 function ChangePct({ value }: { value: number | null | undefined }) {
   if (value == null) return <span className="text-on-surface-variant">—</span>
@@ -68,6 +65,7 @@ function ChangePct({ value }: { value: number | null | undefined }) {
 
 export default function GlobalSearch() {
   const router = useRouter()
+  const { formatCurrency } = useCurrency()
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const seqRef = useRef(0)
@@ -265,9 +263,8 @@ export default function GlobalSearch() {
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => navigateTo(asset)}
                       onMouseEnter={() => setActive(i)}
-                      className={`flex cursor-pointer items-center justify-between gap-3 border-b border-divider px-4 py-2.5 last:border-0 ${
-                        active === i ? "bg-surface-container" : ""
-                      }`}
+                      className={`flex cursor-pointer items-center justify-between gap-3 border-b border-divider px-4 py-2.5 last:border-0 ${active === i ? "bg-surface-container" : ""
+                        }`}
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-ink-primary truncate">
@@ -280,7 +277,7 @@ export default function GlobalSearch() {
                       </div>
                       <div className="text-right shrink-0">
                         <p className="data-value-sm text-ink-primary">
-                          {formatPrice(asset.price, asset.currency)}
+                          {asset.price != null ? formatCurrency(asset.price, 2) : "—"}
                         </p>
                         <p className="text-xs">
                           <ChangePct value={asset.change_pct} />
@@ -323,9 +320,8 @@ export default function GlobalSearch() {
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={() => navigateTo(r)}
                           onMouseEnter={() => setActive(i)}
-                          className={`flex cursor-pointer items-center justify-between gap-3 border-b border-divider px-4 py-2.5 last:border-0 ${
-                            active === i ? "bg-surface-container" : ""
-                          }`}
+                          className={`flex cursor-pointer items-center justify-between gap-3 border-b border-divider px-4 py-2.5 last:border-0 ${active === i ? "bg-surface-container" : ""
+                            }`}
                         >
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-ink-primary truncate">
@@ -347,7 +343,7 @@ export default function GlobalSearch() {
                                 <ChangePct value={quote?.change_pct} />
                               </p>
                               <p className="data-value-sm text-ink-primary">
-                                {formatPrice(quote?.price, quote?.currency)}
+                                {quote?.price != null ? formatCurrency(quote.price, 2) : "—"}
                               </p>
                             </div>
                           </div>

@@ -2,7 +2,10 @@
 
 import { useState, useEffect } from "react"
 import { api, type PortfolioAssetOut, type RebalanceResponse } from "@/lib/api"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
+
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#ec4899', '#06b6d4', '#f97316', '#64748b', '#84cc16']
 
 interface Props {
   portfolioId: string
@@ -10,6 +13,7 @@ interface Props {
 }
 
 export default function RebalanceTab({ portfolioId, assets }: Props) {
+  const { formatCurrency } = useCurrency()
   const [targets, setTargets] = useState<Record<string, string>>({})
   const [result, setResult] = useState<RebalanceResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -81,32 +85,62 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
             </p>
           </div>
 
-          <div className="px-4 pb-6 pt-2 h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={result.results} margin={{ top: 10, right: 20, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.6} />
-                <XAxis
-                  dataKey="symbol"
-                  tick={{ fontSize: 11, fill: '#6B7280' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: '#6B7280' }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(val) => `${(val * 100).toFixed(0)}%`}
-                />
-                <Tooltip
-                  cursor={{ fill: 'rgba(0,0,0,0.02)' }}
-                  contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                  formatter={(value: number, name: string) => [`${(value * 100).toFixed(1)}%`, name === 'current_weight' ? 'Peso Actual' : 'Peso Objetivo']}
-                />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="current_weight" name="Peso Actual" fill="#9CA3AF" radius={[4, 4, 0, 0]} maxBarSize={40} />
-                <Bar dataKey="target_weight" name="Peso Objetivo" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="px-4 pb-6 pt-2 h-[320px] w-full flex flex-col md:flex-row gap-4">
+            {/* Actuial Donut */}
+            <div className="w-full md:w-1/2 h-full flex flex-col items-center">
+              <span className="label-caps mb-2">Peso Actual</span>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={result.results}
+                    dataKey="current_weight"
+                    nameKey="symbol"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={85}
+                    paddingAngle={2}
+                  >
+                    {result.results.map((entry, index) => (
+                      <Cell key={`cell-curr-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
+                    formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, 'Peso Actual']}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Target Donut */}
+            <div className="w-full md:w-1/2 h-full flex flex-col items-center">
+              <span className="label-caps mb-2 text-primary">Peso Objetivo</span>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={result.results}
+                    dataKey="target_weight"
+                    nameKey="symbol"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={85}
+                    paddingAngle={2}
+                  >
+                    {result.results.map((entry, index) => (
+                      <Cell key={`cell-tgt-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
+                    formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, 'Peso Objetivo']}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
           </div>
 
           <div className="overflow-x-auto border-t border-divider">
@@ -133,7 +167,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                     </td>
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end font-bold tabular-nums ${r.delta_value >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
-                        {r.delta_value > 0 ? "+" : ""}${Math.abs(r.delta_value).toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                        {r.delta_value > 0 ? "+" : ""}{formatCurrency(r.delta_value, 0)}
                       </div>
                     </td>
                   </tr>

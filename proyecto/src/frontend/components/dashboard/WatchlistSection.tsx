@@ -5,6 +5,7 @@ import Link from "next/link"
 import { api, type AssetDetail } from "@/lib/api"
 import { CardSkeleton } from "@/components/Skeleton"
 import { useTranslations } from "next-intl"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 interface WatchlistSectionProps {
   isAuthenticated: boolean
@@ -16,6 +17,7 @@ interface WatchlistAsset extends AssetDetail {
 
 export default function WatchlistSection({ isAuthenticated }: WatchlistSectionProps) {
   const t = useTranslations("dashboard_home")
+  const { formatCurrency } = useCurrency()
   const [assets, setAssets] = useState<WatchlistAsset[]>([])
   const [loading, setLoading] = useState(true)
   const [showSearch, setShowSearch] = useState(false)
@@ -217,7 +219,7 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
                     <div className="flex flex-col">
                       <span className="font-headline-md text-[28px] md:text-[32px] font-medium text-ink-primary tracking-tight leading-none">
                         {asset.price != null
-                          ? `$${asset.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                          ? formatCurrency(asset.price, 2)
                           : "—"}
                       </span>
                     </div>

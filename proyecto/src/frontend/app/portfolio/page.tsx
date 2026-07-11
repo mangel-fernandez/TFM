@@ -12,6 +12,7 @@ import RebalanceTab from "@/components/portfolio/RebalanceTab"
 import PerformanceChart from "@/components/portfolio/PerformanceChart"
 import SearchBar from "@/components/SearchBar"
 import { useTranslations } from "next-intl"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 const TABS = [
   { key: "holdings", label: "Holdings", hint: "Activos de la cartera con su precio actual y la ganancia frente a tu precio medio de compra." },
@@ -44,6 +45,7 @@ export default function PortfolioPage() {
 
 function PortfolioPageInner() {
   const { user } = useAuth()
+  const { formatCurrency } = useCurrency()
   const searchParams = useSearchParams()
   const requestedId = searchParams.get("id")
   const t = useTranslations("headers")
@@ -556,7 +558,7 @@ function PortfolioPageInner() {
                               )}
                             </td>
                             <td className="px-4 py-2.5 text-right data-value-sm">
-                              {a.current_price != null ? `$${a.current_price.toLocaleString("en-US", { minimumFractionDigits: 2 })}` : "—"}
+                              {a.current_price != null ? formatCurrency(a.current_price, 2) : "—"}
                             </td>
                             <td className={`px-4 py-2.5 text-right ${a.gain_pct != null && a.gain_pct >= 0 ? "metric-up" : "metric-down"}`}>
                               {a.gain_pct != null ? fmtPct(a.gain_pct) : "—"}
