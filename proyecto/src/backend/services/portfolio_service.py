@@ -1,3 +1,5 @@
+import asyncio
+
 import numpy as np
 import pandas as pd
 from schemas.portfolio import PortfolioResponse, HoldingResult
@@ -9,13 +11,17 @@ async def analyze_portfolio(holdings: list[dict]) -> PortfolioResponse:
     weights = np.array([h["weight"] for h in holdings])
     weights = weights / weights.sum()
 
+    # Perfiles y series de todos los tickers en paralelo — en serie, una
+    # cartera de N activos encadenaba 2N llamadas HTTP.
+    profiles, series_list = await asyncio.gather(
+        asyncio.gather(*(_get_profile(t) for t in tickers)),
+        asyncio.gather(*(get_price_series(t, days=365) for t in tickers)),
+    )
+
     price_data = {}
     names = {}
-    for t in tickers:
-        profile = await _get_profile(t)
+    for t, profile, series in zip(tickers, profiles, series_list):
         names[t] = profile.get("name", t) if profile else t
-
-        series = await get_price_series(t, days=365)
         if not series:
             raise ValueError(f"Sin datos históricos para: {t}")
         price_data[t] = pd.Series(series, dtype=float)

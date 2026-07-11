@@ -15,6 +15,7 @@ def _clear_market_caches():
     market_cache._mem_cache.clear()
     market_cache._slow_cache.clear()
     market_cache._last_good.clear()
+    market_cache._series_cache.clear()
     market_overview._overview_cache.clear()
     fh._rate_limit_until = 0.0
     yield

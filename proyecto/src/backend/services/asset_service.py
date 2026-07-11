@@ -6,7 +6,8 @@ from schemas.asset import AssetResult, AssetDetail, HistoryPoint, NewsItem
 from services import finnhub_client as fh
 from services.market_cache import (
     mem_get, mem_set, slow_get, slow_set, last_good_get,
-    quote_key, profile_key, metrics_key, search_key, candles_key, news_key,
+    series_get, series_set, series_key,
+    quote_key, profile_key, metrics_key, search_key, news_key,
 )
 
 
@@ -293,8 +294,10 @@ async def get_asset_history(ticker_symbol: str, period: str = "1y") -> list[Hist
     now = int(time.time())
     from_ts = now - (days * 86400)
 
-    ck = candles_key(symbol, "D", from_ts, now)
-    cached = mem_get(ck)
+    # Clave estable por (símbolo, periodo) — la anterior incluía time.time()
+    # y rotaba cada segundo, dejando la caché sin hits reales.
+    ck = series_key(symbol, f"hist:{period}")
+    cached = series_get(ck)
     if cached is not None:
         return cached
 
@@ -321,11 +324,20 @@ async def get_asset_history(ticker_symbol: str, period: str = "1y") -> list[Hist
             volume=volumes[i] if i < len(volumes) else 0,
         ))
 
-    mem_set(ck, points)
+    series_set(ck, points)
     return points
 
 
 async def get_price_series(symbol: str, days: int = 365) -> dict[str, float]:
+    # Es la función de datos que alimenta portfolio/risk/stress/quant; sin
+    # caché, cada análisis re-pedía 365 días de velas por ticker. Solo se
+    # cachean resultados con datos: un {} por fallo del proveedor no debe
+    # suprimir el reintento/fallback de la siguiente llamada.
+    ck = series_key(symbol, f"{days}d")
+    cached = series_get(ck)
+    if cached is not None:
+        return cached
+
     now = int(time.time())
     from_ts = now - (days * 86400)
     data = await fh.candles(symbol.upper(), "D", from_ts, now)
@@ -335,4 +347,6 @@ async def get_price_series(symbol: str, days: int = 365) -> dict[str, float]:
     for ts, close in zip(data.get("t", []), data.get("c", [])):
         dt = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
         result[dt] = close
+    if result:
+        series_set(ck, result)
     return result

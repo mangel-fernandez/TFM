@@ -1,5 +1,4 @@
-from sqlalchemy import Column, String, Text, DateTime, func
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import Column, String, DateTime, func
 from pgvector.sqlalchemy import Vector
 from db.session import Base
 

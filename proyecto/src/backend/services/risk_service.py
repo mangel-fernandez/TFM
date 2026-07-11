@@ -1,3 +1,5 @@
+import asyncio
+
 import numpy as np
 import pandas as pd
 from schemas.risk import RiskResponse, SectorExposure, CorrelationPair
@@ -9,18 +11,21 @@ async def analyze_risk(holdings: list[dict]) -> RiskResponse:
     weights = np.array([h["weight"] for h in holdings])
     weights = weights / weights.sum()
 
-    info_list = []
-    price_data = {}
-    for t in tickers:
-        profile = await _get_profile(t)
-        if profile:
-            info_list.append(profile)
-        else:
-            info_list.append({"ticker": t, "finnhubIndustry": None})
+    # Perfiles y series de todos los tickers en paralelo (mismo patrón que
+    # portfolio_service) — antes eran 2N llamadas HTTP encadenadas.
+    profiles, series_list = await asyncio.gather(
+        asyncio.gather(*(_get_profile(t) for t in tickers)),
+        asyncio.gather(*(get_price_series(t, days=365) for t in tickers)),
+    )
 
-        series = await get_price_series(t, days=365)
-        if series:
-            price_data[t] = pd.Series(series, dtype=float)
+    info_list = [
+        p if p else {"ticker": t, "finnhubIndustry": None}
+        for t, p in zip(tickers, profiles)
+    ]
+    price_data = {
+        t: pd.Series(s, dtype=float)
+        for t, s in zip(tickers, series_list) if s
+    }
 
     sector_map: dict[str, float] = {}
     for info, w in zip(info_list, weights):

@@ -138,3 +138,59 @@ async def test_market_overview_survives_finnhub_outage(async_client):
     data = response.json()
     assert len(data["indices"]) == 9
     assert all(i["price"] == 316.22 for i in data["indices"])
+
+
+# ── Caché de series históricas (lote cuota/latencia 2026-07-11) ──────────
+
+_CANDLES_OK = {"s": "ok", "t": [1720000000, 1720086400], "o": [1.0, 2.0],
+               "h": [1.0, 2.0], "l": [1.0, 2.0], "c": [1.5, 2.5], "v": [10, 20]}
+
+
+@pytest.mark.asyncio
+async def test_price_series_cached_within_ttl():
+    """Dos llamadas seguidas a get_price_series solo pegan una vez al
+    proveedor: la segunda sale de la caché de series (antes no cacheaba y
+    cada análisis de cartera re-pedía 365 días de velas por ticker)."""
+    from services.asset_service import get_price_series
+
+    mock = AsyncMock(return_value=_CANDLES_OK)
+    with patch("services.asset_service.fh.candles", mock):
+        first = await get_price_series("AAPL", days=365)
+        second = await get_price_series("AAPL", days=365)
+
+    assert first == second
+    assert len(first) == 2
+    assert mock.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_price_series_empty_result_not_cached():
+    """Un fallo del proveedor ({} vacío) NO queda cacheado: la siguiente
+    llamada reintenta y puede recuperarse — la caché no debe suprimir la
+    cadena de fallback."""
+    from services.asset_service import get_price_series
+
+    mock = AsyncMock(side_effect=[None, _CANDLES_OK])
+    with patch("services.asset_service.fh.candles", mock):
+        assert await get_price_series("AAPL", days=365) == {}
+        recovered = await get_price_series("AAPL", days=365)
+
+    assert len(recovered) == 2
+    assert mock.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_asset_history_cache_key_is_stable():
+    """La clave de caché de get_asset_history ya no rota con time.time():
+    dos peticiones seguidas del mismo (símbolo, periodo) producen una sola
+    llamada al proveedor."""
+    from services.asset_service import get_asset_history
+
+    mock = AsyncMock(return_value=_CANDLES_OK)
+    with patch("services.asset_service.fh.candles", mock):
+        first = await get_asset_history("AAPL", period="1y")
+        second = await get_asset_history("AAPL", period="1y")
+
+    assert len(first) == 2
+    assert first == second
+    assert mock.call_count == 1

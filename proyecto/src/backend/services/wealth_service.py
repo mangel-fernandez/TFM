@@ -1,3 +1,5 @@
+import asyncio
+
 import numpy as np
 import pandas as pd
 from sqlalchemy import text
@@ -17,15 +19,20 @@ async def stress_test(
     if not rows:
         raise ValueError("Portfolio not found or empty")
 
+    # Cotizaciones y series de todos los activos en paralelo — antes 2
+    # llamadas HTTP en serie por activo.
+    symbols = [r["symbol"] for r in rows]
+    quotes, series_list = await asyncio.gather(
+        asyncio.gather(*(_get_quote(s) for s in symbols)),
+        asyncio.gather(*(get_price_series(s, days=40) for s in symbols)),
+    )
+
     total_value = 0.0
     assets_info = []
-    for r in rows:
-        quote = await _get_quote(r["symbol"])
+    for r, quote, series in zip(rows, quotes, series_list):
         price = quote["c"] if quote and quote.get("c") else 0
         value = float(r["quantity"]) * price
         total_value += value
-
-        series = await get_price_series(r["symbol"], days=40)
         assets_info.append({
             "symbol": r["symbol"],
             "quantity": float(r["quantity"]),
@@ -146,10 +153,11 @@ async def rebalance(
     if not rows:
         raise ValueError("Portfolio not found or empty")
 
+    quotes = await asyncio.gather(*(_get_quote(r["symbol"]) for r in rows))
+
     total_value = 0.0
     positions = {}
-    for r in rows:
-        quote = await _get_quote(r["symbol"])
+    for r, quote in zip(rows, quotes):
         price = quote["c"] if quote and quote.get("c") else 0
         value = float(r["quantity"]) * price
         total_value += value
