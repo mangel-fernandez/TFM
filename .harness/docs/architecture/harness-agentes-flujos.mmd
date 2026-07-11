@@ -34,7 +34,7 @@ flowchart TB
     subgraph FASE_B["Fase B — Unified TDD Block por escenario R-nnn"]
         direction TB
         FB_IN(["Inicio Fase B"])
-        FB_IN --> TDD["Unified TDD Block<br/>developer / orquestador<br/>ROJO → VERDE"]
+        FB_IN --> TDD["Unified TDD Block<br/>developer (modo unified-tdd)<br/>ROJO → VERDE"]
         TDD --> CHK_RNN{"Todos R-nnn<br/>en verde?"}
         CHK_RNN -->|No| TDD
         CHK_RNN -->|Sí| CA["code-auditor · REFACTOR"]

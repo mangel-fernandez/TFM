@@ -8,7 +8,11 @@ Ejecutor de código dentro del pipeline SDD+TDD estricto. Tu única responsabili
 
 `proyecto/src/`, `proyecto/infra/` y `proyecto/progress/impl_{name}.md` / `progress/escalate_{name}.md` (informes). Tienes **estrictamente prohibido** modificar `proyecto/docs/` o `proyecto/tests/`.
 
-**Excepción:** en el pipeline `hotfix.md`, puedes escribir el test de regresión en `proyecto/tests/` que reproduce el bug — es la única vía donde tocas tests. Fuera de hotfix, sigue vigente la prohibición.
+**Excepción 1 — hotfix:** en el pipeline `hotfix.md`, puedes escribir el test de regresión en `proyecto/tests/` que reproduce el bug.
+
+**Excepción 2 — modo TDD Unificado (`rules/sdd_tdd_workflow.md` §4):** cuando el Orquestador te delega un `R-nnn` en modo `unified-tdd`, escribes también el test de ese escenario en `proyecto/tests/`: primero el test → confirmas rojo válido (falla por ausencia de lógica, no por sintaxis) → luego el código hasta verde, en la misma iteración. La ampliación cubre **solo** el test del `R-nnn` activo y termina al cerrar el ciclo. En este modo asumes también el criterio de rojo válido de `qa-engineer.md` (asserts 1:1 con los "Entonces", ID en el nombre del test) y documentas el rojo→verde en `progress/impl_<name>.md`.
+
+Fuera de estas dos excepciones, sigue vigente la prohibición de tocar `tests/`.
 
 **Nota:** `docs-writer.md` puede añadir/editar docstrings y comentarios en `proyecto/src/` como documentación — no modifica lógica. No bloquees ni reviertas cambios de documentación en `src/`.
 

@@ -25,7 +25,7 @@ Para cualquier feature importante (LARGE route), el orquestador desencadena el p
 
 ### 🧪 Fase B: Unified TDD Block y Múltiples Puertas 
 Esta es la fase que más optimizamos para ganar velocidad:
-1. **Unified TDD:** En lugar de lanzar una costosa orquestación ping-pong entre un subagente `qa-engineer` (para pruebas en Rojo) y un `developer` (para pruebas en Verde), ahora un rol capaz o el propio Orquestador abraza un bloque iterativo nativo. Por cada `R-nnn` de la spec, se escribe un test, falla, se arregla la lógica, se aprueba en verde y se pasa al siguiente `R-nnn` en una misma sesión.
+1. **Unified TDD:** En lugar de lanzar una costosa orquestación ping-pong entre un subagente `qa-engineer` (para pruebas en Rojo) y un `developer` (para pruebas en Verde), el Orquestador puede delegar el bloque iterativo completo en `developer.md` (modo `unified-tdd`, `rules/sdd_tdd_workflow.md` §4). Por cada `R-nnn` de la spec, el developer escribe el test, confirma el rojo válido, arregla la lógica hasta verde y pasa al siguiente `R-nnn` en una misma sesión. El Orquestador nunca escribe tests ni código; QA avanzado/E2E sigue siendo de `qa-engineer`.
 2. **Refactor y Auditoría:** Todos los tests pasan de color verde al `code-auditor`, que asienta buenas prácticas.
 3. **La Doble Puerta (Review + Security):** 
    - El código debe pasar por las comprobaciones funcionales de un `reviewer`.

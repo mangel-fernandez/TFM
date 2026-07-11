@@ -12,7 +12,7 @@ Flujo obligatorio para features grandes. Para tareas pequeñas, ver `orchestrato
 ## Subagentes y dominio exclusivo
 
 | Subagente | Escribe en | Informes `progress/` | Solo lectura / entrega | No puede tocar |
-|---|---|---|---|---|---|
+|---|---|---|---|---|
 | `orchestrator.md` | `.harness/workspace_state.md`, `memory/pending-learnings.md`, `proyecto/features.json` | `current.md`, `history.md`, `pre_action_*`, `gate*_*`, `design_*` *(ver `project_ops.md`)* | Enruta; lee todo el harness y `proyecto/` | `proyecto/src/`, `tests/`, `docs/`, `stack-tecnico.md`, `context.md`; resto `.harness/` sin petición humana |
 | `tech-analyst.md` | `proyecto/stack-tecnico.md` | `stack_analysis.md` *(opcional)* | `proyecto/context.md` | `proyecto/src/`, `tests/`, `docs/`, `infra/` |
 | `spec-architect.md` | `proyecto/docs/` (Specs BDD) | `spec_{name}.md` *(solo si bloqueada)* | `proyecto/src/`, `tests/` *(lectura)* | `proyecto/src/`, `tests/` |
@@ -106,6 +106,8 @@ Tras GATE 0 inicial, cualquier cambio de stack (nueva dependencia mayor, cambio 
    5. **Loop Dev:** developer itera hasta verde de ese `R-nnn` o 2-strikes (Orquestador → `blocked` si escala).
    6. Actualiza `workspace_state.md`: fase = "Fase B — verde", añade `R-nnn` a `rnn_completed`, `rnn_active` = ninguno, `subagente en curso` = ninguno.
    7. Si quedan `R-nnn` pendientes → vuelve al paso 9.1.
+
+   **Variante TDD Unificado (opcional — `rules/sdd_tdd_workflow.md` §4):** el Orquestador puede delegar los pasos 9.1–9.5 de un `R-nnn` completos en `developer.md`: escribe el test de ese escenario (dominio de `tests/` ampliado solo a ese ID durante el ciclo), confirma rojo válido y luego implementa hasta verde en la misma iteración. Registrar en `workspace_state.md`: `loop_mode` = `unified-tdd`. QA avanzado y E2E siguen requiriendo `qa-engineer.md`. El resto del pipeline (pasos 10 en adelante: refactor, reviewer, security, Gates) no cambia.
 10. Actualiza `workspace_state.md`: fase = "Fase B — refactor", `subagente en curso` = code-auditor. Invoca `code-auditor.md` para refactor global. Verifica suite tras cada cambio.
 11. **Loop Refactor:** si algo rompe un test, se revierte. code-auditor aplica `loop_cycle.md` modo `verify`. Al cerrar refactor: `subagente en curso` = ninguno.
 11.5 **Optimización BD (si aplica):** si la feature implica modelos SQLAlchemy, queries nuevas, migraciones Alembic o cambios en esquema, invoca `database-reviewer.md` para pase de optimización. Hallazgos **Bloqueante** → `developer.md` corrige → reinvoca database-reviewer hasta PASS. Hallazgos **Importante** → enruta a `code-auditor.md` o difiere a GATE 2. Actualiza `subagente en curso` = ninguno al cerrar.

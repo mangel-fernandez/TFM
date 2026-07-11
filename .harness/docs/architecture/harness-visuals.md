@@ -5,7 +5,7 @@ A continuación se presentan los diagramas de arquitectura actualizados, exporta
 ## 1. Póster Principal - Orquestación General
 Esta representación abstrae las capas macro, el rol principal de cada subagente dentro de la "colmena" y ofrece una vista de pájaro de las rutas disponibles y las Skills empleadas.
 
-![Infografía Principal - Capas, 12 Agentes y Pipeline Resumido](./harness-agentes-infografia.png)
+![Infografía Principal - Capas, 13 Agentes y Pipeline Resumido](./harness-agentes-infografia.png)
 
 ***
 

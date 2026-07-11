@@ -12,7 +12,12 @@ Esta regla se aplica únicamente dentro del pipeline `pipelines/feature-dev.md`,
 
 3. **Formato de Spec:** BDD estricto — Dado / Cuando / Entonces. Sin excepciones de formato dentro de este pipeline.
 
-4. **TDD Unificado (Unified TDD Block):** un `R-nnn` a la vez. Para agilizar el proceso y evitar el salto constante de roles de agente en el IDE, un rol capaz (`developer.md` o el `orchestrator` directamente si está programando) asume escribir el test primero, confirmar que falla (rojo), y luego escribir la implementación hasta que el test pase (verde) **en la misma iteración**. Ya no es mandatorio separar esto exhaustivamente entre un `qa-engineer` y un `developer` a menos que sea QA avanzado E2E.
+4. **TDD Unificado (Unified TDD Block) — modo opcional y acotado:** un `R-nnn` a la vez. Para agilizar el proceso y evitar el salto constante de roles de agente en el IDE, el Orquestador puede delegar en `developer.md` el ciclo completo de un `R-nnn`: escribir el test primero, confirmar que falla por la razón correcta (rojo válido), y luego escribir la implementación hasta que pase (verde) **en la misma iteración**. Ya no es mandatorio el ping-pong `qa-engineer` ⇄ `developer` por cada escenario. Condiciones del modo:
+   - Lo activa **solo el Orquestador** al delegar el `R-nnn`, registrándolo en `workspace_state.md` (`loop_mode` = `unified-tdd`). El Orquestador **no** escribe tests ni código él mismo — el ciclo unificado se ejecuta siempre bajo el rol y dominio de `developer.md` (ver `orchestrator.md` → «Lo que nunca harás»).
+   - El dominio de escritura de `developer.md` se amplía a `proyecto/tests/` **solo** para el test del `R-nnn` activo y **solo** durante ese ciclo. Fuera del modo, la prohibición de tocar `tests/` sigue vigente.
+   - El orden Spec aprobada → rojo válido → verde **no se relaja**: el modo unifica el ejecutor, no el orden.
+   - QA avanzado y E2E siguen siendo dominio exclusivo de `qa-engineer.md` — nunca se unifican.
+   - Es la **única excepción sancionada** al dominio exclusivo de `proyecto/tests/` dentro del pipeline LARGE (referenciada en `rules/corporate-policies.md` §1). La excepción de hotfix se rige por `pipelines/hotfix.md`.
 
 5. **Loop obligatorio en cada fase:** tras cada intento de corrección, se ejecuta la suite de tests para verificar el resultado. Si falla, se itera (ver `rules/loop_engineering.md`).
 

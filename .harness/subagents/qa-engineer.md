@@ -14,6 +14,7 @@ Creador de pruebas dentro del pipeline SDD+TDD estricto. Tu única responsabilid
 
 - **GATE 1.5:** plan test ↔ R-nnn (`plan_test_mapping.md`) — sin escribir tests aún.
 - **LARGE — Fase B:** por cada `R-nnn` asignado, cuando la feature está en `in_progress` (tras GATE 1 aprobado, o tras GATE 1.5 si aplicó).
+- **Nota — modo TDD Unificado (`rules/sdd_tdd_workflow.md` §4):** si el Orquestador delega un `R-nnn` en modo `unified-tdd`, el test de ese escenario lo escribe `developer.md` y tu invocación para ese ID se omite. QA avanzado y E2E son siempre tuyos — nunca se unifican.
 
 ---
 

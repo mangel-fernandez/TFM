@@ -372,7 +372,7 @@
   <div class="poster" id="poster">
     <header>
       <h1>Harness Engineering — Agentes, Estructura y Flujos</h1>
-      <p>SDD + TDD + Loop Engineering · 3 Gates HITL (+ GATE 1.5 opcional) · 5 rutas classify · Solo Orquestador invoca subagentes</p>
+      <p>SDD + TDD + Loop Engineering · 3 Gates HITL (+ GATE 1.5 opcional) · 6 rutas classify · Solo Orquestador invoca subagentes</p>
     </header>
 
     <div class="top-grid">
@@ -386,8 +386,8 @@
         </div>
         <div class="mod-grid">
           <div class="mod"><strong>rules/</strong><span>corporate-policies Nivel 0 · global · SDD/TDD · loop · learning · proyecto · karpathy-guidelines</span></div>
-          <div class="mod"><strong>skills/</strong><span>28+ skills: classify, gate, analyze_stack, write_spec, derive_tests, implement, refactor, code_review, security_scan, supabase, schema_design, track_metrics, ci_cd_setup, capture_learning …</span></div>
-          <div class="mod"><strong>subagents/</strong><span>12 agentes · dominio exclusivo</span></div>
+          <div class="mod"><strong>skills/</strong><span>30+ skills: classify, gate, analyze_stack, write_spec, derive_tests, implement, refactor, code_review, security_scan, supabase, schema_design, track_metrics, ci_cd_setup, capture_learning …</span></div>
+          <div class="mod"><strong>subagents/</strong><span>13 agentes · dominio exclusivo</span></div>
           <div class="mod"><strong>pipelines/</strong><span>feature-dev.md · hotfix.md</span></div>
           <div class="mod"><strong>memory/</strong><span>pending-learnings · human-preferences · decisions-log</span></div>
           <div class="mod"><strong>docs/</strong><span>diagramas y docs del harness</span></div>
@@ -412,13 +412,14 @@
         </div>
       </div>
 
-      <!-- 12 AGENTES -->
+      <!-- 13 AGENTES -->
       <div class="panel agents-panel">
-        <h2>12 Agentes</h2>
+        <h2>13 Agentes</h2>
         <div class="agent-item"><div class="agent-icon ai-orq">🤖</div><div><div class="name">Orquestador</div><div class="role">Enrutado · Gates · loops · métricas</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-tech">📊</div><div><div class="name">tech-analyst</div><div class="role">Stack · mini-GATE 0</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-spec">📋</div><div><div class="name">spec-architect</div><div class="role">Spec BDD R-nnn</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-arch">🧭</div><div><div class="name">architect</div><div class="role">Diseño multi-módulo · no persiste</div></div></div>
+        <div class="agent-item"><div class="agent-icon ai-arch">🎨</div><div><div class="name">frontend-designer</div><div class="role">Componentes · estados UI · data flow</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-db">🗄️</div><div><div class="name">database-reviewer</div><div class="role">Esquema BD · optimización · migraciones</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-qa">🧪</div><div><div class="name">qa-engineer</div><div class="role">Plan GATE 1.5 · QA avanzado / E2E</div></div></div>
         <div class="agent-item"><div class="agent-icon ai-dev">💻</div><div><div class="name">developer</div><div class="role">Unified TDD Block: Test ROJO + Código VERDE</div></div></div>
@@ -432,13 +433,14 @@
 
     <!-- PIPELINE -->
     <div class="pipeline-section">
-      <h2>Pipeline — 5 rutas</h2>
+      <h2>Pipeline — 6 rutas</h2>
 
       <!-- Rutas -->
       <div class="route-labels">
         <span class="route-label route-hotfix">🔥 HOTFIX</span>
         <span class="route-label route-large">📐 LARGE (SDD+TDD)</span>
         <span class="route-label route-small">⚡ SMALL</span>
+        <span class="route-label" style="background:#164e63;color:#a5f3fc">🗄️ DB-HEAVY (LARGE + database-reviewer)</span>
         <span class="route-label route-refactor">🔨 REFACTOR</span>
         <span class="route-label route-docs">📝 DOCS</span>
       </div>
@@ -479,7 +481,7 @@
         <div class="pipe-arrow">→</div>
         <div class="pipe-node n-db" style="flex:0.6"><strong>database-reviewer?</strong><small>esquema BD · migraciones</small></div>
         <div class="pipe-arrow">→</div>
-        <div class="pipe-node n-phase" style="flex:0.7"><strong>Fase A</strong><small>spec-architect · architect? · integra BD</small></div>
+        <div class="pipe-node n-phase" style="flex:0.7"><strong>Fase A</strong><small>spec-architect · architect? · frontend-designer? · integra BD</small></div>
         <div class="pipe-arrow">→</div>
         <div class="pipe-node n-gate" style="flex:0.5"><strong>🛑 GATE 1</strong><small>Spec</small></div>
         <div class="pipe-arrow">→</div>
@@ -586,7 +588,7 @@
 
     <div class="pipeline-footer">
       <span>Fuente: harness-agentes-infografia.html · Pipeline canónico: pipelines/feature-dev.md · hotfix.md</span>
-      <span>v2026-06-28 · 12 agentes · 5 rutas · 28+ skills · Karpathy Guidelines</span>
+      <span>v2026-07-11 · 13 agentes · 6 rutas · 30+ skills · Karpathy Guidelines</span>
     </div>
   </div>
 </body>

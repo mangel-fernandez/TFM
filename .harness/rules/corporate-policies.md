@@ -16,7 +16,7 @@
 | **Prohibido saltarse GATE 0, 1, 1.5 (cuando aplique) o 2** en features grandes | Control humano en puntos de contrato |
 | **Prohibido `tester.md` para comportamiento nuevo** sin Spec | Preserva SDD; usar `qa-engineer.md` |
 | **Solo el Orquestador invoca subagentes** | Peticiones del humano se enrutan vía Orquestador + `classify_task.md` |
-| **Dominio exclusivo de escritura** por subagente | Evita trampas del pipeline (developer reescribiendo tests) |
+| **Dominio exclusivo de escritura** por subagente — únicas excepciones sancionadas: test de regresión en `pipelines/hotfix.md` y modo TDD Unificado (`rules/sdd_tdd_workflow.md` §4, delegado por el Orquestador y limitado al `R-nnn` activo) | Evita trampas del pipeline (developer reescribiendo tests para que pasen) |
 
 Tareas **SMALL** pueden omitir Spec formal, pero la lógica de negocio **sigue requiriendo test** (`rules/global.md`).
 
@@ -105,5 +105,5 @@ Antes de GATE 2 en **toda feature LARGE** (tras reviewer PASS):
 
 ---
 
-*Última revisión: 2026-06-22*
+*Última revisión: 2026-07-11 (referencia cruzada a las dos excepciones sancionadas del dominio exclusivo de tests — orden explícita del responsable del harness)*
 *Modificación: solo por responsable del harness, fuera del flujo normal*

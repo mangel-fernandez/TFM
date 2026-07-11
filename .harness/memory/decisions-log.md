@@ -25,6 +25,15 @@
 
 ## Decisiones registradas
 
+### 2026-07-11 Harness: TDD Unificado acotado al rol developer (resolución de contradicción documental)
+
+**Estado:** Activa
+**Contexto:** Auditoría del arnés a petición del humano detectó que la regla 4 de `rules/sdd_tdd_workflow.md` (Unified TDD Block, introducida para evitar el ping-pong qa-engineer ⇄ developer en el IDE) permitía que "el orchestrator directamente si está programando" escribiera test+código, contradiciendo `orchestrator.md` («Lo que nunca harás»), `pipelines/feature-dev.md` y el dominio exclusivo de escritura de `corporate-policies.md` §1. Los docs de `docs/architecture/` reflejaban la variante laxa; el resto del arnés, la estricta.
+**Decisión:** El modo TDD Unificado se conserva pero acotado: solo lo activa el Orquestador al delegar (`loop_mode` = `unified-tdd` en `workspace_state.md`), el ciclo rojo→verde completo de un `R-nnn` lo ejecuta **siempre `developer.md`** con dominio ampliado a `tests/` únicamente para el test del `R-nnn` activo y durante ese ciclo; el Orquestador nunca programa; QA avanzado/E2E permanece en `qa-engineer.md`. Ficheros alineados: `sdd_tdd_workflow.md` §4, `orchestrator.md`, `agents.md`, `feature-dev.md`, `developer.md`, `qa-engineer.md`, `corporate-policies.md` §1 (referencia cruzada a las dos excepciones sancionadas: hotfix y unified-tdd), `docs/architecture/harness-structure.md` y `harness-agentes-flujos.mmd`. Aprovechado el pase para: 6 rutas de classify homogéneas (DB-HEAVY visible en orchestrator/agents/infografía), referencia «§59–65» sustituida por nombre de sección, y fixes de formato markdown (separadores de tabla, fence huérfano en `agents.md`).
+**Alternativas consideradas:** (a) Eliminar el Unified TDD y volver a la separación estricta qa⇄dev — descartado: revierte una optimización deliberada del humano documentada en `docs/architecture/`. (b) Permitir que el Orquestador programe en modo unificado — descartado: rompe el invariante Nivel 0 de dominios exclusivos y la regla «solo el Orquestador invoca subagentes» perdería su contrapeso.
+**Consecuencias:** Cualquier agente que lea regla 4, pipeline u orquestador llega a la misma conclusión sobre quién escribe los tests. Los PNG de `docs/architecture/` fueron re-exportados el mismo día (`npm run diagrams`) tras corregir además contenido desactualizado de la infografía (12→13 agentes con `frontend-designer`, chip DB-HEAVY, Fase A con `frontend-designer?`) — verificados visualmente.
+**Revisión:** Si el ping-pong qa⇄dev vuelve a ser el modo dominante en la práctica, o si se automatiza un check de consistencia documental en `infra/verify.*`.
+
 ### 2026-07-02 F-014: cliente LLM agnóstico de proveedor — NVIDIA NIM gratuito por defecto
 
 **Estado:** Activa

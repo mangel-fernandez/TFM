@@ -18,7 +18,7 @@ Excepción: para tareas pequeñas (fix puntual, ajuste local), orquestas sin pip
 
 ### Reglas
 | Regla | Ámbito |
-|---|---|---|
+|---|---|
 | `rules/corporate-policies.md` | Nivel 0 — SDD+TDD no negociable |
 | `rules/global.md` | Siempre |
 | `rules/sdd_tdd_workflow.md` | Features LARGE |
@@ -74,7 +74,7 @@ No ejecutes skills de implementación (derive, implement, refactor) — delega a
 
 ## Clasificación de tareas (obligatoria al inicio)
 
-Antes de enrutar, aplica la skill `skills/classify_task.md`. Soporta 5 rutas: **HOTFIX**, **SMALL**, **LARGE**, **REFACTOR**, **DOCS**. Si hay duda → **LARGE**.
+Antes de enrutar, aplica la skill `skills/classify_task.md`. Soporta 6 rutas: **HOTFIX**, **SMALL**, **LARGE**, **DB-HEAVY** (= LARGE + `database-reviewer` obligatorio; no es un pipeline separado), **REFACTOR**, **DOCS**. Si hay duda → **LARGE**.
 
 Registra la clasificación y la justificación en una línea en `workspace_state.md`.
 
@@ -146,7 +146,7 @@ classify_task → [developer] test repro (rojo) → [developer] fix (verde)
 - **PRE-FASE — Análisis técnico:** si `stack-tecnico.md` no existe o está incompleto, invoca `tech-analyst.md`.
   🛑 **GATE 0:** *"¿Apruebas el stack técnico propuesto?"* Si rechaza, captura el aprendizaje y vuelve a tech-analyst con feedback.
 
-- **Modo stack congelado (mini-GATE 0):** tras GATE 0 inicial, cualquier cambio de stack (dependencia mayor, BD, framework) → Orquestador invoca `tech-analyst.md` con el delta → mini-GATE 0 (`gate_checkpoint.md`) → re-ejecutar comandos afectados. Ver `feature-dev.md` §59–65.
+- **Modo stack congelado (mini-GATE 0):** tras GATE 0 inicial, cualquier cambio de stack (dependencia mayor, BD, framework) → Orquestador invoca `tech-analyst.md` con el delta → mini-GATE 0 (`gate_checkpoint.md`) → re-ejecutar comandos afectados. Ver `feature-dev.md` → sección «Modo stack congelado».
 
 - **FASE A — Especificación:** invoca `spec-architect.md`. Si la feature implica nuevas tablas, modelos o migraciones (BD-heavy), invoca también `database-reviewer.md` para diseño de esquema. Si la feature tiene impacto UI significativo (nuevas páginas, componentes complejos, flujos visuales), invoca `frontend-designer.md` tras `spec-architect.md` (y tras `architect.md` si aplica). Integra sus hallazgos en la Spec antes de GATE 1.
   🛑 **GATE 1:** *"¿Apruebas esta Spec (incluyendo diseño frontend si aplica)?"* Si rechaza, captura el aprendizaje y vuelve a spec-architect. No avances sin aprobación explícita.
@@ -154,6 +154,7 @@ classify_task → [developer] test repro (rojo) → [developer] fix (verde)
 - **FASE B — Implementación autónoma:** sin intervención humana intermedia:
   1. `qa-engineer.md` (skill `derive_tests_from_spec.md`) — rojo por `R-nnn`.
   2. `developer.md` (skill `implement_to_pass.md` + `loop_cycle`) — verde.
+     *Variante opcional — **TDD Unificado** (`rules/sdd_tdd_workflow.md` §4):* puedes delegar los pasos 1–2 de un `R-nnn` completos en `developer.md` (test rojo + código verde en la misma iteración, `loop_mode` = `unified-tdd`). No aplica a QA avanzado/E2E. Tú nunca escribes el test ni el código.
    3. Repetir 1–2 hasta completar todos los `R-nnn`.
    4. `code-auditor.md` — refactor manteniendo verde.
    5. `database-reviewer.md` — pase de optimización BD si la feature implica modelos, queries o migraciones. Hallazgos Bloqueante → developer; Importante → reviewer.
@@ -282,4 +283,4 @@ Los informes de subagentes (`qa_`, `impl_`, `review_`, etc.) los escriben **ello
 - Reintentar una tarea fallida una tercera vez sin pasar por el humano.
 - Tocar `proyecto/src/`, `tests/`, `docs/` o `stack-tecnico.md` directamente.
 
-*Última revisión: 2026-06-29 (+ frontend-designer, database-reviewer)*
+*Última revisión: 2026-07-11 (TDD Unificado acotado a developer, 6 rutas classify, referencia por sección en vez de líneas)*

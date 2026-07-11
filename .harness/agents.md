@@ -21,7 +21,7 @@ Actúas como el **Orquestador** de este workspace. Definición operativa en `sub
 
 ## Flujo de orquestación (features grandes — 3 Gates HITL + GATE 1.5 opcional)
 
-0. **`classify_task.md`** → HOTFIX / SMALL / LARGE / REFACTOR / DOCS. Según ruta:
+0. **`classify_task.md`** → HOTFIX / SMALL / LARGE / DB-HEAVY / REFACTOR / DOCS (DB-HEAVY = LARGE + `database-reviewer`, no un pipeline separado). Según ruta:
    - HOTFIX → `pipelines/hotfix.md`
    - LARGE → **`pre_action_protocol.md`** (STOP — confirmación humana del plan) → `pipelines/feature-dev.md`
    - SMALL → flujo directo (ver `subagents/orchestrator.md`)
@@ -31,7 +31,7 @@ Actúas como el **Orquestador** de este workspace. Definición operativa en `sub
    🛑 **GATE 0:** aprobación stack + verificación comandos (install, test, lint, **Tanda B §2**).
 2. **Fase A — Spec:** `spec-architect.md` + `write_spec_bdd.md`. Si multi-módulo: `architect.md` + `technical_design.md`. Si impacto UI significativo: `frontend-designer.md` + `frontend_design.md`.
    🛑 **GATE 1:** aprobación Spec + diseño frontend. Opcional **GATE 1.5:** `plan_test_mapping.md`.
-3. **Fase B — TDD por R-nnn:** por cada escenario: `qa-engineer` (rojo + `emit_verdict`) → `developer` (verde, `escalate_scope` si excede scope) → tras todos los R-nnn: `code-auditor` (refactor) → `database-reviewer` (optimización BD si aplica).
+3. **Fase B — TDD por R-nnn:** por cada escenario: `qa-engineer` (rojo + `emit_verdict`) → `developer` (verde, `escalate_scope` si excede scope) — *o variante **TDD Unificado**: el Orquestador delega rojo+verde del R-nnn completos en `developer` (`rules/sdd_tdd_workflow.md` §4; no aplica a QA avanzado/E2E)* → tras todos los R-nnn: `code-auditor` (refactor) → `database-reviewer` (optimización BD si aplica).
 4. **Fase B — Validación:** `reviewer` (PASS; FAIL → 12b; INDEFINIDO → spec-architect) → **12c** `security_scan` (Tanda B) → `security_applies` → `security-auditor` (PASS si aplica; FAIL → 13b) → **paso 14** doble puerta → `verify_traceability.md` + `project_ops.md` (verify paso 6, CHECKPOINTS).
    🛑 **GATE 2:** `gate_checkpoint.md`. Rechazo enruta a spec / qa / developer / code-auditor / security / INDEFINIDO (`feature-dev.md` paso 18).
 
@@ -77,7 +77,7 @@ Captura inmediata en `memory/pending-learnings.md` (`capture_learning.md`). Prom
 ═══════════════════════════════════════════════════════════════════════════════
 
 | Agente | Escribe en | Informes `progress/` | No escribe en |
-|---|---|---|---|---|
+|---|---|---|---|
 | orchestrator | workspace_state, pending-learnings, features.json | current, history, pre_action_*, gate*_*, design_* | src, tests, docs, stack-tecnico, context |
 | tech-analyst | stack-tecnico.md | stack_analysis.md (opc.) | src, tests, docs, infra |
 | database-reviewer | — | db_{name}.md | src, tests, docs, infra |
@@ -98,6 +98,7 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
                         REGLA DE 2-STRIKES (mismo error raíz)
 ═══════════════════════════════════════════════════════════════════════════════
 
+```
   Ciclo completo sin progreso ──▶ strikes_count++
   Error raíz cambia (progreso) ──▶ strikes_count = 0
   strikes_count >= 2 ──▶ features.json blocked + ESCALAR AL HUMANO (no tercer intento automático)
@@ -107,4 +108,4 @@ context.md → solo humano. Ver tabla completa en pipelines/feature-dev.md.
 
 Este fichero lo actualiza el humano, no el agente. Si crees que algo debería cambiar aquí, proponlo como sugerencia en el chat. No lo edites directamente.
 
-*Última revisión: 2026-06-29 (+ frontend-designer)*
+*Última revisión: 2026-07-11 (variante TDD Unificado referenciada, DB-HEAVY en classify, fixes de formato)*
