@@ -149,21 +149,26 @@ export default function LandingPage() {
             </section>
 
             {/* Footer */}
-            <div className="px-6 md:px-8 py-5 border-t border-ink-primary/10 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-20 bg-surface w-full mt-auto">
-                <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
-                    <p className="opacity-50 font-body-md font-medium text-[11px] uppercase tracking-wider text-center sm:text-left">
+            <div className="px-6 md:px-8 h-16 border-t border-ink-primary/10 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-20 bg-surface w-full mt-auto">
+                <div className="flex flex-col sm:flex-row items-center gap-3">
+                    <p className="opacity-50 font-body-md font-medium text-[11px] leading-none uppercase tracking-wider text-center sm:text-left flex items-center">
                         &copy; 2026 AI Analyzer. Todos los derechos reservados.
                     </p>
-                    <div className="flex items-center gap-1.5 sm:border-l border-ink-primary/20 sm:pl-3 sm:ml-3 text-status-gold" title="Cumplimiento con EU AI Act">
+                    <div className="flex items-center gap-1.5 sm:border-l border-ink-primary/20 sm:pl-3 text-status-gold leading-none" title="Cumplimiento con EU AI Act">
                         <span className="material-symbols-outlined text-[16px]">psychology</span>
-                        <span className="text-[11px] uppercase font-bold tracking-wider pt-[2px]">IA-Assisted Content</span>
+                        <span className="text-[11px] uppercase font-bold tracking-wider">IA-Assisted Content</span>
                     </div>
                 </div>
-                <div className="flex flex-wrap justify-center sm:justify-end items-center gap-4 sm:gap-6 pt-1">
-                    <Link href="/privacy" className="opacity-50 hover:text-accent-terra hover:opacity-100 font-body-md font-medium text-[11px] uppercase tracking-wider transition-all">Privacidad</Link>
-                    <Link href="/terms" className="opacity-50 hover:text-accent-terra hover:opacity-100 font-body-md font-medium text-[11px] uppercase tracking-wider transition-all">Términos</Link>
-                    <div className="hidden sm:block w-[1px] h-3 bg-ink-primary/20"></div>
-                    <MifidBadge />
+                <div className="flex flex-wrap justify-center sm:justify-end items-center gap-4 sm:gap-4">
+                    <Link href="/privacy" className="opacity-50 hover:text-accent-terra hover:opacity-100 font-body-md font-medium text-[11px] leading-none uppercase tracking-wider transition-all flex items-center">Privacidad</Link>
+                    <Link href="/terms" className="opacity-50 hover:text-accent-terra hover:opacity-100 font-body-md font-medium text-[11px] leading-none uppercase tracking-wider transition-all flex items-center">Términos</Link>
+
+                    <div className="hidden sm:flex items-center gap-2 -ml-2">
+                        <div className="w-[1px] h-3 bg-ink-primary/20"></div>
+                        <div className="transform scale-90 sm:scale-[0.80] origin-left opacity-80 flex items-center">
+                            <MifidBadge />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

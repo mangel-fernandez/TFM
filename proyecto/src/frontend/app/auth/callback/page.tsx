@@ -10,6 +10,8 @@ function CallbackContent() {
 
   useEffect(() => {
     const code = searchParams.get("code")
+    const nextRoute = searchParams.get("next") || "/login?verified=1"
+
     if (!code) {
       router.replace("/login?error=auth")
       return
@@ -19,7 +21,7 @@ function CallbackContent() {
       if (error) {
         router.replace("/login?error=auth")
       } else {
-        router.replace("/login?verified=1")
+        router.replace(nextRoute)
       }
     })
   }, [router, searchParams])

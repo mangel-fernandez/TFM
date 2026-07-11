@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut: () => supabase.auth.signOut(),
       resetPasswordForEmail: (email) =>
         supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
         }),
       updatePassword: (password) =>
         supabase.auth.updateUser({ password }).then((r) => ({ error: r.error })),

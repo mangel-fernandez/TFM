@@ -1,4 +1,5 @@
 import React from "react"
+import Link from "next/link"
 import SignupForm from "@/components/auth/SignupForm"
 
 export default function SignupPage() {
@@ -9,6 +10,10 @@ export default function SignupPage() {
         <div className="absolute w-[60vw] h-[60vw] rounded-full border border-ink-primary border-dashed" />
         <div className="absolute w-[40vw] h-[40vw] rounded-full border border-ink-primary border-dashed" />
       </div>
+      <Link href="/" className="absolute top-6 left-6 sm:top-8 sm:left-8 flex items-center gap-2 text-on-surface-variant hover:text-ink-primary transition-colors text-sm font-medium z-20">
+        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        Volver al inicio
+      </Link>
       <SignupForm />
     </div>
   )
