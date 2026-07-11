@@ -103,6 +103,10 @@ const MOCK_ANALYSIS = {
   top_holding_pct: 45,
   top3_pct: 100,
   hhi: 0.35,
+  // F-043: rf del Sharpe, Sortino y VaR 95%
+  risk_free_rate: 0.0425,
+  sortino_ratio: 1.8,
+  var_95: -0.021,
   holdings: [
     { ticker: "AAPL", name: "Apple", weight: 0.45, contribution_risk: 0.08, contribution_return: 0.12 },
     { ticker: "BTC-USD", name: "Bitcoin", weight: 0.30, contribution_risk: 0.15, contribution_return: 0.10 },
@@ -190,6 +194,22 @@ describe("Portfolio Workspace — R-007 Simulación anónima", () => {
     await waitFor(() => {
       const cta = screen.getByText(/desbloquear premium/i)
       expect(cta.closest("a")?.getAttribute("href")).toBe("/signup")
+    })
+  })
+
+  it("R-007 métricas F-043 (Sortino, VaR 95%) visibles tras analizar", async () => {
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByPlaceholderText(/buscar por ticker o nombre/i))
+
+    await addSimAsset("AAPL")
+    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "100" } })
+    fireEvent.click(screen.getByRole("button", { name: /analizar cartera/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText("Sortino Ratio")).toBeInTheDocument()
+      expect(screen.getByText("1.80")).toBeInTheDocument()
+      expect(screen.getByText("VaR 95%")).toBeInTheDocument()
+      expect(screen.getByText("-2.1%")).toBeInTheDocument()
     })
   })
 

@@ -52,6 +52,7 @@ function PortfolioPageInner() {
   const requestedId = searchParams.get("id")
   const t = useTranslations("headers")
   const p = useTranslations("portfolio_empty")
+  const m = useTranslations("metrics")
 
   // ── Authenticated mode state ──────────────────
   const [portfolios, setPortfolios] = useState<PortfolioOut[]>([])
@@ -347,6 +348,8 @@ function PortfolioPageInner() {
             <h2 className="mb-4 label-caps">Métricas de cartera</h2>
             <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
               <MetricItem label="Sharpe Ratio" value={simResult.sharpe_ratio?.toFixed(2) ?? "—"} />
+              <MetricItem label={m("sortino_label")} value={simResult.sortino_ratio?.toFixed(2) ?? "—"} />
+              <MetricItem label={m("var_label")} value={fmtPct(simResult.var_95)} />
               <MetricItem label="Volatilidad" value={fmtPct(simResult.annualized_volatility)} />
               <MetricItem label="Máx. Drawdown" value={fmtPct(simResult.max_drawdown)} />
               <MetricItem label="Retorno total" value={fmtPct(simResult.total_return)} />

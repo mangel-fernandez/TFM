@@ -15,6 +15,7 @@ export default function Home() {
   const { user } = useAuth()
   const d = useTranslations("dashboard")
   const t = useTranslations("dashboard_home")
+  const m = useTranslations("metrics")
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null)
   const [portfolioName, setPortfolioName] = useState<string | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
@@ -129,7 +130,23 @@ export default function Home() {
                 label="Sharpe Ratio"
                 value={portfolio.sharpe_ratio?.toFixed(2) ?? "—"}
                 rawValue={portfolio.sharpe_ratio ?? null}
-                legend="Retorno frente a riesgo. >1 es excelente."
+                legend={
+                  portfolio.risk_free_rate != null
+                    ? `Retorno frente a riesgo. >1 es excelente. ${m("sharpe_vs_rf", { rate: `${(portfolio.risk_free_rate * 100).toFixed(2)}%` })}`
+                    : "Retorno frente a riesgo. >1 es excelente."
+                }
+              />
+              <MetricCard
+                label={m("sortino_label")}
+                value={portfolio.sortino_ratio?.toFixed(2) ?? "—"}
+                rawValue={portfolio.sortino_ratio ?? null}
+                legend={m("sortino_legend")}
+              />
+              <MetricCard
+                label={m("var_label")}
+                value={portfolio.var_95 != null ? `${(portfolio.var_95 * 100).toFixed(2)}%` : "—"}
+                rawValue={portfolio.var_95 ?? null}
+                legend={m("var_legend")}
               />
               <MetricCard
                 label="Volatilidad"
