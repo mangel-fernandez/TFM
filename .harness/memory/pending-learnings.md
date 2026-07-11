@@ -15,7 +15,7 @@
 
 ### 2026-07-11 Fuga de secretos en logs vía excepciones httpx (URLs con api_key)
 
-**Estado:** Pendiente
+**Estado:** [PROMOVIDO] → decisions-log.md (aprobación humana 2026-07-11)
 **Origen:** hallazgo ALTA del pase security-auditor en F-043 (corregido en el propio pase)
 **Contexto:** `macro_service` (FRED) lleva la api_key como query param; `raise_for_status()` de httpx genera excepciones cuyo mensaje incluye la **URL completa**. Un `logger.warning(..., exc_info=True)` en el handler habría volcado la key a los logs. Detectado antes de GATE 2; corregido logueando solo `type(e).__name__` + test de regresión con caplog.
 **Aprendizaje:** Para cualquier proveedor cuya credencial viaje en la URL (query param), **nunca** loguear `exc_info`/`str(e)` de excepciones httpx en los handlers — loguear solo el tipo de excepción. Preferir credenciales en cabecera (como HF/NIM) cuando el proveedor lo permita; FRED no lo permite. Patrón a revisar en cada integración nueva (checklist mental del security pass).

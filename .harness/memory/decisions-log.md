@@ -25,6 +25,15 @@
 
 ## Decisiones registradas
 
+### 2026-07-11 Seguridad: nunca loguear excepciones httpx de proveedores con credencial en la URL
+
+**Estado:** Activa
+**Contexto:** Hallazgo ALTA del security-auditor en F-043 (corregido en el propio pase, antes de GATE 2). FRED exige la api_key como query param de la URL; las excepciones de httpx (`raise_for_status()`) incluyen la URL completa en su mensaje; el handler inicial usaba `logger.warning(..., exc_info=True)` — cualquier caída de FRED habría volcado la key en texto plano a los logs de Render. Promovido desde `pending-learnings.md` con aprobación humana explícita el 2026-07-11.
+**Decisión:** Para cualquier proveedor cuya credencial viaje en la URL (query param), **nunca** loguear `exc_info` ni `str(e)` de excepciones httpx en los handlers — loguear solo `type(e).__name__`. Preferir credenciales en cabecera HTTP cuando el proveedor lo permita (patrón HF/NIM); FRED no lo permite. Este punto es checklist obligatorio del pase de seguridad en cada integración externa nueva.
+**Alternativas consideradas:** (a) Sanitizar la URL en el mensaje antes de loguear — descartado: frágil, hay que recordarlo en cada handler y cada formato de excepción. (b) Loguear el mensaje completo solo en debug — descartado: los logs de debug también acaban en plataformas de terceros.
+**Consecuencias:** Menos detalle de diagnóstico en los logs de fallos de FRED (solo el tipo de excepción); aceptado — el fallback a 5% hace el fallo no crítico. Test de regresión `test_R003_fred_error_logs_do_not_leak_key` (caplog) fija el comportamiento: reintroducir `exc_info` pone la suite en rojo.
+**Revisión:** Si se adopta un sistema de logging con scrubbing automático de secretos, esta regla podría relajarse.
+
 ### 2026-07-11 Harness: TDD Unificado acotado al rol developer (resolución de contradicción documental)
 
 **Estado:** Activa
