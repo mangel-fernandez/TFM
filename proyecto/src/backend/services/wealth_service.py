@@ -1,4 +1,6 @@
 import asyncio
+import json
+import logging
 
 import numpy as np
 import pandas as pd
@@ -11,6 +13,8 @@ from schemas.portfolio import (
 )
 from services.asset_service import get_price_series, _get_quote
 
+logger = logging.getLogger(__name__)
+
 
 async def stress_test(
     user_id: str, portfolio_id: str, req: StressTestRequest, db: AsyncSession,
@@ -20,11 +24,14 @@ async def stress_test(
         raise ValueError("Portfolio not found or empty")
 
     # Cotizaciones y series de todos los activos en paralelo — antes 2
-    # llamadas HTTP en serie por activo.
+    # llamadas HTTP en serie por activo. La serie es de 365d, la misma
+    # ventana que el benchmark: una beta calculada sobre ~40 observaciones
+    # era demasiado ruidosa, y además la entrada de caché (365d) se comparte
+    # con analyze_portfolio/analyze_risk — el mismo dato, una sola petición.
     symbols = [r["symbol"] for r in rows]
     quotes, series_list = await asyncio.gather(
         asyncio.gather(*(_get_quote(s) for s in symbols)),
-        asyncio.gather(*(get_price_series(s, days=40) for s in symbols)),
+        asyncio.gather(*(get_price_series(s, days=365) for s in symbols)),
     )
 
     total_value = 0.0
@@ -91,7 +98,6 @@ async def stress_test(
         ))
 
     try:
-        import json
         await db.execute(text("""
             INSERT INTO portfolio_stress_tests (user_id, portfolio_id, scenarios, results)
             VALUES (:uid, :pid, :scenarios, :results)
@@ -103,8 +109,7 @@ async def stress_test(
         })
         await db.commit()
     except Exception as e:
-        import logging
-        logging.getLogger(__name__).error("Failed to save stress test history: %s", str(e))
+        logger.error("Failed to save stress test history: %s", str(e))
 
     return results
 

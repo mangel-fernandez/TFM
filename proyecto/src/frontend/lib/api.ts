@@ -462,6 +462,13 @@ export interface StressTestInput {
   scenarios: StressScenarioInput[]
 }
 
+export interface StressPerAsset {
+  symbol: string
+  weight_pct: number
+  beta: number
+  impact_pct: number
+}
+
 export interface StressResultOut {
   scenario: string
   shock_pct: number
@@ -470,7 +477,7 @@ export interface StressResultOut {
   stressed_value: number
   impact_value: number
   historical_series?: { date: string; value: number }[]
-  per_asset: Record<string, any>[]
+  per_asset: StressPerAsset[]
 }
 
 export interface StressHistoryOut {
