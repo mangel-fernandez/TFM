@@ -8,10 +8,12 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts"
 import { useTranslations } from "next-intl"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 const COLORS = ["#D97757", "#2e7d32", "#6366f1", "#EDA100", "#a78bfa", "#ec4899"]
 
 export default function ComparePage() {
+  const { formatCurrency, currencySymbol } = useCurrency()
   const t = useTranslations("headers")
   const c = useTranslations("compare")
   const [tickers, setTickers] = useState<string[]>([])
@@ -129,16 +131,16 @@ export default function ComparePage() {
               <h2 className="label-caps">{c("data_table")}</h2>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm table-fixed">
                 <thead>
                   <tr className="bg-paper-base">
-                    <th className="label-caps px-4 py-2.5 text-left">Ticker</th>
-                    <th className="label-caps px-4 py-2.5 text-left">Nombre</th>
-                    <th className="label-caps px-4 py-2.5 text-right">Precio</th>
-                    <th className="label-caps px-4 py-2.5 text-right">Variación</th>
-                    <th className="label-caps px-4 py-2.5 text-right">Market Cap</th>
-                    <th className="label-caps px-4 py-2.5 text-right">P/E</th>
-                    <th className="label-caps px-4 py-2.5 text-left">Sector</th>
+                    <th className="w-[12%] label-caps px-4 py-2.5 text-left">Ticker</th>
+                    <th className="w-[20%] label-caps px-4 py-2.5 text-left">Nombre</th>
+                    <th className="w-[14%] label-caps px-4 py-2.5 text-right">Precio</th>
+                    <th className="w-[14%] label-caps px-4 py-2.5 text-right">Variación</th>
+                    <th className="w-[15%] label-caps px-4 py-2.5 text-right">Market Cap</th>
+                    <th className="w-[10%] label-caps px-4 py-2.5 text-right">P/E</th>
+                    <th className="w-[15%] label-caps px-4 py-2.5 text-left">Sector</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-divider">
@@ -149,17 +151,25 @@ export default function ComparePage() {
                       <tr key={r.ticker} className="transition-colors hover:bg-surface-container">
                         <td className="px-4 py-2.5 data-value-sm">{r.ticker}</td>
                         <td className="px-4 py-2.5 text-on-surface-variant">{d?.name ?? "—"}</td>
-                        <td className="px-4 py-2.5 text-right data-value-sm">
-                          {d?.price != null ? `$${d.price.toFixed(2)}` : "—"}
+                        <td className="px-4 py-2.5">
+                          <div className="flex items-center justify-end w-full data-value-sm">
+                            {d?.price != null ? formatCurrency(d.price, 2) : "—"}
+                          </div>
                         </td>
-                        <td className={`px-4 py-2.5 text-right ${isUp ? "metric-up" : "metric-down"}`}>
-                          {d?.change_pct != null ? `${isUp ? "+" : ""}${(d.change_pct * 100).toFixed(2)}%` : "—"}
+                        <td className="px-4 py-2.5">
+                          <div className={`flex items-center justify-end w-full font-medium ${isUp ? "metric-up" : "metric-down"}`}>
+                            {d?.change_pct != null ? `${isUp ? "+" : ""}${(d.change_pct * 100).toFixed(2)}%` : "—"}
+                          </div>
                         </td>
-                        <td className="px-4 py-2.5 text-right data-value-sm">
-                          {d?.market_cap != null ? `$${(d.market_cap / 1e9).toFixed(2)}B` : "—"}
+                        <td className="px-4 py-2.5">
+                          <div className="flex items-center justify-end w-full data-value-sm">
+                            {d?.market_cap != null ? `${formatCurrency(d.market_cap / 1e9, 2)}B` : "—"}
+                          </div>
                         </td>
-                        <td className="px-4 py-2.5 text-right data-value-sm">
-                          {d?.pe_ratio?.toFixed(2) ?? "—"}
+                        <td className="px-4 py-2.5">
+                          <div className="flex items-center justify-end w-full data-value-sm">
+                            {d?.pe_ratio?.toFixed(2) ?? "—"}
+                          </div>
                         </td>
                         <td className="px-4 py-2.5 text-left text-on-surface-variant">
                           {d?.sector ?? "—"}
@@ -179,7 +189,13 @@ export default function ComparePage() {
                 <LineChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#c7c7c0" />
                   <XAxis dataKey="index" tick={false} stroke="#767872" />
-                  <YAxis domain={["auto", "auto"]} tickFormatter={(v) => `${v.toFixed(0)}`} tick={{ fill: "#464742", fontSize: 11 }} stroke="#767872" />
+                  <YAxis
+                    domain={["auto", "auto"]}
+                    tickFormatter={(v) => `${v.toFixed(0)}`}
+                    tick={{ fill: "#464742", fontSize: 11 }}
+                    stroke="#767872"
+                    label={{ value: currencySymbol, position: 'top', offset: 10, fill: "#D97757", fontSize: 14, fontWeight: "bold" }}
+                  />
                   <Tooltip
                     contentStyle={{ background: "#e8e6dc", border: "1px solid rgba(20,20,19,0.1)", borderRadius: 4, fontSize: 12 }}
                     labelStyle={{ color: "#464742" }}

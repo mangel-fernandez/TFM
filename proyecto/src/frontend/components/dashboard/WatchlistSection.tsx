@@ -6,6 +6,7 @@ import { api, type AssetDetail } from "@/lib/api"
 import { CardSkeleton } from "@/components/Skeleton"
 import { useTranslations } from "next-intl"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import AssetLogo from "@/components/ui/AssetLogo"
 
 interface WatchlistSectionProps {
   isAuthenticated: boolean
@@ -84,14 +85,17 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
   }
 
   const handleAdd = async (ticker: string) => {
-    await api.addToWatchlist(ticker)
-    setShowSearch(false)
-    setSearchQuery("")
-    setSearchResults([])
     try {
+      await api.addToWatchlist(ticker)
+      setShowSearch(false)
+      setSearchQuery("")
+      setSearchResults([])
+
       const detail = await api.assetDetail(ticker)
       setAssets((prev) => [...prev, detail as WatchlistAsset])
-    } catch {
+    } catch (e) {
+      console.warn("Adding to watchlist failed:", e)
+      alert(e instanceof Error ? e.message : "Error al añadir el activo")
       await loadWatchlist()
     }
   }
@@ -201,11 +205,7 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
                 </div>
                 <Link href={`/asset/${asset.ticker}`} className="flex flex-col gap-2 z-10 w-full h-full">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-surface-container-high border border-outline-variant/30 flex items-center justify-center flex-shrink-0">
-                      <span className="font-headline-md text-ink-primary font-bold text-xl">
-                        {asset.ticker.charAt(0).toUpperCase()}
-                      </span>
-                    </div>
+                    <AssetLogo ticker={asset.ticker} size={48} />
                     <div className="flex flex-col">
                       <span className="font-headline-md text-[20px] font-bold text-ink-primary tracking-tight leading-tight">
                         {asset.ticker}

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation"
 import { api, type AssetDetail, type HistoryPoint } from "@/lib/api"
 import { useAuth } from "@/lib/auth/useAuth"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import AssetLogo from "@/components/ui/AssetLogo"
 import CreateAlertModal from "@/components/alerts/CreateAlertModal"
 import { RequireAuthModal } from "@/components/auth/RequireAuthModal"
 import {
@@ -30,7 +31,7 @@ function fmt(n: number | null | undefined): string {
 export default function AssetPage() {
   const { ticker } = useParams<{ ticker: string }>()
   const { user } = useAuth()
-  const { formatCurrency } = useCurrency()
+  const { formatCurrency, currencySymbol } = useCurrency()
   const [detail, setDetail] = useState<AssetDetail | null>(null)
   const [history, setHistory] = useState<HistoryPoint[]>([])
   const [period, setPeriod] = useState("1y")
@@ -80,9 +81,7 @@ export default function AssetPage() {
       <header className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-terra/15 text-lg font-bold text-accent-terra">
-              {ticker.charAt(0)}
-            </div>
+            <AssetLogo ticker={ticker} size={48} />
             <div>
               <h1 className="font-headline-md text-headline-md text-ink-primary">{detail.name}</h1>
               <p className="font-body-md text-body-md text-on-surface-variant">
@@ -156,8 +155,8 @@ export default function AssetPage() {
                   key={p.value}
                   onClick={() => setPeriod(p.value)}
                   className={`rounded px-3 py-1 text-xs font-medium transition-colors ${period === p.value
-                      ? "bg-accent-terra/20 text-accent-terra"
-                      : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+                    ? "bg-accent-terra/20 text-accent-terra"
+                    : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
                     }`}
                 >
                   {p.label}
@@ -166,21 +165,32 @@ export default function AssetPage() {
             </div>
           </div>
           <ResponsiveContainer width="100%" height={350}>
-            <LineChart data={history}>
+            <LineChart data={history} margin={{ top: 20, right: 10, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#c7c7c0" />
               <XAxis
                 dataKey="date"
-                tickFormatter={(d) => d?.split("T")[0]?.slice(0, 7) ?? ""}
+                tickFormatter={(d) => {
+                  try {
+                    const date = new Date(d)
+                    if (period === "1mo" || period === "3mo") {
+                      return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(date)
+                    }
+                    return new Intl.DateTimeFormat(undefined, { month: 'short', year: '2-digit' }).format(date)
+                  } catch { return "" }
+                }}
+                minTickGap={40}
                 tick={{ fontSize: 11, fill: "#464742" }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
                 domain={["auto", "auto"]}
+                width={65}
                 tick={{ fontSize: 11, fill: "#464742" }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => formatCurrency(v, 2)}
+                tickFormatter={(v) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v)}
+                label={{ value: currencySymbol, position: 'top', offset: 10, fill: "#D97757", fontSize: 14, fontWeight: "bold" }}
               />
               <Tooltip
                 contentStyle={{ background: "#e8e6dc", border: "1px solid rgba(20,20,19,0.1)", borderRadius: 4, fontSize: 12 }}

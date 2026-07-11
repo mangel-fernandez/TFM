@@ -7,6 +7,9 @@ import { MifidBadge } from "@/components/DataBadge"
 import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth"
 import Link from "next/link"
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts"
+
+const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#06b6d4", "#f97316"]
 
 export default function RiskPage() {
   const { user } = useAuth()
@@ -97,30 +100,74 @@ export default function RiskPage() {
             </div>
 
             {holdings.length > 0 && (
-              <div className="mt-6 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
-                <span className="label-caps opacity-60">{r("holdings")}</span>
-                {holdings.map((h) => (
-                  <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-2 text-sm">
-                    <div className="flex flex-col">
-                      <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
-                      {h.name && <span className="text-xs text-on-surface-variant truncate max-w-[200px]">{h.name}</span>}
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center">
-                        <input
-                          type="number"
-                          className="input w-24 h-[36px] text-right font-medium mr-2"
-                          value={h.weight}
-                          onChange={(e) => updateWeight(h.ticker, e.target.value)}
-                        />
-                        <span className="text-on-surface-variant font-medium text-xs">%</span>
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Cuadro de Custodias */}
+                <div className="md:col-span-2 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
+                  <span className="label-caps opacity-60 flex items-center justify-between">
+                    {r("holdings")}
+                    <span className="text-[10px] font-bold text-ink-primary">{(holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)).toFixed(1)}%</span>
+                  </span>
+                  {holdings.map((h) => (
+                    <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-3 text-sm transition-colors hover:border-outline-variant">
+                      <div className="flex flex-col flex-1 min-w-0">
+                        <span className="data-value-sm font-bold text-ink-primary">{h.ticker}</span>
+                        {h.name && <span className="text-xs text-on-surface-variant truncate pr-4">{h.name}</span>}
                       </div>
-                      <button onClick={() => removeHolding(h.ticker)} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded hover:bg-error/10 transition-colors">
-                        <span className="material-symbols-outlined text-[18px]">delete</span>
-                      </button>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex items-center">
+                          <input
+                            type="number"
+                            className="input w-[72px] h-[36px] text-right font-medium mr-1.5 px-2 bg-surface-container-high border-transparent focus:bg-paper-base"
+                            value={h.weight}
+                            onChange={(e) => updateWeight(h.ticker, e.target.value)}
+                          />
+                          <span className="text-on-surface-variant font-bold text-xs bg-surface-container-high px-2 h-[36px] flex items-center rounded-md">%</span>
+                        </div>
+                        <button onClick={() => removeHolding(h.ticker)} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded-md hover:bg-error/10 transition-colors">
+                          <span className="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                      </div>
                     </div>
+                  ))}
+                </div>
+
+                {/* Gráfico Angular de Composición */}
+                <div className="flex flex-col items-center justify-center p-4 rounded-xl border border-divider/50 relative bg-paper-base shadow-sm">
+                  <h3 className="label-caps self-start mb-2 opacity-60">Composición</h3>
+                  <div className="w-full h-48 md:h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={holdings.map(h => ({
+                            name: h.name ? `${h.ticker} - ${h.name}` : h.ticker,
+                            value: parseFloat(h.weight) || 0
+                          }))}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={60}
+                          outerRadius={85}
+                          paddingAngle={3}
+                          dataKey="value"
+                          stroke="none"
+                        >
+                          {holdings.map((_, i) => (
+                            <Cell key={`cell-${i}`} fill={COLORS[i % COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          formatter={(val: number, name: string) => [`${val}%`, name]}
+                          contentStyle={{ borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                          itemStyle={{ color: '#1a1a1a', fontWeight: 'bold' }}
+                        />
+                        <Legend
+                          verticalAlign="bottom"
+                          iconType="circle"
+                          wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
                   </div>
-                ))}
+                </div>
               </div>
             )}
 

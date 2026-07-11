@@ -8,6 +8,7 @@ import { Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
 import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth"
 import Link from "next/link"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 const DISCLAIMER =
   "Los rangos mostrados son el resultado de aplicar un modelo estadístico (XGBoost) sobre los retornos históricos del activo. Representan la dispersión histórica de los retornos, NO una predicción del precio futuro. Los mercados financieros son impredecibles. Este análisis tiene carácter exclusivamente académico y estadístico."
@@ -35,6 +36,7 @@ interface DispersionResult {
 
 export default function LabPage() {
   const { user } = useAuth()
+  const { currencySymbol, formatCurrency } = useCurrency()
   const t = useTranslations("headers")
   const l = useTranslations("lab")
   const [symbol, setSymbol] = useState("")
@@ -183,15 +185,22 @@ export default function LabPage() {
                       >
                         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
                         <XAxis dataKey="day" tickFormatter={(tick) => `Día ${tick}`} axisLine={false} tickLine={false} tick={{ fontSize: 13, fill: '#666' }} />
-                        <YAxis domain={['dataMin - 10', 'dataMax + 10']} tickFormatter={(tick) => `$${tick}`} axisLine={false} tickLine={false} tick={{ fontSize: 13, fill: '#666' }} />
+                        <YAxis
+                          domain={['dataMin - 10', 'dataMax + 10']}
+                          tickFormatter={(tick) => tick}
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fontSize: 13, fill: '#666' }}
+                          label={{ value: currencySymbol, position: 'top', offset: 10, fill: "#D97757", fontSize: 13, fontWeight: "bold" }}
+                        />
                         <Tooltip content={({ active, payload, label }) => {
                           if (active && payload && payload.length) {
                             return (
                               <div className="bg-paper-base p-4 border border-divider shadow-md rounded-xl">
                                 <p className="font-headline-md border-b border-divider pb-2 mb-2">Horizonte: Día {label}</p>
-                                <p className="text-sm text-positive font-medium">P90 Optimista: ${Number(payload[0]?.payload?.range?.[1] || 0).toFixed(2)}</p>
-                                <p className="text-sm border-l-4 border-ink-primary pl-2 my-2 font-bold opacity-80">P50 Mediana: ${Number(payload[1]?.value || 0).toFixed(2)}</p>
-                                <p className="text-sm text-accent-terra font-medium">P10 Pesimista: ${Number(payload[0]?.payload?.range?.[0] || 0).toFixed(2)}</p>
+                                <p className="text-sm text-positive font-medium">P90 Optimista: {formatCurrency(Number(payload[0]?.payload?.range?.[1] || 0), 2)}</p>
+                                <p className="text-sm border-l-4 border-ink-primary pl-2 my-2 font-bold opacity-80">P50 Mediana: {formatCurrency(Number(payload[1]?.value || 0), 2)}</p>
+                                <p className="text-sm text-accent-terra font-medium">P10 Pesimista: {formatCurrency(Number(payload[0]?.payload?.range?.[0] || 0), 2)}</p>
                               </div>
                             )
                           }

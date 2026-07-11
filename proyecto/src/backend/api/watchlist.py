@@ -62,12 +62,15 @@ async def add_to_watchlist(
             ),
             {"uid": user.user_id, "ticker": body.ticker},
         )
+        row = result.mappings().first()
         await db.commit()
     except IntegrityError:
         await db.rollback()
         raise HTTPException(status_code=409, detail="Ticker already in watchlist")
 
-    row = result.mappings().first()
+    if not row:
+        raise HTTPException(status_code=500, detail="Failed to insert into watchlist (No returning row)")
+        
     return dict(row)
 
 

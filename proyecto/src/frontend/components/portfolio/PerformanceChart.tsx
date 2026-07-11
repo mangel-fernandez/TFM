@@ -48,7 +48,7 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [symbolsKey, bench, period])
 
   const { chartData, portfolioReturn, benchReturn } = useMemo(() => {
@@ -128,11 +128,10 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
             <button
               key={p.key}
               onClick={() => setPeriod(p.key)}
-              className={`px-3 py-1 rounded text-xs transition-colors ${
-                period === p.key
+              className={`px-3 py-1 rounded text-xs transition-colors ${period === p.key
                   ? "bg-ink-primary text-paper-base font-bold"
                   : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
-              }`}
+                }`}
             >
               {p.label}
             </button>
@@ -156,7 +155,20 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.08)" />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} minTickGap={48} />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(d) => {
+                    try {
+                      const date = new Date(d)
+                      if (period === "6mo") {
+                        return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(date)
+                      }
+                      return new Intl.DateTimeFormat(undefined, { month: 'short', year: '2-digit' }).format(date)
+                    } catch { return "" }
+                  }}
+                  tick={{ fontSize: 10 }}
+                  minTickGap={48}
+                />
                 <YAxis tick={{ fontSize: 10 }} domain={["auto", "auto"]} />
                 <Tooltip formatter={(v: number) => v.toFixed(1)} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />

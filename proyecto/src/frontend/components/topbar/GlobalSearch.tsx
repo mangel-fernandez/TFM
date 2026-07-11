@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation"
 import { api, type AssetDetail, type AssetResult } from "@/lib/api"
 import Sparkline from "./Sparkline"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import AssetLogo from "@/components/ui/AssetLogo"
 
 const RECENTS_KEY = "topbar-recent-searches"
 const MAX_RECENTS = 5
@@ -266,14 +267,17 @@ export default function GlobalSearch() {
                       className={`flex cursor-pointer items-center justify-between gap-3 border-b border-divider px-4 py-2.5 last:border-0 ${active === i ? "bg-surface-container" : ""
                         }`}
                     >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-ink-primary truncate">
-                          {asset.name}
-                        </p>
-                        <p className="text-xs text-on-surface-variant">
-                          <span className="text-accent-terra font-medium">{asset.ticker}</span>
-                          <span className="ml-2 capitalize">{asset.type}</span>
-                        </p>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <AssetLogo ticker={asset.ticker} size={32} />
+                        <div className="flex flex-col">
+                          <p className="text-sm font-medium text-ink-primary truncate">
+                            {asset.name}
+                          </p>
+                          <p className="text-xs text-on-surface-variant mt-0.5">
+                            <span className="text-accent-terra font-bold">{asset.ticker}</span>
+                            <span className="ml-2 capitalize opacity-70">{asset.type}</span>
+                          </p>
+                        </div>
                       </div>
                       <div className="text-right shrink-0">
                         <p className="data-value-sm text-ink-primary">
@@ -323,13 +327,16 @@ export default function GlobalSearch() {
                           className={`flex cursor-pointer items-center justify-between gap-3 border-b border-divider px-4 py-2.5 last:border-0 ${active === i ? "bg-surface-container" : ""
                             }`}
                         >
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-ink-primary truncate">
-                              {r.name}
-                            </p>
-                            <p className="text-xs text-on-surface-variant">
-                              <span className="text-accent-terra font-medium">{r.ticker}</span>
-                            </p>
+                          <div className="flex items-center gap-3 min-w-0">
+                            <AssetLogo ticker={r.ticker} size={32} />
+                            <div className="flex flex-col">
+                              <p className="text-sm font-medium text-ink-primary truncate">
+                                {r.name}
+                              </p>
+                              <p className="text-xs text-on-surface-variant mt-0.5">
+                                <span className="text-accent-terra font-bold">{r.ticker}</span>
+                              </p>
+                            </div>
                           </div>
                           <div className="flex items-center gap-3 shrink-0">
                             {closes && (

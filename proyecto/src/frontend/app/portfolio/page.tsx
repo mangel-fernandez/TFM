@@ -12,7 +12,9 @@ import RebalanceTab from "@/components/portfolio/RebalanceTab"
 import PerformanceChart from "@/components/portfolio/PerformanceChart"
 import SearchBar from "@/components/SearchBar"
 import { useTranslations } from "next-intl"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, ReferenceLine } from "recharts"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import AssetLogo from "@/components/ui/AssetLogo"
 
 const TABS = [
   { key: "holdings", label: "Holdings", hint: "Activos de la cartera con su precio actual y la ganancia frente a tu precio medio de compra." },
@@ -535,9 +537,8 @@ function PortfolioPageInner() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="bg-paper-base">
-                          <th className="label-caps px-4 py-2.5 text-left">Símbolo</th>
-                          <th className="label-caps px-4 py-2.5 text-left">Nombre</th>
-                          <th className="label-caps px-4 py-2.5 text-left">Tipo</th>
+                          <th className="label-caps px-4 py-3 text-left">Activo</th>
+                          <th className="label-caps px-4 py-3 text-left">Tipo</th>
                           <th className="label-caps px-4 py-2.5 text-right">Cantidad</th>
                           <th className="label-caps px-4 py-2.5 text-right">Precio actual</th>
                           <th className="label-caps px-4 py-2.5 text-right">Ganancia</th>
@@ -547,9 +548,16 @@ function PortfolioPageInner() {
                       <tbody className="divide-y divide-divider">
                         {assets.map((a) => (
                           <tr key={a.id} className="transition-colors hover:bg-surface-container">
-                            <td className="px-4 py-2.5 data-value-sm">{a.symbol}</td>
-                            <td className="px-4 py-2.5 text-on-surface-variant">{a.name || "—"}</td>
-                            <td className="px-4 py-2.5"><span className="label-caps">{a.asset_type}</span></td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-3">
+                                <AssetLogo ticker={a.symbol} size={28} />
+                                <div className="flex flex-col">
+                                  <span className="data-value-sm leading-tight">{a.symbol}</span>
+                                  <span className="text-xs text-on-surface-variant truncate max-w-[120px]">{a.name}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3"><span className="label-caps">{a.asset_type}</span></td>
                             <td className="px-4 py-2.5 text-right">
                               {editingAssetId === a.id ? (
                                 <input type="number" value={editAssetQty} onChange={(e) => setEditAssetQty(e.target.value)} className="input w-20 text-right" />

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { api, type StressResultOut, type StressHistoryOut } from "@/lib/api"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 const DISCLAIMER = "Los valores mostrados son el resultado matemático de aplicar los shocks introducidos. No constituyen recomendaciones de inversión. Los escenarios no son probabilísticos."
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function StressTestTab({ portfolioId }: Props) {
+  const { currencySymbol } = useCurrency()
   const [scenarioName, setScenarioName] = useState("")
   const [shockPct, setShockPct] = useState("")
   const [scenarios, setScenarios] = useState<{ name: string; shock_pct: number }[]>([])
@@ -163,12 +165,13 @@ export default function StressTestTab({ portfolioId }: Props) {
                       axisLine={false}
                       tickLine={false}
                       domain={['auto', 'auto']}
-                      tickFormatter={(val) => val >= 1000 ? `$${(val / 1000).toFixed(0)}k` : `$${val}`}
+                      tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : `${val}`}
+                      label={{ value: currencySymbol, position: 'top', offset: 10, fill: "#D97757", fontSize: 14, fontWeight: "bold" }}
                     />
                     <Tooltip
                       cursor={{ stroke: 'rgba(0,0,0,0.1)', strokeWidth: 1, strokeDasharray: '4 4' }}
                       contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                      formatter={(value: number, name: string) => [`$${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`, name]}
+                      formatter={(value: number, name: string) => [`${currencySymbol}${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, name]}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                     <Line type="monotone" dataKey="Cartera" stroke="#9CA3AF" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
