@@ -87,6 +87,14 @@ Esta feature migra el chat a **tool use nativo**: el modelo decide qué funcione
 **Cuando** la respuesta se completa
 **Entonces** el par (mensaje, respuesta) se persiste en `chat_history` igual que en el flujo actual
 
+> **Enmienda 2026-07-11 (muro premium, F-037):** desde F-037 la UI oficial
+> (FloatingAssistant) exige sesión iniciada — los invitados ven un muro
+> "Asistente Premium" con CTA a `/signup` en lugar del input (ver Spec
+> `global-ai-widget.md` R-005). Los escenarios guest de esta Spec (R-004
+> "usuario invitado sin token", R-006 "límite 10/día") **siguen vigentes como
+> contrato de API**: el backend permanece accesible sin token con sus límites
+> como defensa en profundidad frente a clientes no oficiales.
+
 **Dado** un mensaje de más de 2000 caracteres
 **Cuando** se valida el request
 **Entonces** se rechaza con 422 antes de cualquier llamada al proveedor

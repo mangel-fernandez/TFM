@@ -25,6 +25,17 @@ Transformar la actual ruta aislada del chat de IA (`/chat`) en un componente uni
 **Cuando** el administrador compile la aplicación
 **Entonces** la ruta previa en `app/chat/page.tsx` debe dejar de existir, y las redirecciones de la Navbar deben apuntar a la activación del Panel en lugar de a un salto de URL.
 
+### R-005: Muro Premium para invitados *(Enmienda 2026-07-11 — consolida F-037)*
+**Dado** un usuario NO autenticado en cualquier ruta
+**Cuando** abre el panel del Asistente IA (FAB)
+**Entonces** en lugar del input de chat ve el muro "Asistente Premium": mensaje de valor + CTA "Crear mi cuenta" que enlaza a `/signup`; el input de conversación solo se renderiza con sesión activa.
+
+> **Nota de coherencia (2026-07-11):** el backend conserva el límite guest de
+> 10 mensajes/día por IP en `/chat` y `/chat/stream` (Spec `agentic-chat.md`
+> R-006) como **defensa en profundidad**: la API sigue siendo pública con
+> límite, pero la UI oficial exige autenticación desde F-037. Decisión humana
+> aprobada en sesión 2026-07-11 ("consolidar el muro premium").
+
 ## Diseño de Arquitectura
 1. Crear el componente `components/chat/FloatingAssistant.tsx` trasladando todo el estado interno de persistencia.
 2. Anclar el componente dentro del HOC `components/LayoutShell.tsx` (después de las rutas condicionales de autenticación).

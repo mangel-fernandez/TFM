@@ -115,12 +115,20 @@ Esta feature transforma `/portfolio` en un workspace completo con diseño Stitch
 ## Escenario: R-007 — Simulación anónima
 
 **Dado** un usuario NO autenticado en `/portfolio`
-**Cuando** añade tickers y pesos al formulario de simulación
+**Cuando** añade activos a la simulación y pulsa "Analizar cartera"
 **Entonces**:
   - Se llama a `api.analyzePortfolio(holdings)` (endpoint público existente)
   - Se muestran las métricas de cartera (Sharpe, volatilidad, drawdown, etc.)
-  - Se muestra un CTA "Regístrate para guardar tu cartera"
+  - Se muestra el bloque premium con CTA "Desbloquear Premium Gratis" que enlaza a `/signup`
   - El resultado se almacena en `sessionStorage` (comportamiento actual preservado)
+
+> **Enmienda 2026-07-11 (rediseño F-037/F-042):** la interacción de añadir
+> activos pasa de formulario libre (ticker + peso + "Añadir") a
+> **búsqueda-y-selección** (`SearchBar` con `api.searchAssets`; el activo
+> entra con peso por defecto editable por fila) y el botón "Analizar cartera"
+> exige que los pesos sumen 100% ± 0,1. El CTA de registro se sustituye por el
+> bloque premium ("Desbloquear Premium Gratis" → `/signup`). El núcleo del
+> escenario (análisis público, métricas, `sessionStorage`) no cambia.
 
 **Dado** un usuario autenticado
 **Cuando** accede al modo simulación (tab o toggle)
