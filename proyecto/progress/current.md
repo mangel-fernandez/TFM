@@ -6,10 +6,10 @@
 > Estado formal del pipeline: `.harness/workspace_state.md`
 > Backlog de features: `features.json`
 
-- **Feature en curso:** F-043 quant-metrics-upgrade (Esperando GATE 1)
-- **feature_id (harness):** F-043
-- **Inicio sesión:** 2026-07-09
-- **Agente activo:** orchestrator (spec-architect entregó Spec)
+- **Feature en curso:** F-045 cinematic-marketing-gateway (Esperando GATE 3)
+- **feature_id (harness):** F-045
+- **Inicio sesión:** 2026-07-11
+- **Agente activo:** orchestrator (Gemini)
 
 ## Plan
 
@@ -19,6 +19,8 @@ Sin feature activa. F-023 full-i18n-extraction cerrada por confirmación humana 
 
 | Hora | Agente | Acción |
 |---|---|---|
+| 2026-07-11 | orchestrator (Gemini) | **F-045 Ejecución Completada:** El componente estático `cinematic_cta.html` ha sido portado exitosamente a React como `LandingPage.tsx` usando Tailwind estándar. `hls.js` instalado. Creado el antídoto `GEMINI.md` en la raíz. El router condicional en `page.tsx` intercepta a invitados y `LayoutShell.tsx` oculta la carcasa del Dashboard orgánicamente. **Esperando GATE 3: Validación Visual Humana** |
+| 2026-07-11 | orchestrator (Gemini) | **F-045 Registrada (Transición Harness):** El humano detectó aislamiento de memoria (estábamos planificando en el Brain de Gemini restringido, ciego a Claude y Cursor). Se ha migrado y oficializado el plan de integración del Cinematic CTA a la arquitectura global. Spec redactada en `docs/specs/cinematic-marketing-gateway.md`. `features.json` actualizado. **Esperando GATE 1 (Humano) para comenzar la digestión del Mockup a React puro.** |
 | 2026-07-11 | orchestrator | **SMALL post-F-043: métricas nuevas visibles en UI** (aprobado por el humano). Dashboard: +2 `MetricCard` (Sortino, VaR 95%) y leyenda del Sharpe con la rf real ("Frente a T-bill 3M: X%") cuando viaja en la respuesta; simulación anónima: +2 `MetricItem`. Literales nuevos vía i18n (namespace `metrics` en es/en, regla de dominio) aunque los labels vecinos sigan hardcodeados (deuda F-024). 1 test nuevo (assert Sortino/VaR tras analizar). **FE 196+2 skip, tsc limpio.** **Verificación visual real**: dev server local + backend :8000 con código F-043 — simulación SPY 100% muestra Sortino 1.66 y VaR −1.4% en vivo (captura en sesión). Sonda directa al endpoint confirma `risk_free_rate: 0.05` (fallback — sin FRED_API_KEY local aún). **Hallazgos colaterales**: (1) el gap del Dashboard (§4) ya estaba resuelto por F-037/F-042 (`analyzeDefaultPortfolio()`) — §4 actualizado; (2) para invitados el Dashboard limpia sessionStorage, así que el grid del panel solo es visible autenticado (verificado el de simulación, mismos componentes). |
 | 2026-07-11 | orchestrator | **F-043: GATE 1 y GATE 1.5 aprobados por el humano** (`gate1_*.md`, `gate1_5_*.md`, plan de 12 tests). Fase B ejecutada completa en modo `unified-tdd` (primera aplicación del modo formalizado hoy en el harness): los 5 R-nnn con rojo confirmado → verde (11+1 tests nuevos en `test_quant_metrics_upgrade.py`). code-auditor sin hallazgos; reviewer **PASS** (`review_*.md`, C1–C5 ✔); **security-auditor PASS con 1 hallazgo ALTA corregido en el pase**: la api_key de FRED viaja como query param y las excepciones de httpx incluyen la URL — el log con `exc_info` la habría filtrado; corregido a log de solo tipo de excepción + test de regresión con caplog (`security_*.md`). Tanda B verde con validación del informe security en `awaiting_gate_2`. **BE 163+1 xfail, FE 195+2 skip, ruff/tsc limpios, verify.ps1 completo en verde. Esperando GATE 2.** |
 | 2026-07-11 | orchestrator | **HUGGINGFACE_API_KEY operativa**: el humano la creó en `proyecto/.env` y Render; verificada en vivo contra el router HF (HTTP 200, embedding real). Detectado que el backend local lee `src/backend/.env` (arranca desde ahí) — línea copiada entre los dos `.env` locales (ambos gitignorados, sin exponer el valor). Búsqueda semántica de noticias operativa en local; en producción al hacer push del commit `080109c`. |

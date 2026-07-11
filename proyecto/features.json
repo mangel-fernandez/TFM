@@ -1,616 +1,616 @@
 {
- "project": "AI Portfolio Analyzer",
- "description": "Aplicación web de análisis financiero multi-activo con chat asistido por IA. TFM universitario.",
- "rules": {
-  "one_feature_at_a_time": true,
-  "require_approved_spec_to_implement": true,
-  "require_tests_to_close": true,
-  "valid_status": [
-   "pending",
-   "awaiting_gate_1",
-   "awaiting_gate_1_5",
-   "in_progress",
-   "awaiting_gate_2",
-   "done",
-   "blocked"
-  ],
-  "sdd_required_when": "feature has \"sdd\": true"
- },
- "features": [
-  {
-   "id": "F-001",
-   "name": "base-technical-setup",
-   "title": "Base técnica del proyecto",
-   "description": "Estructura de monorepo, Docker Compose, FastAPI skeleton, Next.js skeleton, conexión BD, scripts verify",
-   "status": "done",
-   "sdd": false,
-   "priority": 1,
-   "tags": [
-    "infra",
-    "setup"
-   ],
-   "dependencies": []
-  },
-  {
-   "id": "F-002",
-   "name": "asset-search",
-   "title": "Búsqueda de activos",
-   "description": "Búsqueda de fondos, ETFs y criptomonedas por ticker o nombre. Integración con APIs gratuitas (Yahoo Finance, CoinGecko).",
-   "status": "done",
-   "sdd": true,
-   "priority": 2,
-   "tags": [
-    "backend",
-    "frontend",
-    "api"
-   ],
-   "dependencies": [
-    "F-001"
-   ]
-  },
-  {
-   "id": "F-003",
-   "name": "asset-detail",
-   "title": "Ficha de activo",
-   "description": "Página detalle con métricas, gráfico de evolución, datos históricos y noticias relacionadas.",
-   "status": "done",
-   "sdd": true,
-   "priority": 3,
-   "tags": [
-    "backend",
-    "frontend",
-    "charts"
-   ],
-   "dependencies": [
-    "F-002"
-   ]
-  },
-  {
-   "id": "F-004",
-   "name": "portfolio-analysis",
-   "title": "Análisis de cartera",
-   "description": "Carga de cartera por CSV/JSON o simulación manual. Cálculo de métricas: Sharpe, volatilidad, drawdown, concentración, diversificación.",
-   "status": "done",
-   "sdd": true,
-   "priority": 4,
-   "tags": [
-    "backend",
-    "frontend",
-    "analysis"
-   ],
-   "dependencies": [
-    "F-003"
-   ]
-  },
-  {
-   "id": "F-005",
-   "name": "dashboard",
-   "title": "Dashboard general",
-   "description": "Panel principal con resumen de mercado, activos seguidos, cartera activa y noticias recientes.",
-   "status": "done",
-   "sdd": true,
-   "priority": 5,
-   "tags": [
-    "frontend",
-    "dashboard"
-   ],
-   "dependencies": [
-    "F-004"
-   ]
-  },
-  {
-   "id": "F-006",
-   "name": "financial-news",
-   "title": "Noticias financieras",
-   "description": "Agregación de noticias de activos seguidos. Almacenamiento con embeddings para búsqueda semántica (RAG).",
-   "status": "done",
-   "sdd": true,
-   "priority": 6,
-   "tags": [
-    "backend",
-    "rag",
-    "pgvector"
-   ],
-   "dependencies": [
-    "F-002"
-   ]
-  },
-  {
-   "id": "F-007",
-   "name": "ai-chat-assistant",
-   "title": "Chat asistido por IA",
-   "description": "Chat conversacional que responde preguntas sobre activos, cartera y noticias usando RAG + LLM. Consultas en lenguaje natural sobre datos recuperados.",
-   "status": "done",
-   "sdd": true,
-   "priority": 7,
-   "tags": [
-    "backend",
-    "frontend",
-    "llm",
-    "rag"
-   ],
-   "dependencies": [
-    "F-006",
-    "F-004"
-   ]
-  },
-  {
-   "id": "F-008",
-   "name": "report-generation",
-   "title": "Generación de informes",
-   "description": "Generación de informe/resumen de cartera o activo en formato descargable (PDF/Markdown) con métricas, gráficos y análisis.",
-   "status": "done",
-   "sdd": true,
-   "priority": 8,
-   "tags": [
-    "backend",
-    "reports"
-   ],
-   "dependencies": [
-    "F-004"
-   ]
-  },
-  {
-   "id": "F-009",
-   "name": "asset-comparator",
-   "title": "Comparador de activos",
-   "description": "Comparativa lado a lado de dos o más activos con métricas y gráficos superpuestos.",
-   "status": "done",
-   "sdd": true,
-   "priority": 9,
-   "tags": [
-    "backend",
-    "frontend",
-    "charts"
-   ],
-   "dependencies": [
-    "F-003"
-   ]
-  },
-  {
-   "id": "F-010",
-   "name": "risk-analysis",
-   "title": "Análisis de riesgos",
-   "description": "Detección de concentración excesiva, correlación entre activos, exposición por sector/región. Resumen de riesgos en lenguaje natural.",
-   "status": "done",
-   "sdd": true,
-   "priority": 10,
-   "tags": [
-    "backend",
-    "analysis",
-    "risk"
-   ],
-   "dependencies": [
-    "F-004"
-   ]
-  },
-  {
-   "id": "F-011",
-   "name": "v16-refactorization",
-   "title": "Refactorización v1.6 completa",
-   "description": "6 fases: M (migración Finnhub), A (auth Supabase JWT+RLS), B (portfolio CRUD+wealth), C (chat RAG+alertas), D (Stitch design system), E (XGBoost dispersion lab). Nuevas tablas, endpoints, frontend pages.",
-   "status": "done",
-   "sdd": true,
-   "priority": 11,
-   "tags": [
-    "backend",
-    "frontend",
-    "auth",
-    "database",
-    "quant",
-    "design-system"
-   ],
-   "dependencies": [
-    "F-001",
-    "F-002",
-    "F-003",
-    "F-004",
-    "F-005",
-    "F-006",
-    "F-007"
-   ],
-   "security_applies": true,
-   "security_verdict": "PASS (re-audit 2026-06-30)",
-   "reviewer_verdict": "PASS",
-   "gate2_approved": "2026-06-30",
-   "notes": "Implementado sin pipeline harness. Audit retroactivo aplicado 2026-06-30. 19 correcciones aplicadas (1 Crítico, 3 Altos, 5 Medios, 4 Importantes, 6 Sugerencias). GATE 2 aprobado."
-  },
-  {
-   "id": "F-012",
-   "name": "auth-frontend",
-   "title": "Frontend de autenticación Supabase (Fase A.2)",
-   "description": "Cliente Supabase, hook de sesión, páginas /login y /signup, conexión del botón 'Iniciar sesión' del Topbar, interceptor JWT en lib/api.ts, onboarding 3 pasos, página /profile, CTA contextuales (§2.4) y protección de rutas. Cierra la brecha entre backend de auth (operativo, F-011) y UI (inexistente). Opcionalmente incluye endpoints GDPR backend (DELETE /user/account, GET /user/export) — decisión en GATE 1.",
-   "status": "done",
-   "sdd": true,
-   "priority": 12,
-   "tags": [
-    "frontend",
-    "auth",
-    "supabase",
-    "gdpr"
-   ],
-   "dependencies": [
-    "F-011"
-   ],
-   "security_applies": true,
-   "spec_path": "proyecto/docs/specs/auth-frontend.md",
-   "gate1_approved": "2026-06-30",
-   "reviewer_verdict": "PASS",
-   "security_verdict": "PASS",
-   "gate2_approved": "2026-07-01",
-   "notes": "LARGE. GATE 1: 2026-06-30. GATE 2: 2026-07-01. 11 R-nnn, 122 tests (57 FE + 65 BE + 1 xfail). Doble puerta: reviewer PASS + security PASS. 5 Importantes + 4 Medios documentados (no bloqueantes)."
-  },
-  {
-   "id": "F-013",
-   "name": "upgrade-frontend-deps",
-   "title": "Upgrade dependencias frontend (CVEs pre-existentes)",
-   "description": "Upgrade Next.js 14→16, React 18→19, Vitest 1→4, eslint-config-next. Resolver 9 CVEs pre-existentes (1 crítica, 5 altas, 3 moderadas). Sin comportamiento nuevo.",
-   "status": "done",
-   "sdd": false,
-   "priority": 13,
-   "tags": [
-    "frontend",
-    "security",
-    "infra"
-   ],
-   "dependencies": [
-    "F-012"
-   ],
-   "security_applies": true,
-   "notes": "MEDIUM. Next.js 14→16.2.9, React 18→19.2.7, Vitest 1→4.1.9, eslint 8→10.6.0. CVEs: 9→2 (residual postcss moderate inside Next.js, not actionable). Vitest config migrated esbuild→oxc. All 58 FE tests + 65 BE tests pass."
-  },
-  {
-   "id": "F-014",
-   "name": "agentic-chat",
-   "title": "Chat agentic con tool use + streaming (proveedor LLM configurable)",
-   "description": "Migrar el chat de heurísticas de keywords a tool use nativo del LLM (search_assets, get_asset_detail, analyze_portfolio, search_news como tools). Cliente LLM agnóstico de proveedor vía SDK openai con base_url configurable — por defecto NVIDIA NIM gratuito (gpt-oss-120b), Anthropic enchufable vía endpoint de compatibilidad. Respuestas en streaming SSE (backend StreamingResponse + frontend render incremental). Conserva rate limiting, historial y modo degradado sin API key.",
-   "status": "done",
-   "sdd": true,
-   "priority": 14,
-   "tags": [
-    "backend",
-    "frontend",
-    "llm",
-    "tool-use",
-    "streaming"
-   ],
-   "dependencies": [
-    "F-007",
-    "F-011"
-   ],
-   "security_applies": true,
-   "reviewer_verdict": "PASS",
-   "security_verdict": "PASS",
-   "spec_path": "proyecto/docs/specs/agentic-chat.md",
-   "gate1_approved": "2026-07-02",
-   "gate2_approved": "2026-07-02",
-   "notes": "LARGE. mini-GATE 0 + GATE 1 + GATE 1.5 + GATE 2 aprobados 2026-07-02. 8 R-nnn, 26 tests nuevos (18 BE + 8 FE), 83 BE + 66 FE verdes. Doble puerta: reviewer PASS + security PASS. Requiere LLM_API_KEY (NVIDIA build.nvidia.com, gratis) en .env local y Render para activar el chat."
-  },
-  {
-   "id": "F-015",
-   "name": "profile-personal-data",
-   "title": "Datos personales en Mi perfil (nombre, apellidos, fecha de nacimiento)",
-   "description": "Ampliar user_profiles con first_name, last_name y birth_date (migración BD), exponerlos en GET/PATCH /user/profile y añadir los campos al formulario de edición de ProfileView. Origen: Incidencias.md #2 (2026-07-04).",
-   "status": "done",
-   "spec_path": "proyecto/docs/specs/profile-personal-data.md",
-   "gate1_approved": "2026-07-04",
-   "gate1_5_approved": "2026-07-04",
-   "gate2_approved": "2026-07-04",
-   "reviewer_verdict": "PASS",
-   "security_verdict": "PASS",
-   "sdd": true,
-   "priority": 15,
-   "tags": [
-    "backend",
-    "frontend",
-    "database",
-    "gdpr"
-   ],
-   "dependencies": [
-    "F-012"
-   ],
-   "security_applies": true,
-   "notes": "DB-HEAVY (nuevas columnas en user_profiles → database-reviewer en Fase A). Datos personales → security_applies. Export GDPR incluye los campos nuevos. GATE 2 aprobado 2026-07-04 (orden «subimos a produccion», ratificado explícitamente: «apruebo F-015 Fase B»). Migración add_personal_data_to_user_profiles aplicada a Supabase vía MCP 2026-07-04 (verificada: 3 columnas nullable + CHECK). Deploy: Vercel vía CLI; Render manual si el auto-deploy no dispara."
-  },
-  {
-   "id": "F-016",
-   "name": "topbar-global-search",
-   "title": "Buscador global funcional en Topbar",
-   "description": "Convertir el input decorativo del Topbar en un buscador global: dropdown de resultados con precio y variación, navegación a /asset/{ticker}, atajo Ctrl+K, búsquedas recientes (localStorage) y estados de carga/vacío. Reutiliza GET /assets/search (F-002) y patrones de SearchBar.tsx. Origen: Incidencias.md #5 (2026-07-04).",
-   "status": "done",
-   "spec_path": "proyecto/docs/specs/topbar-global-search.md",
-   "gate1_approved": "2026-07-04",
-   "gate1_5_approved": "2026-07-04",
-   "gate2_approved": "2026-07-04",
-   "reviewer_verdict": "PASS",
-   "security_verdict": "PASS",
-   "sdd": true,
-   "priority": 16,
-   "tags": [
-    "frontend",
-    "search",
-    "ux"
-   ],
-   "dependencies": [
-    "F-002"
-   ],
-   "notes": "LARGE (solo frontend, sin GATE 0 — cero deps nuevas). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 16 tests FE nuevos, suite completa 90 pass + 2 skip, tsc limpio. Doble puerta: reviewer PASS + security PASS. Componentes: topbar/GlobalSearch.tsx + topbar/Sparkline.tsx. Desplegada a producción vía Vercel CLI 2026-07-04."
-  },
-  {
-   "id": "F-017",
-   "name": "notifications-panel",
-   "title": "Panel de notificaciones + selector de idioma en Topbar",
-   "description": "Activar la campana del Topbar: panel desplegable con 3 secciones (alertas disparadas, noticias de favoritos, movimientos destacados). Badge con contador. Estado vacío 'Ya estás al día'. Leídos en localStorage. Selector de idioma (ES/EN) junto a la campana con bandera SVG. Opción A: solo frontend, sin tabla nueva, reutiliza endpoints existentes (alerts, news/recent, watchlist+assetDetail). Origen: Incidencias.md #6 + propuesta 2026-07-05.",
-   "status": "done",
-   "gate2_approved": "2026-07-05",
-   "spec_path": "proyecto/docs/specs/notifications-panel.md",
-   "gate1_approved": "2026-07-05",
-   "gate1_5_approved": "2026-07-05",
-   "reviewer_verdict": "PASS",
-   "sdd": true,
-   "priority": 17,
-   "tags": [
-    "frontend",
-    "notifications",
-    "i18n"
-   ],
-   "dependencies": [
-    "F-011",
-    "F-012",
-    "F-021"
-   ],
-   "security_applies": false,
-   "security_omission_reason": "Frontend-only, sin BD nueva, sin endpoints nuevos, sin datos sensibles. Reutiliza endpoints existentes ya auditados.",
-   "notes": "MEDIUM (solo frontend). 8 R-nnn, 16 tests FE (4 LangSelector + 12 NotificationsPanel), suite completa 120 pass + 2 skip (1 pre-existing failure en home.test.tsx). Opción A aprobada por el humano: sin tabla user_notifications, leídos en localStorage, datos de endpoints existentes. Reviewer PASS, security N/A. Componentes: topbar/LangSelector.tsx, topbar/NotificationsPanel.tsx, Topbar.tsx actualizado, api.ts ampliado (AlertOut + listAlerts)."
-  },
-  {
-   "id": "F-018",
-   "name": "i18n-language-switch",
-   "title": "Internacionalización operativa (ES/EN)",
-   "description": "Hacer funcional el selector de idioma de Ajustes: infraestructura i18n en Next.js App Router, extracción de literales a diccionarios ES/EN y aplicación de la preferencia guardada (user_preferences.language) en toda la UI. Origen: Incidencias.md #4 (2026-07-04).",
-   "status": "done",
-   "sdd": true,
-   "priority": 18,
-   "tags": [
-    "frontend",
-    "i18n"
-   ],
-   "dependencies": [
-    "F-012"
-   ],
-   "notes": "LARGE. Core implementado con next-intl basado en cookies, sin ruteo internacional prefijado para preservar los marcadores de los usuarios. Extracción manual pospuesta a la F-023."
-  },
-  {
-   "id": "F-019",
-   "name": "chat-model-selection",
-   "title": "Selección de modelo LLM del chat por usuario registrado",
-   "description": "Anónimos usan el modelo por defecto del servidor (LLM_MODEL → gpt-oss-20b); registrados eligen en Ajustes entre una lista corta curada de modelos NIM (whitelist LLM_ALLOWED_MODELS validada en servidor, todos verificados con tool calling). Nueva columna user_preferences.llm_model, endpoint GET /chat/models, resolución de modelo por petición en chat_service, selector en /settings con nota de velocidad variable. Origen: propuesta del humano 2026-07-04.",
-   "status": "done",
-   "spec_path": "proyecto/docs/specs/model-selection.md",
-   "gate1_approved": "2026-07-04",
-   "gate1_5_approved": "2026-07-04",
-   "gate2_approved": "2026-07-04",
-   "reviewer_verdict": "PASS",
-   "security_verdict": "PASS",
-   "sdd": true,
-   "priority": 19,
-   "tags": [
-    "backend",
-    "frontend",
-    "database",
-    "llm",
-    "settings"
-   ],
-   "dependencies": [
-    "F-012",
-    "F-014"
-   ],
-   "security_applies": true,
-   "notes": "LARGE (DB-HEAVY). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 17 tests nuevos (12 BE + 5 FE), suites completas verdes, tsc limpio. Doble puerta: reviewer PASS + security PASS. Catálogo de 6 modelos verificado en vivo con tool calling. Desplegada 2026-07-04: migración add_llm_model_to_user_preferences aplicada vía MCP (verificada), Render auto-deploy OK (GET /chat/models en prod devuelve los 6 modelos con default gpt-oss-20b — LLM_MODEL ya estaba bien en Render), Vercel deploy dpl_5LYbZQuaLUeZRiVP5E9pKAfNsL5d READY. Smoke prod OK."
-  },
-  {
-   "id": "F-020",
-   "name": "search-symbol-normalization",
-   "title": "Normalización de símbolos en búsqueda (Finnhub → yfinance)",
-   "description": "Finnhub search devuelve símbolos con formato de exchange (QBTC.U.TO) que yfinance no resuelve → 404 en la página de detalle. Normalizar o filtrar antes de redirigir. Gap aflorado por F-016.",
-   "status": "done",
-   "sdd": true,
-   "priority": 20,
-   "tags": [
-    "backend",
-    "search"
-   ],
-   "dependencies": [
-    "F-002",
-    "F-016"
-   ],
-   "notes": "TDD Rojo/Verde superado depurando 'is_resolvable_ticker' en assert_service Python para excluir todos los sufijos divididos por puntos."
-  },
-  {
-   "id": "F-021",
-   "name": "market-monitor-watchlist",
-   "title": "Monitor de mercado con pestañas + Watchlist de favoritos",
-   "description": "Transformar la sección Mercado del dashboard en un monitor financiero con 3 pestañas (Popular Indices / Top / Under Performers, 3 cards cada una con sparkline y gradiente) alimentado por 9 ETFs proxy de índices globales. Sección Mis favoritos para usuarios registrados (máx 3, persistidos en BD). Endpoint dedicado GET /market/overview con caché 5 min. Origen: propuesta del humano 2026-07-05.",
-   "status": "done",
-   "gate2_approved": "2026-07-05",
-   "spec_path": "proyecto/docs/specs/market-monitor-watchlist.md",
-   "gate1_approved": "2026-07-05",
-   "gate1_5_approved": "2026-07-05",
-   "reviewer_verdict": "PASS",
-   "security_verdict": "PASS",
-   "sdd": true,
-   "priority": 21,
-   "tags": [
-    "backend",
-    "frontend",
-    "database",
-    "dashboard"
-   ],
-   "dependencies": [
-    "F-005",
-    "F-012"
-   ],
-   "security_applies": true,
-   "notes": "LARGE (DB-HEAVY). GATE 1 y 1.5 aprobados 2026-07-05. 7 R-nnn, 26 tests (13 BE + 13 FE), suites completas verdes. Doble puerta: reviewer PASS + security PASS. Migración create_user_watchlist aplicada vía Supabase MCP (tabla + RLS + política verificados, advisor limpio). Backend: services/market_overview.py (caché TTLCache 300s, 9 ETFs proxy), api/market.py (GET /market/overview), api/watchlist.py (GET/POST/DELETE /user/watchlist con validación regex). Frontend: MarketMonitor.tsx (3 pestañas + sparkline SVG), WatchlistSection.tsx (favoritos + búsqueda + añadir/quitar), page.tsx refactorizado. GDPR export incluye watchlist."
-  },
-  {
-   "id": "F-022",
-   "name": "portfolio-workspace",
-   "title": "Workspace de carteras — CRUD, simulación, Stitch design, crypto, dashboard cards",
-   "description": "Refactorización completa de /portfolio: diseño Stitch (8+4 grid), CRUD carteras/activos para registrados (consume backend F-011), simulación anónima mejorada, crypto en composición, dashboard cards con valor/cambio/riesgo, integración de análisis de riesgo como pestaña, stress-test y rebalanceo. 8 funciones API client nuevas en api.ts. /risk se mantiene como acceso directo.",
-   "status": "done",
-   "gate1_approved": "2026-07-05",
-   "gate1_5_approved": "2026-07-05",
-   "gate2_approved": "2026-07-05",
-   "spec_path": "proyecto/docs/specs/portfolio-workspace.md",
-   "sdd": true,
-   "priority": 22,
-   "tags": [
-    "frontend",
-    "api-client",
-    "dashboard",
-    "portfolio",
-    "crypto"
-   ],
-   "dependencies": [
-    "F-011",
-    "F-012",
-    "F-002"
-   ],
-   "security_applies": true,
-   "notes": "LARGE. 11 R-nnn, 41 tests (3 archivos). Reviewer PASS, Security PASS. GATE 2 aprobado 2026-07-05."
-  },
-  {
-   "id": "F-023",
-   "name": "full-i18n-extraction",
-   "title": "Extracción y traducción completa de literales (ES/EN)",
-   "description": "Recorrer manual y mecánicamente todos los componentes React y páginas del proyecto buscando literales de texto sueltos para extraerlos a los diccionarios es.json y en.json. Opcional o post-producto MVP. El mecanismo (infraestructura) ya fue consolidado en la F-018.",
-   "status": "done",
-   "sdd": false,
-   "priority": 23,
-   "tags": [
-    "frontend",
-    "i18n",
-    "manual-task"
-   ],
-   "dependencies": [
-    "F-018"
-   ],
-   "notes": "Cerrada por confirmación del humano 2026-07-09. 10 commits (2745352..35283d3): nav/Sidebar/FloatingAssistant, home (cards+MarketMonitor), portfolio (empty state+cabecera), news, lab, risk/compare/SearchBar, footer disclaimer (LayoutShell), formularios de /settings. en.json/es.json ampliados en paralelo en cada commit. Tarea manual (sdd:false), sin Gates ni tests dedicados. Regla de dominio añadida en rules/proyecto.md: toda nueva UI debe incluir sus literales en los diccionarios desde el primer commit."
-  },
-  {
-   "id": "F-024",
-   "name": "i18n-phase-2",
-   "title": "i18n fase 2 — flujos auth, onboarding, pestañas de portfolio, perfil y detalle de activo",
-   "description": "Alcance residual detectado en el análisis 2026-07-09 tras cerrar F-023: solo 14 de 57 componentes usan useTranslations. Quedan con literales españoles hardcodeados: flujo auth completo (LoginCard/LoginForm/SignupForm/ResetPassword/ForgotPassword/VerifyEmail/PasswordRulesHint/RequireAuthModal), onboarding (wizard + 3 steps + nav), pestañas de portfolio (StressTestTab/RebalanceTab/RiskTab/AddAssetModal/PerformanceChart), ProfileView, asset/[ticker], /privacy, DataBadge/PriceDisplay (~60 literales candidatos). Con locale EN la UI queda mixta ES/EN en esas superficies.",
-   "status": "pending",
-   "sdd": false,
-   "priority": 24,
-   "tags": [
-    "frontend",
-    "i18n",
-    "manual-task"
-   ],
-   "dependencies": [
-    "F-023"
-   ],
-   "notes": "Registrada 2026-07-09 para que el alcance restante quede visible. El humano decidirá cuándo priorizarla."
-  },
-  {
-   "id": "F-025",
-   "name": "e2e-smoke",
-   "title": "Smoke E2E con Playwright contra build de producción",
-   "description": "Un único spec (login → dashboard → portfolio) ejecutado contra `next build && next start` para cazar la clase de bugs que solo aparecen en build de producción y no en `next dev` ni en Vitest/jsdom — ya ocurrió dos veces con useSearchParams sin <Suspense> (2026-07-02 en /login y 2026-07-06 en /portfolio). Requiere mini-GATE 0 (dependencia nueva @playwright/test).",
-   "status": "pending",
-   "sdd": false,
-   "priority": 25,
-   "tags": [
-    "frontend",
-    "testing",
-    "e2e"
-   ],
-   "dependencies": [
-    "F-012"
-   ],
-   "notes": "Registrada 2026-07-09 desde el análisis de mejoras. Valor: red de seguridad pre-deploy dado que no hay CI (decisión humana: deploys manuales por límites del plan free de Render)."
-  },
-  {
-   "id": "F-032",
-   "name": "global-ai-widget",
-   "title": "Asistente IA flotante global (FloatingAssistant)",
-   "description": "Sustituye la ruta aislada /chat por un widget flotante (FAB) anclado a LayoutShell, disponible desde cualquier ruta protegida, que preserva el historial de conversación en memoria de React al navegar entre páginas. Reutiliza íntegramente el backend de chat agentic (F-014): mismo streaming SSE vía api/chat.py, sin cambios de contrato.",
-   "status": "done",
-   "sdd": true,
-   "spec_path": "proyecto/docs/specs/global-ai-widget.md",
-   "priority": 32,
-   "tags": [
-    "frontend",
-    "ai",
-    "ui"
-   ],
-   "dependencies": [
-    "F-014"
-   ],
-   "security_applies": false,
-   "security_omission_reason": "Widget de UI puro que reutiliza sin cambios el backend de chat ya auditado en F-014; sin datos nuevos ni superficie de ataque adicional.",
-   "notes": "Implementado sin pipeline harness (sin Gates, sin reviewer/security-auditor formales) — mismo patrón que F-011. Commits: e5fbae4 (extracción de /chat a FloatingAssistant), 96a526b (expandir/colapsar), 1ed96a1 (marca EU AI Act). Regresión detectada tras el despliegue: el wrapper `fixed z-50` del widget quedaba siempre montado en el DOM (oculto solo con opacity-0/scale-50, no desmontado), y su hitbox invisible capturaba clics del Topbar inferior (z-30) — logout, buscador global y accesos rápidos dejaron de responder. Corregido en `ec48f07` (pointer-events-none en el wrapper + pointer-events-auto explícito en FAB y ventana) y documentado en `docs/specs/global-ai-widget.md` §Bug Retrospective (`0fd365f`). Verificado en producción tras redeploy manual del humano: el bundle servido en `tfm-frontend-plum.vercel.app` contiene el patrón `pointer-events-auto`/`pointer-events-none` corregido. Barrido de otros overlays de la app (GlobalSearch, NotificationsPanel, RequireAuthModal, AddAssetModal) sin el mismo riesgo — todos usan montaje condicional. Sin test de regresión: esta clase de bug (layout/hit-testing con transform+pointer-events) es invisible para Vitest/jsdom y solo la detectaría un E2E real — ver F-025."
-  },
-  {
-   "id": "F-033",
-   "name": "lazy-alert-evaluation",
-   "title": "Evaluación perezosa de alertas de precio",
-   "description": "Las alertas (price_above/price_below/change_pct) tenían CRUD completo pero ningún mecanismo evaluaba el precio actual contra el umbral — triggered_at nunca se rellenaba, así que la sección 'Alertas' de NotificationsPanel estaba siempre vacía. Detectado en el análisis de código 2026-07-09. Sin scheduler en segundo plano (Render free duerme el servicio sin tráfico): se añade evaluate_alerts(), enganchada en GET /alerts, que comprueba las alertas activas y no disparadas del usuario justo antes de devolver la lista, aprovechando la caché de cotizaciones existente (TTLCache 30s).",
-   "status": "done",
-   "sdd": false,
-   "priority": 33,
-   "tags": [
-    "backend",
-    "alerts"
-   ],
-   "dependencies": [],
-   "security_applies": false,
-   "security_omission_reason": "Solo lectura de cotizaciones ya cacheadas y UPDATE de triggered_at/is_active sobre alertas propias del usuario (misma comprobación de propiedad que el resto del CRUD); sin superficie nueva.",
-   "notes": "Implementación directa con tests (sin Spec BDD formal). services/alerts_service.py: evaluate_alerts() — SELECT de alertas is_active=true AND triggered_at IS NULL, _get_quote() por símbolo (return_exceptions=True), compara price_above/price_below/abs(change_pct)>=threshold, UPDATE triggered_at=NOW()+is_active=false por cada disparo. api/alerts.py: GET /alerts llama evaluate_alerts() antes de listar. 6 tests nuevos en tests/backend/test_alerts.py (price_above, price_below, change_pct absoluto, no-disparo, sin pendientes, wiring del endpoint). 140 tests backend pass + 1 xfail. LIMITACIÓN CONOCIDA (evaluación perezosa, no tiempo real): solo se dispara cuando el usuario ya está usando la app — si nadie abre la sesión, la alerta se marca como disparada la próxima vez que se consulte /alerts, no en el instante real. Además: no existe todavía ningún formulario en el frontend para CREAR alertas (POST /alerts nunca se llama desde la UI) — la evaluación queda inerte hasta que se añada esa UI."
-  },
-  {
-   "id": "F-034",
-   "name": "create-manage-alerts-ui",
-   "title": "UI para crear y gestionar alertas de precio",
-   "description": "F-033 dejó la evaluación perezosa funcionando pero inerte: no había ningún formulario en el frontend para crear una alerta (POST /alerts nunca se llamaba). Analizadas 6 posibilidades de ubicación (ficha de activo, watchlist, holdings del portfolio, sección en /settings, página dedicada en Sidebar, menú dentro de la propia campana) — elegida la combinación de menor coste con mejor cobertura: (A) botón 'Crear alerta' en la ficha de activo (/asset/[ticker]), con el ticker ya en contexto; (F) enlace 'Gestionar alertas' en el footer del NotificationsPanel que abre un modal con listado completo + creación manual (ticker+tipo+umbral) + borrado.",
-   "status": "done",
-   "sdd": false,
-   "priority": 34,
-   "tags": [
-    "frontend",
-    "alerts"
-   ],
-   "dependencies": [
-    "F-033"
-   ],
-   "security_applies": false,
-   "security_omission_reason": "Solo UI de cliente sobre endpoints /alerts ya existentes y auditados (ownership por user_id en el backend); sin superficie nueva.",
-   "notes": "lib/api.ts: AlertCreateInput + createAlert()/deleteAlert() (antes solo existía listAlerts()). components/alerts/CreateAlertModal.tsx: formulario con symbol fijo (viene del route param), tipo (price_above/price_below/change_pct) y umbral — usado desde app/asset/[ticker]/page.tsx junto a un nuevo botón 'Crear alerta' en la cabecera; gatea con RequireAuthModal (nuevo contexto 'create_alert') si el usuario no está autenticado. components/alerts/ManageAlertsModal.tsx: listado completo (no solo disparadas) + mini-formulario de creación con ticker libre (validado con la misma regex que el backend) + borrado por alerta — reachable desde un footer sticky nuevo en NotificationsPanel.tsx ('Gestionar alertas', solo visible autenticado). Topbar.tsx expone `refreshAlerts` como callback (antes solo un efecto interno) para que el modal pueda refrescar el badge/lista tras crear o borrar. 14 tests nuevos (create-alert-modal.test.tsx ×4, manage-alerts-modal.test.tsx ×6, notifications-panel.test.tsx +2, asset-detail-alert.test.tsx ×2). 192 tests frontend pass + 2 skip (178→192), tsc limpio, verify.ps1 completo en verde. Backend sin cambios (los endpoints CRUD ya existían). VERIFICACIÓN EN PRODUCCIÓN (2026-07-09, probando en local contra la BD real): confirmado con consultas directas a Supabase que crear/listar/borrar funcionan de verdad end-to-end. Encontrados y corregidos 2 problemas: (1) el botón de borrar no daba feedback visual durante la petición, pareciendo no funcionar aunque el borrado sí se completaba (confirmado con SELECT directo) — CORREGIDO: estado deletingIds (botón deshabilitado + icono girando) y deleteError (mensaje si falla de verdad) en ManageAlertsModal.tsx; (2) un ticker con typo (ej. 'APPL') no resolvía cotización en Finnhub → evaluate_alerts() lo ignoraba en silencio para siempre, sin aviso — CORREGIDO de raíz a petición del humano ('para que se pueda seleccionar un valor por la descripción'): el campo de ticker libre de ManageAlertsModal.tsx pasó a ser una búsqueda por nombre/ticker con selección de resultados reales (mismo patrón search+seqRef que AddAssetModal/GlobalSearch, vía api.searchAssets) — ya no es posible crear una alerta para un símbolo inexistente, así que la validación en el backend (create_alert()) deja de ser necesaria como primera línea de defensa. 193 tests frontend pass + 2 skip, tsc limpio, verify.ps1 completo en verde. (3) 2026-07-10, bug con mensaje explícito del navegador ('Failed to execute json on Response: Unexpected end of JSON input') — causa raíz real del problema de borrado: fetchApi() en lib/api.ts llamaba res.json() incondicionalmente incluso ante 204 No Content (el borrado en el backend siempre funcionó, confirmado con SELECT directo); fetchUserApi ya cubría este caso, fetchApi no — CORREGIDO añadiendo el mismo `if (res.status === 204) return undefined as T`. 1 test de regresión que reproduce el error exacto. 194 tests frontend pass + 2 skip, tsc limpio, verify.ps1 completo en verde."
-  },
-  {
-   "id": "F-043",
-   "name": "quant-metrics-upgrade",
-   "title": "Corrección estadística del modelo cuantitativo y métricas avanzadas",
-   "description": "Cono de dispersión con escalado raíz-de-t (GBM sobre log-retornos) en vez de composición de percentiles diarios; la predicción del XGBoost pasa a ser la deriva del centro del cono (acotada, con degradación a media histórica); Sharpe con T-bill 3M real de FRED (caché 24h, fallback 5%); Sortino y VaR 95% histórico añadidos a PortfolioResponse; módulo compartido quant/concentration.py para HHI/top1/top3. Sin cambios de contrato: solo campos nuevos.",
-   "status": "done",
-   "sdd": true,
-   "spec_path": "proyecto/docs/specs/quant-metrics-upgrade.md",
-   "priority": 43,
-   "tags": [
-    "backend",
-    "quant",
-    "ml",
-    "data"
-   ],
-   "dependencies": [
-    "F-004",
-    "F-011"
-   ],
-   "security_applies": true
-  }
- ]
+    "project": "AI Portfolio Analyzer",
+    "description": "Aplicación web de análisis financiero multi-activo con chat asistido por IA. TFM universitario.",
+    "rules": {
+        "one_feature_at_a_time": true,
+        "require_approved_spec_to_implement": true,
+        "require_tests_to_close": true,
+        "valid_status": [
+            "pending",
+            "awaiting_gate_1",
+            "awaiting_gate_1_5",
+            "in_progress",
+            "awaiting_gate_2",
+            "done",
+            "blocked"
+        ],
+        "sdd_required_when": "feature has \"sdd\": true"
+    },
+    "features": [
+        {
+            "id": "F-001",
+            "name": "base-technical-setup",
+            "title": "Base técnica del proyecto",
+            "description": "Estructura de monorepo, Docker Compose, FastAPI skeleton, Next.js skeleton, conexión BD, scripts verify",
+            "status": "done",
+            "sdd": false,
+            "priority": 1,
+            "tags": [
+                "infra",
+                "setup"
+            ],
+            "dependencies": []
+        },
+        {
+            "id": "F-002",
+            "name": "asset-search",
+            "title": "Búsqueda de activos",
+            "description": "Búsqueda de fondos, ETFs y criptomonedas por ticker o nombre. Integración con APIs gratuitas (Yahoo Finance, CoinGecko).",
+            "status": "done",
+            "sdd": true,
+            "priority": 2,
+            "tags": [
+                "backend",
+                "frontend",
+                "api"
+            ],
+            "dependencies": [
+                "F-001"
+            ]
+        },
+        {
+            "id": "F-003",
+            "name": "asset-detail",
+            "title": "Ficha de activo",
+            "description": "Página detalle con métricas, gráfico de evolución, datos históricos y noticias relacionadas.",
+            "status": "done",
+            "sdd": true,
+            "priority": 3,
+            "tags": [
+                "backend",
+                "frontend",
+                "charts"
+            ],
+            "dependencies": [
+                "F-002"
+            ]
+        },
+        {
+            "id": "F-004",
+            "name": "portfolio-analysis",
+            "title": "Análisis de cartera",
+            "description": "Carga de cartera por CSV/JSON o simulación manual. Cálculo de métricas: Sharpe, volatilidad, drawdown, concentración, diversificación.",
+            "status": "done",
+            "sdd": true,
+            "priority": 4,
+            "tags": [
+                "backend",
+                "frontend",
+                "analysis"
+            ],
+            "dependencies": [
+                "F-003"
+            ]
+        },
+        {
+            "id": "F-005",
+            "name": "dashboard",
+            "title": "Dashboard general",
+            "description": "Panel principal con resumen de mercado, activos seguidos, cartera activa y noticias recientes.",
+            "status": "done",
+            "sdd": true,
+            "priority": 5,
+            "tags": [
+                "frontend",
+                "dashboard"
+            ],
+            "dependencies": [
+                "F-004"
+            ]
+        },
+        {
+            "id": "F-006",
+            "name": "financial-news",
+            "title": "Noticias financieras",
+            "description": "Agregación de noticias de activos seguidos. Almacenamiento con embeddings para búsqueda semántica (RAG).",
+            "status": "done",
+            "sdd": true,
+            "priority": 6,
+            "tags": [
+                "backend",
+                "rag",
+                "pgvector"
+            ],
+            "dependencies": [
+                "F-002"
+            ]
+        },
+        {
+            "id": "F-007",
+            "name": "ai-chat-assistant",
+            "title": "Chat asistido por IA",
+            "description": "Chat conversacional que responde preguntas sobre activos, cartera y noticias usando RAG + LLM. Consultas en lenguaje natural sobre datos recuperados.",
+            "status": "done",
+            "sdd": true,
+            "priority": 7,
+            "tags": [
+                "backend",
+                "frontend",
+                "llm",
+                "rag"
+            ],
+            "dependencies": [
+                "F-006",
+                "F-004"
+            ]
+        },
+        {
+            "id": "F-008",
+            "name": "report-generation",
+            "title": "Generación de informes",
+            "description": "Generación de informe/resumen de cartera o activo en formato descargable (PDF/Markdown) con métricas, gráficos y análisis.",
+            "status": "done",
+            "sdd": true,
+            "priority": 8,
+            "tags": [
+                "backend",
+                "reports"
+            ],
+            "dependencies": [
+                "F-004"
+            ]
+        },
+        {
+            "id": "F-009",
+            "name": "asset-comparator",
+            "title": "Comparador de activos",
+            "description": "Comparativa lado a lado de dos o más activos con métricas y gráficos superpuestos.",
+            "status": "done",
+            "sdd": true,
+            "priority": 9,
+            "tags": [
+                "backend",
+                "frontend",
+                "charts"
+            ],
+            "dependencies": [
+                "F-003"
+            ]
+        },
+        {
+            "id": "F-010",
+            "name": "risk-analysis",
+            "title": "Análisis de riesgos",
+            "description": "Implementar diseño de mockup (cinematic_cta.html) en ecosistema nativo Next.js. Renderizado condicional en app/page.tsx: invitados consumen Landing (componente LandingPage.tsx con motor hls.js y Frosted Glass CTAs), autenticados consumen el Dashboard actual.",
+            "status": "awaiting_gate_3",
+            "sdd": true,
+            "priority": 10,
+            "tags": [
+                "backend",
+                "analysis",
+                "risk"
+            ],
+            "dependencies": [
+                "F-004"
+            ]
+        },
+        {
+            "id": "F-011",
+            "name": "v16-refactorization",
+            "title": "Refactorización v1.6 completa",
+            "description": "6 fases: M (migración Finnhub), A (auth Supabase JWT+RLS), B (portfolio CRUD+wealth), C (chat RAG+alertas), D (Stitch design system), E (XGBoost dispersion lab). Nuevas tablas, endpoints, frontend pages.",
+            "status": "done",
+            "sdd": true,
+            "priority": 11,
+            "tags": [
+                "backend",
+                "frontend",
+                "auth",
+                "database",
+                "quant",
+                "design-system"
+            ],
+            "dependencies": [
+                "F-001",
+                "F-002",
+                "F-003",
+                "F-004",
+                "F-005",
+                "F-006",
+                "F-007"
+            ],
+            "security_applies": true,
+            "security_verdict": "PASS (re-audit 2026-06-30)",
+            "reviewer_verdict": "PASS",
+            "gate2_approved": "2026-06-30",
+            "notes": "Implementado sin pipeline harness. Audit retroactivo aplicado 2026-06-30. 19 correcciones aplicadas (1 Crítico, 3 Altos, 5 Medios, 4 Importantes, 6 Sugerencias). GATE 2 aprobado."
+        },
+        {
+            "id": "F-012",
+            "name": "auth-frontend",
+            "title": "Frontend de autenticación Supabase (Fase A.2)",
+            "description": "Cliente Supabase, hook de sesión, páginas /login y /signup, conexión del botón 'Iniciar sesión' del Topbar, interceptor JWT en lib/api.ts, onboarding 3 pasos, página /profile, CTA contextuales (§2.4) y protección de rutas. Cierra la brecha entre backend de auth (operativo, F-011) y UI (inexistente). Opcionalmente incluye endpoints GDPR backend (DELETE /user/account, GET /user/export) — decisión en GATE 1.",
+            "status": "done",
+            "sdd": true,
+            "priority": 12,
+            "tags": [
+                "frontend",
+                "auth",
+                "supabase",
+                "gdpr"
+            ],
+            "dependencies": [
+                "F-011"
+            ],
+            "security_applies": true,
+            "spec_path": "proyecto/docs/specs/auth-frontend.md",
+            "gate1_approved": "2026-06-30",
+            "reviewer_verdict": "PASS",
+            "security_verdict": "PASS",
+            "gate2_approved": "2026-07-01",
+            "notes": "LARGE. GATE 1: 2026-06-30. GATE 2: 2026-07-01. 11 R-nnn, 122 tests (57 FE + 65 BE + 1 xfail). Doble puerta: reviewer PASS + security PASS. 5 Importantes + 4 Medios documentados (no bloqueantes)."
+        },
+        {
+            "id": "F-013",
+            "name": "upgrade-frontend-deps",
+            "title": "Upgrade dependencias frontend (CVEs pre-existentes)",
+            "description": "Upgrade Next.js 14→16, React 18→19, Vitest 1→4, eslint-config-next. Resolver 9 CVEs pre-existentes (1 crítica, 5 altas, 3 moderadas). Sin comportamiento nuevo.",
+            "status": "done",
+            "sdd": false,
+            "priority": 13,
+            "tags": [
+                "frontend",
+                "security",
+                "infra"
+            ],
+            "dependencies": [
+                "F-012"
+            ],
+            "security_applies": true,
+            "notes": "MEDIUM. Next.js 14→16.2.9, React 18→19.2.7, Vitest 1→4.1.9, eslint 8→10.6.0. CVEs: 9→2 (residual postcss moderate inside Next.js, not actionable). Vitest config migrated esbuild→oxc. All 58 FE tests + 65 BE tests pass."
+        },
+        {
+            "id": "F-014",
+            "name": "agentic-chat",
+            "title": "Chat agentic con tool use + streaming (proveedor LLM configurable)",
+            "description": "Migrar el chat de heurísticas de keywords a tool use nativo del LLM (search_assets, get_asset_detail, analyze_portfolio, search_news como tools). Cliente LLM agnóstico de proveedor vía SDK openai con base_url configurable — por defecto NVIDIA NIM gratuito (gpt-oss-120b), Anthropic enchufable vía endpoint de compatibilidad. Respuestas en streaming SSE (backend StreamingResponse + frontend render incremental). Conserva rate limiting, historial y modo degradado sin API key.",
+            "status": "done",
+            "sdd": true,
+            "priority": 14,
+            "tags": [
+                "backend",
+                "frontend",
+                "llm",
+                "tool-use",
+                "streaming"
+            ],
+            "dependencies": [
+                "F-007",
+                "F-011"
+            ],
+            "security_applies": true,
+            "reviewer_verdict": "PASS",
+            "security_verdict": "PASS",
+            "spec_path": "proyecto/docs/specs/agentic-chat.md",
+            "gate1_approved": "2026-07-02",
+            "gate2_approved": "2026-07-02",
+            "notes": "LARGE. mini-GATE 0 + GATE 1 + GATE 1.5 + GATE 2 aprobados 2026-07-02. 8 R-nnn, 26 tests nuevos (18 BE + 8 FE), 83 BE + 66 FE verdes. Doble puerta: reviewer PASS + security PASS. Requiere LLM_API_KEY (NVIDIA build.nvidia.com, gratis) en .env local y Render para activar el chat."
+        },
+        {
+            "id": "F-015",
+            "name": "profile-personal-data",
+            "title": "Datos personales en Mi perfil (nombre, apellidos, fecha de nacimiento)",
+            "description": "Ampliar user_profiles con first_name, last_name y birth_date (migración BD), exponerlos en GET/PATCH /user/profile y añadir los campos al formulario de edición de ProfileView. Origen: Incidencias.md #2 (2026-07-04).",
+            "status": "done",
+            "spec_path": "proyecto/docs/specs/profile-personal-data.md",
+            "gate1_approved": "2026-07-04",
+            "gate1_5_approved": "2026-07-04",
+            "gate2_approved": "2026-07-04",
+            "reviewer_verdict": "PASS",
+            "security_verdict": "PASS",
+            "sdd": true,
+            "priority": 15,
+            "tags": [
+                "backend",
+                "frontend",
+                "database",
+                "gdpr"
+            ],
+            "dependencies": [
+                "F-012"
+            ],
+            "security_applies": true,
+            "notes": "DB-HEAVY (nuevas columnas en user_profiles → database-reviewer en Fase A). Datos personales → security_applies. Export GDPR incluye los campos nuevos. GATE 2 aprobado 2026-07-04 (orden «subimos a produccion», ratificado explícitamente: «apruebo F-015 Fase B»). Migración add_personal_data_to_user_profiles aplicada a Supabase vía MCP 2026-07-04 (verificada: 3 columnas nullable + CHECK). Deploy: Vercel vía CLI; Render manual si el auto-deploy no dispara."
+        },
+        {
+            "id": "F-016",
+            "name": "topbar-global-search",
+            "title": "Buscador global funcional en Topbar",
+            "description": "Convertir el input decorativo del Topbar en un buscador global: dropdown de resultados con precio y variación, navegación a /asset/{ticker}, atajo Ctrl+K, búsquedas recientes (localStorage) y estados de carga/vacío. Reutiliza GET /assets/search (F-002) y patrones de SearchBar.tsx. Origen: Incidencias.md #5 (2026-07-04).",
+            "status": "done",
+            "spec_path": "proyecto/docs/specs/topbar-global-search.md",
+            "gate1_approved": "2026-07-04",
+            "gate1_5_approved": "2026-07-04",
+            "gate2_approved": "2026-07-04",
+            "reviewer_verdict": "PASS",
+            "security_verdict": "PASS",
+            "sdd": true,
+            "priority": 16,
+            "tags": [
+                "frontend",
+                "search",
+                "ux"
+            ],
+            "dependencies": [
+                "F-002"
+            ],
+            "notes": "LARGE (solo frontend, sin GATE 0 — cero deps nuevas). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 16 tests FE nuevos, suite completa 90 pass + 2 skip, tsc limpio. Doble puerta: reviewer PASS + security PASS. Componentes: topbar/GlobalSearch.tsx + topbar/Sparkline.tsx. Desplegada a producción vía Vercel CLI 2026-07-04."
+        },
+        {
+            "id": "F-017",
+            "name": "notifications-panel",
+            "title": "Panel de notificaciones + selector de idioma en Topbar",
+            "description": "Activar la campana del Topbar: panel desplegable con 3 secciones (alertas disparadas, noticias de favoritos, movimientos destacados). Badge con contador. Estado vacío 'Ya estás al día'. Leídos en localStorage. Selector de idioma (ES/EN) junto a la campana con bandera SVG. Opción A: solo frontend, sin tabla nueva, reutiliza endpoints existentes (alerts, news/recent, watchlist+assetDetail). Origen: Incidencias.md #6 + propuesta 2026-07-05.",
+            "status": "done",
+            "gate2_approved": "2026-07-05",
+            "spec_path": "proyecto/docs/specs/notifications-panel.md",
+            "gate1_approved": "2026-07-05",
+            "gate1_5_approved": "2026-07-05",
+            "reviewer_verdict": "PASS",
+            "sdd": true,
+            "priority": 17,
+            "tags": [
+                "frontend",
+                "notifications",
+                "i18n"
+            ],
+            "dependencies": [
+                "F-011",
+                "F-012",
+                "F-021"
+            ],
+            "security_applies": false,
+            "security_omission_reason": "Frontend-only, sin BD nueva, sin endpoints nuevos, sin datos sensibles. Reutiliza endpoints existentes ya auditados.",
+            "notes": "MEDIUM (solo frontend). 8 R-nnn, 16 tests FE (4 LangSelector + 12 NotificationsPanel), suite completa 120 pass + 2 skip (1 pre-existing failure en home.test.tsx). Opción A aprobada por el humano: sin tabla user_notifications, leídos en localStorage, datos de endpoints existentes. Reviewer PASS, security N/A. Componentes: topbar/LangSelector.tsx, topbar/NotificationsPanel.tsx, Topbar.tsx actualizado, api.ts ampliado (AlertOut + listAlerts)."
+        },
+        {
+            "id": "F-018",
+            "name": "i18n-language-switch",
+            "title": "Internacionalización operativa (ES/EN)",
+            "description": "Hacer funcional el selector de idioma de Ajustes: infraestructura i18n en Next.js App Router, extracción de literales a diccionarios ES/EN y aplicación de la preferencia guardada (user_preferences.language) en toda la UI. Origen: Incidencias.md #4 (2026-07-04).",
+            "status": "done",
+            "sdd": true,
+            "priority": 18,
+            "tags": [
+                "frontend",
+                "i18n"
+            ],
+            "dependencies": [
+                "F-012"
+            ],
+            "notes": "LARGE. Core implementado con next-intl basado en cookies, sin ruteo internacional prefijado para preservar los marcadores de los usuarios. Extracción manual pospuesta a la F-023."
+        },
+        {
+            "id": "F-019",
+            "name": "chat-model-selection",
+            "title": "Selección de modelo LLM del chat por usuario registrado",
+            "description": "Anónimos usan el modelo por defecto del servidor (LLM_MODEL → gpt-oss-20b); registrados eligen en Ajustes entre una lista corta curada de modelos NIM (whitelist LLM_ALLOWED_MODELS validada en servidor, todos verificados con tool calling). Nueva columna user_preferences.llm_model, endpoint GET /chat/models, resolución de modelo por petición en chat_service, selector en /settings con nota de velocidad variable. Origen: propuesta del humano 2026-07-04.",
+            "status": "done",
+            "spec_path": "proyecto/docs/specs/model-selection.md",
+            "gate1_approved": "2026-07-04",
+            "gate1_5_approved": "2026-07-04",
+            "gate2_approved": "2026-07-04",
+            "reviewer_verdict": "PASS",
+            "security_verdict": "PASS",
+            "sdd": true,
+            "priority": 19,
+            "tags": [
+                "backend",
+                "frontend",
+                "database",
+                "llm",
+                "settings"
+            ],
+            "dependencies": [
+                "F-012",
+                "F-014"
+            ],
+            "security_applies": true,
+            "notes": "LARGE (DB-HEAVY). GATE 1, 1.5 y 2 aprobados 2026-07-04. 6 R-nnn, 17 tests nuevos (12 BE + 5 FE), suites completas verdes, tsc limpio. Doble puerta: reviewer PASS + security PASS. Catálogo de 6 modelos verificado en vivo con tool calling. Desplegada 2026-07-04: migración add_llm_model_to_user_preferences aplicada vía MCP (verificada), Render auto-deploy OK (GET /chat/models en prod devuelve los 6 modelos con default gpt-oss-20b — LLM_MODEL ya estaba bien en Render), Vercel deploy dpl_5LYbZQuaLUeZRiVP5E9pKAfNsL5d READY. Smoke prod OK."
+        },
+        {
+            "id": "F-020",
+            "name": "search-symbol-normalization",
+            "title": "Normalización de símbolos en búsqueda (Finnhub → yfinance)",
+            "description": "Finnhub search devuelve símbolos con formato de exchange (QBTC.U.TO) que yfinance no resuelve → 404 en la página de detalle. Normalizar o filtrar antes de redirigir. Gap aflorado por F-016.",
+            "status": "done",
+            "sdd": true,
+            "priority": 20,
+            "tags": [
+                "backend",
+                "search"
+            ],
+            "dependencies": [
+                "F-002",
+                "F-016"
+            ],
+            "notes": "TDD Rojo/Verde superado depurando 'is_resolvable_ticker' en assert_service Python para excluir todos los sufijos divididos por puntos."
+        },
+        {
+            "id": "F-021",
+            "name": "market-monitor-watchlist",
+            "title": "Monitor de mercado con pestañas + Watchlist de favoritos",
+            "description": "Transformar la sección Mercado del dashboard en un monitor financiero con 3 pestañas (Popular Indices / Top / Under Performers, 3 cards cada una con sparkline y gradiente) alimentado por 9 ETFs proxy de índices globales. Sección Mis favoritos para usuarios registrados (máx 3, persistidos en BD). Endpoint dedicado GET /market/overview con caché 5 min. Origen: propuesta del humano 2026-07-05.",
+            "status": "done",
+            "gate2_approved": "2026-07-05",
+            "spec_path": "proyecto/docs/specs/market-monitor-watchlist.md",
+            "gate1_approved": "2026-07-05",
+            "gate1_5_approved": "2026-07-05",
+            "reviewer_verdict": "PASS",
+            "security_verdict": "PASS",
+            "sdd": true,
+            "priority": 21,
+            "tags": [
+                "backend",
+                "frontend",
+                "database",
+                "dashboard"
+            ],
+            "dependencies": [
+                "F-005",
+                "F-012"
+            ],
+            "security_applies": true,
+            "notes": "LARGE (DB-HEAVY). GATE 1 y 1.5 aprobados 2026-07-05. 7 R-nnn, 26 tests (13 BE + 13 FE), suites completas verdes. Doble puerta: reviewer PASS + security PASS. Migración create_user_watchlist aplicada vía Supabase MCP (tabla + RLS + política verificados, advisor limpio). Backend: services/market_overview.py (caché TTLCache 300s, 9 ETFs proxy), api/market.py (GET /market/overview), api/watchlist.py (GET/POST/DELETE /user/watchlist con validación regex). Frontend: MarketMonitor.tsx (3 pestañas + sparkline SVG), WatchlistSection.tsx (favoritos + búsqueda + añadir/quitar), page.tsx refactorizado. GDPR export incluye watchlist."
+        },
+        {
+            "id": "F-022",
+            "name": "portfolio-workspace",
+            "title": "Workspace de carteras — CRUD, simulación, Stitch design, crypto, dashboard cards",
+            "description": "Refactorización completa de /portfolio: diseño Stitch (8+4 grid), CRUD carteras/activos para registrados (consume backend F-011), simulación anónima mejorada, crypto en composición, dashboard cards con valor/cambio/riesgo, integración de análisis de riesgo como pestaña, stress-test y rebalanceo. 8 funciones API client nuevas en api.ts. /risk se mantiene como acceso directo.",
+            "status": "done",
+            "gate1_approved": "2026-07-05",
+            "gate1_5_approved": "2026-07-05",
+            "gate2_approved": "2026-07-05",
+            "spec_path": "proyecto/docs/specs/portfolio-workspace.md",
+            "sdd": true,
+            "priority": 22,
+            "tags": [
+                "frontend",
+                "api-client",
+                "dashboard",
+                "portfolio",
+                "crypto"
+            ],
+            "dependencies": [
+                "F-011",
+                "F-012",
+                "F-002"
+            ],
+            "security_applies": true,
+            "notes": "LARGE. 11 R-nnn, 41 tests (3 archivos). Reviewer PASS, Security PASS. GATE 2 aprobado 2026-07-05."
+        },
+        {
+            "id": "F-023",
+            "name": "full-i18n-extraction",
+            "title": "Extracción y traducción completa de literales (ES/EN)",
+            "description": "Recorrer manual y mecánicamente todos los componentes React y páginas del proyecto buscando literales de texto sueltos para extraerlos a los diccionarios es.json y en.json. Opcional o post-producto MVP. El mecanismo (infraestructura) ya fue consolidado en la F-018.",
+            "status": "done",
+            "sdd": false,
+            "priority": 23,
+            "tags": [
+                "frontend",
+                "i18n",
+                "manual-task"
+            ],
+            "dependencies": [
+                "F-018"
+            ],
+            "notes": "Cerrada por confirmación del humano 2026-07-09. 10 commits (2745352..35283d3): nav/Sidebar/FloatingAssistant, home (cards+MarketMonitor), portfolio (empty state+cabecera), news, lab, risk/compare/SearchBar, footer disclaimer (LayoutShell), formularios de /settings. en.json/es.json ampliados en paralelo en cada commit. Tarea manual (sdd:false), sin Gates ni tests dedicados. Regla de dominio añadida en rules/proyecto.md: toda nueva UI debe incluir sus literales en los diccionarios desde el primer commit."
+        },
+        {
+            "id": "F-024",
+            "name": "i18n-phase-2",
+            "title": "i18n fase 2 — flujos auth, onboarding, pestañas de portfolio, perfil y detalle de activo",
+            "description": "Alcance residual detectado en el análisis 2026-07-09 tras cerrar F-023: solo 14 de 57 componentes usan useTranslations. Quedan con literales españoles hardcodeados: flujo auth completo (LoginCard/LoginForm/SignupForm/ResetPassword/ForgotPassword/VerifyEmail/PasswordRulesHint/RequireAuthModal), onboarding (wizard + 3 steps + nav), pestañas de portfolio (StressTestTab/RebalanceTab/RiskTab/AddAssetModal/PerformanceChart), ProfileView, asset/[ticker], /privacy, DataBadge/PriceDisplay (~60 literales candidatos). Con locale EN la UI queda mixta ES/EN en esas superficies.",
+            "status": "pending",
+            "sdd": false,
+            "priority": 24,
+            "tags": [
+                "frontend",
+                "i18n",
+                "manual-task"
+            ],
+            "dependencies": [
+                "F-023"
+            ],
+            "notes": "Registrada 2026-07-09 para que el alcance restante quede visible. El humano decidirá cuándo priorizarla."
+        },
+        {
+            "id": "F-025",
+            "name": "e2e-smoke",
+            "title": "Smoke E2E con Playwright contra build de producción",
+            "description": "Un único spec (login → dashboard → portfolio) ejecutado contra `next build && next start` para cazar la clase de bugs que solo aparecen en build de producción y no en `next dev` ni en Vitest/jsdom — ya ocurrió dos veces con useSearchParams sin <Suspense> (2026-07-02 en /login y 2026-07-06 en /portfolio). Requiere mini-GATE 0 (dependencia nueva @playwright/test).",
+            "status": "pending",
+            "sdd": false,
+            "priority": 25,
+            "tags": [
+                "frontend",
+                "testing",
+                "e2e"
+            ],
+            "dependencies": [
+                "F-012"
+            ],
+            "notes": "Registrada 2026-07-09 desde el análisis de mejoras. Valor: red de seguridad pre-deploy dado que no hay CI (decisión humana: deploys manuales por límites del plan free de Render)."
+        },
+        {
+            "id": "F-032",
+            "name": "global-ai-widget",
+            "title": "Asistente IA flotante global (FloatingAssistant)",
+            "description": "Sustituye la ruta aislada /chat por un widget flotante (FAB) anclado a LayoutShell, disponible desde cualquier ruta protegida, que preserva el historial de conversación en memoria de React al navegar entre páginas. Reutiliza íntegramente el backend de chat agentic (F-014): mismo streaming SSE vía api/chat.py, sin cambios de contrato.",
+            "status": "done",
+            "sdd": true,
+            "spec_path": "proyecto/docs/specs/global-ai-widget.md",
+            "priority": 32,
+            "tags": [
+                "frontend",
+                "ai",
+                "ui"
+            ],
+            "dependencies": [
+                "F-014"
+            ],
+            "security_applies": false,
+            "security_omission_reason": "Widget de UI puro que reutiliza sin cambios el backend de chat ya auditado en F-014; sin datos nuevos ni superficie de ataque adicional.",
+            "notes": "Implementado sin pipeline harness (sin Gates, sin reviewer/security-auditor formales) — mismo patrón que F-011. Commits: e5fbae4 (extracción de /chat a FloatingAssistant), 96a526b (expandir/colapsar), 1ed96a1 (marca EU AI Act). Regresión detectada tras el despliegue: el wrapper `fixed z-50` del widget quedaba siempre montado en el DOM (oculto solo con opacity-0/scale-50, no desmontado), y su hitbox invisible capturaba clics del Topbar inferior (z-30) — logout, buscador global y accesos rápidos dejaron de responder. Corregido en `ec48f07` (pointer-events-none en el wrapper + pointer-events-auto explícito en FAB y ventana) y documentado en `docs/specs/global-ai-widget.md` §Bug Retrospective (`0fd365f`). Verificado en producción tras redeploy manual del humano: el bundle servido en `tfm-frontend-plum.vercel.app` contiene el patrón `pointer-events-auto`/`pointer-events-none` corregido. Barrido de otros overlays de la app (GlobalSearch, NotificationsPanel, RequireAuthModal, AddAssetModal) sin el mismo riesgo — todos usan montaje condicional. Sin test de regresión: esta clase de bug (layout/hit-testing con transform+pointer-events) es invisible para Vitest/jsdom y solo la detectaría un E2E real — ver F-025."
+        },
+        {
+            "id": "F-033",
+            "name": "lazy-alert-evaluation",
+            "title": "Evaluación perezosa de alertas de precio",
+            "description": "Las alertas (price_above/price_below/change_pct) tenían CRUD completo pero ningún mecanismo evaluaba el precio actual contra el umbral — triggered_at nunca se rellenaba, así que la sección 'Alertas' de NotificationsPanel estaba siempre vacía. Detectado en el análisis de código 2026-07-09. Sin scheduler en segundo plano (Render free duerme el servicio sin tráfico): se añade evaluate_alerts(), enganchada en GET /alerts, que comprueba las alertas activas y no disparadas del usuario justo antes de devolver la lista, aprovechando la caché de cotizaciones existente (TTLCache 30s).",
+            "status": "done",
+            "sdd": false,
+            "priority": 33,
+            "tags": [
+                "backend",
+                "alerts"
+            ],
+            "dependencies": [],
+            "security_applies": false,
+            "security_omission_reason": "Solo lectura de cotizaciones ya cacheadas y UPDATE de triggered_at/is_active sobre alertas propias del usuario (misma comprobación de propiedad que el resto del CRUD); sin superficie nueva.",
+            "notes": "Implementación directa con tests (sin Spec BDD formal). services/alerts_service.py: evaluate_alerts() — SELECT de alertas is_active=true AND triggered_at IS NULL, _get_quote() por símbolo (return_exceptions=True), compara price_above/price_below/abs(change_pct)>=threshold, UPDATE triggered_at=NOW()+is_active=false por cada disparo. api/alerts.py: GET /alerts llama evaluate_alerts() antes de listar. 6 tests nuevos en tests/backend/test_alerts.py (price_above, price_below, change_pct absoluto, no-disparo, sin pendientes, wiring del endpoint). 140 tests backend pass + 1 xfail. LIMITACIÓN CONOCIDA (evaluación perezosa, no tiempo real): solo se dispara cuando el usuario ya está usando la app — si nadie abre la sesión, la alerta se marca como disparada la próxima vez que se consulte /alerts, no en el instante real. Además: no existe todavía ningún formulario en el frontend para CREAR alertas (POST /alerts nunca se llama desde la UI) — la evaluación queda inerte hasta que se añada esa UI."
+        },
+        {
+            "id": "F-034",
+            "name": "create-manage-alerts-ui",
+            "title": "UI para crear y gestionar alertas de precio",
+            "description": "F-033 dejó la evaluación perezosa funcionando pero inerte: no había ningún formulario en el frontend para crear una alerta (POST /alerts nunca se llamaba). Analizadas 6 posibilidades de ubicación (ficha de activo, watchlist, holdings del portfolio, sección en /settings, página dedicada en Sidebar, menú dentro de la propia campana) — elegida la combinación de menor coste con mejor cobertura: (A) botón 'Crear alerta' en la ficha de activo (/asset/[ticker]), con el ticker ya en contexto; (F) enlace 'Gestionar alertas' en el footer del NotificationsPanel que abre un modal con listado completo + creación manual (ticker+tipo+umbral) + borrado.",
+            "status": "done",
+            "sdd": false,
+            "priority": 34,
+            "tags": [
+                "frontend",
+                "alerts"
+            ],
+            "dependencies": [
+                "F-033"
+            ],
+            "security_applies": false,
+            "security_omission_reason": "Solo UI de cliente sobre endpoints /alerts ya existentes y auditados (ownership por user_id en el backend); sin superficie nueva.",
+            "notes": "lib/api.ts: AlertCreateInput + createAlert()/deleteAlert() (antes solo existía listAlerts()). components/alerts/CreateAlertModal.tsx: formulario con symbol fijo (viene del route param), tipo (price_above/price_below/change_pct) y umbral — usado desde app/asset/[ticker]/page.tsx junto a un nuevo botón 'Crear alerta' en la cabecera; gatea con RequireAuthModal (nuevo contexto 'create_alert') si el usuario no está autenticado. components/alerts/ManageAlertsModal.tsx: listado completo (no solo disparadas) + mini-formulario de creación con ticker libre (validado con la misma regex que el backend) + borrado por alerta — reachable desde un footer sticky nuevo en NotificationsPanel.tsx ('Gestionar alertas', solo visible autenticado). Topbar.tsx expone `refreshAlerts` como callback (antes solo un efecto interno) para que el modal pueda refrescar el badge/lista tras crear o borrar. 14 tests nuevos (create-alert-modal.test.tsx ×4, manage-alerts-modal.test.tsx ×6, notifications-panel.test.tsx +2, asset-detail-alert.test.tsx ×2). 192 tests frontend pass + 2 skip (178→192), tsc limpio, verify.ps1 completo en verde. Backend sin cambios (los endpoints CRUD ya existían). VERIFICACIÓN EN PRODUCCIÓN (2026-07-09, probando en local contra la BD real): confirmado con consultas directas a Supabase que crear/listar/borrar funcionan de verdad end-to-end. Encontrados y corregidos 2 problemas: (1) el botón de borrar no daba feedback visual durante la petición, pareciendo no funcionar aunque el borrado sí se completaba (confirmado con SELECT directo) — CORREGIDO: estado deletingIds (botón deshabilitado + icono girando) y deleteError (mensaje si falla de verdad) en ManageAlertsModal.tsx; (2) un ticker con typo (ej. 'APPL') no resolvía cotización en Finnhub → evaluate_alerts() lo ignoraba en silencio para siempre, sin aviso — CORREGIDO de raíz a petición del humano ('para que se pueda seleccionar un valor por la descripción'): el campo de ticker libre de ManageAlertsModal.tsx pasó a ser una búsqueda por nombre/ticker con selección de resultados reales (mismo patrón search+seqRef que AddAssetModal/GlobalSearch, vía api.searchAssets) — ya no es posible crear una alerta para un símbolo inexistente, así que la validación en el backend (create_alert()) deja de ser necesaria como primera línea de defensa. 193 tests frontend pass + 2 skip, tsc limpio, verify.ps1 completo en verde. (3) 2026-07-10, bug con mensaje explícito del navegador ('Failed to execute json on Response: Unexpected end of JSON input') — causa raíz real del problema de borrado: fetchApi() en lib/api.ts llamaba res.json() incondicionalmente incluso ante 204 No Content (el borrado en el backend siempre funcionó, confirmado con SELECT directo); fetchUserApi ya cubría este caso, fetchApi no — CORREGIDO añadiendo el mismo `if (res.status === 204) return undefined as T`. 1 test de regresión que reproduce el error exacto. 194 tests frontend pass + 2 skip, tsc limpio, verify.ps1 completo en verde."
+        },
+        {
+            "id": "F-043",
+            "name": "quant-metrics-upgrade",
+            "title": "Corrección estadística del modelo cuantitativo y métricas avanzadas",
+            "description": "Cono de dispersión con escalado raíz-de-t (GBM sobre log-retornos) en vez de composición de percentiles diarios; la predicción del XGBoost pasa a ser la deriva del centro del cono (acotada, con degradación a media histórica); Sharpe con T-bill 3M real de FRED (caché 24h, fallback 5%); Sortino y VaR 95% histórico añadidos a PortfolioResponse; módulo compartido quant/concentration.py para HHI/top1/top3. Sin cambios de contrato: solo campos nuevos.",
+            "status": "done",
+            "sdd": true,
+            "spec_path": "proyecto/docs/specs/quant-metrics-upgrade.md",
+            "priority": 43,
+            "tags": [
+                "backend",
+                "quant",
+                "ml",
+                "data"
+            ],
+            "dependencies": [
+                "F-004",
+                "F-011"
+            ],
+            "security_applies": true
+        }
+    ]
 }

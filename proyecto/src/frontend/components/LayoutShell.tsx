@@ -1,10 +1,12 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import { usePathname } from "next/navigation"
 import Sidebar from "./Sidebar"
 import Topbar from "./Topbar"
 import FloatingAssistant from "./chat/FloatingAssistant"
 import { useTranslations } from "next-intl"
+import { useAuth } from "@/lib/auth"
 
 const AUTH_PATHS = ["/login", "/signup", "/onboarding", "/reset-password"]
 
@@ -40,11 +42,28 @@ function Footer() {
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const isAuth = AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))
+  const { user } = useAuth()
+  const [isGuest, setIsGuest] = useState(false)
+  const [mounted, setMounted] = useState(false)
 
-  if (isAuth) {
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setIsGuest(window.location.search.includes("guest=true") || sessionStorage.getItem("guest_mode") === "true")
+    }
+    setMounted(true)
+  }, [])
+
+  const isAuthPath = AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))
+
+  if (!mounted) {
+    return <div className="min-h-screen bg-surface" />
+  }
+
+  // Ocultar Chrome en Auth Paths y en la raíz si es un invitado consumiendo la Landing Page
+  if (isAuthPath || (pathname === "/" && !user && !isGuest)) {
     return <>{children}</>
   }
+
 
   return (
     <div className="flex">

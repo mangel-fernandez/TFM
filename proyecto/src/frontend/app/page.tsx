@@ -10,9 +10,10 @@ import WatchlistSection from "@/components/dashboard/WatchlistSection"
 import PortfolioCards from "@/components/dashboard/PortfolioCards"
 import { useAuth } from "@/lib/auth"
 import { useTranslations } from "next-intl"
+import LandingPage from "@/components/LandingPage"
 
 export default function Home() {
-  const { user } = useAuth()
+  const { user, isLoading } = useAuth()
   const d = useTranslations("dashboard")
   const t = useTranslations("dashboard_home")
   const m = useTranslations("metrics")
@@ -20,8 +21,20 @@ export default function Home() {
   const [portfolioName, setPortfolioName] = useState<string | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
   const [marketNews, setMarketNews] = useState<AssetNews[]>([])
+  const [isGuest, setIsGuest] = useState(false)
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      if (window.location.search.includes("guest=true")) {
+        sessionStorage.setItem("guest_mode", "true")
+        setIsGuest(true)
+      } else if (sessionStorage.getItem("guest_mode") === "true") {
+        setIsGuest(true)
+      }
+    }
+    setMounted(true)
+
     api.marketOverview()
       .then((data) => {
         const spy = data.indices.find((i) => i.ticker === "SPY")
@@ -79,6 +92,18 @@ export default function Home() {
       analyzeDefaultPortfolio()
     }
   }, [user, analyzeDefaultPortfolio])
+
+  if (isLoading || !mounted) {
+    return (
+      <div className="min-h-screen bg-surface flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-accent-terra border-t-transparent animate-spin opacity-50" />
+      </div>
+    )
+  }
+
+  if (!user && !isGuest) {
+    return <LandingPage />
+  }
 
   return (
     <div className="animate-fade-in space-y-8">
