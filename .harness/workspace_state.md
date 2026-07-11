@@ -13,18 +13,19 @@ AI Portfolio Analyzer — MVP en producción (F-001–F-034 registradas; F-024/F
 
 ## 3. Estado de la tarea actual
 
-- **Fase actual:** Cerrada
+- **Fase actual:** Idle
 - **Subagente en curso:** —
-- **feature_id:** F-043
-- **features_json_status:** done
-- **spec_file:** proyecto/docs/specs/quant-metrics-upgrade.md
+- **feature_id:** —
+- **features_json_status:** —
+- **spec_file:** —
 - **rnn_active:** —
-- **rnn_completed:** R-001, R-002, R-003, R-004, R-005
+- **rnn_completed:** —
 - **gate_pending:** —
 - **plan_pre_accion:** —
 - **loop_mode:** ninguno
 - **strikes_count:** 0
 - **Últimos cambios:**
+  - 2026-07-11 (5ª parte): **Reconciliación post-F-045** (Landing cinematográfica del agente Gemini, commiteada por el humano). Reparado: F-010 restaurada en features.json (sobrescrita por error), F-045 registrada como entrada propia → done retroactiva, status inválido `awaiting_gate_3` eliminado (gates válidos: 0/1/1.5/2), home.test.tsx adaptado a la raíz condicional (guest→Landing con mock hls.js, user→Dashboard; único test rojo), header de current.md corregido, GEMINI.md versionado, validación visual de la Landing hecha por el orchestrator. Aprendizaje capturado (verify obligatorio pre-commit para agentes externos + check anti-overwrite). Detalle en `progress/current.md`.
   - 2026-07-11 (4ª parte): **F-043 quant-metrics-upgrade → done (pipeline SDD+TDD completo, 3 Gates + 1.5 aprobados por el humano).** Primera feature ejecutada con el modo `unified-tdd` formalizado: 5 R-nnn rojo→verde (12 tests nuevos), cono GBM √t sobre log-retornos, predicción XGBoost como deriva acotada del centro, FRED T-bill 3M con caché/fallback (`services/macro_service.py`), Sortino+VaR 95, `quant/concentration.py` compartido. Reviewer PASS; security-auditor PASS con **1 ALTA corregida en el pase** (fuga potencial de FRED_API_KEY a logs vía URLs de excepciones httpx — fix + test caplog; aprendizaje capturado en `pending-learnings.md`, propuesto para decisions-log). BE 163+1 xfail, FE 195+2 skip, verify completo en verde. Commit local sin push (deploy controlado por el humano). HUGGINGFACE_API_KEY verificada en vivo y homogeneizada entre los dos `.env` locales.
   - 2026-07-11 (3ª parte): **Specs del muro premium consolidadas (decisión humana) + 4 commits (`c5993a7`, `9113795`, `7b820d4`, `350dd53`, sin push) + Lote 2 "robustez"**: endpoint HF Inference migrado al router vigente (el legacy ya no resuelve — la búsqueda semántica llevaba muerta en silencio; sin key configurada ahora corta sin red y degrada a keywords), beta del stress test sobre 365d (misma ventana que benchmark, comparte caché con analyze/risk), estilo wealth_service + tipado per_asset. 2 tests nuevos. BE 151+1 xfail, FE 195+2 skip, ruff/tsc limpios. **Pendiente operativo nuevo:** configurar `HUGGINGFACE_API_KEY` (token gratuito) en local y Render si se quiere búsqueda semántica real.
   - 2026-07-11 (2ª parte): **Lote 1 "cuota y latencia" (SMALL) + suite FE reparada (80 rojos → verde).** Backend: caché de series históricas nueva (`_series_cache` TTL 600s — `get_price_series` no cacheaba y la clave de `get_asset_history` rotaba cada segundo; los fallos del proveedor no se cachean, fallbacks intactos) + paralelización `asyncio.gather` en portfolio/risk/stress/rebalance (antes 2N llamadas HTTP en serie). BE 149+1 xfail (3 tests de caché nuevos), ruff limpio. Frontend: los commits humanos F-037/F-042 (fuera de pipeline) habían roto la suite — arreglado solo con tests/mocks (dummies Supabase + mock global useCurrency en vitest.setup, auth mock en chat, R-007 reescritos contra la UI nueva, título de settings). FE 195+2 skip, tsc limpio, verify.ps1 completo en verde. ⚠️ **Deriva de Spec pendiente de decisión humana**: F-037 puso el chat detrás de login ("Asistente Premium") — las Specs `agentic-chat.md`/`global-ai-widget.md` siguen diciendo chat de invitado 10/día y el backend lo permite (inalcanzable desde la UI). Detalle en `progress/current.md`.

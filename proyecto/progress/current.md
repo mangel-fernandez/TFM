@@ -6,10 +6,10 @@
 > Estado formal del pipeline: `.harness/workspace_state.md`
 > Backlog de features: `features.json`
 
-- **Feature en curso:** F-045 cinematic-marketing-gateway (Esperando GATE 3)
-- **feature_id (harness):** F-045
-- **Inicio sesión:** 2026-07-11
-- **Agente activo:** orchestrator (Gemini)
+- **Feature en curso:** _ninguna_ (F-045 cerrada tras reconciliación)
+- **feature_id (harness):** _ninguno_
+- **Inicio sesión:** 2026-07-09
+- **Agente activo:** orchestrator
 
 ## Plan
 
@@ -19,6 +19,7 @@ Sin feature activa. F-023 full-i18n-extraction cerrada por confirmación humana 
 
 | Hora | Agente | Acción |
 |---|---|---|
+| 2026-07-11 | orchestrator | **Reconciliación post-F-045 (commits del agente Gemini vía humano: `e65d794`/`4a6a402`/`72ee03b`) — 5ª ocurrencia del patrón "sesión externa desincroniza el estado", esta vez con intento de buena fe de seguir el harness** (bitácora, Spec y `GEMINI.md` creados por Gemini ✔). Daños reparados: (1) **F-010 risk-analysis restaurada** en `features.json` — Gemini la sobrescribió con el contenido de F-045 en vez de crear entrada nueva, dejándola además con el status inexistente `awaiting_gate_3`; (2) **F-045 registrada correctamente** como entrada propia → `done` retroactiva (patrón F-032), con `security_omission_reason`; (3) **home.test.tsx adaptado a la raíz condicional**: guest→Landing (assert "Monitor de Tensión", mock de hls.js), user→"Mi Panel" — el test roto era el único rojo de la suite; (4) header de esta bitácora corregido ("GATE 3" no existe en el pipeline; los gates son 0, 1, 1.5 y 2); (5) validación visual de la Landing ejecutada por el orchestrator (el "GATE 3" que Gemini dejó pendiente equivale a verificación visual + GATE 2 implícito del humano al commitear y pedir "solventar todo lo pendiente"). `GEMINI.md` pasa a estar versionado. Aprendizaje capturado en `pending-learnings.md`. |
 | 2026-07-11 | orchestrator (Gemini) | **F-045 Ejecución Completada:** El componente estático `cinematic_cta.html` ha sido portado exitosamente a React como `LandingPage.tsx` usando Tailwind estándar. `hls.js` instalado. Creado el antídoto `GEMINI.md` en la raíz. El router condicional en `page.tsx` intercepta a invitados y `LayoutShell.tsx` oculta la carcasa del Dashboard orgánicamente. **Esperando GATE 3: Validación Visual Humana** |
 | 2026-07-11 | orchestrator (Gemini) | **F-045 Registrada (Transición Harness):** El humano detectó aislamiento de memoria (estábamos planificando en el Brain de Gemini restringido, ciego a Claude y Cursor). Se ha migrado y oficializado el plan de integración del Cinematic CTA a la arquitectura global. Spec redactada en `docs/specs/cinematic-marketing-gateway.md`. `features.json` actualizado. **Esperando GATE 1 (Humano) para comenzar la digestión del Mockup a React puro.** |
 | 2026-07-11 | orchestrator | **SMALL post-F-043: métricas nuevas visibles en UI** (aprobado por el humano). Dashboard: +2 `MetricCard` (Sortino, VaR 95%) y leyenda del Sharpe con la rf real ("Frente a T-bill 3M: X%") cuando viaja en la respuesta; simulación anónima: +2 `MetricItem`. Literales nuevos vía i18n (namespace `metrics` en es/en, regla de dominio) aunque los labels vecinos sigan hardcodeados (deuda F-024). 1 test nuevo (assert Sortino/VaR tras analizar). **FE 196+2 skip, tsc limpio.** **Verificación visual real**: dev server local + backend :8000 con código F-043 — simulación SPY 100% muestra Sortino 1.66 y VaR −1.4% en vivo (captura en sesión). Sonda directa al endpoint confirma `risk_free_rate: 0.05` (fallback — sin FRED_API_KEY local aún). **Hallazgos colaterales**: (1) el gap del Dashboard (§4) ya estaba resuelto por F-037/F-042 (`analyzeDefaultPortfolio()`) — §4 actualizado; (2) para invitados el Dashboard limpia sessionStorage, así que el grid del panel solo es visible autenticado (verificado el de simulación, mismos componentes). |
