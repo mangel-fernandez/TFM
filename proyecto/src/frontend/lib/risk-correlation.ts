@@ -35,3 +35,28 @@ export function getCorrelationValue(
   if (rowTicker === colTicker) return 1
   return lookup[rowTicker]?.[colTicker] ?? null
 }
+
+/** Media de todos los pares — una lectura rápida de diversificación global. */
+export function computeAverageCorrelation(pairs: CorrelationPair[]): number | null {
+  if (pairs.length === 0) return null
+  const sum = pairs.reduce((acc, p) => acc + p.correlation, 0)
+  return sum / pairs.length
+}
+
+export interface ExtremeCorrelationPairs {
+  highest: CorrelationPair | null
+  lowest: CorrelationPair | null
+}
+
+/** Par con mayor y menor correlación (no en valor absoluto: el más negativo
+ * cuenta como "menor", no el más cercano a cero). */
+export function findExtremeCorrelationPairs(pairs: CorrelationPair[]): ExtremeCorrelationPairs {
+  if (pairs.length === 0) return { highest: null, lowest: null }
+  let highest = pairs[0]
+  let lowest = pairs[0]
+  for (const p of pairs) {
+    if (p.correlation > highest.correlation) highest = p
+    if (p.correlation < lowest.correlation) lowest = p
+  }
+  return { highest, lowest }
+}

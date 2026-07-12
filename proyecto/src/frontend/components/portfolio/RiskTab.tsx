@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 import { api, type RiskResponse } from "@/lib/api"
-import { buildCorrelationLookup, getCorrelationValue } from "@/lib/risk-correlation"
+import {
+  buildCorrelationLookup, getCorrelationValue,
+  computeAverageCorrelation, findExtremeCorrelationPairs,
+} from "@/lib/risk-correlation"
 
 interface Props {
   holdings: { ticker: string; weight: number }[]
@@ -40,6 +43,8 @@ export default function RiskTab({ holdings }: Props) {
   // vacía en vez de desaparecer silenciosamente.
   const corrLookup = buildCorrelationLookup(result.correlation_matrix)
   const corrTickers = holdings.map((h) => h.ticker)
+  const avgCorr = computeAverageCorrelation(result.correlation_matrix)
+  const { highest: highestCorr, lowest: lowestCorr } = findExtremeCorrelationPairs(result.correlation_matrix)
 
   function corrCellColor(value: number): string {
     const intensity = Math.abs(value) / Math.max(maxCorr, 0.01)
@@ -55,11 +60,12 @@ export default function RiskTab({ holdings }: Props) {
         <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">{result.summary}</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-4">
         {[
           { label: "HHI", value: result.hhi.toFixed(4) },
           { label: "Top holding", value: `${result.top_holding_pct}%` },
           { label: t("sectors_title"), value: String(result.num_sectors) },
+          { label: t("avg_corr_title"), value: avgCorr != null ? avgCorr.toFixed(2) : "—" },
         ].map((m) => (
           <div key={m.label} className="card p-4 text-center">
             <p className="label-caps">{m.label}</p>
@@ -90,45 +96,86 @@ export default function RiskTab({ holdings }: Props) {
         {result.correlation_matrix.length === 0 ? (
           <p className="text-xs text-on-surface-variant">{t("corr_empty")}</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="text-xs" style={{ borderSpacing: 3, borderCollapse: "separate" }}>
-              <thead>
-                <tr>
-                  <th className="sticky left-0 z-10 bg-surface-container-lowest px-2 py-1" />
-                  {corrTickers.map((colT) => (
-                    <th key={colT} className="whitespace-nowrap px-2 py-1 font-medium text-on-surface-variant">
-                      {colT}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {corrTickers.map((rowT) => (
-                  <tr key={rowT}>
-                    <th className="sticky left-0 z-10 whitespace-nowrap bg-surface-container-lowest px-2 py-1.5 text-left font-medium text-on-surface-variant">
-                      {rowT}
-                    </th>
-                    {corrTickers.map((colT) => {
-                      const value = getCorrelationValue(corrLookup, rowT, colT)
-                      return (
-                        <td
-                          key={colT}
-                          className={`rounded px-2 py-1.5 text-center ${rowT === colT ? "bg-surface-container-high font-semibold" : ""}`}
-                          style={value != null && rowT !== colT ? { backgroundColor: corrCellColor(value) } : undefined}
-                        >
-                          {value != null ? (
-                            <span className={rowT === colT ? "" : value >= 0 ? "text-positive" : "text-accent-terra"}>
-                              {value.toFixed(2)}
-                            </span>
-                          ) : "—"}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="flex flex-wrap items-start gap-6">
+              <div className="overflow-x-auto">
+                <table className="text-xs" style={{ borderSpacing: 3, borderCollapse: "separate" }}>
+                  <thead>
+                    <tr>
+                      <th className="sticky left-0 z-10 bg-surface-container-lowest px-2 py-1" />
+                      {corrTickers.map((colT) => (
+                        <th key={colT} className="whitespace-nowrap px-2 py-1 font-medium text-on-surface-variant">
+                          {colT}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {corrTickers.map((rowT) => (
+                      <tr key={rowT}>
+                        <th className="sticky left-0 z-10 whitespace-nowrap bg-surface-container-lowest px-2 py-1.5 text-left font-medium text-on-surface-variant">
+                          {rowT}
+                        </th>
+                        {corrTickers.map((colT) => {
+                          const value = getCorrelationValue(corrLookup, rowT, colT)
+                          return (
+                            <td
+                              key={colT}
+                              className={`rounded px-2 py-1.5 text-center ${rowT === colT ? "bg-surface-container-high font-semibold" : ""}`}
+                              style={value != null && rowT !== colT ? { backgroundColor: corrCellColor(value) } : undefined}
+                            >
+                              {value != null ? (
+                                <span className={rowT === colT ? "" : value >= 0 ? "text-positive" : "text-accent-terra"}>
+                                  {value.toFixed(2)}
+                                </span>
+                              ) : "—"}
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Leyenda de color: aprovecha el hueco que deja la tabla en
+                  carteras con pocos activos, en vez de dejarlo en blanco. */}
+              <div className="hidden md:flex gap-2 shrink-0" style={{ minHeight: 140 }}>
+                <div
+                  className="w-3 rounded-full"
+                  style={{ background: "linear-gradient(to bottom, rgba(46,125,50,0.85), rgba(46,125,50,0.1) 48%, rgba(217,119,87,0.1) 52%, rgba(217,119,87,0.85))" }}
+                />
+                <div className="flex flex-col justify-between py-0.5 text-[10px] text-on-surface-variant">
+                  <span>{t("corr_legend_high")}</span>
+                  <span>{t("corr_legend_mid")}</span>
+                  <span>{t("corr_legend_low")}</span>
+                </div>
+              </div>
+            </div>
+
+            {(highestCorr || lowestCorr) && (
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs">
+                {highestCorr && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-on-surface-variant">{t("corr_highest_label")}:</span>
+                    <span className="font-medium text-positive">
+                      {highestCorr.asset_1}–{highestCorr.asset_2} ({highestCorr.correlation.toFixed(2)})
+                    </span>
+                  </div>
+                )}
+                {lowestCorr && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-on-surface-variant">{t("corr_lowest_label")}:</span>
+                    <span className={`font-medium ${lowestCorr.correlation < 0 ? "text-accent-terra" : "text-positive"}`}>
+                      {lowestCorr.asset_1}–{lowestCorr.asset_2} ({lowestCorr.correlation.toFixed(2)})
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <p className="mt-3 text-[11px] leading-relaxed text-on-surface-variant">{t("corr_legend_hint")}</p>
+          </>
         )}
       </div>
     </div>

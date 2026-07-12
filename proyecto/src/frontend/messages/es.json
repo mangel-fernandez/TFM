@@ -500,7 +500,14 @@
       "title": "Configurador de pesos objetivo"
     },
     "risk": {
+      "avg_corr_title": "Correlación media",
       "corr_empty": "No hay suficientes datos históricos.",
+      "corr_highest_label": "Mayor correlación",
+      "corr_legend_high": "+1",
+      "corr_legend_hint": "Valores cercanos a 1 indican que los activos se mueven juntos; los negativos indican que se compensan entre sí.",
+      "corr_legend_low": "-1",
+      "corr_legend_mid": "0",
+      "corr_lowest_label": "Menor correlación",
       "corr_title": "Correlaciones",
       "exposure_title": "Exposición sectorial",
       "loading": "Analizando riesgos...",

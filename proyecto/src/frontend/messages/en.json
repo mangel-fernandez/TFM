@@ -503,7 +503,14 @@
       "sectors_title": "Sectors",
       "exposure_title": "Sector Exposure",
       "corr_title": "Correlations",
-      "corr_empty": "Not enough historical data."
+      "corr_empty": "Not enough historical data.",
+      "avg_corr_title": "Avg. Correlation",
+      "corr_highest_label": "Highest correlation",
+      "corr_lowest_label": "Lowest correlation",
+      "corr_legend_hint": "Values close to 1 mean assets move together; negative values mean they offset each other.",
+      "corr_legend_high": "+1",
+      "corr_legend_mid": "0",
+      "corr_legend_low": "-1"
     },
     "stress_test": {
       "title": "Scenario Configurator",

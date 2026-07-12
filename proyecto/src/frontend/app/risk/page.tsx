@@ -8,7 +8,10 @@ import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth"
 import Link from "next/link"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts"
-import { buildCorrelationLookup, getCorrelationValue } from "@/lib/risk-correlation"
+import {
+  buildCorrelationLookup, getCorrelationValue,
+  computeAverageCorrelation, findExtremeCorrelationPairs,
+} from "@/lib/risk-correlation"
 
 const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#06b6d4", "#f97316"]
 
@@ -51,6 +54,10 @@ export default function RiskPage() {
   const maxCorr = result
     ? Math.max(...result.correlation_matrix.map((c) => Math.abs(c.correlation)), 0)
     : 0
+  const avgCorr = result ? computeAverageCorrelation(result.correlation_matrix) : null
+  const { highest: highestCorr, lowest: lowestCorr } = result
+    ? findExtremeCorrelationPairs(result.correlation_matrix)
+    : { highest: null, lowest: null }
 
   return (
     <div className="animate-fade-in space-y-8">
@@ -197,11 +204,12 @@ export default function RiskPage() {
                   <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">{result.summary}</p>
                 </section>
 
-                <div className="grid gap-6 md:grid-cols-3">
+                <div className="grid gap-6 md:grid-cols-4">
                   {[
                     { label: "HHI", value: result.hhi.toFixed(4) },
                     { label: "Top holding", value: `${result.top_holding_pct}%` },
                     { label: "Sectores", value: String(result.num_sectors) },
+                    { label: "Correlación media", value: avgCorr != null ? avgCorr.toFixed(2) : "—" },
                   ].map((m) => (
                     <div key={m.label} className="card p-5 text-center">
                       <p className="label-caps">{m.label}</p>
@@ -235,54 +243,97 @@ export default function RiskPage() {
                   {result.correlation_matrix.length === 0 ? (
                     <p className="text-xs text-on-surface-variant">No hay suficientes datos históricos.</p>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="text-xs" style={{ borderSpacing: 3, borderCollapse: "separate" }}>
-                        <thead>
-                          <tr>
-                            <th className="sticky left-0 z-10 bg-surface-container-lowest px-2 py-1" />
-                            {holdings.map((h) => (
-                              <th key={h.ticker} className="whitespace-nowrap px-2 py-1 font-medium text-on-surface-variant">
-                                {h.ticker}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {(() => {
-                            const corrLookup = buildCorrelationLookup(result.correlation_matrix)
-                            return holdings.map((rowH) => (
-                              <tr key={rowH.ticker}>
-                                <th className="sticky left-0 z-10 whitespace-nowrap bg-surface-container-lowest px-2 py-1.5 text-left font-medium text-on-surface-variant">
-                                  {rowH.ticker}
-                                </th>
-                                {holdings.map((colH) => {
-                                  const value = getCorrelationValue(corrLookup, rowH.ticker, colH.ticker)
-                                  const isDiagonal = rowH.ticker === colH.ticker
-                                  const intensity = value != null ? Math.abs(value) / Math.max(maxCorr, 0.01) : 0
-                                  return (
-                                    <td
-                                      key={colH.ticker}
-                                      className={`rounded px-2 py-1.5 text-center ${isDiagonal ? "bg-surface-container-high font-semibold" : ""}`}
-                                      style={value != null && !isDiagonal ? {
-                                        backgroundColor: value >= 0
-                                          ? `rgba(46, 125, 50, ${0.08 + intensity * 0.15})`
-                                          : `rgba(217, 119, 87, ${0.08 + intensity * 0.15})`,
-                                      } : undefined}
-                                    >
-                                      {value != null ? (
-                                        <span className={isDiagonal ? "" : value >= 0 ? "text-positive" : "text-accent-terra"}>
-                                          {value.toFixed(2)}
-                                        </span>
-                                      ) : "—"}
-                                    </td>
-                                  )
-                                })}
+                    <>
+                      <div className="flex flex-wrap items-start gap-6">
+                        <div className="overflow-x-auto">
+                          <table className="text-xs" style={{ borderSpacing: 3, borderCollapse: "separate" }}>
+                            <thead>
+                              <tr>
+                                <th className="sticky left-0 z-10 bg-surface-container-lowest px-2 py-1" />
+                                {holdings.map((h) => (
+                                  <th key={h.ticker} className="whitespace-nowrap px-2 py-1 font-medium text-on-surface-variant">
+                                    {h.ticker}
+                                  </th>
+                                ))}
                               </tr>
-                            ))
-                          })()}
-                        </tbody>
-                      </table>
-                    </div>
+                            </thead>
+                            <tbody>
+                              {(() => {
+                                const corrLookup = buildCorrelationLookup(result.correlation_matrix)
+                                return holdings.map((rowH) => (
+                                  <tr key={rowH.ticker}>
+                                    <th className="sticky left-0 z-10 whitespace-nowrap bg-surface-container-lowest px-2 py-1.5 text-left font-medium text-on-surface-variant">
+                                      {rowH.ticker}
+                                    </th>
+                                    {holdings.map((colH) => {
+                                      const value = getCorrelationValue(corrLookup, rowH.ticker, colH.ticker)
+                                      const isDiagonal = rowH.ticker === colH.ticker
+                                      const intensity = value != null ? Math.abs(value) / Math.max(maxCorr, 0.01) : 0
+                                      return (
+                                        <td
+                                          key={colH.ticker}
+                                          className={`rounded px-2 py-1.5 text-center ${isDiagonal ? "bg-surface-container-high font-semibold" : ""}`}
+                                          style={value != null && !isDiagonal ? {
+                                            backgroundColor: value >= 0
+                                              ? `rgba(46, 125, 50, ${0.08 + intensity * 0.15})`
+                                              : `rgba(217, 119, 87, ${0.08 + intensity * 0.15})`,
+                                          } : undefined}
+                                        >
+                                          {value != null ? (
+                                            <span className={isDiagonal ? "" : value >= 0 ? "text-positive" : "text-accent-terra"}>
+                                              {value.toFixed(2)}
+                                            </span>
+                                          ) : "—"}
+                                        </td>
+                                      )
+                                    })}
+                                  </tr>
+                                ))
+                              })()}
+                            </tbody>
+                          </table>
+                        </div>
+
+                        {/* Leyenda de color: aprovecha el hueco que deja la
+                            tabla en carteras con pocos activos. */}
+                        <div className="hidden md:flex gap-2 shrink-0" style={{ minHeight: 140 }}>
+                          <div
+                            className="w-3 rounded-full"
+                            style={{ background: "linear-gradient(to bottom, rgba(46,125,50,0.85), rgba(46,125,50,0.1) 48%, rgba(217,119,87,0.1) 52%, rgba(217,119,87,0.85))" }}
+                          />
+                          <div className="flex flex-col justify-between py-0.5 text-[10px] text-on-surface-variant">
+                            <span>+1</span>
+                            <span>0</span>
+                            <span>-1</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {(highestCorr || lowestCorr) && (
+                        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs">
+                          {highestCorr && (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-on-surface-variant">Mayor correlación:</span>
+                              <span className="font-medium text-positive">
+                                {highestCorr.asset_1}–{highestCorr.asset_2} ({highestCorr.correlation.toFixed(2)})
+                              </span>
+                            </div>
+                          )}
+                          {lowestCorr && (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-on-surface-variant">Menor correlación:</span>
+                              <span className={`font-medium ${lowestCorr.correlation < 0 ? "text-accent-terra" : "text-positive"}`}>
+                                {lowestCorr.asset_1}–{lowestCorr.asset_2} ({lowestCorr.correlation.toFixed(2)})
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <p className="mt-3 text-[11px] leading-relaxed text-on-surface-variant">
+                        Valores cercanos a 1 indican que los activos se mueven juntos; los negativos indican que se compensan entre sí.
+                      </p>
+                    </>
                   )}
                 </section>
               </>
