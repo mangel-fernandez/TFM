@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { useTranslations } from "next-intl"
 import { api, type AssetResult, type AssetCreateInput } from "@/lib/api"
 
 interface Props {
@@ -43,6 +44,7 @@ function ChangePct({ value }: { value: number | null }) {
 }
 
 export default function AddAssetModal({ open, portfolioId, existingSymbols = [], onClose, onAdded }: Props) {
+  const t = useTranslations("portfolio.add_asset")
   const owned = new Set(existingSymbols.map((s) => s.toUpperCase()))
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<AssetResult[]>([])
@@ -110,7 +112,7 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
       onAdded()
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al añadir activo")
+      setError(e instanceof Error ? e.message : t("err_add"))
     } finally {
       setLoading(false)
     }
@@ -122,7 +124,7 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
       <div className="card w-full max-w-xl p-8 space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h3 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "20px" }}>Añadir activo</h3>
+          <h3 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "20px" }}>{t("title")}</h3>
           <button onClick={onClose} className="text-on-surface-variant hover:text-ink-primary">
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -131,18 +133,18 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
         {!selected ? (
           <>
             <p className="text-on-surface-variant text-sm">
-              Busca acciones y ETFs por ticker o nombre (ej: AAPL, Vanguard), usa los accesos directos de criptomonedas, o escribe cualquier otro ticker cripto en formato SÍMBOLO-USD (ej: DOT-USD).
+              {t("instruction")}
             </p>
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar ticker o nombre..."
+              placeholder={t("search_placeholder")}
               className="input"
               autoFocus
             />
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="label-caps" style={{ opacity: 0.6 }}>Cripto:</span>
+              <span className="label-caps" style={{ opacity: 0.6 }}>{t("crypto_shortcuts")}</span>
               {POPULAR_CRYPTO.map((c) => {
                 const isOwned = owned.has(c.ticker)
                 return (
@@ -150,12 +152,11 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
                     key={c.ticker}
                     onClick={() => !isOwned && setSelected(c)}
                     disabled={isOwned}
-                    title={isOwned ? "Ya está en esta cartera" : undefined}
-                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                      isOwned
+                    title={isOwned ? t("already_owned") : undefined}
+                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${isOwned
                         ? "border-divider text-on-surface-variant opacity-40 cursor-not-allowed"
                         : "border-divider text-on-surface-variant hover:border-accent-terra hover:text-accent-terra"
-                    }`}
+                      }`}
                   >
                     {c.name}{isOwned ? " ✓" : ""}
                   </button>
@@ -171,16 +172,15 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
                       key={r.ticker}
                       onClick={() => !isOwned && setSelected(r)}
                       disabled={isOwned}
-                      title={isOwned ? "Ya está en esta cartera — edita la cantidad desde la tabla de activos" : undefined}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded transition-colors text-left ${
-                        isOwned ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container"
-                      }`}
+                      title={isOwned ? t("already_owned_hint") : undefined}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded transition-colors text-left ${isOwned ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container"
+                        }`}
                     >
                       <div className="min-w-0">
                         <span className="data-value-sm">{r.ticker}</span>
                         <span className="ml-2 text-on-surface-variant text-sm truncate">{r.name}</span>
                         <span className="label-caps ml-2">{r.type}</span>
-                        {isOwned && <span className="label-caps ml-2 text-accent-terra">En cartera</span>}
+                        {isOwned && <span className="label-caps ml-2 text-accent-terra">{t("in_portfolio")}</span>}
                       </div>
                       <div className="text-right shrink-0 ml-3">
                         <p className="data-value-sm">{formatPrice(r.price, r.currency)}</p>
@@ -197,20 +197,20 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
             <div className="flex items-center gap-2 p-3 bg-surface-container rounded">
               <span className="data-value-sm">{selected.ticker}</span>
               <span className="text-on-surface-variant text-sm">{selected.name}</span>
-              <button onClick={() => setSelected(null)} className="ml-auto text-xs text-accent-terra hover:underline">Cambiar</button>
+              <button onClick={() => setSelected(null)} className="ml-auto text-xs text-accent-terra hover:underline">{t("btn_change")}</button>
             </div>
             <div>
               <input
                 type="number"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                placeholder="Cantidad"
+                placeholder={t("qty_placeholder")}
                 min="0"
                 step="any"
                 className="input"
               />
               <p className="text-on-surface-variant text-xs mt-1">
-                Unidades que posees. Admite decimales (ej: 0.05 BTC).
+                {t("qty_hint")}
               </p>
             </div>
             <div>
@@ -218,13 +218,13 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
                 type="number"
                 value={avgPrice}
                 onChange={(e) => setAvgPrice(e.target.value)}
-                placeholder="Precio medio compra (opcional)"
+                placeholder={t("price_placeholder")}
                 min="0"
                 step="any"
                 className="input"
               />
               <p className="text-on-surface-variant text-xs mt-1">
-                Lo que pagaste de media por unidad — se usa para calcular tu ganancia o pérdida.
+                {t("price_hint")}
               </p>
             </div>
             {error && <p className="text-error text-sm">{error}</p>}
@@ -233,7 +233,7 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
               disabled={!quantity || parseFloat(quantity) <= 0 || loading}
               className="btn-primary w-full"
             >
-              {loading ? "Añadiendo..." : "Añadir"}
+              {loading ? t("btn_adding") : t("btn_add")}
             </button>
           </>
         )}

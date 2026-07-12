@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl"
+
 export function DataBadge({ source, delay, currency, updated }: {
   source: string
   delay?: string
@@ -16,10 +18,11 @@ export function DataBadge({ source, delay, currency, updated }: {
 }
 
 export function MifidBadge() {
+  const t = useTranslations("data_badge")
   return (
     <div className="badge-mifid">
       <span className="material-symbols-outlined text-[14px] text-accent-terra">policy</span>
-      <span className="font-data-sm text-data-sm text-on-surface-variant">MiFID II Compliant View</span>
+      <span className="font-data-sm text-data-sm text-on-surface-variant">{t("mifid")}</span>
     </div>
   )
 }

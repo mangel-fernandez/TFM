@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth/useAuth"
 import { EMAIL_RE, PASSWORD_MIN_LENGTH } from "@/lib/constants"
 import VerifyEmailScreen from "./VerifyEmailScreen"
@@ -31,6 +32,7 @@ function formatCountdown(ms: number): string {
 
 export default function SignupForm() {
   const { signUp } = useAuth()
+  const t = useTranslations("auth.signup_form")
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -91,13 +93,13 @@ export default function SignupForm() {
           setRateLimitUntil(until)
           try { localStorage.setItem(RATE_LIMIT_KEY, until.toString()) } catch { /* noop */ }
         } else {
-          setNeutralMsg("Si el email es válido, recibirás un correo de confirmación. Revisa tu bandeja de entrada.")
+          setNeutralMsg(t("msg_success"))
         }
       } else {
         setSucceededEmail(email)
       }
     } catch {
-      setNeutralMsg("Error de conexión, inténtalo de nuevo.")
+      setNeutralMsg(t("msg_error"))
     } finally {
       setSubmitting(false)
     }
@@ -119,10 +121,10 @@ export default function SignupForm() {
           className="font-display-lg mb-2 text-ink-primary"
           style={{ fontSize: "30px", fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.1 }}
         >
-          Crear cuenta
+          {t("title")}
         </h1>
         <p className="font-body-md text-body-md text-on-surface-variant" style={{ maxWidth: "300px" }}>
-          Accede a todas las funcionalidades guardando tu cartera y configuración.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -139,9 +141,9 @@ export default function SignupForm() {
             <div className="auth-warn-box" role="alert">
               <span className="material-symbols-outlined text-status-gold text-[20px] mt-0.5 shrink-0">schedule</span>
               <div>
-                <p className="text-sm font-medium text-ink-primary">Límite de envío de emails alcanzado</p>
+                <p className="text-sm font-medium text-ink-primary">{t("rate_limit_title")}</p>
                 <p className="text-sm mt-0.5 text-on-surface-variant">
-                  El servicio de correo tiene un límite de 2 emails/hora. Podrás registrarte de nuevo en{" "}
+                  {t("rate_limit_desc")}{" "}
                   <span className="font-data-sm font-medium text-accent-terra">{countdown}</span>.
                 </p>
               </div>
@@ -150,7 +152,7 @@ export default function SignupForm() {
 
           {/* Email */}
           <div className="flex flex-col gap-1">
-            <label htmlFor="signup-email" className="label-caps">Correo electrónico</label>
+            <label htmlFor="signup-email" className="label-caps">{t("email_label")}</label>
             <div className="relative">
               <span className="auth-icon absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]">
                 mail
@@ -162,7 +164,7 @@ export default function SignupForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="auth-input"
                 autoComplete="email"
-                placeholder="usuario@ejemplo.com"
+                placeholder={t("email_placeholder") || "usuario@ejemplo.com"}
                 disabled={isRateLimited}
                 required
               />
@@ -171,7 +173,7 @@ export default function SignupForm() {
 
           {/* Password */}
           <div className="flex flex-col gap-1">
-            <label htmlFor="signup-password" className="label-caps">Contraseña</label>
+            <label htmlFor="signup-password" className="label-caps">{t("password_label")}</label>
             <div className="relative">
               <span className="auth-icon absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]">
                 lock
@@ -191,20 +193,20 @@ export default function SignupForm() {
                 type="button"
                 onClick={() => setShowPwd((v) => !v)}
                 className="auth-icon-btn absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]"
-                aria-label={showPwd ? "Ocultar contraseña" : "Mostrar contraseña"}
+                aria-label={showPwd ? t("hide_password") : t("show_password")}
               >
                 {showPwd ? "visibility" : "visibility_off"}
               </button>
             </div>
             <ul className="mt-1 text-xs space-y-0.5 list-disc list-inside text-outline">
               <li className={password.length >= PASSWORD_MIN_LENGTH ? "text-positive" : ""}>
-                Al menos {PASSWORD_MIN_LENGTH} caracteres
+                {t("pwd_req_length", { min: PASSWORD_MIN_LENGTH })}
               </li>
               <li className={/[A-Z]/.test(password) ? "text-positive" : ""}>
-                Al menos una letra mayúscula
+                {t("pwd_req_upper")}
               </li>
               <li className={/[0-9]/.test(password) ? "text-positive" : ""}>
-                Al menos un número
+                {t("pwd_req_number")}
               </li>
             </ul>
           </div>
@@ -220,11 +222,11 @@ export default function SignupForm() {
               disabled={isRateLimited}
             />
             <label htmlFor="signup-privacy" className="text-sm leading-relaxed text-on-surface-variant">
-              Acepto la{" "}
+              {t("privacy_accept")}{" "}
               <Link href="/privacy" className="text-accent-terra underline underline-offset-2">
-                Política de Privacidad
+                {t("privacy_link")}
               </Link>
-              . Esta aplicación tiene carácter informativo y educativo; no constituye asesoramiento financiero.
+              {t("privacy_disclaimer")}
             </label>
           </div>
 
@@ -238,9 +240,9 @@ export default function SignupForm() {
               disabled={!formValid || submitting || isRateLimited}
               className="btn-cta group"
             >
-              {submitting ? "Creando cuenta…" : (
+              {submitting ? t("btn_submitting") : (
                 <>
-                  Crear cuenta
+                  {t("btn_submit")}
                   <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
                     arrow_forward
                   </span>
@@ -260,7 +262,7 @@ export default function SignupForm() {
         </div>
         <Link href="/login" className="auth-cta-link">
           <span className="material-symbols-outlined text-[18px] text-accent-terra">login</span>
-          Ya tengo cuenta — Iniciar sesión
+          {t("has_account")}
         </Link>
       </div>
 

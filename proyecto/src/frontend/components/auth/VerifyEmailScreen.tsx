@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 
 interface VerifyEmailScreenProps {
   email?: string | null
@@ -11,19 +12,20 @@ interface VerifyEmailScreenProps {
  * para completar el proceso de verificación.
  */
 export default function VerifyEmailScreen({ email }: VerifyEmailScreenProps) {
+  const t = useTranslations("auth.verify_email")
   return (
     <div className="card p-6 max-w-md mx-auto">
       <h2 className="text-lg font-semibold text-ink-primary mb-2">
-        Revisa tu email
+        {t("title")}
       </h2>
       <p className="text-sm text-on-surface-variant">
-        Te hemos enviado un enlace para verificar tu cuenta
+        {t("line1")}
         {email ? (
           <>
-            {" "}a <span className="text-ink-primary font-medium">{email}</span>
+            {t("line2")}<span className="text-ink-primary font-medium">{email}</span>
           </>
         ) : null}
-        . Haz clic en el enlace del correo para completar el registro.
+        {t("line3")}
       </p>
     </div>
   )

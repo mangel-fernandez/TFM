@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth/useAuth"
 import { api, type UserMeResponse } from "@/lib/api"
 import { CURRENCIES, RISK_PROFILES } from "@/lib/constants"
@@ -21,6 +22,7 @@ import { DeleteAccountModal } from "./DeleteAccountModal"
  */
 export function ProfileView() {
   const { user } = useAuth()
+  const t = useTranslations("profile.view")
   const [data, setData] = useState<UserMeResponse | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [editFirstName, setEditFirstName] = useState<string>("")
@@ -42,7 +44,7 @@ export function ProfileView() {
       setEditCurrency(me.profile.currency ?? "EUR")
       setEditRisk(me.profile.risk_profile ?? "moderate")
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error cargando perfil")
+      setError(e instanceof Error ? e.message : t("err_load"))
     }
   }, [])
 
@@ -64,7 +66,7 @@ export function ProfileView() {
       setIsEditing(false)
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo guardar")
+      setError(e instanceof Error ? e.message : t("err_save"))
     } finally {
       setSaving(false)
     }
@@ -72,15 +74,15 @@ export function ProfileView() {
 
   return (
     <section>
-      <h1 className="text-2xl font-semibold mb-4">Mi perfil</h1>
+      <h1 className="text-2xl font-semibold mb-4">{t("title")}</h1>
 
       <dl className="space-y-2 mb-6">
         <div className="flex gap-2">
-          <dt className="w-40 text-sm text-gray-600">Email</dt>
+          <dt className="w-40 text-sm text-gray-600">{t("lbl_email")}</dt>
           <dd className="text-sm">{user?.email ?? data?.profile.email ?? ""}</dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">Nombre</dt>
+          <dt className="w-40 text-sm text-gray-600">{t("lbl_name")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <input
@@ -97,7 +99,7 @@ export function ProfileView() {
           </dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">Apellidos</dt>
+          <dt className="w-40 text-sm text-gray-600">{t("lbl_last_name")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <input
@@ -114,7 +116,7 @@ export function ProfileView() {
           </dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">Fecha de nacimiento</dt>
+          <dt className="w-40 text-sm text-gray-600">{t("lbl_birth")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <input
@@ -132,7 +134,7 @@ export function ProfileView() {
           </dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">Divisa</dt>
+          <dt className="w-40 text-sm text-gray-600">{t("lbl_currency")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <fieldset className="flex gap-3">
@@ -156,7 +158,7 @@ export function ProfileView() {
           </dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">Perfil de riesgo</dt>
+          <dt className="w-40 text-sm text-gray-600">{t("lbl_risk")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <fieldset className="flex gap-3">
@@ -196,14 +198,14 @@ export function ProfileView() {
               disabled={saving}
               className="btn-primary"
             >
-              {saving ? "Guardando…" : "Guardar"}
+              {saving ? t("btn_saving") : t("btn_save")}
             </button>
             <button
               type="button"
               onClick={() => setIsEditing(false)}
               className="btn-secondary"
             >
-              Cancelar
+              {t("btn_cancel")}
             </button>
           </>
         ) : (
@@ -212,44 +214,37 @@ export function ProfileView() {
             onClick={() => setIsEditing(true)}
             className="btn-secondary"
           >
-            Editar
+            {t("btn_edit")}
           </button>
         )}
       </div>
 
       <div className="border-t pt-6">
-        <h2 className="text-lg font-semibold mb-1">Mis datos (GDPR)</h2>
+        <h2 className="text-lg font-semibold mb-1">{t("gdpr_title")}</h2>
         <p className="text-sm text-gray-600 mb-5">
-          Esta plataforma cumple el Reglamento General de Protección de Datos (RGPD).
-          Desde aquí puedes ejercer tus derechos sobre la información que guardamos de ti.
+          {t("gdpr_desc")}
         </p>
 
         <div className="space-y-5">
           <div>
-            <h3 className="text-sm font-semibold mb-1">Descargar mis datos</h3>
+            <h3 className="text-sm font-semibold mb-1">{t("export_title")}</h3>
             <p className="text-sm text-gray-600 mb-2">
-              Obtén una copia completa en formato JSON de tu perfil, preferencias y
-              carteras. Corresponde a tus derechos de acceso y portabilidad
-              (arts. 15 y 20 RGPD): puedes consultar qué datos tenemos y llevártelos
-              a otro servicio.
+              {t("export_desc")}
             </p>
             <ExportDataButton />
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold mb-1">Eliminar mi cuenta</h3>
+            <h3 className="text-sm font-semibold mb-1">{t("delete_title")}</h3>
             <p className="text-sm text-gray-600 mb-2">
-              Borra de forma permanente tu cuenta y todos los datos asociados
-              (perfil, preferencias, carteras e historial). Corresponde a tu derecho
-              de supresión (art. 17 RGPD). Esta acción es irreversible: te pediremos
-              confirmación antes de ejecutarla.
+              {t("delete_desc")}
             </p>
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
               className="btn-danger"
             >
-              Eliminar mi cuenta
+              {t("btn_delete")}
             </button>
           </div>
         </div>

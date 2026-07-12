@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { useTranslations } from "next-intl"
 import { api } from "@/lib/api"
 
 /**
@@ -9,6 +10,7 @@ import { api } from "@/lib/api"
  * - Usa URL.createObjectURL / revokeObjectURL para el blob temporal.
  */
 export function ExportDataButton() {
+  const t = useTranslations("profile.export")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -31,7 +33,7 @@ export function ExportDataButton() {
       // El revoke puede diferirse; lo hacemos inmediatamente aquí.
       URL.revokeObjectURL(url)
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo exportar")
+      setError(e instanceof Error ? e.message : t("err"))
     } finally {
       setBusy(false)
     }
@@ -45,7 +47,7 @@ export function ExportDataButton() {
         disabled={busy}
         className="btn-secondary"
       >
-        {busy ? "Preparando…" : "Descargar mis datos"}
+        {busy ? t("btn_busy") : t("btn_idle")}
       </button>
       {error ? (
         <p className="text-sm text-red-600" role="alert">

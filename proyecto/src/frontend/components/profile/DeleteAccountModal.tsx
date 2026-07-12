@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { api } from "@/lib/api"
 import { useAuth } from "@/lib/auth/useAuth"
 
@@ -12,13 +13,12 @@ interface DeleteAccountModalProps {
 
 /**
  * DeleteAccountModal (F-012 R-008.4).
- * - Requiere escribir literalmente "ELIMINAR" para habilitar el botón Confirmar.
+ * - Requiere escribir literalmente "ELIMINAR" (o loc) para habilitar el botón Confirmar.
  * - Al confirmar: DELETE /api/user/account → signOut() → redirect a "/".
  */
-/** Palabra que el usuario debe escribir para confirmar la eliminación. */
-const DELETE_CONFIRM_WORD = "ELIMINAR"
-
 export function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps) {
+  const t = useTranslations("profile.delete")
+  const DELETE_CONFIRM_WORD = t("placeholder")
   const [confirmText, setConfirmText] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +37,7 @@ export function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps)
       await signOut()
       router.push("/")
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo eliminar la cuenta")
+      setError(e instanceof Error ? e.message : t("err"))
     } finally {
       setBusy(false)
     }
@@ -50,19 +50,19 @@ export function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps)
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
     >
       <div className="bg-white rounded-lg shadow-lg p-6 max-w-md w-full mx-4">
-        <h2 className="text-lg font-semibold mb-2">Eliminar cuenta</h2>
+        <h2 className="text-lg font-semibold mb-2">{t("title")}</h2>
         <p className="text-sm text-gray-700 mb-3">
-          Esta acción es irreversible: se borrarán todos tus datos.
+          {t("desc_1")}
         </p>
         <p className="text-sm text-gray-700 mb-3">
-          Para confirmar, escribe ELIMINAR.
+          {t("desc_2", { word: DELETE_CONFIRM_WORD })}
         </p>
         <input
           type="text"
           value={confirmText}
           onChange={(e) => setConfirmText(e.target.value)}
           className="input w-full mb-3"
-          aria-label={`Escribe ${DELETE_CONFIRM_WORD} para confirmar`}
+          aria-label={t("aria", { word: DELETE_CONFIRM_WORD })}
           placeholder={DELETE_CONFIRM_WORD}
         />
         {error ? (
@@ -72,7 +72,7 @@ export function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps)
         ) : null}
         <div className="flex gap-2 justify-end">
           <button type="button" onClick={onClose} className="btn-secondary">
-            Cancelar
+            {t("btn_cancel")}
           </button>
           <button
             type="button"
@@ -80,7 +80,7 @@ export function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps)
             disabled={!canConfirm}
             className="btn-danger disabled:opacity-50"
           >
-            {busy ? "Eliminando…" : "Confirmar"}
+            {busy ? t("btn_busy") : t("btn_idle")}
           </button>
         </div>
       </div>

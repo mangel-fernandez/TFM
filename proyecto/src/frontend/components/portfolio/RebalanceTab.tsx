@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useTranslations } from "next-intl"
 import { api, type PortfolioAssetOut, type RebalanceResponse } from "@/lib/api"
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
@@ -14,6 +15,7 @@ interface Props {
 
 export default function RebalanceTab({ portfolioId, assets }: Props) {
   const { formatCurrency } = useCurrency()
+  const t = useTranslations("portfolio.rebalance")
   const [targets, setTargets] = useState<Record<string, string>>({})
   const [result, setResult] = useState<RebalanceResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -38,7 +40,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
       })
       setResult(data)
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al calcular rebalanceo")
+      setError(e instanceof Error ? e.message : t("err_calc"))
     } finally {
       setLoading(false)
     }
@@ -47,9 +49,9 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
   return (
     <div className="space-y-4">
       <div className="card p-5 border-l-4 border-l-accent-terra">
-        <h3 className="mb-2 label-caps">Configurador de pesos objetivo</h3>
+        <h3 className="mb-2 label-caps">{t("title")}</h3>
         <p className="text-sm text-on-surface-variant font-body-sm mb-4 leading-relaxed tracking-tight">
-          Define el peso ideal para cada activo. El sistema calculará matemáticamente la diferencia monetaria y en unidades que debes ajustar para cuadrar la cartera.
+          {t("subtitle")}
         </p>
         <div className="space-y-2">
           {assets.map((a) => (
@@ -59,7 +61,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                 type="number"
                 value={targets[a.symbol] || ""}
                 onChange={(e) => setTargets((prev) => ({ ...prev, [a.symbol]: e.target.value }))}
-                placeholder="% objetivo"
+                placeholder={t("placeholder_pct")}
                 min="0"
                 max="100"
                 step="0.1"
@@ -70,7 +72,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
           ))}
         </div>
         <button onClick={calculate} disabled={loading || assets.length === 0} className="btn-primary mt-4 w-full">
-          {loading ? "Calculando..." : "Calcular rebalanceo"}
+          {loading ? t("btn_calculating") : t("btn_calc")}
         </button>
       </div>
 
@@ -79,16 +81,16 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
       {result && (
         <div className="card overflow-hidden mt-8">
           <div className="card-header pb-2 border-none">
-            <h3 className="label-caps mb-1">Impacto del Rebalanceo</h3>
+            <h3 className="label-caps mb-1">{t("result_title")}</h3>
             <p className="text-sm text-on-surface-variant font-body-sm mb-4">
-              Comparativa visual: Peso Actual frente a Objetivo proyectado.
+              {t("result_subtitle")}
             </p>
           </div>
 
           <div className="px-4 pb-6 pt-2 h-[320px] w-full flex flex-col md:flex-row gap-4">
             {/* Actuial Donut */}
             <div className="w-full md:w-1/2 h-full flex flex-col items-center">
-              <span className="label-caps mb-2">Peso Actual</span>
+              <span className="label-caps mb-2">{t("chart_curr")}</span>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -107,7 +109,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                   </Pie>
                   <Tooltip
                     contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                    formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, 'Peso Actual']}
+                    formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, t("chart_curr")]}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                 </PieChart>
@@ -116,7 +118,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
 
             {/* Target Donut */}
             <div className="w-full md:w-1/2 h-full flex flex-col items-center">
-              <span className="label-caps mb-2 text-primary">Peso Objetivo</span>
+              <span className="label-caps mb-2 text-primary">{t("chart_tgt")}</span>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -135,7 +137,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                   </Pie>
                   <Tooltip
                     contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                    formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, 'Peso Objetivo']}
+                    formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, t("chart_tgt")]}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                 </PieChart>
@@ -147,11 +149,11 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
             <table className="w-full text-sm table-fixed">
               <thead>
                 <tr className="bg-paper-base">
-                  <th className="w-1/5 label-caps px-4 py-3 text-left">Símbolo</th>
-                  <th className="w-1/5 label-caps px-4 py-3 text-right">Peso actual</th>
-                  <th className="w-1/5 label-caps px-4 py-3 text-right">Peso objetivo</th>
-                  <th className="w-1/5 label-caps px-4 py-3 text-right">Delta uds.</th>
-                  <th className="w-1/5 label-caps px-4 py-3 text-right">Delta valor</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-left">{t("th_symbol")}</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-right">{t("th_curr")}</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-right">{t("th_tgt")}</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-right">{t("th_delta_units")}</th>
+                  <th className="w-1/5 label-caps px-4 py-3 text-right">{t("th_delta_val")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-divider">

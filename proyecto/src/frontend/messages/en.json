@@ -256,5 +256,252 @@
     "var_label": "VaR 95%",
     "var_legend": "Daily loss not exceeded on 95% of days.",
     "sharpe_vs_rf": "Versus 3M T-bill: {rate}."
+  },
+  "landing": {
+    "login": "Log In",
+    "signup": "Start for Free",
+    "badge_new": "New: XGBoost Quantitative Engine",
+    "title": "The Analytical Vanguard starts here.",
+    "subtitle": "Visualize your risks. Predict your gains. Build an armored portfolio with Artificial Intelligence.",
+    "cta_primary": "Market Analysis",
+    "cta_secondary": "Create Portfolio",
+    "card1_title": "Stress Monitor",
+    "card1_desc": "Control parametric VaR and correlated volatility with live charts generated on demand. Reduce your exposure to toxic risk instantly.",
+    "card2_title": "XGBoost Intelligence",
+    "card2_desc": "Quantitative Algorithms trained with macroeconomic data to find invisible correlations and chart the routes of theoretical maximum profitability.",
+    "card3_title": "Native Multi-Currency",
+    "card3_desc": "Global architecture that intercepts the database to evaluate your holistic wealth and FX currency proxies, eliminating geographic barriers.",
+    "copyright": "© 2026 AI Analyzer. All rights reserved.",
+    "eu_ai_act": "EU AI Act Compliance",
+    "ia_badge": "IA-Assisted Content"
+  },
+  "auth": {
+    "login_card": {
+      "subtitle": "Institutional Terminal. Restricted access.",
+      "email_verified_title": "Email confirmed successfully",
+      "email_verified_desc": "You can now log in with your password.",
+      "forgot_title": "Recover password",
+      "forgot_subtitle": "We will send you a recovery link",
+      "login_title": "Log In",
+      "login_subtitle": "Identify yourself to continue",
+      "create_account": "Create a new account"
+    },
+    "login_form": {
+      "err_unconfirmed": "Please confirm your email before logging in.",
+      "err_wrong_creds": "Incorrect email or password.",
+      "err_network": "Connection error, please try again.",
+      "email_label": "Email address",
+      "email_placeholder": "user@example.com",
+      "password_label": "Password",
+      "forgot_link": "Forgot your password?",
+      "show_password": "Show password",
+      "hide_password": "Hide password",
+      "btn_submitting": "Entering...",
+      "btn_submit": "Log In"
+    },
+    "verify_email": {
+      "title": "Check your email",
+      "line1": "We have sent you a link to verify your account",
+      "line2": " to ",
+      "line3": ". Click the link in the email to complete the registration."
+    },
+    "signup_form": {
+      "title": "Create account",
+      "subtitle": "Access all features by saving your portfolio and settings.",
+      "rate_limit_title": "Email sending limit reached",
+      "rate_limit_desc": "The mail service has a limit of 2 emails/hour. You will be able to register again in",
+      "email_label": "Email address",
+      "password_label": "Password",
+      "show_password": "Show password",
+      "hide_password": "Hide password",
+      "pwd_req_length": "At least {min} characters",
+      "pwd_req_upper": "At least one uppercase letter",
+      "pwd_req_number": "At least one number",
+      "privacy_accept": "I accept the",
+      "privacy_link": "Privacy Policy",
+      "privacy_disclaimer": ". This application is for informational and educational purposes; it does not constitute financial advice.",
+      "msg_success": "If the email is valid, you will receive a confirmation email. Check your inbox.",
+      "msg_error": "Connection error, please try again.",
+      "btn_submitting": "Creating account…",
+      "btn_submit": "Create account",
+      "has_account": "I already have an account — Log in"
+    },
+    "forgot_password": {
+      "msg_success": "If an account with that email exists, you will receive a link to reset your password. Check your inbox.",
+      "btn_back_login": "Back to login",
+      "instructions": "Enter your email and we will send you a link to reset your password.",
+      "email_label": "Email address",
+      "btn_submitting": "Sending...",
+      "btn_submit": "Send recovery link",
+      "btn_back": "Back"
+    },
+    "reset_password": {
+      "loading": "Verifying recovery link…",
+      "invalid_title": "Invalid or expired link",
+      "invalid_desc": "This recovery link is no longer valid. Request a new one from the login screen.",
+      "btn_back_login": "Back to login",
+      "success_title": "Password updated",
+      "success_desc": "Your password has been successfully reset. Redirecting to login…",
+      "title": "New password",
+      "subtitle": "Choose a secure password for your account.",
+      "new_password_label": "New password",
+      "confirm_password_label": "Confirm password",
+      "show_password": "Show",
+      "hide_password": "Hide",
+      "pwd_req_length": "At least {min} characters",
+      "pwd_req_upper": "At least one uppercase letter",
+      "pwd_req_number": "At least one number",
+      "confirm_match": "Passwords match",
+      "confirm_mismatch": "Passwords do not match",
+      "err_validation": "Password must have at least 8 characters, one uppercase letter and one number.",
+      "err_mismatch": "Passwords do not match.",
+      "btn_submitting": "Saving…",
+      "btn_submit": "Set new password"
+    }
+  },
+  "onboarding": {
+    "wizard": {
+      "err_save": "Could not save. Please try again.",
+      "skip_info": "If you have any connection errors, you can skip the entire onboarding and complete your configuration later from your profile."
+    },
+    "nav": {
+      "btn_prev": "Previous",
+      "btn_next": "Next",
+      "btn_saving": "Saving…",
+      "btn_finish": "Finish",
+      "btn_skip_step": "Skip step",
+      "btn_skip_all": "Skip all"
+    },
+    "step_currency": {
+      "title": "Configure your account",
+      "subtitle": "Choose your preferred currency.",
+      "options_sr": "Options"
+    },
+    "step_risk": {
+      "title": "Investment settings",
+      "subtitle": "Choose how you want to invest according to your tolerance.",
+      "options_sr": "Options",
+      "risk_profile_sr": "risk profile"
+    },
+    "step_import": {
+      "title": "Optional last step",
+      "subtitle": "You can import your portfolio later from your profile."
+    }
+  },
+  "portfolio": {
+    "add_asset": {
+      "title": "Add asset",
+      "instruction": "Search for stocks and ETFs by ticker or name (e.g. AAPL, Vanguard), use the crypto shortcuts, or type any other crypto ticker in SYMBOL-USD format (e.g. DOT-USD).",
+      "search_placeholder": "Search ticker or name...",
+      "crypto_shortcuts": "Crypto:",
+      "already_owned": "Already in this portfolio",
+      "already_owned_hint": "Already in this portfolio — edit the quantity from the assets table",
+      "in_portfolio": "In portfolio",
+      "btn_change": "Change",
+      "qty_placeholder": "Quantity",
+      "qty_hint": "Units you own. Supports decimals (e.g. 0.05 BTC).",
+      "price_placeholder": "Average buy price (optional)",
+      "price_hint": "What you paid on average per unit — used to calculate your profit or loss.",
+      "btn_adding": "Adding...",
+      "btn_add": "Add",
+      "err_add": "Error adding asset"
+    },
+    "rebalance": {
+      "title": "Target Weights Configurator",
+      "subtitle": "Define the ideal weight for each asset. The system will mathematically calculate the monetary and unit difference you need to adjust to balance the portfolio.",
+      "placeholder_pct": "Target %",
+      "btn_calc": "Calculate rebalance",
+      "btn_calculating": "Calculating...",
+      "err_calc": "Error calculating rebalance",
+      "result_title": "Rebalancing Impact",
+      "result_subtitle": "Visual comparison: Current Weight vs. Projected Target.",
+      "chart_curr": "Current Weight",
+      "chart_tgt": "Target Weight",
+      "th_symbol": "Symbol",
+      "th_curr": "Current Weight",
+      "th_tgt": "Target Weight",
+      "th_delta_units": "Units Delta",
+      "th_delta_val": "Value Delta"
+    },
+    "risk": {
+      "no_assets": "Add at least 2 assets to analyze risks.",
+      "loading": "Analyzing risks...",
+      "summary_title": "Summary",
+      "sectors_title": "Sectors",
+      "exposure_title": "Sector Exposure",
+      "corr_title": "Correlations",
+      "corr_empty": "Not enough historical data."
+    },
+    "stress_test": {
+      "title": "Scenario Configurator",
+      "subtitle": "Simulate the impact of a systemic collapse on the current value of your portfolio.",
+      "example": "Example:",
+      "example_text": "Name the scenario \"Tech Black Swan\" and give it a \"-20%\" shock.",
+      "name_placeholder": "Scenario name",
+      "shock_placeholder": "Shock %",
+      "btn_add": "Add",
+      "btn_remove": "Remove",
+      "btn_executing": "Executing...",
+      "btn_execute": "Execute stress test",
+      "err_exec": "Error executing stress test",
+      "chart_title": "Historical Impact and Stress Projection",
+      "chart_subtitle": "Projected crash on the value of the last month of your portfolio's fluctuation.",
+      "chart_sim": "Simulation",
+      "chart_portfolio": "Portfolio",
+      "th_scenario": "Outlined Scenario",
+      "th_shock": "Base Shock",
+      "th_impact_pct": "Impact %",
+      "th_cur_val": "Current Value",
+      "th_str_val": "Stressed Value",
+      "th_impact_val": "Impact $",
+      "disclaimer": "The values shown are the mathematical result of applying the introduced shocks. They do not constitute investment recommendations. The scenarios are not probabilistic.",
+      "history_title": "Simulation history",
+      "history_executed": "Executed on",
+      "history_at": "at",
+      "btn_delete_history": "Delete history"
+    }
+  },
+  "profile": {
+    "view": {
+      "title": "My profile",
+      "lbl_email": "Email",
+      "lbl_name": "First Name",
+      "lbl_last_name": "Last Name",
+      "lbl_birth": "Birth Date",
+      "lbl_currency": "Currency",
+      "lbl_risk": "Risk Profile",
+      "err_load": "Error loading profile",
+      "err_save": "Could not save",
+      "btn_saving": "Saving…",
+      "btn_save": "Save",
+      "btn_cancel": "Cancel",
+      "btn_edit": "Edit",
+      "gdpr_title": "My data (GDPR)",
+      "gdpr_desc": "This platform complies with the General Data Protection Regulation (GDPR). From here you can exercise your rights over the information we store about you.",
+      "export_title": "Download my data",
+      "export_desc": "Get a complete copy in JSON format of your profile, preferences and portfolios. It corresponds to your rights of access and portability (arts. 15 and 20 GDPR): you can check what data we have and take it to another service.",
+      "delete_title": "Delete my account",
+      "delete_desc": "Permanently delete your account and all associated data (profile, preferences, portfolios and history). It corresponds to your right to erasure (art. 17 GDPR). This action is irreversible: we will ask for confirmation before executing it.",
+      "btn_delete": "Delete my account"
+    },
+    "export": {
+      "btn_busy": "Preparing…",
+      "btn_idle": "Download my data",
+      "err": "Could not export"
+    },
+    "delete": {
+      "title": "Delete account",
+      "desc_1": "This action is irreversible: all your data will be deleted.",
+      "desc_2": "To confirm, type {word}.",
+      "placeholder": "DELETE",
+      "aria": "Type {word} to confirm",
+      "btn_cancel": "Cancel",
+      "btn_busy": "Deleting…",
+      "btn_idle": "Confirm",
+      "err": "Could not delete account"
+    }
+  },
+  "data_badge": {
+    "mifid": "MiFID II Compliant View"
   }
 }

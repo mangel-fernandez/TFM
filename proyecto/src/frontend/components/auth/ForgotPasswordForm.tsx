@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth/useAuth"
 
 interface ForgotPasswordFormProps {
@@ -9,6 +10,7 @@ interface ForgotPasswordFormProps {
 
 export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
   const { resetPasswordForEmail } = useAuth()
+  const t = useTranslations("auth.forgot_password")
 
   const [email, setEmail] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -35,8 +37,7 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
             mark_email_read
           </span>
           <p className="text-sm leading-relaxed text-on-surface-variant">
-            Si existe una cuenta con ese email, recibirás un enlace para restablecer tu contraseña.
-            Revisa tu bandeja de entrada.
+            {t("msg_success")}
           </p>
         </div>
         <button
@@ -45,7 +46,7 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
           className="flex items-center gap-1 text-sm text-on-surface-variant hover:text-ink-primary transition-colors"
         >
           <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-          Volver al inicio de sesión
+          {t("btn_back_login")}
         </button>
       </div>
     )
@@ -54,11 +55,11 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-stack-sm" noValidate>
       <p className="text-sm leading-relaxed text-on-surface-variant">
-        Introduce tu email y te enviaremos un enlace para restablecer tu contraseña.
+        {t("instructions")}
       </p>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="forgot-email" className="label-caps">Correo electrónico</label>
+        <label htmlFor="forgot-email" className="label-caps">{t("email_label")}</label>
         <div className="relative">
           <span className="auth-icon absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]">
             mail
@@ -82,10 +83,10 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
           disabled={submitting}
           className="btn-cta"
         >
-          {submitting ? "Enviando..." : (
+          {submitting ? t("btn_submitting") : (
             <>
               <span className="material-symbols-outlined text-[18px]">send</span>
-              Enviar enlace de recuperación
+              {t("btn_submit")}
             </>
           )}
         </button>
@@ -95,7 +96,7 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
           className="flex items-center justify-center gap-1 text-sm text-on-surface-variant hover:text-ink-primary transition-colors py-2"
         >
           <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-          Volver
+          {t("btn_back")}
         </button>
       </div>
     </form>

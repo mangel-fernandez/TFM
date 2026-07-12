@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { api, type RiskResponse } from "@/lib/api"
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export default function RiskTab({ holdings }: Props) {
+  const t = useTranslations("portfolio.risk")
   const [result, setResult] = useState<RiskResponse | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -17,16 +19,16 @@ export default function RiskTab({ holdings }: Props) {
     setLoading(true)
     api.riskAnalyze(holdings)
       .then(setResult)
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false))
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [holdingsKey])
 
   if (holdings.length < 2) {
-    return <p className="text-on-surface-variant font-body-md p-4">Añade al menos 2 activos para analizar riesgos.</p>
+    return <p className="text-on-surface-variant font-body-md p-4">{t("no_assets")}</p>
   }
 
-  if (loading) return <p className="text-on-surface-variant p-4">Analizando riesgos...</p>
+  if (loading) return <p className="text-on-surface-variant p-4">{t("loading")}</p>
 
   if (!result) return null
 
@@ -35,7 +37,7 @@ export default function RiskTab({ holdings }: Props) {
   return (
     <div className="space-y-6">
       <div className="card p-5">
-        <h3 className="mb-3 label-caps">Resumen</h3>
+        <h3 className="mb-3 label-caps">{t("summary_title")}</h3>
         <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">{result.summary}</p>
       </div>
 
@@ -43,7 +45,7 @@ export default function RiskTab({ holdings }: Props) {
         {[
           { label: "HHI", value: result.hhi.toFixed(4) },
           { label: "Top holding", value: `${result.top_holding_pct}%` },
-          { label: "Sectores", value: String(result.num_sectors) },
+          { label: t("sectors_title"), value: String(result.num_sectors) },
         ].map((m) => (
           <div key={m.label} className="card p-4 text-center">
             <p className="label-caps">{m.label}</p>
@@ -54,7 +56,7 @@ export default function RiskTab({ holdings }: Props) {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="card p-5">
-          <h3 className="mb-3 label-caps">Exposición sectorial</h3>
+          <h3 className="mb-3 label-caps">{t("exposure_title")}</h3>
           <div className="space-y-3">
             {result.sector_exposure.map((s) => (
               <div key={s.sector}>
@@ -71,9 +73,9 @@ export default function RiskTab({ holdings }: Props) {
         </div>
 
         <div className="card p-5">
-          <h3 className="mb-3 label-caps">Correlaciones</h3>
+          <h3 className="mb-3 label-caps">{t("corr_title")}</h3>
           {result.correlation_matrix.length === 0 ? (
-            <p className="text-xs text-on-surface-variant">No hay suficientes datos históricos.</p>
+            <p className="text-xs text-on-surface-variant">{t("corr_empty")}</p>
           ) : (
             <div className="space-y-2">
               {result.correlation_matrix.map((c) => {

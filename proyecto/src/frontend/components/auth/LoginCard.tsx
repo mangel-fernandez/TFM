@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import LoginForm from "./LoginForm"
 import ForgotPasswordForm from "./ForgotPasswordForm"
 
@@ -13,6 +14,7 @@ interface LoginCardProps {
 type Method = "password" | "forgot"
 
 export default function LoginCard({ nextUrl, verified }: LoginCardProps) {
+  const t = useTranslations("auth.login_card")
   const [method, setMethod] = useState<Method>("password")
 
   const isForgot = method === "forgot"
@@ -34,7 +36,7 @@ export default function LoginCard({ nextUrl, verified }: LoginCardProps) {
           AI Portfolio Analyzer
         </h1>
         <p className="font-body-md text-body-md text-on-surface-variant" style={{ maxWidth: "300px" }}>
-          Terminal Institucional. Acceso restringido.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -45,8 +47,8 @@ export default function LoginCard({ nextUrl, verified }: LoginCardProps) {
             check_circle
           </span>
           <div>
-            <p className="text-sm font-medium text-ink-primary">Email confirmado correctamente</p>
-            <p className="text-sm mt-0.5 text-on-surface-variant">Ya puedes iniciar sesión con tu contraseña.</p>
+            <p className="text-sm font-medium text-ink-primary">{t("email_verified_title")}</p>
+            <p className="text-sm mt-0.5 text-on-surface-variant">{t("email_verified_desc")}</p>
           </div>
         </div>
       )}
@@ -58,10 +60,10 @@ export default function LoginCard({ nextUrl, verified }: LoginCardProps) {
 
         <div className="mb-stack-md">
           <h2 className="font-headline-md text-headline-md mb-1 text-on-surface">
-            {isForgot ? "Recuperar contraseña" : "Iniciar Sesión"}
+            {isForgot ? t("forgot_title") : t("login_title")}
           </h2>
           <p className="text-sm text-on-surface-variant">
-            {isForgot ? "Te enviaremos un enlace de recuperación" : "Identifíquese para continuar"}
+            {isForgot ? t("forgot_subtitle") : t("login_subtitle")}
           </p>
         </div>
 
@@ -80,7 +82,7 @@ export default function LoginCard({ nextUrl, verified }: LoginCardProps) {
         </div>
         <Link href="/signup" className="auth-cta-link">
           <span className="material-symbols-outlined text-[18px] text-accent-terra">person_add</span>
-          Crear una cuenta nueva
+          {t("create_account")}
         </Link>
       </div>
 

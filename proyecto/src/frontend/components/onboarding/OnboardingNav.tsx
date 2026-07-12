@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 
 interface OnboardingNavProps {
   step: 1 | 2 | 3
@@ -27,6 +28,8 @@ export function OnboardingNav({
   onSkipAll,
   onFinish,
 }: OnboardingNavProps) {
+  const t = useTranslations("onboarding.nav")
+
   return (
     <div className="flex gap-2 flex-wrap mt-6">
       {step > 1 ? (
@@ -36,7 +39,7 @@ export function OnboardingNav({
           disabled={saving}
           className="btn-secondary"
         >
-          Anterior
+          {t("btn_prev")}
         </button>
       ) : null}
 
@@ -47,7 +50,7 @@ export function OnboardingNav({
           disabled={saving}
           className="btn-primary"
         >
-          Siguiente
+          {t("btn_next")}
         </button>
       ) : (
         <button
@@ -56,7 +59,7 @@ export function OnboardingNav({
           disabled={saving}
           className="btn-primary"
         >
-          {saving ? "Guardando…" : "Finalizar"}
+          {saving ? t("btn_saving") : t("btn_finish")}
         </button>
       )}
 
@@ -67,7 +70,7 @@ export function OnboardingNav({
           disabled={saving}
           className="btn-ghost"
         >
-          Saltar paso
+          {t("btn_skip_step")}
         </button>
       ) : null}
 
@@ -77,7 +80,7 @@ export function OnboardingNav({
         disabled={saving}
         className="btn-ghost"
       >
-        Saltar todo
+        {t("btn_skip_all")}
       </button>
     </div>
   )

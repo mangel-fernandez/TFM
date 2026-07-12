@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 
 /**
  * Paso 3 del wizard de onboarding (F-012 R-007.3/.4): importar cartera (opcional).
@@ -8,11 +9,12 @@ import React from "react"
  * desde /portfolio. Aquí se ofrece la opción de saltar y finalizar.
  */
 export function OnboardingStepImportPortfolio() {
+  const t = useTranslations("onboarding.step_import")
   return (
     <div>
-      <h2 className="text-xl font-semibold mb-2">Último paso opcional</h2>
+      <h2 className="text-xl font-semibold mb-2">{t("title")}</h2>
       <p className="text-sm text-gray-600 mb-4">
-        Puedes importar cartera más adelante desde tu perfil.
+        {t("subtitle")}
       </p>
     </div>
   )

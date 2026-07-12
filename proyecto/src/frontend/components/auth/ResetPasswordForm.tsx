@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { supabase } from "@/lib/supabase"
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants"
 
@@ -13,6 +14,7 @@ function isValidPassword(pwd: string) {
 
 export default function ResetPasswordForm() {
   const router = useRouter()
+  const t = useTranslations("auth.reset_password")
   const [stage, setStage] = useState<Stage>("loading")
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
@@ -47,11 +49,11 @@ export default function ResetPasswordForm() {
     setError(null)
 
     if (!isValidPassword(password)) {
-      setError("La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.")
+      setError(t("err_validation"))
       return
     }
     if (password !== confirm) {
-      setError("Las contraseñas no coinciden.")
+      setError(t("err_mismatch"))
       return
     }
 
@@ -78,7 +80,7 @@ export default function ResetPasswordForm() {
         <span className="material-symbols-outlined text-[32px] animate-spin" style={{ animationDuration: "1.2s" }}>
           progress_activity
         </span>
-        <p className="text-sm">Verificando enlace de recuperación…</p>
+        <p className="text-sm">{t("loading")}</p>
       </div>
     )
   }
@@ -94,10 +96,10 @@ export default function ResetPasswordForm() {
         </div>
         <div>
           <h2 className="font-headline-md text-headline-md mb-1 text-ink-primary">
-            Enlace inválido o expirado
+            {t("invalid_title")}
           </h2>
           <p className="text-sm text-on-surface-variant">
-            Este enlace de recuperación ya no es válido. Solicita uno nuevo desde la pantalla de inicio de sesión.
+            {t("invalid_desc")}
           </p>
         </div>
         <button
@@ -107,7 +109,7 @@ export default function ResetPasswordForm() {
           style={{ maxWidth: "280px" }}
         >
           <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-          Volver al inicio de sesión
+          {t("btn_back_login")}
         </button>
       </div>
     )
@@ -124,10 +126,10 @@ export default function ResetPasswordForm() {
         </div>
         <div>
           <h2 className="font-headline-md text-headline-md mb-1 text-ink-primary">
-            Contraseña actualizada
+            {t("success_title")}
           </h2>
           <p className="text-sm text-on-surface-variant">
-            Tu contraseña se ha restablecido correctamente. Redirigiendo al inicio de sesión…
+            {t("success_desc")}
           </p>
         </div>
       </div>
@@ -150,10 +152,10 @@ export default function ResetPasswordForm() {
           className="font-display-lg mb-2 text-ink-primary"
           style={{ fontSize: "30px", fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.1 }}
         >
-          Nueva contraseña
+          {t("title")}
         </h1>
         <p className="font-body-md text-body-md text-on-surface-variant" style={{ maxWidth: "300px" }}>
-          Elige una contraseña segura para tu cuenta.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -163,7 +165,7 @@ export default function ResetPasswordForm() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-stack-sm" noValidate>
           {/* Nueva contraseña */}
           <div className="flex flex-col gap-1">
-            <label htmlFor="new-password" className="label-caps">Nueva contraseña</label>
+            <label htmlFor="new-password" className="label-caps">{t("new_password_label")}</label>
             <div className="relative">
               <span className="auth-icon absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]">
                 lock
@@ -182,27 +184,27 @@ export default function ResetPasswordForm() {
                 type="button"
                 onClick={() => setShowPwd((v) => !v)}
                 className="auth-icon-btn absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]"
-                aria-label={showPwd ? "Ocultar" : "Mostrar"}
+                aria-label={showPwd ? t("hide_password") : t("show_password")}
               >
                 {showPwd ? "visibility" : "visibility_off"}
               </button>
             </div>
             <ul className="mt-1 text-xs space-y-0.5 list-disc list-inside text-outline">
               <li className={password.length >= PASSWORD_MIN_LENGTH ? "text-positive" : ""}>
-                Al menos {PASSWORD_MIN_LENGTH} caracteres
+                {t("pwd_req_length", { min: PASSWORD_MIN_LENGTH })}
               </li>
               <li className={/[A-Z]/.test(password) ? "text-positive" : ""}>
-                Al menos una letra mayúscula
+                {t("pwd_req_upper")}
               </li>
               <li className={/[0-9]/.test(password) ? "text-positive" : ""}>
-                Al menos un número
+                {t("pwd_req_number")}
               </li>
             </ul>
           </div>
 
           {/* Confirmar contraseña */}
           <div className="flex flex-col gap-1">
-            <label htmlFor="confirm-password" className="label-caps">Confirmar contraseña</label>
+            <label htmlFor="confirm-password" className="label-caps">{t("confirm_password_label")}</label>
             <div className="relative">
               <span className="auth-icon absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]">
                 lock_open
@@ -221,14 +223,14 @@ export default function ResetPasswordForm() {
                 type="button"
                 onClick={() => setShowConfirm((v) => !v)}
                 className="auth-icon-btn absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px]"
-                aria-label={showConfirm ? "Ocultar" : "Mostrar"}
+                aria-label={showConfirm ? t("hide_password") : t("show_password")}
               >
                 {showConfirm ? "visibility" : "visibility_off"}
               </button>
             </div>
             {confirm.length > 0 && (
               <p className={`text-xs mt-0.5 ${confirmOk ? "text-positive" : "text-error"}`}>
-                {confirmOk ? "Las contraseñas coinciden" : "Las contraseñas no coinciden"}
+                {confirmOk ? t("confirm_match") : t("confirm_mismatch")}
               </p>
             )}
           </div>
@@ -243,9 +245,9 @@ export default function ResetPasswordForm() {
               disabled={submitting || !pwdOk || !confirmOk}
               className="btn-cta group"
             >
-              {submitting ? "Guardando…" : (
+              {submitting ? t("btn_submitting") : (
                 <>
-                  Establecer nueva contraseña
+                  {t("btn_submit")}
                   <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
                     arrow_forward
                   </span>

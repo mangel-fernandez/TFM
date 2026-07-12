@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { api } from "@/lib/api"
 import { OnboardingStepCurrency } from "./OnboardingStepCurrency"
 import { OnboardingStepRisk } from "./OnboardingStepRisk"
@@ -25,6 +26,7 @@ type Step = 1 | 2 | 3
  */
 export function OnboardingWizard() {
   const router = useRouter()
+  const t = useTranslations("onboarding.wizard")
   const [step, setStep] = useState<Step>(1)
   const [currency, setCurrency] = useState<string | null>(null)
   const [risk, setRisk] = useState<string | null>(null)
@@ -47,7 +49,7 @@ export function OnboardingWizard() {
       await api.updatePreferences({ onboarding_completed: true })
       router.push("/")
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo guardar. Inténtalo de nuevo.")
+      setError(e instanceof Error ? e.message : t("err_save"))
     } finally {
       setSaving(false)
     }
@@ -114,8 +116,7 @@ export function OnboardingWizard() {
       />
 
       <p className="text-xs text-gray-500 mt-6">
-        Si tienes algún error de conexión, puedes saltar todo el onboarding y
-        completar tu configuración más tarde desde tu perfil.
+        {t("skip_info")}
       </p>
     </section>
   )

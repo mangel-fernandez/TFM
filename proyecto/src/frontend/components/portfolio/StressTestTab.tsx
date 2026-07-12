@@ -3,9 +3,8 @@
 import { useState, useEffect } from "react"
 import { api, type StressResultOut, type StressHistoryOut } from "@/lib/api"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
+import { useTranslations } from "next-intl"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
-
-const DISCLAIMER = "Los valores mostrados son el resultado matemático de aplicar los shocks introducidos. No constituyen recomendaciones de inversión. Los escenarios no son probabilísticos."
 
 interface Props {
   portfolioId: string
@@ -13,6 +12,7 @@ interface Props {
 
 export default function StressTestTab({ portfolioId }: Props) {
   const { currencySymbol } = useCurrency()
+  const t = useTranslations("portfolio.stress_test")
   const [scenarioName, setScenarioName] = useState("")
   const [shockPct, setShockPct] = useState("")
   const [scenarios, setScenarios] = useState<{ name: string; shock_pct: number }[]>([])
@@ -64,7 +64,7 @@ export default function StressTestTab({ portfolioId }: Props) {
       const data = await api.stressTest(portfolioId, { scenarios })
       setResults(data)
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al ejecutar stress test")
+      setError(e instanceof Error ? e.message : t("err_exec"))
     } finally {
       setLoading(false)
       loadHistory()
@@ -74,28 +74,28 @@ export default function StressTestTab({ portfolioId }: Props) {
   return (
     <div className="space-y-4">
       <div className="card p-5 border-l-4 border-l-accent-terra">
-        <h3 className="mb-2 label-caps">Configurador de escenarios</h3>
+        <h3 className="mb-2 label-caps">{t("title")}</h3>
         <p className="text-sm text-on-surface-variant font-body-sm mb-4 leading-relaxed tracking-tight">
-          Simula el impacto de un colapso sistémico sobre el valor actual de tu cartera. <br />
-          <strong>Ejemplo:</strong> Nombra el escenario "Cisne Negro Tecnológico" y ponle un shock del "-20%".
+          {t("subtitle")} <br />
+          <strong>{t("example")}</strong> {t("example_text")}
         </p>
         <div className="flex flex-wrap gap-3">
           <input
             type="text"
             value={scenarioName}
             onChange={(e) => setScenarioName(e.target.value)}
-            placeholder="Nombre escenario"
+            placeholder={t("name_placeholder")}
             className="input flex-1"
           />
           <input
             type="number"
             value={shockPct}
             onChange={(e) => setShockPct(e.target.value)}
-            placeholder="Shock %"
+            placeholder={t("shock_placeholder")}
             className="input w-28"
           />
           <button onClick={addScenario} disabled={!scenarioName.trim() || !shockPct} className="btn-secondary">
-            Añadir
+            {t("btn_add")}
           </button>
         </div>
 
@@ -107,7 +107,7 @@ export default function StressTestTab({ portfolioId }: Props) {
                 <div className="flex items-center gap-3">
                   <span className="data-value-sm">{s.shock_pct}%</span>
                   <button onClick={() => setScenarios((p) => p.filter((_, j) => j !== i))} className="text-xs text-error hover:underline">
-                    Quitar
+                    {t("btn_remove")}
                   </button>
                 </div>
               </div>
@@ -116,7 +116,7 @@ export default function StressTestTab({ portfolioId }: Props) {
         )}
 
         <button onClick={execute} disabled={scenarios.length === 0 || loading} className="btn-primary mt-4 w-full">
-          {loading ? "Ejecutando..." : "Ejecutar stress test"}
+          {loading ? t("btn_executing") : t("btn_execute")}
         </button>
       </div>
 
@@ -125,9 +125,9 @@ export default function StressTestTab({ portfolioId }: Props) {
       {results && (
         <div className="card overflow-hidden mt-8">
           <div className="card-header pb-2 border-none">
-            <h3 className="label-caps mb-1">Impacto Histórico y Proyección de Estrés</h3>
+            <h3 className="label-caps mb-1">{t("chart_title")}</h3>
             <p className="text-sm text-on-surface-variant font-body-sm mb-4">
-              Desplome proyectado sobre el valor del último mes de fluctuación de tu cartera.
+              {t("chart_subtitle")}
             </p>
           </div>
 
@@ -145,7 +145,7 @@ export default function StressTestTab({ portfolioId }: Props) {
                 })
 
                 if (baseHistory.length > 0) {
-                  const proj: any = { date: "Simulación" }
+                  const proj: any = { date: t("chart_sim") }
                   results.forEach(r => { proj[r.scenario] = r.stressed_value })
                   chartData.push(proj)
                 }
@@ -174,7 +174,7 @@ export default function StressTestTab({ portfolioId }: Props) {
                       formatter={(value: number, name: string) => [`${currencySymbol}${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, name]}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
-                    <Line type="monotone" dataKey="Cartera" stroke="#9CA3AF" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+                    <Line type="monotone" dataKey={t("chart_portfolio")} stroke="#9CA3AF" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
                     {results.map((r, i) => (
                       <Line
                         key={r.scenario}
@@ -197,12 +197,12 @@ export default function StressTestTab({ portfolioId }: Props) {
             <table className="w-full text-sm table-fixed">
               <thead>
                 <tr className="bg-paper-base">
-                  <th className="w-[25%] label-caps px-4 py-3 text-left">Escenario Delineado</th>
-                  <th className="w-[15%] label-caps px-4 py-3 text-right">Shock Base</th>
-                  <th className="w-[15%] label-caps px-4 py-3 text-right">Impacto %</th>
-                  <th className="w-[15%] label-caps px-4 py-3 text-right">Valor Actual</th>
-                  <th className="w-[15%] label-caps px-4 py-3 text-right">Valor Estresado</th>
-                  <th className="w-[15%] label-caps px-4 py-3 text-right">Impacto $</th>
+                  <th className="w-[25%] label-caps px-4 py-3 text-left">{t("th_scenario")}</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">{t("th_shock")}</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">{t("th_impact_pct")}</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">{t("th_cur_val")}</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">{t("th_str_val")}</th>
+                  <th className="w-[15%] label-caps px-4 py-3 text-right">{t("th_impact_val")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-divider">
@@ -232,14 +232,14 @@ export default function StressTestTab({ portfolioId }: Props) {
             </table>
           </div>
           <div className="p-4 border-t border-divider">
-            <p className="text-[11px] font-body-sm text-on-surface-variant">{DISCLAIMER}</p>
+            <p className="text-[11px] font-body-sm text-on-surface-variant">{t("disclaimer")}</p>
           </div>
         </div>
       )}
 
       {history.length > 0 && (
         <div className="mt-8">
-          <h3 className="label-caps mb-3 text-ink-primary">Historial de simulaciones</h3>
+          <h3 className="label-caps mb-3 text-ink-primary">{t("history_title")}</h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {history.map((h) => (
               <button
@@ -257,12 +257,12 @@ export default function StressTestTab({ portfolioId }: Props) {
                   <span className="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">refresh</span>
                 </div>
                 <span className="text-[11px] text-on-surface-variant mt-1.5 opacity-80">
-                  Ejecutado el {new Date(h.created_at).toLocaleDateString()} a las {new Date(h.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {t("history_executed")} {new Date(h.created_at).toLocaleDateString()} {t("history_at")} {new Date(h.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 <span
                   onClick={(e) => handleDeleteHistory(e, h.id)}
                   className="absolute top-2 right-2 p-1 text-on-surface-variant opacity-0 group-hover:opacity-100 hover:text-error hover:bg-surface-container rounded transition-all"
-                  title="Eliminar historial"
+                  title={t("btn_delete_history")}
                 >
                   <span className="material-symbols-outlined text-[16px] block">delete</span>
                 </span>
