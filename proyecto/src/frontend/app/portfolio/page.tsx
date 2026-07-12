@@ -186,11 +186,16 @@ function PortfolioPageInner() {
   const handleUpdateAsset = async (assetId: string) => {
     if (!selectedId || !editAssetQty) return
     try {
-      const updated = await api.updateAsset(selectedId, assetId, {
+      await api.updateAsset(selectedId, assetId, {
         quantity: parseFloat(editAssetQty),
         avg_buy_price: editAssetPrice ? parseFloat(editAssetPrice) : undefined,
       })
-      setAssets((prev) => prev.map((a) => (a.id === assetId ? { ...a, ...updated } : a)))
+      // El PUT no recalcula cotización/ganancia (evita gastar cuota en cada
+      // edición) — recargamos la lista completa para que current_price y
+      // gain_pct se recalculen juntos y consistentes en vez de dejar un
+      // valor local desincronizado (bug reportado 2026-07-12: ganancia
+      // incorrecta tras editar el precio medio).
+      await loadAssets(selectedId)
       setEditingAssetId(null)
     } catch { /* ignore */ }
   }
@@ -584,24 +589,30 @@ function PortfolioPageInner() {
                             <td className="px-4 py-3"><span className="label-caps">{a.asset_type}</span></td>
                             <td className="px-4 py-2.5 text-right">
                               {editingAssetId === a.id ? (
-                                <div className="flex flex-col items-end gap-1">
-                                  <input
-                                    type="number"
-                                    value={editAssetQty}
-                                    onChange={(e) => setEditAssetQty(e.target.value)}
-                                    aria-label={w("edit_qty_label")}
-                                    className="input w-24 text-right"
-                                  />
-                                  <input
-                                    type="number"
-                                    value={editAssetPrice}
-                                    onChange={(e) => setEditAssetPrice(e.target.value)}
-                                    aria-label={w("edit_price_label")}
-                                    placeholder={w("edit_price_label")}
-                                    min="0"
-                                    step="any"
-                                    className="input w-24 text-right text-xs"
-                                  />
+                                <div className="flex flex-col items-end gap-1.5">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-[10px] uppercase tracking-wide text-on-surface-variant">{w("edit_qty_label")}</span>
+                                    <input
+                                      type="number"
+                                      value={editAssetQty}
+                                      onChange={(e) => setEditAssetQty(e.target.value)}
+                                      aria-label={w("edit_qty_label")}
+                                      className="input w-24 text-right"
+                                    />
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-[10px] uppercase tracking-wide text-on-surface-variant">{w("edit_price_label")}</span>
+                                    <input
+                                      type="number"
+                                      value={editAssetPrice}
+                                      onChange={(e) => setEditAssetPrice(e.target.value)}
+                                      aria-label={w("edit_price_label")}
+                                      placeholder={w("edit_price_label")}
+                                      min="0"
+                                      step="any"
+                                      className="input w-24 text-right text-xs"
+                                    />
+                                  </div>
                                 </div>
                               ) : (
                                 <span className="data-value-sm">{a.quantity}</span>
