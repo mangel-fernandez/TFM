@@ -5,6 +5,7 @@ import { api, type StressResultOut, type StressHistoryOut } from "@/lib/api"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
 import { useTranslations } from "next-intl"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import { buildStressChartData } from "@/lib/stress-chart"
 
 interface Props {
   portfolioId: string
@@ -134,21 +135,7 @@ export default function StressTestTab({ portfolioId }: Props) {
           <div className="px-4 pb-6 pt-2 h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               {(() => {
-                const baseHistory = (results && results.length > 0 && results[0].historical_series) || []
-                const chartData = baseHistory.map((h, i) => {
-                  const isLast = i === baseHistory.length - 1
-                  const point: any = { date: h.date?.substring(5), Cartera: h.value }
-                  if (isLast) {
-                    results.forEach(r => { point[r.scenario] = r.current_value })
-                  }
-                  return point
-                })
-
-                if (baseHistory.length > 0) {
-                  const proj: any = { date: t("chart_sim") }
-                  results.forEach(r => { proj[r.scenario] = r.stressed_value })
-                  chartData.push(proj)
-                }
+                const chartData = buildStressChartData(results, t("chart_portfolio"), t("chart_sim"))
                 const COLORS = ['#ef4444', '#f97316', '#eab308', '#3b82f6', '#ec4899', '#8b5cf6']
 
                 return (

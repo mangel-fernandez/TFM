@@ -164,7 +164,7 @@ export default function SignupForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="auth-input"
                 autoComplete="email"
-                placeholder={t("email_placeholder") || "usuario@ejemplo.com"}
+                placeholder={t("email_placeholder")}
                 disabled={isRateLimited}
                 required
               />

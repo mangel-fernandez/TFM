@@ -314,6 +314,7 @@
       "rate_limit_title": "Email sending limit reached",
       "rate_limit_desc": "The mail service has a limit of 2 emails/hour. You will be able to register again in",
       "email_label": "Email address",
+      "email_placeholder": "user@example.com",
       "password_label": "Password",
       "show_password": "Show password",
       "hide_password": "Hide password",
