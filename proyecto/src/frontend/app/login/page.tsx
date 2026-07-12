@@ -3,6 +3,7 @@
 import React, { Suspense } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
+import { useTranslations } from "next-intl"
 import LoginCard from "@/components/auth/LoginCard"
 import { sanitizeNextUrl } from "@/lib/auth-redirect"
 
@@ -11,6 +12,7 @@ function LoginPageContent() {
   const rawNext = searchParams?.get("next") ?? null
   const nextUrl = sanitizeNextUrl(rawNext)
   const verified = searchParams?.get("verified") === "1"
+  const t = useTranslations("auth")
 
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center p-gutter relative overflow-hidden">
@@ -21,7 +23,7 @@ function LoginPageContent() {
       </div>
       <Link href="/" className="absolute top-6 left-6 sm:top-8 sm:left-8 flex items-center gap-2 text-on-surface-variant hover:text-ink-primary transition-colors text-sm font-medium z-20">
         <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-        Volver al inicio
+        {t("back_home")}
       </Link>
       <LoginCard nextUrl={nextUrl} verified={verified} />
     </div>

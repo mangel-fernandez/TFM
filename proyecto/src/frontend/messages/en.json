@@ -276,6 +276,7 @@
     "ia_badge": "IA-Assisted Content"
   },
   "auth": {
+    "back_home": "Back to home",
     "login_card": {
       "subtitle": "Institutional Terminal. Restricted access.",
       "email_verified_title": "Email confirmed successfully",

@@ -258,6 +258,7 @@
     "sharpe_vs_rf": "Frente a T-bill 3M: {rate}."
   },
   "auth": {
+    "back_home": "Volver al inicio",
     "forgot_password": {
       "btn_back": "Volver",
       "btn_back_login": "Volver al inicio de sesión",

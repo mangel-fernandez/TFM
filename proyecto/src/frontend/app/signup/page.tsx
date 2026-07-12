@@ -1,8 +1,11 @@
 import React from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import SignupForm from "@/components/auth/SignupForm"
 
 export default function SignupPage() {
+  const t = useTranslations("auth")
+
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center p-gutter relative overflow-hidden">
       <div className="fixed inset-0 pointer-events-none flex items-center justify-center opacity-[0.04]">
@@ -12,7 +15,7 @@ export default function SignupPage() {
       </div>
       <Link href="/" className="absolute top-6 left-6 sm:top-8 sm:left-8 flex items-center gap-2 text-on-surface-variant hover:text-ink-primary transition-colors text-sm font-medium z-20">
         <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-        Volver al inicio
+        {t("back_home")}
       </Link>
       <SignupForm />
     </div>
