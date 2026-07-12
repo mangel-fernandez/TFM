@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth"
 import Link from "next/link"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts"
+import { buildCorrelationLookup, getCorrelationValue } from "@/lib/risk-correlation"
 
 const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#06b6d4", "#f97316"]
 
@@ -209,59 +210,81 @@ export default function RiskPage() {
                   ))}
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2">
-                  <section className="card p-5">
-                    <h2 className="mb-4 label-caps">Exposición sectorial</h2>
-                    <div className="space-y-3">
-                      {result.sector_exposure.map((s) => (
-                        <div key={s.sector}>
-                          <div className="mb-1 flex justify-between text-xs">
-                            <span className="text-on-surface-variant">{s.sector}</span>
-                            <span className="data-value-sm">{s.exposure_pct}%</span>
-                          </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-surface-container-high">
-                            <div
-                              className="h-full rounded-full bg-accent-terra transition-all duration-500"
-                              style={{ width: `${s.exposure_pct}%` }}
-                            />
-                          </div>
+                <section className="card p-5">
+                  <h2 className="mb-4 label-caps">Exposición sectorial</h2>
+                  <div className="space-y-3">
+                    {result.sector_exposure.map((s) => (
+                      <div key={s.sector}>
+                        <div className="mb-1 flex justify-between text-xs">
+                          <span className="text-on-surface-variant">{s.sector}</span>
+                          <span className="data-value-sm">{s.exposure_pct}%</span>
                         </div>
-                      ))}
-                    </div>
-                  </section>
-
-                  <section className="card p-5">
-                    <h2 className="mb-4 label-caps">Correlaciones</h2>
-                    {result.correlation_matrix.length === 0 ? (
-                      <p className="text-xs text-on-surface-variant">No hay suficientes datos históricos.</p>
-                    ) : (
-                      <div className="space-y-2">
-                        {result.correlation_matrix.map((c) => {
-                          const intensity = Math.abs(c.correlation) / Math.max(maxCorr, 0.01)
-                          const isPositive = c.correlation >= 0
-                          return (
-                            <div
-                              key={`${c.asset_1}-${c.asset_2}`}
-                              className="flex items-center justify-between rounded px-3 py-2 text-xs transition-colors"
-                              style={{
-                                backgroundColor: isPositive
-                                  ? `rgba(46, 125, 50, ${0.08 + intensity * 0.15})`
-                                  : `rgba(217, 119, 87, ${0.08 + intensity * 0.15})`,
-                              }}
-                            >
-                              <span className="font-medium text-on-surface">
-                                {c.asset_1} / {c.asset_2}
-                              </span>
-                              <span className={isPositive ? "metric-up" : "metric-down"}>
-                                {c.correlation.toFixed(2)}
-                              </span>
-                            </div>
-                          )
-                        })}
+                        <div className="h-2 overflow-hidden rounded-full bg-surface-container-high">
+                          <div
+                            className="h-full rounded-full bg-accent-terra transition-all duration-500"
+                            style={{ width: `${s.exposure_pct}%` }}
+                          />
+                        </div>
                       </div>
-                    )}
-                  </section>
-                </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="card p-5">
+                  <h2 className="mb-4 label-caps">Correlaciones</h2>
+                  {result.correlation_matrix.length === 0 ? (
+                    <p className="text-xs text-on-surface-variant">No hay suficientes datos históricos.</p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="text-xs" style={{ borderSpacing: 3, borderCollapse: "separate" }}>
+                        <thead>
+                          <tr>
+                            <th className="sticky left-0 z-10 bg-surface-container-lowest px-2 py-1" />
+                            {holdings.map((h) => (
+                              <th key={h.ticker} className="whitespace-nowrap px-2 py-1 font-medium text-on-surface-variant">
+                                {h.ticker}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(() => {
+                            const corrLookup = buildCorrelationLookup(result.correlation_matrix)
+                            return holdings.map((rowH) => (
+                              <tr key={rowH.ticker}>
+                                <th className="sticky left-0 z-10 whitespace-nowrap bg-surface-container-lowest px-2 py-1.5 text-left font-medium text-on-surface-variant">
+                                  {rowH.ticker}
+                                </th>
+                                {holdings.map((colH) => {
+                                  const value = getCorrelationValue(corrLookup, rowH.ticker, colH.ticker)
+                                  const isDiagonal = rowH.ticker === colH.ticker
+                                  const intensity = value != null ? Math.abs(value) / Math.max(maxCorr, 0.01) : 0
+                                  return (
+                                    <td
+                                      key={colH.ticker}
+                                      className={`rounded px-2 py-1.5 text-center ${isDiagonal ? "bg-surface-container-high font-semibold" : ""}`}
+                                      style={value != null && !isDiagonal ? {
+                                        backgroundColor: value >= 0
+                                          ? `rgba(46, 125, 50, ${0.08 + intensity * 0.15})`
+                                          : `rgba(217, 119, 87, ${0.08 + intensity * 0.15})`,
+                                      } : undefined}
+                                    >
+                                      {value != null ? (
+                                        <span className={isDiagonal ? "" : value >= 0 ? "text-positive" : "text-accent-terra"}>
+                                          {value.toFixed(2)}
+                                        </span>
+                                      ) : "—"}
+                                    </td>
+                                  )
+                                })}
+                              </tr>
+                            ))
+                          })()}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
               </>
             )
           }
