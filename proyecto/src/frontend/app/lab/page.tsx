@@ -229,6 +229,41 @@ export default function LabPage() {
                   <BenchCard label="Máx. pérdida" value={`${result.benchmark.max_daily_loss_pct.toFixed(3)}%`} negative />
                 </div>
               </div>
+
+              <div className="card p-5">
+                <h2 className="mb-3 label-caps">{l("lab_why_title")}</h2>
+                <div className="space-y-3 text-sm leading-relaxed text-on-surface-variant">
+                  <p>{l("lab_why_p1")}</p>
+                  <p>{l("lab_why_p2")}</p>
+
+                  <div>
+                    <h3 className="mb-1 font-semibold text-ink-primary">{l("lab_why_risk_title")}</h3>
+                    <div className="mt-2">
+                      <p className="font-medium text-ink-primary">{l("lab_why_scenario1_title")}</p>
+                      <p className="mt-1">{l("lab_why_scenario1_intro")}</p>
+                      <ul className="mt-2 list-inside list-disc space-y-1.5">
+                        <li><strong className="text-ink-primary">{l("lab_why_scenario1_p10_title")}:</strong> {l("lab_why_scenario1_p10_body")}</li>
+                        <li><strong className="text-ink-primary">{l("lab_why_scenario1_p90_title")}:</strong> {l("lab_why_scenario1_p90_body")}</li>
+                      </ul>
+                    </div>
+                    <div className="mt-3">
+                      <p className="font-medium text-ink-primary">{l("lab_why_scenario2_title")}</p>
+                      <p className="mt-1">{l("lab_why_scenario2_body")}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="mb-1 font-semibold text-ink-primary">{l("lab_why_compliance_title")}</h3>
+                    <p>{l("lab_why_compliance_intro")}</p>
+                    <ul className="mt-2 list-inside list-disc space-y-1.5">
+                      <li><strong className="text-ink-primary">{l("lab_why_scenario3_title")}:</strong> {l("lab_why_scenario3_body")}</li>
+                      <li><strong className="text-ink-primary">{l("lab_why_scenario4_title")}:</strong> {l("lab_why_scenario4_body")}</li>
+                    </ul>
+                  </div>
+
+                  <p>{l("lab_why_summary")}</p>
+                </div>
+              </div>
             </>
           )}
         </>

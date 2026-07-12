@@ -207,6 +207,25 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
           </div>
         </div>
       )}
+
+      <div className="card p-5">
+        <h3 className="mb-3 label-caps">{t("rebalance_why_title")}</h3>
+        <div className="space-y-3 text-sm leading-relaxed text-on-surface-variant">
+          <p>{t("rebalance_why_p1")}</p>
+          <p>{t("rebalance_why_p2")}</p>
+
+          <div>
+            <h4 className="mb-1 font-semibold text-ink-primary">{t("rebalance_why_technical_title")}</h4>
+            <ul className="mt-2 list-inside list-disc space-y-1.5">
+              <li><strong className="text-ink-primary">{t("rebalance_why_scenario1_title")}</strong> {t("rebalance_why_scenario1_body")}</li>
+              <li><strong className="text-ink-primary">{t("rebalance_why_scenario2_title")}</strong> {t("rebalance_why_scenario2_body")}</li>
+              <li><strong className="text-ink-primary">{t("rebalance_why_scenario3_title")}</strong> {t("rebalance_why_scenario3_body")}</li>
+            </ul>
+          </div>
+
+          <p>{t("rebalance_why_summary")}</p>
+        </div>
+      </div>
     </div>
   )
 }

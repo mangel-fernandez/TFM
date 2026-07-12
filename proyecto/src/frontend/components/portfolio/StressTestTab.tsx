@@ -258,6 +258,39 @@ export default function StressTestTab({ portfolioId }: Props) {
           </div>
         </div>
       )}
+
+      <div className="card p-5">
+        <h3 className="mb-3 label-caps">{t("stress_why_title")}</h3>
+        <div className="space-y-3 text-sm leading-relaxed text-on-surface-variant">
+          <p>{t("stress_why_p1")}</p>
+          <p>{t("stress_why_p2")}</p>
+
+          <div>
+            <h4 className="mb-1 font-semibold text-ink-primary">{t("stress_why_general_title")}</h4>
+            <p>{t("stress_why_general_body")}</p>
+          </div>
+
+          <div>
+            <h4 className="mb-1 font-semibold text-ink-primary">{t("stress_why_portfolio_title")}</h4>
+            <p>{t("stress_why_portfolio_intro")}</p>
+            <ul className="mt-2 list-inside list-disc space-y-1.5">
+              <li><strong className="text-ink-primary">{t("stress_why_scenario1_title")}</strong> {t("stress_why_scenario1_body")}</li>
+              <li><strong className="text-ink-primary">{t("stress_why_scenario2_title")}</strong> {t("stress_why_scenario2_body")}</li>
+              <li><strong className="text-ink-primary">{t("stress_why_scenario3_title")}</strong> {t("stress_why_scenario3_body")}</li>
+              <li>
+                <strong className="text-ink-primary">{t("stress_why_scenario4_title")}</strong> {t("stress_why_scenario4_body")}
+                <ul className="mt-1.5 list-inside list-[circle] space-y-1 pl-4">
+                  <li>{t("stress_why_scenario4_item1")}</li>
+                  <li>{t("stress_why_scenario4_item2")}</li>
+                  <li>{t("stress_why_scenario4_item3")}</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <p>{t("stress_why_summary")}</p>
+        </div>
+      </div>
     </div>
   )
 }

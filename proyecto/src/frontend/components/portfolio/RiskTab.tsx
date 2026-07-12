@@ -207,6 +207,34 @@ export default function RiskTab({ holdings }: Props) {
           <p>{t("corr_why_summary")}</p>
         </div>
       </div>
+
+      <div className="card p-5">
+        <h3 className="mb-3 label-caps">{t("profile_why_title")}</h3>
+        <div className="space-y-3 text-sm leading-relaxed text-on-surface-variant">
+          <p>{t("profile_why_p1")}</p>
+          <p>{t("profile_why_p2")}</p>
+
+          <div>
+            <h4 className="mb-1 font-semibold text-ink-primary">{t("profile_why_calc_title")}</h4>
+            <p>{t("profile_why_calc_intro")}</p>
+            <ul className="mt-2 list-inside list-disc space-y-1.5">
+              <li><strong className="text-ink-primary">{t("profile_why_item1_title")}:</strong> {t("profile_why_item1_body")}</li>
+              <li><strong className="text-ink-primary">{t("profile_why_item2_title")}:</strong> {t("profile_why_item2_body")}</li>
+              <li><strong className="text-ink-primary">{t("profile_why_item3_title")}:</strong> {t("profile_why_item3_body")}</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-1 font-semibold text-ink-primary">{t("profile_why_compliance_title")}</h4>
+            <p>{t("profile_why_compliance_intro")}</p>
+            <ul className="mt-2 list-inside list-disc space-y-1.5">
+              <li><strong className="text-ink-primary">{t("profile_why_item4_title")}:</strong> {t("profile_why_item4_body")}</li>
+            </ul>
+          </div>
+
+          <p>{t("profile_why_summary")}</p>
+        </div>
+      </div>
     </div>
   )
 }

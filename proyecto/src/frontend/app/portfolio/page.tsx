@@ -673,6 +673,38 @@ function PortfolioPageInner() {
               {assets.length > 0 && (
                 <PerformanceChart assets={assets} benchmark={selected.benchmark} />
               )}
+
+              {assets.length > 0 && (
+                <div className="card p-5">
+                  <h3 className="mb-3 label-caps">{w("holdings_why_title")}</h3>
+                  <div className="space-y-3 text-sm leading-relaxed text-on-surface-variant">
+                    <div>
+                      <h4 className="mb-1 font-semibold text-ink-primary">{w("holdings_why_assets_title")}</h4>
+                      <p>{w("holdings_why_assets_p1")}</p>
+                      <p className="mt-2">{w("holdings_why_assets_p2")}</p>
+                      <ul className="mt-2 list-inside list-disc space-y-1.5">
+                        <li><strong className="text-ink-primary">{w("holdings_why_assets_item1_title")}:</strong> {w("holdings_why_assets_item1_body")}</li>
+                        <li><strong className="text-ink-primary">{w("holdings_why_assets_item2_title")}:</strong> {w("holdings_why_assets_item2_body")}</li>
+                        <li><strong className="text-ink-primary">{w("holdings_why_assets_item3_title")}:</strong> {w("holdings_why_assets_item3_body")}</li>
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h4 className="mb-1 font-semibold text-ink-primary">{w("holdings_why_perf_title")}</h4>
+                      <p>{w("holdings_why_perf_p1")}</p>
+                      <p className="mt-2">{w("holdings_why_perf_p2")}</p>
+                      <p className="mt-2">{w("holdings_why_perf_intro")}</p>
+                      <ul className="mt-2 list-inside list-disc space-y-1.5">
+                        <li><strong className="text-ink-primary">{w("holdings_why_perf_item1_title")}:</strong> {w("holdings_why_perf_item1_body")}</li>
+                        <li><strong className="text-ink-primary">{w("holdings_why_perf_item2_title")}:</strong> {w("holdings_why_perf_item2_body")}</li>
+                        <li><strong className="text-ink-primary">{w("holdings_why_perf_item3_title")}:</strong> {w("holdings_why_perf_item3_body")}</li>
+                      </ul>
+                    </div>
+
+                    <p>{w("holdings_why_summary")}</p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

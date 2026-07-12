@@ -218,6 +218,34 @@ export default function ComparePage() {
               </ResponsiveContainer>
             </section>
           )}
+
+          <section className="card p-5">
+            <h2 className="mb-3 label-caps">{c("compare_why_title")}</h2>
+            <div className="space-y-3 text-sm leading-relaxed text-on-surface-variant">
+              <p>{c("compare_why_p1")}</p>
+              <p>{c("compare_why_p2")}</p>
+
+              <div>
+                <h3 className="mb-1 font-semibold text-ink-primary">{c("compare_why_calc_title")}</h3>
+                <p>{c("compare_why_calc_intro")}</p>
+                <ul className="mt-2 list-inside list-disc space-y-1.5">
+                  <li><strong className="text-ink-primary">{c("compare_why_item1_title")}:</strong> {c("compare_why_item1_body")}</li>
+                  <li><strong className="text-ink-primary">{c("compare_why_item2_title")}:</strong> {c("compare_why_item2_body")}</li>
+                  <li><strong className="text-ink-primary">{c("compare_why_item3_title")}:</strong> {c("compare_why_item3_body")}</li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="mb-1 font-semibold text-ink-primary">{c("compare_why_compliance_title")}</h3>
+                <p>{c("compare_why_compliance_intro")}</p>
+                <ul className="mt-2 list-inside list-disc space-y-1.5">
+                  <li><strong className="text-ink-primary">{c("compare_why_item4_title")}:</strong> {c("compare_why_item4_body")}</li>
+                </ul>
+              </div>
+
+              <p>{c("compare_why_summary")}</p>
+            </div>
+          </section>
         </>
       )}
     </div>
