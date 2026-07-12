@@ -8,6 +8,27 @@ import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#ec4899', '#06b6d4', '#f97316', '#64748b', '#84cc16']
 
+const RADIAN = Math.PI / 180
+const MIN_LABEL_PCT = 0.04
+
+// Porcentaje sobre el propio anillo (estilo "donut chart" clásico). Por
+// debajo de MIN_LABEL_PCT no se dibuja texto: en carteras muy concentradas
+// las porciones minúsculas no tienen hueco para un número legible — se
+// identifican igualmente por color en la leyenda de abajo.
+function renderDonutPercentLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent }: {
+  cx: number; cy: number; midAngle: number; innerRadius: number; outerRadius: number; percent: number
+}) {
+  if (percent < MIN_LABEL_PCT) return null
+  const radius = innerRadius + (outerRadius - innerRadius) / 2
+  const x = cx + radius * Math.cos(-midAngle * RADIAN)
+  const y = cy + radius * Math.sin(-midAngle * RADIAN)
+  return (
+    <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize={12} fontWeight={700}>
+      {`${(percent * 100).toFixed(0)}%`}
+    </text>
+  )
+}
+
 interface Props {
   portfolioId: string
   assets: PortfolioAssetOut[]
@@ -102,6 +123,8 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                     innerRadius={60}
                     outerRadius={85}
                     paddingAngle={2}
+                    label={renderDonutPercentLabel}
+                    labelLine={false}
                   >
                     {result.results.map((entry, index) => (
                       <Cell key={`cell-curr-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -130,6 +153,8 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                     innerRadius={60}
                     outerRadius={85}
                     paddingAngle={2}
+                    label={renderDonutPercentLabel}
+                    labelLine={false}
                   >
                     {result.results.map((entry, index) => (
                       <Cell key={`cell-tgt-${index}`} fill={COLORS[index % COLORS.length]} />
