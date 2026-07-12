@@ -425,6 +425,13 @@
       "lbl_benchmark": "Benchmark",
       "hint_benchmark": "Índice de referencia contra el que se compara el rendimiento de tu cartera en el gráfico de evolución."
     },
+    "performance_chart": {
+      "evolution_vs": "Evolución vs {bench}",
+      "evolution_desc": "Rendimiento de tu cartera comparado con su índice de referencia. Ambas series parten de base 100 al inicio del periodo.",
+      "portfolio": "Cartera",
+      "loading_history": "Cargando histórico...",
+      "not_enough_history": "No hay suficiente histórico para comparar esta cartera con {bench}."
+    },
     "workspace": {
       "tab_holdings": "Holdings",
       "tab_holdings_hint": "Activos de la cartera con su precio actual y la ganancia frente a tu precio medio de compra.",

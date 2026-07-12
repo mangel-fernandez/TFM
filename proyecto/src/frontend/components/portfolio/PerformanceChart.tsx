@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useTranslations } from "next-intl"
 import { api, type PortfolioAssetOut, type HistoryPoint } from "@/lib/api"
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -18,11 +19,11 @@ const PERIODS = [
 
 interface ChartPoint {
   date: string
-  Cartera: number
-  [benchmark: string]: number | string
+  [key: string]: number | string
 }
 
 export default function PerformanceChart({ assets, benchmark }: Props) {
+  const t = useTranslations("portfolio.performance_chart")
   const bench = benchmark || "SPY"
   const [period, setPeriod] = useState<string>("6mo")
   const [histories, setHistories] = useState<Map<string, HistoryPoint[]> | null>(null)
@@ -99,7 +100,7 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
       }
       return {
         date: d,
-        Cartera: Number(acc.toFixed(2)),
+        [t("portfolio")]: Number(acc.toFixed(2)),
         [bench]: Number(((benchMap.get(d)! / benchMap.get(first)!) * 100).toFixed(2)),
       }
     })
@@ -107,10 +108,10 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
     const last = data[data.length - 1]
     return {
       chartData: data,
-      portfolioReturn: (last.Cartera as number) - 100,
+      portfolioReturn: (last[t("portfolio")] as number) - 100,
       benchReturn: (last[bench] as number) - 100,
     }
-  }, [histories, assets, symbols, bench])
+  }, [histories, assets, symbols, bench, t])
 
   if (symbols.length === 0) return null
 
@@ -118,9 +119,9 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
     <div className="card p-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h3 className="label-caps">Evolución vs {bench}</h3>
+          <h3 className="label-caps">{t("evolution_vs", { bench })}</h3>
           <p className="text-on-surface-variant text-xs mt-1">
-            Rendimiento de tu cartera comparado con su índice de referencia. Ambas series parten de base 100 al inicio del periodo.
+            {t("evolution_desc")}
           </p>
         </div>
         <div className="flex gap-1">
@@ -129,8 +130,8 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
               key={p.key}
               onClick={() => setPeriod(p.key)}
               className={`px-3 py-1 rounded text-xs transition-colors ${period === p.key
-                  ? "bg-ink-primary text-paper-base font-bold"
-                  : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
+                ? "bg-ink-primary text-paper-base font-bold"
+                : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
                 }`}
             >
               {p.label}
@@ -139,13 +140,13 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
         </div>
       </div>
 
-      {loading && <p className="text-on-surface-variant text-sm mt-4">Cargando histórico...</p>}
+      {loading && <p className="text-on-surface-variant text-sm mt-4">{t("loading_history")}</p>}
 
       {!loading && chartData.length > 0 && portfolioReturn != null && benchReturn != null && (
         <>
           <div className="mt-3 flex gap-6">
             <span className={`data-value-sm ${portfolioReturn >= 0 ? "metric-up" : "metric-down"}`}>
-              Cartera {portfolioReturn >= 0 ? "+" : ""}{portfolioReturn.toFixed(1)}%
+              {t("portfolio")} {portfolioReturn >= 0 ? "+" : ""}{portfolioReturn.toFixed(1)}%
             </span>
             <span className={`data-value-sm ${benchReturn >= 0 ? "metric-up" : "metric-down"}`}>
               {bench} {benchReturn >= 0 ? "+" : ""}{benchReturn.toFixed(1)}%
@@ -172,7 +173,7 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
                 <YAxis tick={{ fontSize: 10 }} domain={["auto", "auto"]} />
                 <Tooltip formatter={(v: number) => v.toFixed(1)} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="Cartera" stroke="#D97757" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey={t("portfolio")} stroke="#D97757" strokeWidth={2} dot={false} />
                 <Line type="monotone" dataKey={bench} stroke="#2e7d32" strokeWidth={1.5} strokeDasharray="4 3" dot={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -182,7 +183,7 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
 
       {!loading && histories && chartData.length === 0 && (
         <p className="text-on-surface-variant text-sm mt-4">
-          No hay suficiente histórico para comparar esta cartera con {bench}.
+          {t("not_enough_history", { bench })}
         </p>
       )}
     </div>

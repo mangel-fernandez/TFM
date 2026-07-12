@@ -422,6 +422,13 @@
       "lbl_benchmark": "Benchmark",
       "hint_benchmark": "The reference index against which your portfolio performance is compared in the chart."
     },
+    "performance_chart": {
+      "evolution_vs": "Evolution vs {bench}",
+      "evolution_desc": "Performance of your portfolio compared to its benchmark. Both series start at base 100 at the beginning of the period.",
+      "portfolio": "Portfolio",
+      "loading_history": "Loading history...",
+      "not_enough_history": "Not enough history to compare this portfolio with {bench}."
+    },
     "workspace": {
       "tab_holdings": "Holdings",
       "tab_holdings_hint": "Portfolio assets with their current price and gain versus your average buy price.",
