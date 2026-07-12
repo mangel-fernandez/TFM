@@ -5,6 +5,7 @@ import { useParams } from "next/navigation"
 import { api, type AssetDetail, type HistoryPoint } from "@/lib/api"
 import { useAuth } from "@/lib/auth/useAuth"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import { useTranslations } from "next-intl"
 import AssetLogo from "@/components/ui/AssetLogo"
 import CreateAlertModal from "@/components/alerts/CreateAlertModal"
 import { RequireAuthModal } from "@/components/auth/RequireAuthModal"
@@ -32,6 +33,7 @@ export default function AssetPage() {
   const { ticker } = useParams<{ ticker: string }>()
   const { user } = useAuth()
   const { formatCurrency, currencySymbol } = useCurrency()
+  const t = useTranslations("asset_terminal")
   const [detail, setDetail] = useState<AssetDetail | null>(null)
   const [history, setHistory] = useState<HistoryPoint[]>([])
   const [period, setPeriod] = useState("1y")
@@ -51,9 +53,9 @@ export default function AssetPage() {
         setDetail(d)
         setHistory(h)
       })
-      .catch((e) => setError(e instanceof Error ? e.message : "Error al cargar"))
+      .catch((e) => setError(e instanceof Error ? e.message : t("error_load")))
       .finally(() => setLoading(false))
-  }, [ticker, period])
+  }, [ticker, period, t])
 
   if (loading) {
     return (
@@ -108,14 +110,14 @@ export default function AssetPage() {
             className="btn-secondary text-xs flex items-center gap-1"
           >
             <span className="material-symbols-outlined text-[16px]">notifications_active</span>
-            Crear alerta
+            {t("btn_create_alert")}
           </button>
           <a
             href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"}/reports/asset/${ticker}`}
             className="btn-secondary text-xs flex items-center gap-1"
           >
             <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-            Informe PDF
+            {t("btn_pdf_report")}
           </a>
         </div>
       </header>
@@ -134,21 +136,21 @@ export default function AssetPage() {
 
       <section className="card p-5">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          <AssetMetric label="Market Cap" value={fmt(detail.market_cap)} />
-          <AssetMetric label="P/E Ratio" value={detail.pe_ratio?.toFixed(2) ?? "—"} />
-          <AssetMetric label="Volumen" value={fmt(detail.volume)} />
-          <AssetMetric label="Currency" value={detail.currency ?? "—"} />
-          <AssetMetric label="52W Mín" value={detail.week_52_low != null ? formatCurrency(detail.week_52_low, 2) : "—"} change="down" />
-          <AssetMetric label="52W Máx" value={detail.week_52_high != null ? formatCurrency(detail.week_52_high, 2) : "—"} change="up" />
-          <AssetMetric label="Sector" value={detail.sector ?? "—"} />
-          <AssetMetric label="Industria" value={detail.industry ?? "—"} />
+          <AssetMetric label={t("market_cap")} value={fmt(detail.market_cap)} />
+          <AssetMetric label={t("pe_ratio")} value={detail.pe_ratio?.toFixed(2) ?? "—"} />
+          <AssetMetric label={t("volume")} value={fmt(detail.volume)} />
+          <AssetMetric label={t("currency")} value={detail.currency ?? "—"} />
+          <AssetMetric label={t("52w_low")} value={detail.week_52_low != null ? formatCurrency(detail.week_52_low, 2) : "—"} change="down" />
+          <AssetMetric label={t("52w_high")} value={detail.week_52_high != null ? formatCurrency(detail.week_52_high, 2) : "—"} change="up" />
+          <AssetMetric label={t("sector")} value={detail.sector ?? "—"} />
+          <AssetMetric label={t("industry")} value={detail.industry ?? "—"} />
         </div>
       </section>
 
       {history.length > 0 && (
         <section className="card p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="label-caps">Evolución del precio</h2>
+            <h2 className="label-caps">{t("price_evolution")}</h2>
             <div className="flex gap-1">
               {PERIODS.map((p) => (
                 <button
@@ -195,7 +197,7 @@ export default function AssetPage() {
               <Tooltip
                 contentStyle={{ background: "#e8e6dc", border: "1px solid rgba(20,20,19,0.1)", borderRadius: 4, fontSize: 12 }}
                 labelStyle={{ color: "#464742" }}
-                formatter={(value: number) => [formatCurrency(value, 2), "Cierre"]}
+                formatter={(value: number) => [formatCurrency(value, 2), t("tooltip_close")]}
                 labelFormatter={(label) => label?.split("T")[0] ?? ""}
               />
               <Line
@@ -213,7 +215,7 @@ export default function AssetPage() {
 
       {detail.news && detail.news.length > 0 && (
         <section>
-          <h2 className="mb-4 label-caps">Noticias relacionadas</h2>
+          <h2 className="mb-4 label-caps">{t("related_news")}</h2>
           <div className="space-y-2">
             {detail.news.map((item, i) => (
               <a

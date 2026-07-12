@@ -16,13 +16,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
 import { useCurrency } from "@/components/providers/CurrencyProvider"
 import AssetLogo from "@/components/ui/AssetLogo"
 
-const TABS = [
-  { key: "holdings", label: "Holdings", hint: "Activos de la cartera con su precio actual y la ganancia frente a tu precio medio de compra." },
-  { key: "risk", label: "Riesgo", hint: "Concentración (HHI), exposición por sectores y correlaciones entre tus activos." },
-  { key: "stress", label: "Stress Test", hint: "Simula el impacto de escenarios de mercado (caídas por activo o sector) sobre el valor actual de la cartera." },
-  { key: "rebalance", label: "Rebalanceo", hint: "Define pesos objetivo por activo y calcula las operaciones necesarias para alcanzarlos." },
-] as const
-type TabKey = (typeof TABS)[number]["key"]
+type TabKey = "holdings" | "risk" | "stress" | "rebalance"
 
 // Benchmarks soportados: ETFs que replican los índices del monitor de mercado
 const BENCHMARKS = [
@@ -53,6 +47,18 @@ function PortfolioPageInner() {
   const t = useTranslations("headers")
   const p = useTranslations("portfolio_empty")
   const m = useTranslations("metrics")
+  const w = useTranslations("portfolio.workspace")
+
+  const g = useTranslations("portfolio.guest")
+  const sf = useTranslations("portfolio.sim_form")
+  const c = useTranslations("portfolio.create_form")
+
+  const TABS = useMemo(() => [
+    { key: "holdings", label: w("tab_holdings"), hint: w("tab_holdings_hint") },
+    { key: "risk", label: w("tab_risk"), hint: w("tab_risk_hint") },
+    { key: "stress", label: w("tab_stress"), hint: w("tab_stress_hint") },
+    { key: "rebalance", label: w("tab_rebalance"), hint: w("tab_rebalance_hint") },
+  ], [w])
 
   // ── Authenticated mode state ──────────────────
   const [portfolios, setPortfolios] = useState<PortfolioOut[]>([])
@@ -252,34 +258,34 @@ function PortfolioPageInner() {
             <div className="space-y-4 flex-1">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-gold/10 text-status-gold text-xs font-semibold uppercase tracking-wider border border-status-gold/20">
                 <span className="material-symbols-outlined text-[14px]">workspace_premium</span>
-                Simulador Invitado
+                {g("badge")}
               </span>
               <h2 className="text-2xl font-headline-md text-ink-primary tracking-tight">
-                Profesionaliza el rendimiento de tus Inversiones
+                {g("title")}
               </h2>
               <p className="text-sm text-on-surface-variant leading-relaxed max-w-2xl">
-                Al crear una cuenta podrás guardar toda esta simulación en la nube y desbloquear el <strong className="text-ink-primary font-medium">Asistente IA Cuantitativo</strong>, una herramienta de grado institucional para la protección del capital y rebalanceo algebraico.
+                {g("desc_1")}<strong className="text-ink-primary font-medium">{g("desc_highlight")}</strong>{g("desc_2")}
               </p>
 
               <div className="flex flex-wrap gap-x-6 gap-y-3 mt-4">
                 <span className="flex items-center gap-2 text-xs font-medium text-ink-primary">
                   <span className="material-symbols-outlined text-[16px] text-positive">verified</span>
-                  Gestión Multi-Cartera
+                  {g("feat_1")}
                 </span>
                 <span className="flex items-center gap-2 text-xs font-medium text-ink-primary">
                   <span className="material-symbols-outlined text-[16px] text-positive">verified</span>
-                  Asistente IA Interactivo
+                  {g("feat_2")}
                 </span>
                 <span className="flex items-center gap-2 text-xs font-medium text-ink-primary">
                   <span className="material-symbols-outlined text-[16px] text-positive">verified</span>
-                  Alertas y Stress Test
+                  {g("feat_3")}
                 </span>
               </div>
             </div>
 
             <div className="shrink-0 w-full xl:w-auto mt-2 xl:mt-0">
               <Link href="/signup" className="btn-primary w-full xl:w-auto px-10 h-[48px] flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all hover:scale-105 text-[15px]">
-                Desbloquear Premium Gratis
+                {g("btn_unlock")}
                 <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
               </Link>
             </div>
@@ -287,7 +293,7 @@ function PortfolioPageInner() {
         </div>
 
         <section className="card p-6 overflow-visible shadow-sm">
-          <h2 className="mb-4 label-caps border-b border-divider pb-3">Añadir activos</h2>
+          <h2 className="mb-4 label-caps border-b border-divider pb-3">{sf("add_assets")}</h2>
 
           <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
             <div className="flex-1 w-full max-w-xl">
@@ -296,7 +302,7 @@ function PortfolioPageInner() {
                   if (!simHoldings.find(h => h.ticker === t)) setSimHoldings(prev => [...prev, { ticker: t, name: n, weight: "20" }])
                 }}
               />
-              <p className="mt-2 text-xs opacity-60 text-on-surface-variant">Busca por nombre de empresa o ticker (Ej: Nvidia, Apple) e inyecta progreso.</p>
+              <p className="mt-2 text-xs opacity-60 text-on-surface-variant">{sf("search_hint")}</p>
             </div>
 
             <button
@@ -305,13 +311,13 @@ function PortfolioPageInner() {
               className="btn-primary w-full sm:w-auto h-[42px] px-8 shrink-0 flex items-center justify-center gap-2"
             >
               {simLoading ? <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">query_stats</span>}
-              {simLoading ? "Analizando..." : "Analizar cartera"}
+              {simLoading ? sf("btn_analyzing") : sf("btn_analyze")}
             </button>
           </div>
 
           {simHoldings.length > 0 && (
             <div className="mt-6 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
-              <span className="label-caps opacity-60">Activos en simulación</span>
+              <span className="label-caps opacity-60">{sf("assets_in_sim")}</span>
               {simHoldings.map((h) => (
                 <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-2 text-sm">
                   <div className="flex flex-col">
@@ -340,7 +346,7 @@ function PortfolioPageInner() {
           {simHoldings.length > 0 && Math.abs(100 - simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1 && (
             <div className="mt-4 flex justify-end">
               <p className="text-xs text-signal-error font-medium bg-error/10 px-3 py-1.5 rounded inline-block shadow-sm">
-                ⚠️ La suma de pesos debe ser exactamente 100% (Actual: {simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)}%)
+                {sf("weight_warning", { sum: simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0) })}
               </p>
             </div>
           )}
@@ -351,7 +357,7 @@ function PortfolioPageInner() {
 
         {simResult && (
           <section className="card p-5">
-            <h2 className="mb-4 label-caps">Métricas de cartera</h2>
+            <h2 className="mb-4 label-caps">{sf("metrics_title")}</h2>
             <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
               <MetricItem label="Sharpe Ratio" value={simResult.sharpe_ratio?.toFixed(2) ?? "—"} />
               <MetricItem label={m("sortino_label")} value={simResult.sortino_ratio?.toFixed(2) ?? "—"} />
@@ -387,35 +393,35 @@ function PortfolioPageInner() {
       {showCreateForm && (
         <div className="card p-5 space-y-4">
           <div>
-            <h3 className="label-caps">Crear cartera</h3>
+            <h3 className="label-caps">{c("title")}</h3>
             <p className="text-on-surface-variant text-sm mt-1">
-              Una cartera agrupa tus posiciones reales (acciones, ETFs y cripto) para seguir su valor, ganancia y riesgo.
+              {c("subtitle")}
             </p>
           </div>
           <div>
-            <label className="label-caps block mb-1.5" htmlFor="new-portfolio-name">Nombre</label>
-            <input id="new-portfolio-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre de la cartera" className="input" autoFocus />
-            <p className="text-on-surface-variant text-xs mt-1">Un nombre descriptivo, por ejemplo &quot;Largo plazo&quot; o &quot;Tecnología&quot;.</p>
+            <label className="label-caps block mb-1.5" htmlFor="new-portfolio-name">{c("lbl_name")}</label>
+            <input id="new-portfolio-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={c("lbl_name")} className="input" autoFocus />
+            <p className="text-on-surface-variant text-xs mt-1">{c("hint_name")}</p>
           </div>
           <div className="flex gap-3 flex-wrap">
             <div>
-              <label className="label-caps block mb-1.5" htmlFor="new-portfolio-currency">Divisa</label>
+              <label className="label-caps block mb-1.5" htmlFor="new-portfolio-currency">{c("lbl_currency")}</label>
               <select id="new-portfolio-currency" value={newCurrency} onChange={(e) => setNewCurrency(e.target.value)} className="input w-28">
                 <option value="EUR">EUR</option>
                 <option value="USD">USD</option>
                 <option value="GBP">GBP</option>
               </select>
-              <p className="text-on-surface-variant text-xs mt-1">Divisa de referencia de la cartera.</p>
+              <p className="text-on-surface-variant text-xs mt-1">{c("hint_currency")}</p>
             </div>
             <div className="flex-1 min-w-48">
-              <label className="label-caps block mb-1.5" htmlFor="new-portfolio-benchmark">Benchmark</label>
+              <label className="label-caps block mb-1.5" htmlFor="new-portfolio-benchmark">{c("lbl_benchmark")}</label>
               <select id="new-portfolio-benchmark" value={newBenchmark} onChange={(e) => setNewBenchmark(e.target.value)} className="input w-full">
                 {BENCHMARKS.map((b) => (
                   <option key={b.value} value={b.value}>{b.label}</option>
                 ))}
               </select>
               <p className="text-on-surface-variant text-xs mt-1">
-                Índice de referencia contra el que se compara el rendimiento de tu cartera en el gráfico de evolución.
+                {c("hint_benchmark")}
               </p>
             </div>
           </div>
@@ -481,18 +487,18 @@ function PortfolioPageInner() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h2 className="font-headline-md text-headline-md text-ink-primary" style={{ fontSize: "20px" }}>{selected.name}</h2>
-                      {selected.is_default && <span className="label-caps text-accent-terra">Principal</span>}
+                      {selected.is_default && <span className="label-caps text-accent-terra">{w("badge_principal")}</span>}
                     </div>
                     <p className="text-on-surface-variant text-sm mt-1">
-                      {selected.asset_count} activos · {selected.currency} {selected.benchmark ? `· comparada con ${selected.benchmark}` : ""}
+                      {selected.asset_count} {w("meta_assets")} · {selected.currency} {selected.benchmark ? `· ${w("meta_compared")} ${selected.benchmark}` : ""}
                     </p>
                     {!selected.is_default && (
                       <button
                         onClick={handleSetDefault}
-                        title="La cartera principal es la que se analiza en el resumen del dashboard"
+                        title={w("mark_default_hint")}
                         className="text-accent-terra text-xs hover:underline mt-1"
                       >
-                        Marcar como principal
+                        {w("mark_default")}
                       </button>
                     )}
                   </div>
@@ -536,14 +542,14 @@ function PortfolioPageInner() {
               <div className="flex justify-end">
                 <button onClick={() => setAddModalOpen(true)} className="btn-primary">
                   <span className="material-symbols-outlined text-[18px] mr-1">add</span>
-                  Añadir activo
+                  {w("btn_add_asset")}
                 </button>
               </div>
 
               {assets.length === 0 ? (
                 <div className="card p-8 text-center">
-                  <p className="text-on-surface-variant font-body-md">Esta cartera no tiene activos todavía</p>
-                  <button onClick={() => setAddModalOpen(true)} className="btn-primary mt-4">Añadir tu primer activo</button>
+                  <p className="text-on-surface-variant font-body-md">{w("empty_message")}</p>
+                  <button onClick={() => setAddModalOpen(true)} className="btn-primary mt-4">{w("empty_btn")}</button>
                 </div>
               ) : (
                 <div className="card overflow-hidden">
@@ -551,12 +557,12 @@ function PortfolioPageInner() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="bg-paper-base">
-                          <th className="label-caps px-4 py-3 text-left">Activo</th>
-                          <th className="label-caps px-4 py-3 text-left">Tipo</th>
-                          <th className="label-caps px-4 py-2.5 text-right">Cantidad</th>
-                          <th className="label-caps px-4 py-2.5 text-right">Precio actual</th>
-                          <th className="label-caps px-4 py-2.5 text-right">Ganancia</th>
-                          <th className="label-caps px-4 py-2.5 text-center">Acciones</th>
+                          <th className="label-caps px-4 py-3 text-left">{w("th_asset")}</th>
+                          <th className="label-caps px-4 py-3 text-left">{w("th_type")}</th>
+                          <th className="label-caps px-4 py-2.5 text-right">{w("th_qty")}</th>
+                          <th className="label-caps px-4 py-2.5 text-right">{w("th_price")}</th>
+                          <th className="label-caps px-4 py-2.5 text-right">{w("th_gain")}</th>
+                          <th className="label-caps px-4 py-2.5 text-center">{w("th_actions")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-divider">
@@ -589,8 +595,8 @@ function PortfolioPageInner() {
                               <div className="flex items-center justify-center gap-1">
                                 {editingAssetId === a.id ? (
                                   <>
-                                    <button onClick={() => handleUpdateAsset(a.id)} className="text-xs text-positive hover:underline">Guardar</button>
-                                    <button onClick={() => setEditingAssetId(null)} className="text-xs text-on-surface-variant hover:underline ml-2">Cancelar</button>
+                                    <button onClick={() => handleUpdateAsset(a.id)} className="text-xs text-positive hover:underline">{w("btn_save")}</button>
+                                    <button onClick={() => setEditingAssetId(null)} className="text-xs text-on-surface-variant hover:underline ml-2">{w("btn_cancel")}</button>
                                   </>
                                 ) : (
                                   <>
@@ -640,16 +646,16 @@ function PortfolioPageInner() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="card p-6 max-w-sm w-full space-y-4">
             <h3 className="font-headline-md text-ink-primary" style={{ fontSize: "18px" }}>
-              {confirmDelete === "portfolio" ? "¿Eliminar cartera?" : "¿Eliminar activo?"}
+              {confirmDelete === "portfolio" ? w("delete_portfolio_title") : w("delete_asset_title")}
             </h3>
-            <p className="text-on-surface-variant text-sm">Esta acción no se puede deshacer.</p>
+            <p className="text-on-surface-variant text-sm">{w("delete_warning")}</p>
             <div className="flex gap-2 justify-end">
-              <button onClick={() => { setConfirmDelete(null); setDeleteTargetId(null) }} className="btn-secondary">Cancelar</button>
+              <button onClick={() => { setConfirmDelete(null); setDeleteTargetId(null) }} className="btn-secondary">{w("btn_cancel")}</button>
               <button
                 onClick={confirmDelete === "portfolio" ? handleDeletePortfolio : handleDeleteAsset}
                 className="btn-primary bg-error"
               >
-                Confirmar
+                {w("modal_confirm")}
               </button>
             </div>
           </div>

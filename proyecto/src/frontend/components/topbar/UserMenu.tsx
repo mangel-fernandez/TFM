@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth/useAuth"
+import { useTranslations } from "next-intl"
 import Avatar from "./Avatar"
 
 interface UserMenuProps {
@@ -16,6 +17,7 @@ export default function UserMenu({ email }: UserMenuProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const { signOut } = useAuth()
+  const t = useTranslations("topbar")
 
   useEffect(() => {
     if (!open) return
@@ -76,14 +78,14 @@ export default function UserMenu({ email }: UserMenuProps) {
             className="block px-4 py-2 text-sm text-ink-primary hover:bg-surface-container-low"
             onClick={() => setOpen(false)}
           >
-            Perfil
+            {t("profile")}
           </Link>
           <button
             type="button"
             onClick={handleLogout}
             className="block w-full text-left px-4 py-2 text-sm text-ink-primary hover:bg-surface-container-low"
           >
-            Cerrar sesión
+            {t("logout")}
           </button>
         </div>
       ) : null}

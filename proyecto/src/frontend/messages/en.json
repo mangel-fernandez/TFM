@@ -76,7 +76,9 @@
   },
   "topbar": {
     "search_placeholder": "Search tokens, portfolios...",
-    "greeting": "Welcome,"
+    "greeting": "Welcome,",
+    "profile": "Profile",
+    "logout": "Log out"
   },
   "floating_assistant": {
     "title": "AI Assistant",
@@ -390,6 +392,66 @@
     }
   },
   "portfolio": {
+    "guest": {
+      "badge": "Guest Simulator",
+      "title": "Professionalize your Investment performance",
+      "desc_1": "By creating an account, you can save this entire simulation in the cloud and unlock the ",
+      "desc_highlight": "Quantitative AI Assistant",
+      "desc_2": ", an institutional-grade tool for capital protection and algebraic rebalancing.",
+      "feat_1": "Multi-Portfolio Management",
+      "feat_2": "Interactive AI Assistant",
+      "feat_3": "Alerts & Stress Tests",
+      "btn_unlock": "Unlock Premium Free"
+    },
+    "sim_form": {
+      "add_assets": "Add assets",
+      "search_hint": "Search by company name or ticker (e.g. Nvidia, Apple) and inject progress.",
+      "btn_analyze": "Analyze portfolio",
+      "btn_analyzing": "Analyzing...",
+      "assets_in_sim": "Assets in simulation",
+      "weight_warning": "⚠️ The sum of weights must be exactly 100% (Current: {sum}%)",
+      "metrics_title": "Portfolio metrics"
+    },
+    "create_form": {
+      "title": "Create portfolio",
+      "subtitle": "A portfolio groups your real positions (stocks, ETFs and crypto) to track their value, profit and risk.",
+      "lbl_name": "Name",
+      "hint_name": "A descriptive name, like \"Long term\" or \"Tech\".",
+      "lbl_currency": "Currency",
+      "hint_currency": "Base currency of the portfolio.",
+      "lbl_benchmark": "Benchmark",
+      "hint_benchmark": "The reference index against which your portfolio performance is compared in the chart."
+    },
+    "workspace": {
+      "tab_holdings": "Holdings",
+      "tab_holdings_hint": "Portfolio assets with their current price and gain versus your average buy price.",
+      "tab_risk": "Risk",
+      "tab_risk_hint": "Concentration (HHI), sector exposure and correlations between your assets.",
+      "tab_stress": "Stress Test",
+      "tab_stress_hint": "Simulates the impact of market scenarios (crashes per asset or sector) on the current value of the portfolio.",
+      "tab_rebalance": "Rebalance",
+      "tab_rebalance_hint": "Define target weights per asset and calculate the operations needed to reach them.",
+      "meta_assets": "assets",
+      "meta_compared": "compared with",
+      "mark_default": "Mark as principal",
+      "mark_default_hint": "The principal portfolio is the one analyzed in the dashboard summary",
+      "th_asset": "Asset",
+      "th_type": "Type",
+      "th_qty": "Quantity",
+      "th_price": "Current price",
+      "th_gain": "Gain",
+      "th_actions": "Actions",
+      "btn_add_asset": "Add asset",
+      "empty_message": "This portfolio has no assets yet",
+      "empty_btn": "Add your first asset",
+      "btn_save": "Save",
+      "btn_cancel": "Cancel",
+      "delete_portfolio_title": "Delete portfolio?",
+      "delete_asset_title": "Delete asset?",
+      "delete_warning": "This action cannot be undone.",
+      "badge_principal": "Principal",
+      "modal_confirm": "Confirm"
+    },
     "add_asset": {
       "title": "Add asset",
       "instruction": "Search for stocks and ETFs by ticker or name (e.g. AAPL, Vanguard), use the crypto shortcuts, or type any other crypto ticker in SYMBOL-USD format (e.g. DOT-USD).",
@@ -504,5 +566,29 @@
   },
   "data_badge": {
     "mifid": "MiFID II Compliant View"
+  },
+  "global_search": {
+    "placeholder": "Search ticker or name...",
+    "searching": "Searching...",
+    "error": "No results found for",
+    "aria_search": "Search assets",
+    "recent_searches": "Recent searches",
+    "clear": "Clear"
+  },
+  "asset_terminal": {
+    "btn_create_alert": "Create alert",
+    "btn_pdf_report": "PDF Report",
+    "market_cap": "Market Cap",
+    "pe_ratio": "P/E Ratio",
+    "volume": "Volume",
+    "currency": "Currency",
+    "52w_low": "52W Low",
+    "52w_high": "52W High",
+    "sector": "Sector",
+    "industry": "Industry",
+    "price_evolution": "Price Evolution",
+    "tooltip_close": "Close",
+    "related_news": "Related news",
+    "error_load": "Error loading data"
   }
 }

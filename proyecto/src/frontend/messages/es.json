@@ -76,7 +76,9 @@
   },
   "topbar": {
     "search_placeholder": "Busca tokens, portfolios...",
-    "greeting": "Bienvenido,"
+    "greeting": "Bienvenido,",
+    "profile": "Perfil",
+    "logout": "Cerrar sesión"
   },
   "floating_assistant": {
     "title": "Asistente IA",
@@ -393,6 +395,66 @@
     }
   },
   "portfolio": {
+    "guest": {
+      "badge": "Simulador Invitado",
+      "title": "Profesionaliza el rendimiento de tus Inversiones",
+      "desc_1": "Al crear una cuenta podrás guardar toda esta simulación en la nube y desbloquear el ",
+      "desc_highlight": "Asistente IA Cuantitativo",
+      "desc_2": ", una herramienta de grado institucional para la protección del capital y rebalanceo algebraico.",
+      "feat_1": "Gestión Multi-Cartera",
+      "feat_2": "Asistente IA Interactivo",
+      "feat_3": "Alertas y Stress Test",
+      "btn_unlock": "Desbloquear Premium Gratis"
+    },
+    "sim_form": {
+      "add_assets": "Añadir activos",
+      "search_hint": "Busca por nombre de empresa o ticker (Ej: Nvidia, Apple) e inyecta progreso.",
+      "btn_analyze": "Analizar cartera",
+      "btn_analyzing": "Analizando...",
+      "assets_in_sim": "Activos en simulación",
+      "weight_warning": "⚠️ La suma de pesos debe ser exactamente 100% (Actual: {sum}%)",
+      "metrics_title": "Métricas de cartera"
+    },
+    "create_form": {
+      "title": "Crear cartera",
+      "subtitle": "Una cartera agrupa tus posiciones reales (acciones, ETFs y cripto) para seguir su valor, ganancia y riesgo.",
+      "lbl_name": "Nombre",
+      "hint_name": "Un nombre descriptivo, por ejemplo \"Largo plazo\" o \"Tecnología\".",
+      "lbl_currency": "Divisa",
+      "hint_currency": "Divisa de referencia de la cartera.",
+      "lbl_benchmark": "Benchmark",
+      "hint_benchmark": "Índice de referencia contra el que se compara el rendimiento de tu cartera en el gráfico de evolución."
+    },
+    "workspace": {
+      "tab_holdings": "Holdings",
+      "tab_holdings_hint": "Activos de la cartera con su precio actual y la ganancia frente a tu precio medio de compra.",
+      "tab_risk": "Riesgo",
+      "tab_risk_hint": "Concentración (HHI), exposición por sectores y correlaciones entre tus activos.",
+      "tab_stress": "Stress Test",
+      "tab_stress_hint": "Simula el impacto de escenarios de mercado (caídas por activo o sector) sobre el valor actual de la cartera.",
+      "tab_rebalance": "Rebalanceo",
+      "tab_rebalance_hint": "Define pesos objetivo por activo y calcula las operaciones necesarias para alcanzarlos.",
+      "meta_assets": "activos",
+      "meta_compared": "comparada con",
+      "mark_default": "Marcar como principal",
+      "mark_default_hint": "La cartera principal es la que se analiza en el resumen del dashboard",
+      "th_asset": "Activo",
+      "th_type": "Tipo",
+      "th_qty": "Cantidad",
+      "th_price": "Precio actual",
+      "th_gain": "Ganancia",
+      "th_actions": "Acciones",
+      "btn_add_asset": "Añadir activo",
+      "empty_message": "Esta cartera no tiene activos todavía",
+      "empty_btn": "Añadir tu primer activo",
+      "btn_save": "Guardar",
+      "btn_cancel": "Cancelar",
+      "delete_portfolio_title": "¿Eliminar cartera?",
+      "delete_asset_title": "¿Eliminar activo?",
+      "delete_warning": "Esta acción no se puede deshacer.",
+      "badge_principal": "Principal",
+      "modal_confirm": "Confirmar"
+    },
     "add_asset": {
       "already_owned": "Ya está en esta cartera",
       "already_owned_hint": "Ya está en esta cartera — edita la cantidad desde la tabla de activos",
@@ -504,5 +566,29 @@
       "lbl_risk": "Perfil de riesgo",
       "title": "Mi perfil"
     }
+  },
+  "global_search": {
+    "placeholder": "Busca por ticker o nombre...",
+    "searching": "Buscando...",
+    "error": "No se encontraron resultados para",
+    "aria_search": "Buscar activos",
+    "recent_searches": "Búsquedas recientes",
+    "clear": "Borrar"
+  },
+  "asset_terminal": {
+    "btn_create_alert": "Crear alerta",
+    "btn_pdf_report": "Informe PDF",
+    "market_cap": "Capitalización",
+    "pe_ratio": "PER",
+    "volume": "Volumen",
+    "currency": "Divisa",
+    "52w_low": "52W Mín",
+    "52w_high": "52W Máx",
+    "sector": "Sector",
+    "industry": "Industria",
+    "price_evolution": "Evolución del precio",
+    "tooltip_close": "Cierre",
+    "related_news": "Noticias relacionadas",
+    "error_load": "Error al cargar"
   }
 }

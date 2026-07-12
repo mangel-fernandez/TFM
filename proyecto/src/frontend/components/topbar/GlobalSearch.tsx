@@ -11,6 +11,7 @@
  */
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { api, type AssetDetail, type AssetResult } from "@/lib/api"
 import Sparkline from "./Sparkline"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
@@ -67,6 +68,8 @@ function ChangePct({ value }: { value: number | null | undefined }) {
 export default function GlobalSearch() {
   const router = useRouter()
   const { formatCurrency } = useCurrency()
+  const t = useTranslations("topbar")
+  const ts = useTranslations("global_search")
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const seqRef = useRef(0)
@@ -220,7 +223,7 @@ export default function GlobalSearch() {
         aria-expanded={open}
         aria-controls={listboxId}
         aria-label="Buscar activos"
-        placeholder="Busca activos, mercados y más"
+        placeholder={t("search_placeholder")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => setOpen(true)}
@@ -241,7 +244,7 @@ export default function GlobalSearch() {
           {isSearchMode ? (
             <>
               {loading && (
-                <p className="px-4 py-3 text-sm text-on-surface-variant">Buscando…</p>
+                <p className="px-4 py-3 text-sm text-on-surface-variant">{ts("searching")}</p>
               )}
               {error && !loading && (
                 <p role="alert" className="px-4 py-3 text-sm text-error">
@@ -250,7 +253,7 @@ export default function GlobalSearch() {
               )}
               {!loading && !error && searched && results.length === 0 && (
                 <p className="px-4 py-6 text-center text-sm text-on-surface-variant">
-                  No se encontraron resultados para &ldquo;{query.trim()}&rdquo;
+                  {ts("error")} &ldquo;{query.trim()}&rdquo;
                 </p>
               )}
               {!error && results.length > 0 && (
@@ -297,21 +300,21 @@ export default function GlobalSearch() {
             <>
               {recents.length === 0 ? (
                 <p className="px-4 py-6 text-center text-sm text-on-surface-variant">
-                  Busca activos, mercados y más
+                  {t("search_placeholder")}
                 </p>
               ) : (
                 <>
                   <div className="flex items-center justify-between border-b border-divider px-4 py-2">
-                    <span className="label-caps">Búsquedas recientes</span>
+                    <span className="label-caps">{ts("recent_searches")}</span>
                     <button
                       type="button"
                       onClick={clearRecents}
                       className="text-xs font-medium text-on-surface-variant hover:text-ink-primary transition-colors"
                     >
-                      Borrar
+                      {ts("clear")}
                     </button>
                   </div>
-                  <ul id={listboxId} role="listbox" aria-label="Búsquedas recientes">
+                  <ul id={listboxId} role="listbox" aria-label={ts("recent_searches")}>
                     {recents.map((r, i) => {
                       const quote = quotes[r.ticker]
                       const closes = sparks[r.ticker]
