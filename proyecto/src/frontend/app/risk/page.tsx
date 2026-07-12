@@ -336,6 +336,35 @@ export default function RiskPage() {
                     </>
                   )}
                 </section>
+
+                <section className="card p-5">
+                  <h2 className="mb-3 label-caps">{r("corr_why_title")}</h2>
+                  <div className="space-y-3 text-sm leading-relaxed text-on-surface-variant">
+                    <p>{r("corr_why_p1")}</p>
+
+                    <div>
+                      <h3 className="mb-1 font-semibold text-ink-primary">{r("corr_why_scale_title")}</h3>
+                      <p>{r("corr_why_scale_intro")}</p>
+                      <ul className="mt-2 list-inside list-disc space-y-1.5">
+                        <li><strong className="text-ink-primary">{r("corr_why_scale_pos_title")}:</strong> {r("corr_why_scale_pos_body")}</li>
+                        <li><strong className="text-ink-primary">{r("corr_why_scale_zero_title")}:</strong> {r("corr_why_scale_zero_body")}</li>
+                        <li><strong className="text-ink-primary">{r("corr_why_scale_neg_title")}:</strong> {r("corr_why_scale_neg_body")}</li>
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h3 className="mb-1 font-semibold text-ink-primary">{r("corr_why_portfolio_title")}</h3>
+                      <p>{r("corr_why_portfolio_intro")}</p>
+                      <ul className="mt-2 list-inside list-disc space-y-1.5">
+                        <li><strong className="text-ink-primary">{r("corr_why_scenario1_title")}</strong> {r("corr_why_scenario1_body")}</li>
+                        <li><strong className="text-ink-primary">{r("corr_why_scenario2_title")}</strong> {r("corr_why_scenario2_body")}</li>
+                        <li><strong className="text-ink-primary">{r("corr_why_scenario3_title")}</strong> {r("corr_why_scenario3_body")}</li>
+                      </ul>
+                    </div>
+
+                    <p>{r("corr_why_summary")}</p>
+                  </div>
+                </section>
               </>
             )
           }

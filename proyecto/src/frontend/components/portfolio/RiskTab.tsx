@@ -178,6 +178,35 @@ export default function RiskTab({ holdings }: Props) {
           </>
         )}
       </div>
+
+      <div className="card p-5">
+        <h3 className="mb-3 label-caps">{t("corr_why_title")}</h3>
+        <div className="space-y-3 text-sm leading-relaxed text-on-surface-variant">
+          <p>{t("corr_why_p1")}</p>
+
+          <div>
+            <h4 className="mb-1 font-semibold text-ink-primary">{t("corr_why_scale_title")}</h4>
+            <p>{t("corr_why_scale_intro")}</p>
+            <ul className="mt-2 list-inside list-disc space-y-1.5">
+              <li><strong className="text-ink-primary">{t("corr_why_scale_pos_title")}:</strong> {t("corr_why_scale_pos_body")}</li>
+              <li><strong className="text-ink-primary">{t("corr_why_scale_zero_title")}:</strong> {t("corr_why_scale_zero_body")}</li>
+              <li><strong className="text-ink-primary">{t("corr_why_scale_neg_title")}:</strong> {t("corr_why_scale_neg_body")}</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-1 font-semibold text-ink-primary">{t("corr_why_portfolio_title")}</h4>
+            <p>{t("corr_why_portfolio_intro")}</p>
+            <ul className="mt-2 list-inside list-disc space-y-1.5">
+              <li><strong className="text-ink-primary">{t("corr_why_scenario1_title")}</strong> {t("corr_why_scenario1_body")}</li>
+              <li><strong className="text-ink-primary">{t("corr_why_scenario2_title")}</strong> {t("corr_why_scenario2_body")}</li>
+              <li><strong className="text-ink-primary">{t("corr_why_scenario3_title")}</strong> {t("corr_why_scenario3_body")}</li>
+            </ul>
+          </div>
+
+          <p>{t("corr_why_summary")}</p>
+        </div>
+      </div>
     </div>
   )
 }
