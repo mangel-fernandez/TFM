@@ -706,6 +706,8 @@
       "lbl_birth": "Birth Date",
       "lbl_currency": "Currency",
       "lbl_risk": "Risk Profile",
+      "security_title": "Security",
+      "security_desc": "Change your account password. We'll ask for your current password to confirm your identity.",
       "err_load": "Error loading profile",
       "err_save": "Could not save",
       "btn_saving": "Saving…",
@@ -735,6 +737,26 @@
       "btn_busy": "Deleting…",
       "btn_idle": "Confirm",
       "err": "Could not delete account"
+    },
+    "change_password": {
+      "lbl_current": "Current password",
+      "lbl_new": "New password",
+      "lbl_confirm": "Confirm new password",
+      "pwd_req_length": "At least {min} characters",
+      "pwd_req_upper": "At least one uppercase letter",
+      "pwd_req_number": "At least one number",
+      "show_password": "Show password",
+      "hide_password": "Hide password",
+      "confirm_match": "Passwords match",
+      "confirm_mismatch": "Passwords don't match",
+      "err_current_required": "Enter your current password",
+      "err_current_wrong": "Current password is incorrect",
+      "err_validation": "The new password doesn't meet the requirements",
+      "err_mismatch": "Passwords don't match",
+      "err_generic": "Could not change password",
+      "success": "Password updated successfully",
+      "btn_submit": "Change password",
+      "btn_submitting": "Changing…"
     }
   },
   "data_badge": {

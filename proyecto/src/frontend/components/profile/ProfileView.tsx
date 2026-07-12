@@ -13,6 +13,7 @@ const RISK_LABEL: Record<string, string> = {
 }
 import { ExportDataButton } from "./ExportDataButton"
 import { DeleteAccountModal } from "./DeleteAccountModal"
+import { ChangePasswordForm } from "./ChangePasswordForm"
 
 /**
  * ProfileView (F-012 R-008).
@@ -217,6 +218,12 @@ export function ProfileView() {
             {t("btn_edit")}
           </button>
         )}
+      </div>
+
+      <div className="border-t pt-6 mb-8">
+        <h2 className="text-lg font-semibold mb-1">{t("security_title")}</h2>
+        <p className="text-sm text-gray-600 mb-4">{t("security_desc")}</p>
+        <ChangePasswordForm />
       </div>
 
       <div className="border-t pt-6">

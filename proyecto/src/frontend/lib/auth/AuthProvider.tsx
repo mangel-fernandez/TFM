@@ -60,9 +60,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }),
       signInWithOtp: (args) => supabase.auth.signInWithOtp(args),
       signOut: () => supabase.auth.signOut(),
+      // El enlace de recuperación usa el flujo implícito (token en el
+      // fragmento #access_token=...), no PKCE: /auth/callback solo sabe leer
+      // ?code= y descartaba la sesión antes de que el SDK llegara a procesar
+      // el fragmento, mandando al usuario a /login sin poder cambiar la
+      // contraseña (bug reportado 2026-07-13, confirmado en logs de Supabase
+      // Auth: /verify crea la sesión pero nunca hay un PUT /user posterior).
+      // ResetPasswordForm ya sabe detectar ese fragmento directamente.
       resetPasswordForEmail: (email) =>
         supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+          redirectTo: `${window.location.origin}/reset-password`,
         }),
       updatePassword: (password) =>
         supabase.auth.updateUser({ password }).then((r) => ({ error: r.error })),

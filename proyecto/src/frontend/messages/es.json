@@ -701,6 +701,26 @@
     }
   },
   "profile": {
+    "change_password": {
+      "btn_submit": "Cambiar contraseña",
+      "btn_submitting": "Cambiando…",
+      "confirm_match": "Las contraseñas coinciden",
+      "confirm_mismatch": "Las contraseñas no coinciden",
+      "err_current_required": "Introduce tu contraseña actual",
+      "err_current_wrong": "La contraseña actual no es correcta",
+      "err_generic": "No se pudo cambiar la contraseña",
+      "err_mismatch": "Las contraseñas no coinciden",
+      "err_validation": "La nueva contraseña no cumple los requisitos",
+      "hide_password": "Ocultar contraseña",
+      "lbl_confirm": "Confirmar nueva contraseña",
+      "lbl_current": "Contraseña actual",
+      "lbl_new": "Nueva contraseña",
+      "pwd_req_length": "Mínimo {min} caracteres",
+      "pwd_req_number": "Al menos un número",
+      "pwd_req_upper": "Al menos una mayúscula",
+      "show_password": "Mostrar contraseña",
+      "success": "Contraseña actualizada correctamente"
+    },
     "delete": {
       "aria": "Escribe {word} para confirmar",
       "btn_busy": "Eliminando…",
@@ -737,6 +757,8 @@
       "lbl_last_name": "Apellidos",
       "lbl_name": "Nombre",
       "lbl_risk": "Perfil de riesgo",
+      "security_desc": "Cambia la contraseña de tu cuenta. Te pediremos la contraseña actual para confirmar tu identidad.",
+      "security_title": "Seguridad",
       "title": "Mi perfil"
     }
   },
