@@ -85,6 +85,7 @@ function PortfolioPageInner() {
   const [editingAssetId, setEditingAssetId] = useState<string | null>(null)
   const [editAssetQty, setEditAssetQty] = useState("")
   const [editAssetPrice, setEditAssetPrice] = useState("")
+  const [assetError, setAssetError] = useState<string | null>(null)
 
   // ── Delete confirmation ───────────────────────
   const [confirmDelete, setConfirmDelete] = useState<"portfolio" | "asset" | null>(null)
@@ -185,6 +186,7 @@ function PortfolioPageInner() {
   // ── Asset CRUD handlers ───────────────────────
   const handleUpdateAsset = async (assetId: string) => {
     if (!selectedId || !editAssetQty) return
+    setAssetError(null)
     try {
       await api.updateAsset(selectedId, assetId, {
         quantity: parseFloat(editAssetQty),
@@ -197,7 +199,13 @@ function PortfolioPageInner() {
       // incorrecta tras editar el precio medio).
       await loadAssets(selectedId)
       setEditingAssetId(null)
-    } catch { /* ignore */ }
+    } catch (e) {
+      // Antes se tragaba en silencio: un fallo del PUT (p.ej. sesión
+      // expirada o activo no encontrado) dejaba la fila en edición sin
+      // ninguna pista de por qué no se actualizaba (bug reportado
+      // 2026-07-12: "guardo y no se actualiza ni cambiando de cartera").
+      setAssetError(e instanceof Error ? e.message : "Error al guardar el activo")
+    }
   }
 
   const handleDeleteAsset = async () => {
@@ -555,6 +563,12 @@ function PortfolioPageInner() {
                 </button>
               </div>
 
+              {assetError && (
+                <div className="rounded border border-error/40 bg-negative-subtle px-4 py-3 text-error text-sm">
+                  {assetError}
+                </div>
+              )}
+
               {assets.length === 0 ? (
                 <div className="card p-8 text-center">
                   <p className="text-on-surface-variant font-body-md">{w("empty_message")}</p>
@@ -629,11 +643,11 @@ function PortfolioPageInner() {
                                 {editingAssetId === a.id ? (
                                   <>
                                     <button onClick={() => handleUpdateAsset(a.id)} className="text-xs text-positive hover:underline">{w("btn_save")}</button>
-                                    <button onClick={() => setEditingAssetId(null)} className="text-xs text-on-surface-variant hover:underline ml-2">{w("btn_cancel")}</button>
+                                    <button onClick={() => { setEditingAssetId(null); setAssetError(null) }} className="text-xs text-on-surface-variant hover:underline ml-2">{w("btn_cancel")}</button>
                                   </>
                                 ) : (
                                   <>
-                                    <button aria-label="Editar" onClick={() => { setEditingAssetId(a.id); setEditAssetQty(String(a.quantity)); setEditAssetPrice(a.avg_buy_price != null ? String(a.avg_buy_price) : "") }} className="text-on-surface-variant hover:text-ink-primary">
+                                    <button aria-label="Editar" onClick={() => { setEditingAssetId(a.id); setEditAssetQty(String(a.quantity)); setEditAssetPrice(a.avg_buy_price != null ? String(a.avg_buy_price) : ""); setAssetError(null) }} className="text-on-surface-variant hover:text-ink-primary">
                                       <span className="material-symbols-outlined text-[16px]">edit</span>
                                     </button>
                                     <button aria-label="Eliminar activo" onClick={() => { setConfirmDelete("asset"); setDeleteTargetId(a.id) }} className="text-on-surface-variant hover:text-error">
