@@ -172,7 +172,7 @@
   "lab": {
     "description": "It uses statistical models (Machine Learning XGBoost) on historical micro-movements of the asset to calculate probability cones. The engine draws the P10 (worst case scenario) and P90 (best case scenario) along the future horizon.",
     "disclaimer": "This is not a guaranteed future price prediction.",
-    "step_1": "1. Parameterize the ML Model",
+    "step_1": "Parameterize the ML Model",
     "search_hint": "Search ticker or crypto asset (e.g. AMD, Litecoin...)",
     "horizon_15": "15 days (Short Term)",
     "horizon_30": "30 days (Mid Term)",

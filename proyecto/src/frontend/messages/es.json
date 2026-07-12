@@ -172,7 +172,7 @@
   "lab": {
     "description": "Utiliza modelos estadísticos (Machine Learning XGBoost) sobre los micro-movimientos históricos del activo para calcular conos de probabilidad. El motor traza el P10 (peor escenario) y P90 (mejor escenario) a lo largo del horizonte futuro.",
     "disclaimer": "No supone una predicción del precio futuro garantizada.",
-    "step_1": "1. Parametriza el Modelo ML",
+    "step_1": "Parametriza el Modelo ML",
     "search_hint": "Buscar ticker o criptoactivo (Ej: AMD, Litecoin...)",
     "horizon_15": "15 días (Corto Plazo)",
     "horizon_30": "30 días (Medio Plazo)",
