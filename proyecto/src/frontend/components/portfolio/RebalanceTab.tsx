@@ -77,7 +77,8 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
         <div className="space-y-2">
           {assets.map((a) => (
             <div key={a.symbol} className="flex items-center gap-3">
-              <span className="data-value-sm w-24">{a.symbol}</span>
+              <span className="data-value-sm w-16 shrink-0">{a.symbol}</span>
+              <span className="flex-1 truncate text-sm text-on-surface-variant">{a.name}</span>
               <input
                 type="number"
                 value={targets[a.symbol] || ""}
@@ -86,7 +87,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                 min="0"
                 max="100"
                 step="0.1"
-                className="input w-28"
+                className="input w-28 shrink-0"
               />
               <span className="text-on-surface-variant text-sm">%</span>
             </div>
