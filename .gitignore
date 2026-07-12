@@ -111,3 +111,7 @@ graphify-out/
 Thumbs.db
 *.swp
 *.swo
+
+# Playwright (F-025): artefactos de ejecución, nunca versionados
+proyecto/src/frontend/playwright-report/
+proyecto/src/frontend/test-results/

@@ -19,11 +19,11 @@ export default defineConfig({
     /* Opt out of parallel tests on CI. */
     workers: process.env.CI ? 1 : undefined,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-    reporter: 'html',
+    reporter: [['html', { open: 'never' }], ['list']],
     /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
     use: {
         /* Base URL to use in actions like `await page.goto('/')`. */
-        baseURL: 'http://localhost:3000',
+        baseURL: 'http://localhost:3100',
 
         /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
         trace: 'on-first-retry',
@@ -37,11 +37,13 @@ export default defineConfig({
         },
     ],
 
-    /* Run your local dev server before starting the tests */
+    /* F-025: el smoke DEBE correr contra build de producción — `next dev` no
+       reproduce los bugs de build (useSearchParams sin Suspense, etc.).
+       Puerto 3100 dedicado para no reutilizar jamás el dev server del :3000. */
     webServer: {
-        command: 'npm run start',  // Asumimos que el build ya está hecho antes de correr el smoke local, si queremos que corra build también: npm run build && npm run start
-        url: 'http://localhost:3000',
-        reuseExistingServer: !process.env.CI,
-        timeout: 120 * 1000,
+        command: 'npm run build && npm run start -- -p 3100',
+        url: 'http://localhost:3100',
+        reuseExistingServer: false,
+        timeout: 300 * 1000,
     },
 });

@@ -503,7 +503,7 @@
    "name": "i18n-phase-2",
    "title": "i18n fase 2 — flujos auth, onboarding, pestañas de portfolio, perfil y detalle de activo",
    "description": "Alcance residual detectado en el análisis 2026-07-09 tras cerrar F-023: solo 14 de 57 componentes usan useTranslations. Quedan con literales españoles hardcodeados: flujo auth completo (LoginCard/LoginForm/SignupForm/ResetPassword/ForgotPassword/VerifyEmail/PasswordRulesHint/RequireAuthModal), onboarding (wizard + 3 steps + nav), pestañas de portfolio (StressTestTab/RebalanceTab/RiskTab/AddAssetModal/PerformanceChart), ProfileView, asset/[ticker], /privacy, DataBadge/PriceDisplay (~60 literales candidatos). Con locale EN la UI queda mixta ES/EN en esas superficies.",
-   "status": "pending",
+   "status": "done",
    "sdd": false,
    "priority": 24,
    "tags": [
@@ -514,14 +514,14 @@
    "dependencies": [
     "F-023"
    ],
-   "notes": "Registrada 2026-07-09 para que el alcance restante quede visible. El humano decidirá cuándo priorizarla."
+   "notes": "Implementada por agente externo (commit bac22cf) y reconciliada el 2026-07-12: la extracción migró ~20 componentes (auth, onboarding, portfolio tabs, profile, landing) pero solo creó en.json — es.json quedó sin 199 claves y 38 tests en rojo (la UI española por defecto habría mostrado rutas de clave en producción). Reparado: 159 literales originales recuperados del diff de git con alineación exacta + 40 traducidos (incl. palabra funcional ELIMINAR del modal de borrado y disclaimer MiFID íntegro). Paridad es/en 419/419."
   },
   {
    "id": "F-025",
    "name": "e2e-smoke",
    "title": "Smoke E2E con Playwright contra build de producción",
    "description": "Un único spec (login → dashboard → portfolio) ejecutado contra `next build && next start` para cazar la clase de bugs que solo aparecen en build de producción y no en `next dev` ni en Vitest/jsdom — ya ocurrió dos veces con useSearchParams sin <Suspense> (2026-07-02 en /login y 2026-07-06 en /portfolio). Requiere mini-GATE 0 (dependencia nueva @playwright/test).",
-   "status": "pending",
+   "status": "done",
    "sdd": false,
    "priority": 25,
    "tags": [
@@ -532,7 +532,7 @@
    "dependencies": [
     "F-012"
    ],
-   "notes": "Registrada 2026-07-09 desde el análisis de mejoras. Valor: red de seguridad pre-deploy dado que no hay CI (decisión humana: deploys manuales por límites del plan free de Render)."
+   "notes": "Implementada por agente externo (commit bac22cf) y endurecida el 2026-07-12: la config original reutilizaba el dev server del :3000 (next dev), anulando el objetivo de cazar bugs de build de producción. Corregido: puerto dedicado 3100, build obligatorio (npm run build && next start -p 3100), reuseExistingServer:false, reporter html sin auto-open. Artefactos (playwright-report/, test-results/, check_dup.py) destrackeados + .gitignore. Ejecutado en verde contra build real: 1 passed (chromium)."
   },
   {
    "id": "F-032",

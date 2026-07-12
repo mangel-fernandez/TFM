@@ -256,5 +256,252 @@
     "var_label": "VaR 95%",
     "var_legend": "Pérdida diaria que no se supera el 95% de los días.",
     "sharpe_vs_rf": "Frente a T-bill 3M: {rate}."
+  },
+  "auth": {
+    "forgot_password": {
+      "btn_back": "Volver",
+      "btn_back_login": "Volver al inicio de sesión",
+      "btn_submit": "Enviar enlace de recuperación",
+      "btn_submitting": "Enviando...",
+      "email_label": "Correo electrónico",
+      "instructions": "Introduce tu email y te enviaremos un enlace para restablecer tu contraseña.",
+      "msg_success": "Si existe una cuenta con ese email, recibirás un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada."
+    },
+    "login_card": {
+      "create_account": "Crear una cuenta nueva",
+      "email_verified_desc": "Ya puedes iniciar sesión con tu contraseña.",
+      "email_verified_title": "Email confirmado correctamente",
+      "forgot_subtitle": "Te enviaremos un enlace de recuperación",
+      "forgot_title": "Recuperar contraseña",
+      "login_subtitle": "Identifícate para continuar",
+      "login_title": "Iniciar sesión",
+      "subtitle": "Terminal Institucional. Acceso restringido."
+    },
+    "login_form": {
+      "btn_submit": "Iniciar Sesión",
+      "btn_submitting": "Entrando...",
+      "email_label": "Correo electrónico",
+      "email_placeholder": "usuario@ejemplo.com",
+      "err_network": "Error de conexión, inténtalo de nuevo.",
+      "err_unconfirmed": "Confirma tu email antes de iniciar sesión.",
+      "err_wrong_creds": "Email o contraseña incorrectos.",
+      "forgot_link": "¿Olvidaste tu contraseña?",
+      "hide_password": "Ocultar contraseña",
+      "password_label": "Contraseña",
+      "show_password": "Mostrar contraseña"
+    },
+    "reset_password": {
+      "btn_back_login": "Volver al inicio de sesión",
+      "btn_submit": "Establecer nueva contraseña",
+      "btn_submitting": "Guardando…",
+      "confirm_match": "Las contraseñas coinciden",
+      "confirm_mismatch": "Las contraseñas no coinciden",
+      "confirm_password_label": "Confirmar contraseña",
+      "err_mismatch": "Las contraseñas no coinciden.",
+      "err_validation": "La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.",
+      "hide_password": "Ocultar",
+      "invalid_desc": "Este enlace de recuperación ya no es válido. Solicita uno nuevo desde la pantalla de inicio de sesión.",
+      "invalid_title": "Enlace inválido o expirado",
+      "loading": "Verificando enlace de recuperación…",
+      "new_password_label": "Nueva contraseña",
+      "pwd_req_length": "Al menos {PASSWORD_MIN_LENGTH} caracteres",
+      "pwd_req_number": "Al menos un número",
+      "pwd_req_upper": "Al menos una letra mayúscula",
+      "show_password": "Mostrar",
+      "subtitle": "Elige una contraseña segura para tu cuenta.",
+      "success_desc": "Tu contraseña se ha restablecido correctamente. Redirigiendo al inicio de sesión…",
+      "success_title": "Contraseña actualizada",
+      "title": "Nueva contraseña"
+    },
+    "signup_form": {
+      "btn_submit": "Crear cuenta",
+      "btn_submitting": "Creando cuenta…",
+      "email_label": "Correo electrónico",
+      "has_account": "Ya tengo cuenta — Iniciar sesión",
+      "hide_password": "Ocultar contraseña",
+      "msg_error": "Error de conexión, inténtalo de nuevo.",
+      "msg_success": "Si el email es válido, recibirás un correo de confirmación. Revisa tu bandeja de entrada.",
+      "password_label": "Contraseña",
+      "privacy_accept": "Acepto la",
+      "privacy_disclaimer": ". Esta aplicación tiene carácter informativo y educativo; no constituye asesoramiento financiero.",
+      "privacy_link": "Política de Privacidad",
+      "pwd_req_length": "Al menos {PASSWORD_MIN_LENGTH} caracteres",
+      "pwd_req_number": "Al menos un número",
+      "pwd_req_upper": "Al menos una letra mayúscula",
+      "rate_limit_desc": "El servicio de correo tiene un límite de 2 emails/hora. Podrás registrarte de nuevo en",
+      "rate_limit_title": "Límite de envío de emails alcanzado",
+      "show_password": "Mostrar contraseña",
+      "subtitle": "Accede a todas las funcionalidades guardando tu cartera y configuración.",
+      "title": "Crear cuenta"
+    },
+    "verify_email": {
+      "line1": "Te hemos enviado un enlace para verificar tu cuenta",
+      "line2": "\"}a",
+      "line3": ". Haz clic en el enlace del correo para completar el registro.",
+      "title": "Revisa tu email"
+    }
+  },
+  "data_badge": {
+    "mifid": "MiFID II Compliant View"
+  },
+  "landing": {
+    "badge_new": "Nuevo: Motor Cuantitativo XGBoost",
+    "card1_desc": "Controla el VaR paramétrico y la volatilidad correlacionada con gráficas vivas generadas bajo demanda. Reduce tu exposición al riesgo tóxico instantáneamente.",
+    "card1_title": "Monitor de Tensión",
+    "card2_desc": "Algoritmos Cuantitativos entrenados con datos macroeconómicos para encontrar correlaciones invisibles y trazar las rutas de máxima rentabilidad teórica.",
+    "card2_title": "Inteligencia XGBoost",
+    "card3_desc": "Arquitectura global que intercepta la base de datos para evaluar tu patrimonio holístico y proxy de divisas FX, eliminando barreras geográficas.",
+    "card3_title": "Multi-divisa Nativa",
+    "copyright": "© 2026 AI Analyzer. Todos los derechos reservados.",
+    "cta_primary": "Análisis de Mercado",
+    "cta_secondary": "Crear Cartera",
+    "eu_ai_act": "Cumplimiento con EU AI Act",
+    "ia_badge": "IA-Assisted Content",
+    "login": "Inicia Sesión",
+    "signup": "Comenzar Gratis",
+    "subtitle": "Visualiza tus riesgos. Predice tus ganancias. Construye un portfolio blindado con Inteligencia Artificial.",
+    "title": "La Vanguardia Analítica empieza aquí."
+  },
+  "onboarding": {
+    "nav": {
+      "btn_finish": "Finalizar",
+      "btn_next": "Siguiente",
+      "btn_prev": "Anterior",
+      "btn_saving": "Guardando…",
+      "btn_skip_all": "Saltar todo",
+      "btn_skip_step": "Saltar paso"
+    },
+    "step_currency": {
+      "options_sr": "Opciones",
+      "subtitle": "Elige tu divisa preferida.",
+      "title": "Configura tu cuenta"
+    },
+    "step_import": {
+      "subtitle": "Puedes importar cartera más adelante desde tu perfil.",
+      "title": "Último paso opcional"
+    },
+    "step_risk": {
+      "options_sr": "Opciones",
+      "risk_profile_sr": "perfil de riesgo",
+      "subtitle": "Elige cómo quieres invertir según tu tolerancia.",
+      "title": "Ajustes de inversión"
+    },
+    "wizard": {
+      "err_save": "No se pudo guardar. Inténtalo de nuevo.",
+      "skip_info": "Si tienes algún error de conexión, puedes saltar todo el onboarding y completar tu configuración más adelante desde tu perfil."
+    }
+  },
+  "portfolio": {
+    "add_asset": {
+      "already_owned": "Ya está en esta cartera",
+      "already_owned_hint": "Ya está en esta cartera — edita la cantidad desde la tabla de activos",
+      "btn_add": "Añadir",
+      "btn_adding": "Añadiendo...",
+      "btn_change": "Cambiar",
+      "crypto_shortcuts": "Cripto:",
+      "err_add": "Error al añadir activo",
+      "in_portfolio": "En cartera",
+      "instruction": "Busca acciones y ETFs por ticker o nombre (ej: AAPL, Vanguard), usa los accesos directos de criptomonedas, o escribe cualquier otro ticker cripto en formato SÍMBOLO-USD (ej: DOT-USD).",
+      "price_hint": "Lo que pagaste de media por unidad — se usa para calcular tu ganancia o pérdida.",
+      "price_placeholder": "Precio medio compra (opcional)",
+      "qty_hint": "Unidades que posees. Admite decimales (ej: 0.05 BTC).",
+      "qty_placeholder": "Cantidad",
+      "search_placeholder": "Buscar ticker o nombre...",
+      "title": "Añadir activo"
+    },
+    "rebalance": {
+      "btn_calc": "Calcular rebalanceo",
+      "btn_calculating": "Calculando...",
+      "chart_curr": "Peso Actual",
+      "chart_tgt": "Peso Objetivo",
+      "err_calc": "Error al calcular rebalanceo",
+      "placeholder_pct": "% objetivo",
+      "result_subtitle": "Comparativa visual: Peso Actual frente a Objetivo proyectado.",
+      "result_title": "Impacto del Rebalanceo",
+      "subtitle": "Define el peso ideal para cada activo. El sistema calculará matemáticamente la diferencia monetaria y en unidades que debes ajustar para cuadrar la cartera.",
+      "th_curr": "Peso actual",
+      "th_delta_units": "Delta uds.",
+      "th_delta_val": "Delta valor",
+      "th_symbol": "Símbolo",
+      "th_tgt": "Peso objetivo",
+      "title": "Configurador de pesos objetivo"
+    },
+    "risk": {
+      "corr_empty": "No hay suficientes datos históricos.",
+      "corr_title": "Correlaciones",
+      "exposure_title": "Exposición sectorial",
+      "loading": "Analizando riesgos...",
+      "no_assets": "Añade al menos 2 activos para analizar riesgos.",
+      "sectors_title": "Sectores",
+      "summary_title": "Resumen"
+    },
+    "stress_test": {
+      "btn_add": "Añadir",
+      "btn_delete_history": "Eliminar historial",
+      "btn_execute": "Ejecutar stress test",
+      "btn_executing": "Ejecutando...",
+      "btn_remove": "Quitar",
+      "chart_portfolio": "Cartera",
+      "chart_sim": "Simulación",
+      "chart_subtitle": "Desplome proyectado sobre el valor del último mes de fluctuación de tu cartera.",
+      "chart_title": "Impacto Histórico y Proyección de Estrés",
+      "disclaimer": "Los valores mostrados son el resultado matemático de aplicar los shocks introducidos. No constituyen recomendaciones de inversión. Los escenarios no son probabilísticos.",
+      "err_exec": "Error al ejecutar stress test",
+      "example": "Ejemplo:",
+      "example_text": "Nombra el escenario \"Cisne Negro Tech\" y dale un shock de \"-20%\".",
+      "history_at": "a las",
+      "history_executed": "Ejecutado el",
+      "history_title": "Historial de simulaciones",
+      "name_placeholder": "Nombre escenario",
+      "shock_placeholder": "Shock %",
+      "subtitle": "Simula el impacto de un colapso sistémico sobre el valor actual de tu cartera.",
+      "th_cur_val": "Valor Actual",
+      "th_impact_pct": "Impacto %",
+      "th_impact_val": "Impacto $",
+      "th_scenario": "Escenario Delineado",
+      "th_shock": "Shock Base",
+      "th_str_val": "Valor Estresado",
+      "title": "Configurador de escenarios"
+    }
+  },
+  "profile": {
+    "delete": {
+      "aria": "Escribe ${DELETE_CONFIRM_WORD} para confirmar",
+      "btn_busy": "Eliminando…",
+      "btn_cancel": "Cancelar",
+      "btn_idle": "Confirmar",
+      "desc_1": "Esta acción es irreversible: se borrarán todos tus datos.",
+      "desc_2": "Para confirmar, escribe ELIMINAR.",
+      "err": "No se pudo eliminar la cuenta",
+      "placeholder": "ELIMINAR",
+      "title": "Eliminar cuenta"
+    },
+    "export": {
+      "btn_busy": "Preparando…",
+      "btn_idle": "Descargar mis datos",
+      "err": "No se pudo exportar"
+    },
+    "view": {
+      "btn_cancel": "Cancelar",
+      "btn_delete": "Eliminar mi cuenta",
+      "btn_edit": "Editar",
+      "btn_save": "Guardar",
+      "btn_saving": "Guardando…",
+      "delete_desc": "Elimina de forma permanente tu cuenta y todos los datos asociados (perfil, preferencias, carteras e historial). Corresponde a tu derecho de supresión (art. 17 RGPD). Esta acción es irreversible: te pediremos confirmación antes de ejecutarla.",
+      "delete_title": "Eliminar mi cuenta",
+      "err_load": "Error cargando perfil",
+      "err_save": "No se pudo guardar",
+      "export_desc": "Obtén una copia completa en formato JSON de tu perfil, preferencias y carteras. Corresponde a tus derechos de acceso y portabilidad (arts. 15 y 20 RGPD): puedes comprobar qué datos tenemos y llevártelos a otro servicio.",
+      "export_title": "Descargar mis datos",
+      "gdpr_desc": "Esta plataforma cumple el Reglamento General de Protección de Datos (RGPD). Desde aquí puedes ejercer tus derechos sobre la información que guardamos de ti.",
+      "gdpr_title": "Mis datos (GDPR)",
+      "lbl_birth": "Fecha de nacimiento",
+      "lbl_currency": "Divisa",
+      "lbl_email": "Email",
+      "lbl_last_name": "Apellidos",
+      "lbl_name": "Nombre",
+      "lbl_risk": "Perfil de riesgo",
+      "title": "Mi perfil"
+    }
   }
 }
