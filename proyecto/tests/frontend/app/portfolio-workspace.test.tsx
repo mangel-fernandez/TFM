@@ -544,6 +544,43 @@ describe("Portfolio Workspace — R-005 Editar/eliminar activo", () => {
     })
   })
 
+  it("R-005.3 editar precio medio prellena el valor actual y lo envía en updateAsset", async () => {
+    apiMocks.updateAsset.mockResolvedValue({ ...MOCK_ASSETS[0], avg_buy_price: 160 })
+
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByText("AAPL"))
+
+    const editButtons = screen.getAllByLabelText(/^editar$/i)
+    fireEvent.click(editButtons[0])
+
+    // El input de precio medio se prellena con el avg_buy_price actual del activo (150).
+    const priceInput = await screen.findByDisplayValue("150")
+    fireEvent.change(priceInput, { target: { value: "160" } })
+
+    const saveButtons = screen.getAllByText(/guardar/i)
+    fireEvent.click(saveButtons[0])
+
+    await waitFor(() => {
+      expect(apiMocks.updateAsset).toHaveBeenCalledWith(
+        "p1", "a1", expect.objectContaining({ quantity: 10, avg_buy_price: 160 }),
+      )
+    })
+  })
+
+  it("R-005.4 la columna Ganancia usa el mismo estilo de alineación que Precio actual", async () => {
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByText("AAPL"))
+
+    // gain_pct=0.30 -> fmtPct -> "+30.0%"
+    const gainCell = screen.getByText("+30.0%").closest("td")
+    expect(gainCell).not.toBeNull()
+    // Antes del fix: metric-up/metric-down (flex items-center) rompía el
+    // text-right heredado del <td>, desalineando el % frente a Precio actual.
+    expect(gainCell?.className).toContain("data-value-sm")
+    expect(gainCell?.className).not.toContain("metric-up")
+    expect(gainCell?.className).not.toContain("metric-down")
+  })
+
   it("R-005.2 eliminar con confirmación llama deleteAsset", async () => {
     apiMocks.deleteAsset.mockResolvedValue(undefined)
 

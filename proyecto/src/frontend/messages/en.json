@@ -446,6 +446,8 @@
       "th_asset": "Asset",
       "th_type": "Type",
       "th_qty": "Quantity",
+      "edit_qty_label": "Quantity",
+      "edit_price_label": "Avg. price",
       "th_price": "Current price",
       "th_gain": "Gain",
       "th_actions": "Actions",

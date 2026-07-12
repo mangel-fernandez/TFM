@@ -84,6 +84,7 @@ function PortfolioPageInner() {
   // ── Edit asset state ──────────────────────────
   const [editingAssetId, setEditingAssetId] = useState<string | null>(null)
   const [editAssetQty, setEditAssetQty] = useState("")
+  const [editAssetPrice, setEditAssetPrice] = useState("")
 
   // ── Delete confirmation ───────────────────────
   const [confirmDelete, setConfirmDelete] = useState<"portfolio" | "asset" | null>(null)
@@ -185,7 +186,10 @@ function PortfolioPageInner() {
   const handleUpdateAsset = async (assetId: string) => {
     if (!selectedId || !editAssetQty) return
     try {
-      const updated = await api.updateAsset(selectedId, assetId, { quantity: parseFloat(editAssetQty) })
+      const updated = await api.updateAsset(selectedId, assetId, {
+        quantity: parseFloat(editAssetQty),
+        avg_buy_price: editAssetPrice ? parseFloat(editAssetPrice) : undefined,
+      })
       setAssets((prev) => prev.map((a) => (a.id === assetId ? { ...a, ...updated } : a)))
       setEditingAssetId(null)
     } catch { /* ignore */ }
@@ -580,7 +584,25 @@ function PortfolioPageInner() {
                             <td className="px-4 py-3"><span className="label-caps">{a.asset_type}</span></td>
                             <td className="px-4 py-2.5 text-right">
                               {editingAssetId === a.id ? (
-                                <input type="number" value={editAssetQty} onChange={(e) => setEditAssetQty(e.target.value)} className="input w-20 text-right" />
+                                <div className="flex flex-col items-end gap-1">
+                                  <input
+                                    type="number"
+                                    value={editAssetQty}
+                                    onChange={(e) => setEditAssetQty(e.target.value)}
+                                    aria-label={w("edit_qty_label")}
+                                    className="input w-24 text-right"
+                                  />
+                                  <input
+                                    type="number"
+                                    value={editAssetPrice}
+                                    onChange={(e) => setEditAssetPrice(e.target.value)}
+                                    aria-label={w("edit_price_label")}
+                                    placeholder={w("edit_price_label")}
+                                    min="0"
+                                    step="any"
+                                    className="input w-24 text-right text-xs"
+                                  />
+                                </div>
                               ) : (
                                 <span className="data-value-sm">{a.quantity}</span>
                               )}
@@ -588,7 +610,7 @@ function PortfolioPageInner() {
                             <td className="px-4 py-2.5 text-right data-value-sm">
                               {a.current_price != null ? formatCurrency(a.current_price, 2) : "—"}
                             </td>
-                            <td className={`px-4 py-2.5 text-right ${a.gain_pct != null && a.gain_pct >= 0 ? "metric-up" : "metric-down"}`}>
+                            <td className={`px-4 py-2.5 text-right data-value-sm ${a.gain_pct != null && a.gain_pct >= 0 ? "text-positive" : "text-accent-terra"}`}>
                               {a.gain_pct != null ? fmtPct(a.gain_pct) : "—"}
                             </td>
                             <td className="px-4 py-2.5 text-center">
@@ -600,7 +622,7 @@ function PortfolioPageInner() {
                                   </>
                                 ) : (
                                   <>
-                                    <button aria-label="Editar" onClick={() => { setEditingAssetId(a.id); setEditAssetQty(String(a.quantity)) }} className="text-on-surface-variant hover:text-ink-primary">
+                                    <button aria-label="Editar" onClick={() => { setEditingAssetId(a.id); setEditAssetQty(String(a.quantity)); setEditAssetPrice(a.avg_buy_price != null ? String(a.avg_buy_price) : "") }} className="text-on-surface-variant hover:text-ink-primary">
                                       <span className="material-symbols-outlined text-[16px]">edit</span>
                                     </button>
                                     <button aria-label="Eliminar activo" onClick={() => { setConfirmDelete("asset"); setDeleteTargetId(a.id) }} className="text-on-surface-variant hover:text-error">

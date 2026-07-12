@@ -449,6 +449,8 @@
       "th_asset": "Activo",
       "th_type": "Tipo",
       "th_qty": "Cantidad",
+      "edit_qty_label": "Cantidad",
+      "edit_price_label": "Precio medio",
       "th_price": "Precio actual",
       "th_gain": "Ganancia",
       "th_actions": "Acciones",
