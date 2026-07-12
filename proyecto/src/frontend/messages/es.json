@@ -577,7 +577,7 @@
   "global_search": {
     "placeholder": "Busca por ticker o nombre...",
     "searching": "Buscando...",
-    "error": "No se encontraron resultados para",
+    "no_results": "No se encontraron resultados para",
     "aria_search": "Buscar activos",
     "recent_searches": "Búsquedas recientes",
     "clear": "Borrar"

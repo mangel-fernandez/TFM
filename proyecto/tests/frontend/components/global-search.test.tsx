@@ -90,12 +90,12 @@ describe("F-016 — GlobalSearch en el Topbar", () => {
     const GlobalSearch = await loadGlobalSearch()
     render(<GlobalSearch />)
 
-    expect(screen.queryByText(/busca activos, mercados y más/i)).toBeNull()
+    expect(screen.queryByText(/busca por ticker o nombre/i)).toBeNull()
     await act(async () => {
       fireEvent.focus(getInput())
     })
     // Sin recientes: estado vacío discreto dentro del panel.
-    expect(screen.getByText(/busca activos, mercados y más/i)).toBeInTheDocument()
+    expect(screen.getByText(/busca por ticker o nombre/i)).toBeInTheDocument()
   })
 
   it("R-001.2 — Ctrl+K abre el panel (y el hint del atajo es visible)", async () => {
@@ -376,7 +376,7 @@ describe("F-016 — GlobalSearch en el Topbar", () => {
     })
     expect(screen.queryByText("Bitcoin")).toBeNull()
     expect(localStorage.getItem(RECENTS_KEY)).toBeNull()
-    expect(screen.getByText(/busca activos, mercados y más/i)).toBeInTheDocument()
+    expect(screen.getByText(/busca por ticker o nombre/i)).toBeInTheDocument()
   })
 
   // ── R-006 — sparkline con degradación silenciosa ─────────────────────────

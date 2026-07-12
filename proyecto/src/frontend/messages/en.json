@@ -577,7 +577,7 @@
   "global_search": {
     "placeholder": "Search ticker or name...",
     "searching": "Searching...",
-    "error": "No results found for",
+    "no_results": "No results found for",
     "aria_search": "Search assets",
     "recent_searches": "Recent searches",
     "clear": "Clear"

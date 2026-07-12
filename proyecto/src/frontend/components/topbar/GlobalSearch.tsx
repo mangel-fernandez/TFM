@@ -68,7 +68,6 @@ function ChangePct({ value }: { value: number | null | undefined }) {
 export default function GlobalSearch() {
   const router = useRouter()
   const { formatCurrency } = useCurrency()
-  const t = useTranslations("topbar")
   const ts = useTranslations("global_search")
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -222,8 +221,8 @@ export default function GlobalSearch() {
         role="combobox"
         aria-expanded={open}
         aria-controls={listboxId}
-        aria-label="Buscar activos"
-        placeholder={t("search_placeholder")}
+        aria-label={ts("aria_search")}
+        placeholder={ts("placeholder")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => setOpen(true)}
@@ -253,7 +252,7 @@ export default function GlobalSearch() {
               )}
               {!loading && !error && searched && results.length === 0 && (
                 <p className="px-4 py-6 text-center text-sm text-on-surface-variant">
-                  {ts("error")} &ldquo;{query.trim()}&rdquo;
+                  {ts("no_results")} &ldquo;{query.trim()}&rdquo;
                 </p>
               )}
               {!error && results.length > 0 && (
@@ -300,7 +299,7 @@ export default function GlobalSearch() {
             <>
               {recents.length === 0 ? (
                 <p className="px-4 py-6 text-center text-sm text-on-surface-variant">
-                  {t("search_placeholder")}
+                  {ts("placeholder")}
                 </p>
               ) : (
                 <>
