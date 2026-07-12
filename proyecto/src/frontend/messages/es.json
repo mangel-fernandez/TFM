@@ -304,7 +304,7 @@
       "invalid_title": "Enlace inválido o expirado",
       "loading": "Verificando enlace de recuperación…",
       "new_password_label": "Nueva contraseña",
-      "pwd_req_length": "Al menos {PASSWORD_MIN_LENGTH} caracteres",
+      "pwd_req_length": "Al menos {min} caracteres",
       "pwd_req_number": "Al menos un número",
       "pwd_req_upper": "Al menos una letra mayúscula",
       "show_password": "Mostrar",
@@ -325,7 +325,7 @@
       "privacy_accept": "Acepto la",
       "privacy_disclaimer": ". Esta aplicación tiene carácter informativo y educativo; no constituye asesoramiento financiero.",
       "privacy_link": "Política de Privacidad",
-      "pwd_req_length": "Al menos {PASSWORD_MIN_LENGTH} caracteres",
+      "pwd_req_length": "Al menos {min} caracteres",
       "pwd_req_number": "Al menos un número",
       "pwd_req_upper": "Al menos una letra mayúscula",
       "rate_limit_desc": "El servicio de correo tiene un límite de 2 emails/hora. Podrás registrarte de nuevo en",
@@ -466,12 +466,12 @@
   },
   "profile": {
     "delete": {
-      "aria": "Escribe ${DELETE_CONFIRM_WORD} para confirmar",
+      "aria": "Escribe {word} para confirmar",
       "btn_busy": "Eliminando…",
       "btn_cancel": "Cancelar",
       "btn_idle": "Confirmar",
       "desc_1": "Esta acción es irreversible: se borrarán todos tus datos.",
-      "desc_2": "Para confirmar, escribe ELIMINAR.",
+      "desc_2": "Para confirmar, escribe {word}.",
       "err": "No se pudo eliminar la cuenta",
       "placeholder": "ELIMINAR",
       "title": "Eliminar cuenta"

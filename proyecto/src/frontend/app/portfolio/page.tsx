@@ -72,6 +72,7 @@ function PortfolioPageInner() {
   // ── Edit portfolio state ──────────────────────
   const [editingPortfolio, setEditingPortfolio] = useState(false)
   const [editName, setEditName] = useState("")
+  const [editCurrency, setEditCurrency] = useState("EUR")
   const [editBenchmark, setEditBenchmark] = useState("SPY")
 
   // ── Edit asset state ──────────────────────────
@@ -123,6 +124,11 @@ function PortfolioPageInner() {
 
   useEffect(() => {
     if (selectedId) loadAssets(selectedId)
+    // Cerrar cualquier edición abierta al cambiar de cartera: editingPortfolio
+    // es un booleano global, no ligado al id — sin esto, el formulario seguía
+    // mostrando editName/editBenchmark de la cartera anterior mientras la
+    // cabecera ya reflejaba la recién seleccionada (bug reportado 2026-07-12).
+    setEditingPortfolio(false)
   }, [selectedId, loadAssets])
 
   // ── Portfolio CRUD handlers ───────────────────
@@ -144,7 +150,7 @@ function PortfolioPageInner() {
   const handleUpdatePortfolio = async () => {
     if (!selectedId || !editName.trim()) return
     try {
-      const updated = await api.updatePortfolio(selectedId, { name: editName.trim(), benchmark: editBenchmark })
+      const updated = await api.updatePortfolio(selectedId, { name: editName.trim(), currency: editCurrency, benchmark: editBenchmark })
       setPortfolios((prev) => prev.map((p) => (p.id === selectedId ? { ...p, ...updated } : p)))
       setEditingPortfolio(false)
     } catch { /* ignore */ }
@@ -457,6 +463,11 @@ function PortfolioPageInner() {
               {editingPortfolio ? (
                 <div className="flex items-center gap-2 flex-1 flex-wrap">
                   <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)} className="input flex-1" aria-label="Nombre de la cartera" />
+                  <select value={editCurrency} onChange={(e) => setEditCurrency(e.target.value)} className="input w-24" aria-label="Divisa de la cartera">
+                    <option value="EUR">EUR</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
+                  </select>
                   <select value={editBenchmark} onChange={(e) => setEditBenchmark(e.target.value)} className="input w-44" aria-label="Benchmark de la cartera">
                     {BENCHMARKS.map((b) => (
                       <option key={b.value} value={b.value}>{b.label}</option>
@@ -486,7 +497,7 @@ function PortfolioPageInner() {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <button aria-label="Editar cartera" onClick={() => { setEditingPortfolio(true); setEditName(selected.name); setEditBenchmark(selected.benchmark || "SPY") }} className="text-on-surface-variant hover:text-ink-primary">
+                    <button aria-label="Editar cartera" onClick={() => { setEditingPortfolio(true); setEditName(selected.name); setEditCurrency(selected.currency); setEditBenchmark(selected.benchmark || "SPY") }} className="text-on-surface-variant hover:text-ink-primary">
                       <span className="material-symbols-outlined text-[20px]">edit</span>
                     </button>
                     <button aria-label="Eliminar cartera" onClick={() => { setConfirmDelete("portfolio"); setDeleteTargetId(selectedId) }} className="text-on-surface-variant hover:text-error">

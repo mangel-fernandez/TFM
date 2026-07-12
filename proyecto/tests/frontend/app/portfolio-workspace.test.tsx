@@ -607,6 +607,46 @@ describe("Portfolio Workspace — R-006 Editar/eliminar cartera", () => {
     })
   })
 
+  it("R-006.4 el formulario de edición incluye Divisa (igual que el de alta) y la envía", async () => {
+    apiMocks.updatePortfolio.mockResolvedValue({ ...MOCK_PORTFOLIOS[0], currency: "USD" })
+
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByRole("button", { name: "Mi cartera" }))
+
+    fireEvent.click(screen.getByLabelText(/editar cartera/i))
+    await waitFor(() => screen.getByDisplayValue("Mi cartera"))
+
+    fireEvent.change(screen.getByLabelText(/divisa de la cartera/i), { target: { value: "USD" } })
+    fireEvent.click(screen.getByText(/guardar/i))
+
+    await waitFor(() => {
+      expect(apiMocks.updatePortfolio).toHaveBeenCalledWith(
+        "p1", expect.objectContaining({ currency: "USD" }),
+      )
+    })
+  })
+
+  it("R-006.5 cambiar de cartera con la edición abierta la cierra (no deja editName/editBenchmark obsoletos)", async () => {
+    render(<PortfolioPage />)
+    await waitFor(() => screen.getByRole("button", { name: "Mi cartera" }))
+
+    // Abre edición de "Mi cartera" (EUR/SPY) y modifica el nombre sin guardar.
+    fireEvent.click(screen.getByLabelText(/editar cartera/i))
+    await waitFor(() => screen.getByDisplayValue("Mi cartera"))
+    fireEvent.change(screen.getByDisplayValue("Mi cartera"), { target: { value: "Nombre a medias" } })
+
+    // Cambia a la otra cartera desde el selector de pestañas.
+    fireEvent.click(screen.getByRole("button", { name: "Crypto" }))
+
+    await waitFor(() => {
+      // El formulario de edición se cierra: ya no hay input de nombre.
+      expect(screen.queryByLabelText(/nombre de la cartera/i)).not.toBeInTheDocument()
+      // La cabecera refleja "Crypto" (USD), no el nombre a medio editar de la anterior.
+      expect(screen.getByRole("heading", { name: "Crypto" })).toBeInTheDocument()
+      expect(screen.queryByText(/nombre a medias/i)).not.toBeInTheDocument()
+    })
+  })
+
   it("R-006.3 tras eliminar, selecciona siguiente cartera", async () => {
     apiMocks.deletePortfolio.mockResolvedValue(undefined)
     apiMocks.listPortfolios.mockResolvedValueOnce(MOCK_PORTFOLIOS).mockResolvedValueOnce([MOCK_PORTFOLIOS[1]])
