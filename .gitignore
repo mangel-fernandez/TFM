@@ -115,3 +115,6 @@ Thumbs.db
 # Playwright (F-025): artefactos de ejecución, nunca versionados
 proyecto/src/frontend/playwright-report/
 proyecto/src/frontend/test-results/
+
+# Assets de documentación del TFM en la raíz (diagramas exportados, no fuente)
+/docs/
