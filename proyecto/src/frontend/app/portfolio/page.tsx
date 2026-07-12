@@ -53,7 +53,7 @@ function PortfolioPageInner() {
   const sf = useTranslations("portfolio.sim_form")
   const c = useTranslations("portfolio.create_form")
 
-  const TABS = useMemo(() => [
+  const TABS: Array<{ key: TabKey; label: string; hint: string }> = useMemo(() => [
     { key: "holdings", label: w("tab_holdings"), hint: w("tab_holdings_hint") },
     { key: "risk", label: w("tab_risk"), hint: w("tab_risk_hint") },
     { key: "stress", label: w("tab_stress"), hint: w("tab_stress_hint") },
