@@ -2,12 +2,14 @@ import asyncio
 import time
 from datetime import datetime, timedelta, timezone
 
+import httpx
+
 from schemas.asset import AssetResult, AssetDetail, HistoryPoint, NewsItem
 from services import finnhub_client as fh
 from services.market_cache import (
     mem_get, mem_set, slow_get, slow_set, last_good_get,
     series_get, series_set, series_key,
-    quote_key, profile_key, metrics_key, search_key, news_key,
+    quote_key, profile_key, metrics_key, search_key, news_key, fx_key,
 )
 
 
@@ -137,6 +139,36 @@ async def _get_profile(symbol: str) -> dict | None:
         slow_set(ck, p)
         return p
     # Proveedor caído: mejor un perfil viejo que KPIs vacíos
+    return last_good_get(ck)
+
+
+async def _get_fx_rate(base: str, target: str) -> float | None:
+    """Tipo de cambio con caché de 1h (services/market_cache._slow_cache) — las
+    divisas no fluctúan tan rápido como una cotización y sin caché cada carga
+    de cartera con activos no-USD dispararía una llamada a Yahoo Finance."""
+    if base.upper() == target.upper():
+        return 1.0
+    ck = fx_key(base, target)
+    cached = slow_get(ck)
+    if cached is not None:
+        return cached
+    symbol = f"{base.upper()}{target.upper()}=X"
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            r = await client.get(
+                f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            r.raise_for_status()
+            data = r.json()
+            rate = data.get("chart", {}).get("result", [{}])[0].get("meta", {}).get("regularMarketPrice")
+            if rate:
+                rate = float(rate)
+                slow_set(ck, rate)
+                return rate
+    except Exception:
+        pass
+    # Proveedor caído: mejor un tipo de cambio viejo que romper el cálculo de ganancia
     return last_good_get(ck)
 
 

@@ -10,7 +10,7 @@ from schemas.portfolio import (
     PortfolioCreate, PortfolioUpdate, PortfolioOut,
     AssetCreate, AssetUpdate, AssetOut,
 )
-from services.asset_service import _get_quote
+from services.asset_service import _get_quote, _get_fx_rate
 
 logger = logging.getLogger(__name__)
 
@@ -151,9 +151,23 @@ async def list_assets(user_id: str, portfolio_id: str, db: AsyncSession) -> list
     """), {"pid": portfolio_id})
     rows = result.mappings().all()
 
-    quotes = await asyncio.gather(
-        *[_get_quote(r["symbol"]) for r in rows], return_exceptions=True
+    # Finnhub/Yahoo devuelven la cotización en USD (moneda del propio valor),
+    # pero avg_buy_price se guarda en la moneda del activo (r["currency"],
+    # la que el usuario ve y teclea en el formulario) — comparar ambas sin
+    # convertir daba una ganancia sin sentido salvo que esa moneda fuera USD
+    # (bug reportado 2026-07-12: +17.2% con precio actual 123 y precio medio
+    # 120, imposible en la misma moneda).
+    distinct_currencies = {
+        r["currency"].upper() for r in rows if r["currency"] and r["currency"].upper() != "USD"
+    }
+    quotes, fx_rates_list = await asyncio.gather(
+        asyncio.gather(*[_get_quote(r["symbol"]) for r in rows], return_exceptions=True),
+        asyncio.gather(*[_get_fx_rate("USD", c) for c in distinct_currencies], return_exceptions=True),
     )
+    fx_rates = {
+        c: rate for c, rate in zip(distinct_currencies, fx_rates_list)
+        if not isinstance(rate, Exception) and rate
+    }
 
     assets = []
     for r, quote in zip(rows, quotes):
@@ -164,8 +178,12 @@ async def list_assets(user_id: str, portfolio_id: str, db: AsyncSession) -> list
         if not isinstance(quote, Exception) and quote and quote.get("c"):
             current_price = quote["c"]
             if r["avg_buy_price"] and r["avg_buy_price"] > 0:
-                gain_pct = (current_price - float(r["avg_buy_price"])) / float(r["avg_buy_price"])
-                tax_loss_flag = gain_pct < -0.15
+                asset_currency = (r["currency"] or "EUR").upper()
+                fx = 1.0 if asset_currency == "USD" else fx_rates.get(asset_currency)
+                if fx:
+                    price_in_asset_currency = current_price * fx
+                    gain_pct = (price_in_asset_currency - float(r["avg_buy_price"])) / float(r["avg_buy_price"])
+                    tax_loss_flag = gain_pct < -0.15
 
         assets.append(AssetOut(
             id=str(r["id"]), symbol=r["symbol"], asset_type=r["asset_type"],

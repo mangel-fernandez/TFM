@@ -243,3 +243,73 @@ async def test_add_asset_duplicate_symbol_returns_409_with_clear_message(async_c
     assert response.status_code == 409
     assert "AAPL" in response.json()["detail"]
     assert "ya está" in response.json()["detail"]
+
+
+# ── Ganancia: conversión de moneda (bug reportado 2026-07-12) ────────────
+
+@pytest.mark.asyncio
+async def test_list_assets_converts_quote_currency_before_gain_pct():
+    """Finnhub/Yahoo devuelven current_price siempre en USD, pero avg_buy_price
+    se guarda en la moneda del propio activo (la que el usuario ve y teclea).
+    Sin convertir antes de restar, la ganancia salía sin sentido en cualquier
+    activo no-USD (ej: +17.2% con precio actual 123 y precio medio 120, que
+    en la misma moneda solo puede dar un +2.6%)."""
+    from services.portfolio_crud_service import list_assets
+
+    mock_db = AsyncMock()
+    owner_result = MagicMock()
+    owner_result.first.return_value = {"id": "p1"}
+    rows_result = MagicMock()
+    rows_result.mappings.return_value.all.return_value = [
+        {
+            "id": "a1", "symbol": "ORCL", "asset_type": "stock", "name": "Oracle Corp",
+            "quantity": 100, "avg_buy_price": 120, "currency": "EUR", "notes": None,
+            "added_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00",
+        },
+    ]
+    mock_db.execute.side_effect = [owner_result, rows_result]
+
+    with patch(
+        "services.portfolio_crud_service._get_quote", new_callable=AsyncMock, return_value={"c": 133.87},
+    ), patch(
+        "services.portfolio_crud_service._get_fx_rate", new_callable=AsyncMock, return_value=0.92,
+    ):
+        result = await list_assets(TEST_USER_ID, "p1", mock_db)
+
+    assert len(result) == 1
+    asset = result[0]
+    # current_price se devuelve tal cual en USD (el frontend lo convierte solo
+    # para mostrarlo) — únicamente el cálculo interno de gain_pct usa el fx.
+    assert asset.current_price == 133.87
+    # 133.87 USD * 0.92 = 123.16 EUR -> (123.16 - 120) / 120 ≈ 0.0264
+    assert asset.gain_pct == pytest.approx(0.0264, abs=0.001)
+
+
+@pytest.mark.asyncio
+async def test_list_assets_skips_gain_pct_when_fx_unavailable():
+    """Si no hay tipo de cambio disponible (proveedor caído y sin caché
+    previa), es mejor omitir la ganancia que mostrar un número mal calculado."""
+    from services.portfolio_crud_service import list_assets
+
+    mock_db = AsyncMock()
+    owner_result = MagicMock()
+    owner_result.first.return_value = {"id": "p1"}
+    rows_result = MagicMock()
+    rows_result.mappings.return_value.all.return_value = [
+        {
+            "id": "a1", "symbol": "ORCL", "asset_type": "stock", "name": "Oracle Corp",
+            "quantity": 100, "avg_buy_price": 120, "currency": "EUR", "notes": None,
+            "added_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00",
+        },
+    ]
+    mock_db.execute.side_effect = [owner_result, rows_result]
+
+    with patch(
+        "services.portfolio_crud_service._get_quote", new_callable=AsyncMock, return_value={"c": 133.87},
+    ), patch(
+        "services.portfolio_crud_service._get_fx_rate", new_callable=AsyncMock, return_value=None,
+    ):
+        result = await list_assets(TEST_USER_ID, "p1", mock_db)
+
+    assert result[0].gain_pct is None
+    assert result[0].tax_loss_flag is False

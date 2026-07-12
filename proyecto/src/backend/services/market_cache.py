@@ -75,3 +75,7 @@ def news_key(symbol: str) -> str:
 
 def search_key(query: str) -> str:
     return _cache_key("search", query.lower())
+
+
+def fx_key(base: str, target: str) -> str:
+    return _cache_key("fx", base.upper(), target.upper())
