@@ -615,17 +615,22 @@ function PortfolioPageInner() {
                                     />
                                   </div>
                                   <div className="flex items-center gap-1.5">
-                                    <span className="text-[10px] uppercase tracking-wide text-on-surface-variant">{w("edit_price_label")}</span>
+                                    <span className="text-[10px] uppercase tracking-wide text-accent-terra font-semibold">{w("edit_price_label")}</span>
                                     <input
                                       type="number"
                                       value={editAssetPrice}
                                       onChange={(e) => setEditAssetPrice(e.target.value)}
-                                      aria-label={w("edit_price_label")}
+                                      aria-label={`${w("edit_price_label")} (${a.currency})`}
                                       placeholder={w("edit_price_label")}
                                       min="0"
                                       step="any"
-                                      className="input w-24 text-right text-xs"
+                                      className="input w-24 text-right"
                                     />
+                                    {/* Moneda propia del activo (la que cotiza en bolsa), no la
+                                        preferencia de visualización del usuario — evita que cambiar
+                                        de moneda en otra pantalla reinterprete este número (bug
+                                        reportado 2026-07-12: precio medio sin moneda visible). */}
+                                    <span className="text-[10px] font-medium text-on-surface-variant">{a.currency}</span>
                                   </div>
                                 </div>
                               ) : (
