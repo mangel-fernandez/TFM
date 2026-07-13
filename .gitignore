@@ -116,3 +116,6 @@ Thumbs.db
 proyecto/src/frontend/playwright-report/
 proyecto/src/frontend/test-results/
 
+# Prompts de bootstrap/desarrollo local, no parte del entregable
+/prompts/
+
