@@ -256,6 +256,8 @@ ai-development-proyects/            # Raíz del repositorio
 
 El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerradas (`done`). Agrupadas por área funcional:
 
+> Análisis feature a feature (trazabilidad SDD, cobertura de tests y hallazgos técnicos de desarrollo): [`proyecto/docs/analisis-funcional.md`](proyecto/docs/analisis-funcional.md).
+
 **Análisis de mercado y activos**
 - Búsqueda universal de activos (acciones, ETFs, cripto) por ticker o nombre.
 - Ficha de activo con métricas, gráfico histórico y noticias relacionadas.
