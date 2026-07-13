@@ -58,6 +58,9 @@
     "footer_privacy": "Privacidad",
     "footer_terms": "Términos"
   },
+  "backend_wake": {
+    "message": "Iniciando servicios (plan gratuito) — puede tardar hasta un minuto la primera vez."
+  },
   "dashboard": {
     "title": "Mi Panel",
     "market": "Mercado",

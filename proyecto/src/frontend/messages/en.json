@@ -58,6 +58,9 @@
     "footer_privacy": "Privacy",
     "footer_terms": "Terms"
   },
+  "backend_wake": {
+    "message": "Starting up services (free plan) — this can take up to a minute the first time."
+  },
   "dashboard": {
     "title": "My Dashboard",
     "market": "Market",

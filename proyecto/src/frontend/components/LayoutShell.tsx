@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import Sidebar from "./Sidebar"
 import Topbar from "./Topbar"
 import FloatingAssistant from "./chat/FloatingAssistant"
+import BackendWakeBanner from "./BackendWakeBanner"
 import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth"
 
@@ -61,12 +62,18 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
 
   // Ocultar Chrome en Auth Paths y en la raíz si es un invitado consumiendo la Landing Page
   if (isAuthPath || (pathname === "/" && !user && !isGuest)) {
-    return <>{children}</>
+    return (
+      <>
+        <BackendWakeBanner />
+        {children}
+      </>
+    )
   }
 
 
   return (
     <div className="flex">
+      <BackendWakeBanner />
       <Sidebar />
       <div className="ml-64 flex min-h-screen min-w-0 flex-1 flex-col">
         <Topbar />
