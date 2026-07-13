@@ -95,7 +95,7 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
       setAssets((prev) => [...prev, detail as WatchlistAsset])
     } catch (e) {
       console.warn("Adding to watchlist failed:", e)
-      alert(e instanceof Error ? e.message : "Error al añadir el activo")
+      alert(e instanceof Error ? e.message : t("watchlist_err_add"))
       await loadWatchlist()
     }
   }
@@ -111,7 +111,7 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
         </h2>
         {assets.length > 0 && assets.length < 3 && (
           <button
-            aria-label="añadir favorito"
+            aria-label={t("watchlist_aria_add")}
             onClick={() => setShowSearch(!showSearch)}
             className="flex items-center gap-1 label-caps text-accent-terra hover:text-ink-primary transition-colors"
           >
@@ -124,7 +124,7 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
         <div className="mb-4 relative">
           <input
             type="text"
-            placeholder="Buscar activo..."
+            placeholder={t("watchlist_search_placeholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full px-4 py-2 rounded-lg border border-divider bg-surface text-ink-primary font-body-md focus:outline-none focus:ring-2 focus:ring-accent-terra/30"
@@ -146,7 +146,7 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
           )}
           {searching && (
             <div className="absolute z-20 mt-1 w-full bg-surface-container rounded-lg shadow-lg border border-divider p-4 text-center">
-              <span className="text-on-surface-variant font-body-md">Buscando...</span>
+              <span className="text-on-surface-variant font-body-md">{t("watchlist_searching")}</span>
             </div>
           )}
         </div>
@@ -167,12 +167,12 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
             {t("watchlist_add")}
           </p>
           <button
-            aria-label="añadir favorito"
+            aria-label={t("watchlist_aria_add")}
             onClick={() => setShowSearch(true)}
             className="mt-3 inline-flex items-center gap-1 label-caps text-accent-terra hover:text-ink-primary transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">add_circle</span>
-            Añadir
+            {t("watchlist_btn_add")}
           </button>
         </div>
       ) : (
@@ -193,7 +193,7 @@ export default function WatchlistSection({ isAuthenticated }: WatchlistSectionPr
 
                   {/* Botón de Borrar (X) oculto por defecto, aparece rotando en hover */}
                   <button
-                    aria-label={`quitar ${asset.ticker}`}
+                    aria-label={t("watchlist_aria_remove", { ticker: asset.ticker })}
                     onClick={(e) => {
                       e.preventDefault();
                       handleRemove(asset.ticker);

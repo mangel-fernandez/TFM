@@ -81,7 +81,8 @@
     "search_placeholder": "Busca tokens, portfolios...",
     "greeting": "Bienvenido,",
     "profile": "Perfil",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "login": "Iniciar sesión"
   },
   "floating_assistant": {
     "title": "Asistente IA",
@@ -90,7 +91,14 @@
     "tooltip_expand": "Expandir ventana",
     "tooltip_shrink": "Reducir ventana",
     "tooltip_close": "Minimizar",
-    "question_prompt": "¿Qué deseas consultar?"
+    "question_prompt": "¿Qué deseas consultar?",
+    "loading_analyzing": "Analizando...",
+    "premium_title": "Asistente Premium",
+    "premium_desc": "Crea una cuenta gratuita para desbloquear el motor de IA y el análisis avanzado de tu cartera.",
+    "premium_cta": "Crear mi cuenta",
+    "suggestion_1": "¿Cuál es el precio de AAPL?",
+    "suggestion_2": "¿Cómo está el mercado hoy?",
+    "aria_toggle": "Alternar Asistente Inteligente"
   },
   "headers": {
     "news_title": "Radar de Mercado",
@@ -132,7 +140,18 @@
     "quick_risk_title": "Riesgos",
     "quick_risk_desc": "Concentración y correlación",
     "quick_lab_title": "Laboratorio ML",
-    "quick_lab_desc": "Proyecciones probabilísticas con IA"
+    "quick_lab_desc": "Proyecciones probabilísticas con IA",
+    "assets_count": "{count} activos",
+    "badge_principal": "Principal",
+    "lbl_total_value": "Valor total",
+    "lbl_change_24h": "Cambio 24h",
+    "lbl_risk": "Riesgo",
+    "watchlist_search_placeholder": "Buscar activo...",
+    "watchlist_searching": "Buscando...",
+    "watchlist_btn_add": "Añadir",
+    "watchlist_err_add": "Error al añadir el activo",
+    "watchlist_aria_add": "añadir favorito",
+    "watchlist_aria_remove": "quitar {ticker}"
   },
   "portfolio_empty": {
     "no_portfolios": "No tienes carteras todavía",
@@ -147,7 +166,8 @@
     "syncing": "Importando...",
     "search_placeholder": "Buscar noticias semánticamente...",
     "search_button": "Buscar",
-    "searching": "Buscando..."
+    "searching": "Buscando...",
+    "empty_state": "No hay noticias. Importa usando el botón superior."
   },
   "search": {
     "placeholder": "Buscar por ticker o nombre (ej: AAPL, Bitcoin)...",
@@ -365,6 +385,22 @@
       "hide_password": "Ocultar contraseña",
       "password_label": "Contraseña",
       "show_password": "Mostrar contraseña"
+    },
+    "magic_link_form": {
+      "btn_sending": "Enviando...",
+      "btn_submit": "Enviar enlace de acceso",
+      "email_label": "Correo electrónico",
+      "email_placeholder": "usuario@ejemplo.com",
+      "msg_success": "Si el email es válido, recibirás un enlace de acceso en breve. Revisa tu bandeja de entrada."
+    },
+    "require_modal": {
+      "btn_cancel": "Cancelar",
+      "btn_login": "Iniciar sesión",
+      "context_create_alert": "Para crear alertas de precio necesitas una cuenta gratuita.",
+      "context_export_pdf": "Para exportar el informe en PDF necesitas iniciar sesión.",
+      "context_generic": "Necesitas iniciar sesión para acceder a esta funcionalidad.",
+      "context_save_portfolio": "Para guardar tu cartera necesitas una cuenta gratuita.",
+      "title": "Inicia sesión para continuar"
     },
     "reset_password": {
       "btn_back_login": "Volver al inicio de sesión",

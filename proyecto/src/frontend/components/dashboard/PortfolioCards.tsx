@@ -97,15 +97,15 @@ export default function PortfolioCards() {
                   <div className="min-w-0">
                     <h3 className="font-headline-md text-ink-primary truncate" style={{ fontSize: "16px" }}>{p.name}</h3>
                     <p className="text-on-surface-variant text-xs truncate">
-                      {p.description || `${p.asset_count} activos`}
+                      {p.description || t("assets_count", { count: p.asset_count })}
                     </p>
                   </div>
                   {p.is_default && (
-                    <span className="label-caps text-accent-terra shrink-0 ml-2">Principal</span>
+                    <span className="label-caps text-accent-terra shrink-0 ml-2">{t("badge_principal")}</span>
                   )}
                 </div>
 
-                <p className="label-caps mt-4" style={{ opacity: 0.6 }}>Valor total</p>
+                <p className="label-caps mt-4" style={{ opacity: 0.6 }}>{t("lbl_total_value")}</p>
                 <div className="flex items-baseline gap-2">
                   <p className="data-value text-xl">
                     {totalValue != null ? formatMoney(totalValue, p.currency) : "—"}
@@ -119,7 +119,7 @@ export default function PortfolioCards() {
 
                 <div className="mt-4 flex items-end justify-between gap-4 border-t border-divider pt-3">
                   <div className="min-w-0">
-                    <p className="label-caps" style={{ opacity: 0.6 }}>Cambio 24h</p>
+                    <p className="label-caps" style={{ opacity: 0.6 }}>{t("lbl_change_24h")}</p>
                     <p className={`data-value-sm mt-1 ${changeAmount != null ? (positive ? "metric-up" : "metric-down") : "text-on-surface-variant"}`}>
                       {changeAmount != null
                         ? `${changeAmount >= 0 ? "+" : ""}${formatMoney(changeAmount, p.currency)}`
@@ -129,7 +129,7 @@ export default function PortfolioCards() {
                   {riskScore != null && (
                     <div className="w-24 shrink-0">
                       <div className="flex items-center justify-between">
-                        <p className="label-caps" style={{ opacity: 0.6 }}>Riesgo</p>
+                        <p className="label-caps" style={{ opacity: 0.6 }}>{t("lbl_risk")}</p>
                         <span className="data-value-sm">{riskScore.toFixed(1)}</span>
                       </div>
                       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-container-high">

@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth/useAuth"
 
 const ICON_INPUT_CLS =
@@ -10,6 +11,7 @@ const ICON_INPUT_CLS =
 
 export default function MagicLinkForm() {
   const { signInWithOtp } = useAuth()
+  const t = useTranslations("auth.magic_link_form")
 
   const [email, setEmail] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -36,7 +38,7 @@ export default function MagicLinkForm() {
       >
         <span className="material-symbols-outlined text-accent-terra text-[20px] mt-0.5">mark_email_read</span>
         <p className="text-sm text-on-surface-variant leading-relaxed">
-          Si el email es válido, recibirás un enlace de acceso en breve. Revisa tu bandeja de entrada.
+          {t("msg_success")}
         </p>
       </div>
     )
@@ -46,7 +48,7 @@ export default function MagicLinkForm() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-stack-sm" noValidate>
       <div className="flex flex-col gap-1">
         <label htmlFor="magic-email" className="label-caps">
-          Correo electrónico
+          {t("email_label")}
         </label>
         <div className="relative">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-outline material-symbols-outlined text-[18px] pointer-events-none">
@@ -59,7 +61,7 @@ export default function MagicLinkForm() {
             onChange={(e) => setEmail(e.target.value)}
             className={ICON_INPUT_CLS}
             autoComplete="email"
-            placeholder="usuario@ejemplo.com"
+            placeholder={t("email_placeholder")}
             required
           />
         </div>
@@ -72,11 +74,11 @@ export default function MagicLinkForm() {
           className="btn-primary w-full py-3 gap-2 disabled:opacity-50"
         >
           {submitting ? (
-            "Enviando..."
+            t("btn_sending")
           ) : (
             <>
               <span className="material-symbols-outlined text-[18px]">send</span>
-              Enviar enlace de acceso
+              {t("btn_submit")}
             </>
           )}
         </button>

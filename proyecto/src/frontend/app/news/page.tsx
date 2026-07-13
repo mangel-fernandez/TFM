@@ -108,7 +108,7 @@ export default function NewsPage() {
         </div>
       ) : articles.length === 0 ? (
         <div className="card px-4 py-12 text-center font-body-md text-body-md text-on-surface-variant">
-          No hay noticias. Importa usando el botón superior.
+          {n("empty_state")}
         </div>
       ) : (
         <div className="space-y-2">

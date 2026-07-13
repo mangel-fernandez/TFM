@@ -3,6 +3,7 @@
 import React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { sanitizeNextUrl } from "@/lib/auth-redirect"
 
 interface RequireAuthModalProps {
@@ -21,13 +22,14 @@ interface RequireAuthModalProps {
  *   (anti open-redirect); si el pathname no es interno, cae a "/".
  */
 export function RequireAuthModal({ isOpen, context, onClose }: RequireAuthModalProps) {
+  const t = useTranslations("auth.require_modal")
   const pathname = usePathname() ?? "/"
   if (!isOpen) return null
 
   const safeNext = sanitizeNextUrl(pathname) ?? "/"
   const loginHref = `/login?next=${encodeURIComponent(safeNext)}`
 
-  const copy = contextCopy(context)
+  const copy = contextCopy(context, t)
 
   return (
     <div
@@ -38,7 +40,7 @@ export function RequireAuthModal({ isOpen, context, onClose }: RequireAuthModalP
     >
       <div className="bg-white rounded-lg shadow-lg p-6 max-w-md w-full mx-4">
         <h2 id="require-auth-modal-title" className="text-lg font-semibold mb-2">
-          Inicia sesión para continuar
+          {t("title")}
         </h2>
         <p className="text-sm text-gray-700 mb-4">{copy}</p>
         <div className="flex gap-2 justify-end">
@@ -47,10 +49,10 @@ export function RequireAuthModal({ isOpen, context, onClose }: RequireAuthModalP
             onClick={onClose}
             className="btn-secondary"
           >
-            Cancelar
+            {t("btn_cancel")}
           </button>
           <Link href={loginHref} className="btn-primary">
-            Iniciar sesión
+            {t("btn_login")}
           </Link>
         </div>
       </div>
@@ -58,17 +60,17 @@ export function RequireAuthModal({ isOpen, context, onClose }: RequireAuthModalP
   )
 }
 
-function contextCopy(context?: string): string {
+function contextCopy(context: string | undefined, t: ReturnType<typeof useTranslations>): string {
   switch (context) {
     case "save_portfolio":
-      return "Para guardar tu cartera necesitas una cuenta gratuita."
+      return t("context_save_portfolio")
     case "export_pdf":
-      return "Para exportar el informe en PDF necesitas iniciar sesión."
+      return t("context_export_pdf")
     case "create_alert":
-      return "Para crear alertas de precio necesitas una cuenta gratuita."
+      return t("context_create_alert")
     case "generic":
     default:
-      return "Necesitas iniciar sesión para acceder a esta funcionalidad."
+      return t("context_generic")
   }
 }
 

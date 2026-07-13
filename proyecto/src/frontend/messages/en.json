@@ -81,7 +81,8 @@
     "search_placeholder": "Search tokens, portfolios...",
     "greeting": "Welcome,",
     "profile": "Profile",
-    "logout": "Log out"
+    "logout": "Log out",
+    "login": "Log in"
   },
   "floating_assistant": {
     "title": "AI Assistant",
@@ -90,7 +91,14 @@
     "tooltip_expand": "Expand window",
     "tooltip_shrink": "Shrink window",
     "tooltip_close": "Minimize",
-    "question_prompt": "What would you like to ask?"
+    "question_prompt": "What would you like to ask?",
+    "loading_analyzing": "Analyzing...",
+    "premium_title": "Premium Assistant",
+    "premium_desc": "Create a free account to unlock the AI engine and advanced analysis of your portfolio.",
+    "premium_cta": "Create my account",
+    "suggestion_1": "What's the price of AAPL?",
+    "suggestion_2": "How's the market doing today?",
+    "aria_toggle": "Toggle AI Assistant"
   },
   "headers": {
     "news_title": "Market Radar",
@@ -132,7 +140,18 @@
     "quick_risk_title": "Risk",
     "quick_risk_desc": "Concentration and correlation",
     "quick_lab_title": "Quant Lab",
-    "quick_lab_desc": "Probabilistic AI projections"
+    "quick_lab_desc": "Probabilistic AI projections",
+    "assets_count": "{count} assets",
+    "badge_principal": "Principal",
+    "lbl_total_value": "Total value",
+    "lbl_change_24h": "24h change",
+    "lbl_risk": "Risk",
+    "watchlist_search_placeholder": "Search asset...",
+    "watchlist_searching": "Searching...",
+    "watchlist_btn_add": "Add",
+    "watchlist_err_add": "Error adding asset",
+    "watchlist_aria_add": "add favorite",
+    "watchlist_aria_remove": "remove {ticker}"
   },
   "portfolio_empty": {
     "no_portfolios": "You don't have any portfolios yet",
@@ -147,7 +166,8 @@
     "syncing": "Importing...",
     "search_placeholder": "Search news semantically...",
     "search_button": "Search",
-    "searching": "Searching..."
+    "searching": "Searching...",
+    "empty_state": "No news yet. Import using the button above."
   },
   "search": {
     "placeholder": "Search by ticker or name (e.g. AAPL, Bitcoin)...",
@@ -411,6 +431,22 @@
       "btn_submitting": "Sending...",
       "btn_submit": "Send recovery link",
       "btn_back": "Back"
+    },
+    "magic_link_form": {
+      "btn_sending": "Sending...",
+      "btn_submit": "Send access link",
+      "email_label": "Email address",
+      "email_placeholder": "user@example.com",
+      "msg_success": "If the email is valid, you'll receive an access link shortly. Check your inbox."
+    },
+    "require_modal": {
+      "btn_cancel": "Cancel",
+      "btn_login": "Log in",
+      "context_create_alert": "You need a free account to create price alerts.",
+      "context_export_pdf": "You need to log in to export the PDF report.",
+      "context_generic": "You need to log in to access this feature.",
+      "context_save_portfolio": "You need a free account to save your portfolio.",
+      "title": "Log in to continue"
     },
     "reset_password": {
       "loading": "Verifying recovery link…",

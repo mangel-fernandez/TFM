@@ -113,16 +113,16 @@ export default function FloatingAssistant() {
                     <div>
                         <h3 className="font-headline-md text-ink-primary text-[15px] font-bold flex items-center gap-2">
                             <span className="material-symbols-outlined text-accent-terra opacity-90 text-[18px]">auto_awesome</span>
-                            Asistente IA
+                            {t("title")}
                         </h3>
-                        <p className="-mt-0.5 text-[11px] text-on-surface-variant font-medium">Inteligencia contextual activa</p>
+                        <p className="-mt-0.5 text-[11px] text-on-surface-variant font-medium">{t("subtitle")}</p>
                     </div>
 
                     <div className="flex items-center gap-1">
                         <button
                             onClick={() => setIsExpanded(!isExpanded)}
                             className="w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center text-on-surface-variant transition-colors"
-                            title={isExpanded ? "Reducir ventana" : "Expandir ventana"}
+                            title={isExpanded ? t("tooltip_shrink") : t("tooltip_expand")}
                         >
                             <span className="material-symbols-outlined text-[18px]">
                                 {isExpanded ? "close_fullscreen" : "open_in_full"}
@@ -137,8 +137,8 @@ export default function FloatingAssistant() {
                             <p className="font-body-md text-sm font-medium text-ink-primary mb-3">{t("question_prompt")}</p>
                             <ul className="space-y-2">
                                 {[
-                                    "¿Cuál es el precio de AAPL?",
-                                    "¿Cómo está el mercado hoy?",
+                                    t("suggestion_1"),
+                                    t("suggestion_2"),
                                 ].map((suggestion) => (
                                     <li key={suggestion}>
                                         <button
@@ -191,7 +191,7 @@ export default function FloatingAssistant() {
                                             <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-primary/60 [animation-delay:150ms]" />
                                             <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-primary/80 [animation-delay:300ms]" />
                                         </span>
-                                        <span className="animate-pulse">Analizando...</span>
+                                        <span className="animate-pulse">{t("loading_analyzing")}</span>
                                     </span>
                                 )}
                                 {elapsed >= 5 && (
@@ -208,13 +208,13 @@ export default function FloatingAssistant() {
                         <div className="text-center py-2">
                             <p className="text-sm font-medium text-ink-primary mb-2 flex items-center justify-center gap-2">
                                 <span className="material-symbols-outlined text-[16px] text-status-gold">workspace_premium</span>
-                                Asistente Premium
+                                {t("premium_title")}
                             </p>
                             <p className="text-xs text-on-surface-variant mb-4 px-2">
-                                Crea una cuenta gratuita para desbloquear el motor de IA y el análisis avanzado de tu cartera.
+                                {t("premium_desc")}
                             </p>
                             <Link href="/signup" className="btn-primary w-full h-[38px] flex items-center justify-center text-sm shadow-sm transition-colors">
-                                Crear mi cuenta
+                                {t("premium_cta")}
                             </Link>
                         </div>
                     ) : (
@@ -243,8 +243,8 @@ export default function FloatingAssistant() {
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={`pointer-events-auto rounded-full h-14 w-14 shadow-lg flex items-center justify-center transition-all duration-300 ${isOpen ? "bg-surface-container text-ink-primary hover:bg-surface-container-high border border-divider" : "bg-ink-primary text-paper-base hover:scale-105"}`}
-                aria-label="Alternar Asistente Inteligente"
-                title={isOpen ? "Cerrar Asistente" : "Asistente AI Portfolio Analyzer"}
+                aria-label={t("aria_toggle")}
+                title={isOpen ? t("tooltip_close") : t("title")}
             >
                 {isOpen ? (
                     <span className="material-symbols-outlined text-[24px]">keyboard_arrow_down</span>
