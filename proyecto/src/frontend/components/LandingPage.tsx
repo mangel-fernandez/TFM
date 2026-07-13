@@ -9,6 +9,7 @@ import LangSelector from "./topbar/LangSelector"
 
 export default function LandingPage() {
     const t = useTranslations("landing")
+    const c = useTranslations("common")
     const videoRef = useRef<HTMLVideoElement>(null)
 
     useEffect(() => {
@@ -161,8 +162,8 @@ export default function LandingPage() {
                     </div>
                 </div>
                 <div className="flex flex-wrap justify-center sm:justify-end items-center gap-4 sm:gap-4">
-                    <Link href="/privacy" className="opacity-50 hover:text-accent-terra hover:opacity-100 font-body-md font-medium text-[11px] leading-none uppercase tracking-wider transition-all flex items-center">Privacidad</Link>
-                    <Link href="/terms" className="opacity-50 hover:text-accent-terra hover:opacity-100 font-body-md font-medium text-[11px] leading-none uppercase tracking-wider transition-all flex items-center">Términos</Link>
+                    <Link href="/privacy" className="opacity-50 hover:text-accent-terra hover:opacity-100 font-body-md font-medium text-[11px] leading-none uppercase tracking-wider transition-all flex items-center">{c("footer_privacy")}</Link>
+                    <Link href="/terms" className="opacity-50 hover:text-accent-terra hover:opacity-100 font-body-md font-medium text-[11px] leading-none uppercase tracking-wider transition-all flex items-center">{c("footer_terms")}</Link>
 
                     <div className="hidden sm:flex items-center gap-2 -ml-2">
                         <div className="w-[1px] h-3 bg-ink-primary/20"></div>
