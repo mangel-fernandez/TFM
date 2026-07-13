@@ -36,7 +36,7 @@ verdict: PASS
 
 ### CORS — PASS
 - `allow_origins` lee de `settings.cors_origins` (variable de entorno `CORS_ORIGINS`).
-- En Render: `["http://localhost:3000","https://tfm-frontend-plum.vercel.app"]`.
+- En Render: `["http://localhost:3000","https://<frontend-app>.vercel.app"]`.
 - No usa `["*"]`. OK.
 
 ### Validación de entrada — PASS

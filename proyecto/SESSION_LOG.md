@@ -18,10 +18,10 @@
 
 | Service    | URL                                                 | Dashboard                                                        |
 | ---------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| Frontend   | https://tfm-frontend-plum.vercel.app                 | https://vercel.com/tfmbigschool/tfm-frontend                       |
-| Backend    | https://tfm-backend-jeyv.onrender.com                | https://dashboard.render.com/web/srv-d8ur04flk1mc7388ev20          |
-| API Health | https://tfm-backend-jeyv.onrender.com/api/v1/health  | `{"status":"ok","service":"AI Portfolio Analyzer"}`                |
-| Supabase   | https://vlbvygcamdqnxyvizuyk.supabase.co             | https://supabase.com/dashboard/project/vlbvygcamdqnxyvizuyk        |
+| Frontend   | https://<frontend-app>.vercel.app                    | https://vercel.com/<vercel-org>/tfm-frontend                       |
+| Backend    | https://<backend-app>.onrender.com                   | https://dashboard.render.com/web/<render-service-id>               |
+| API Health | https://<backend-app>.onrender.com/api/v1/health     | `{"status":"ok","service":"AI Portfolio Analyzer"}`                |
+| Supabase   | https://<supabase-project-ref>.supabase.co           | https://supabase.com/dashboard/project/<supabase-project-ref>      |
 
 **Nota Render free tier:** el backend "duerme" tras ~15 min sin tráfico. El primer request tras dormir tarda 30-60s (cold start) — es normal, no es un fallo.
 
@@ -41,7 +41,7 @@ npx vercel login     # abre navegador, login interactivo (no automatizable)
 
 # 2. Enlazar el proyecto en la RAÍZ del repo (si no existe ya .vercel/project.json ahí)
 #    El mismo projectId/orgId que proyecto/src/frontend/.vercel/project.json:
-#    {"projectId":"prj_6guhT3gxovAzRewl2cJ4uB4CbPf5","orgId":"team_x5NfxjGR0rFDjJcnfe4lno8x","projectName":"tfm-frontend"}
+#    {"projectId":"<vercel-project-id>","orgId":"<vercel-org-id>","projectName":"tfm-frontend"}
 
 # 3. Deploy a producción
 npx vercel --prod
@@ -63,8 +63,8 @@ npx vercel --prod
 | `FINNHUB_API_KEY` | Backend (market data) | https://finnhub.io dashboard (free tier: 60 req/min, sin índices `^`-prefijados — ver decisión ETF proxy) |
 | `LLM_API_KEY` | Backend (chat agentic F-014) | https://build.nvidia.com — key gratuita (1.000 créditos, 40 req/min). **Vacía actualmente**, el chat no funciona sin ella. Sustituye a `ANTHROPIC_API_KEY` (retirada en F-014) |
 | `LLM_BASE_URL` / `LLM_MODEL` | Backend (opcionales, con defaults) | Defaults: `https://integrate.api.nvidia.com/v1` + `openai/gpt-oss-120b`. Para usar Anthropic: su endpoint de compatibilidad OpenAI + modelo Claude |
-| `CORS_ORIGINS` | Backend (Render) | `["http://localhost:3000","https://tfm-frontend-plum.vercel.app"]` |
-| `NEXT_PUBLIC_API_URL` | Frontend | `https://tfm-backend-jeyv.onrender.com/api/v1` en prod, `http://localhost:8000/api/v1` en local |
+| `CORS_ORIGINS` | Backend (Render) | `["http://localhost:3000","https://<frontend-app>.vercel.app"]` |
+| `NEXT_PUBLIC_API_URL` | Frontend | `https://<backend-app>.onrender.com/api/v1` en prod, `http://localhost:8000/api/v1` en local |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Frontend (build-time, requerido desde F-012) | Mismos valores que `SUPABASE_URL`/`SUPABASE_KEY` del backend |
 
 **Checklist de estado (2026-07-02, sin verificación remota posible sin credenciales del usuario):**
@@ -104,18 +104,18 @@ Rutas nuevas desde F-011 no listadas en versiones anteriores de este doc: `/port
 
 | Página | URL producción | Auth |
 |--------|-----------------|------|
-| Dashboard | https://tfm-frontend-plum.vercel.app | No |
-| Login | https://tfm-frontend-plum.vercel.app/login | No |
-| Signup | https://tfm-frontend-plum.vercel.app/signup | No |
-| Onboarding | https://tfm-frontend-plum.vercel.app/onboarding | Sí (redirige a login) |
-| Perfil | https://tfm-frontend-plum.vercel.app/profile | Sí (redirige a login) |
-| Cartera | https://tfm-frontend-plum.vercel.app/portfolio | No (análisis ad-hoc) |
-| Noticias | https://tfm-frontend-plum.vercel.app/news | No |
-| Comparador | https://tfm-frontend-plum.vercel.app/compare | No |
-| Asistente IA | https://tfm-frontend-plum.vercel.app/chat | Opcional (rate limit si no auth) |
-| Riesgos | https://tfm-frontend-plum.vercel.app/risk | No |
-| Quant lab | https://tfm-frontend-plum.vercel.app/lab | No |
-| Ficha de activo | https://tfm-frontend-plum.vercel.app/asset/{ticker} | No |
+| Dashboard | https://<frontend-app>.vercel.app | No |
+| Login | https://<frontend-app>.vercel.app/login | No |
+| Signup | https://<frontend-app>.vercel.app/signup | No |
+| Onboarding | https://<frontend-app>.vercel.app/onboarding | Sí (redirige a login) |
+| Perfil | https://<frontend-app>.vercel.app/profile | Sí (redirige a login) |
+| Cartera | https://<frontend-app>.vercel.app/portfolio | No (análisis ad-hoc) |
+| Noticias | https://<frontend-app>.vercel.app/news | No |
+| Comparador | https://<frontend-app>.vercel.app/compare | No |
+| Asistente IA | https://<frontend-app>.vercel.app/chat | Opcional (rate limit si no auth) |
+| Riesgos | https://<frontend-app>.vercel.app/risk | No |
+| Quant lab | https://<frontend-app>.vercel.app/lab | No |
+| Ficha de activo | https://<frontend-app>.vercel.app/asset/{ticker} | No |
 
 ## 9. Verificación pendiente (requiere acción humana, ningún agente puede hacerlo sin credenciales reales)
 

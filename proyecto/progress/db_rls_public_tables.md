@@ -1,7 +1,7 @@
 # DB — Habilitar RLS en tablas públicas/caché (market_data_cache, price_history, news_embeddings)
 
 - **Fecha:** 2026-07-04
-- **Origen:** Advisor de seguridad de Supabase (proyecto `vlbvygcamdqnxyvizuyk`): `public.market_data_cache`, `public.price_history` y `public.news_embeddings` tienen **RLS deshabilitado**; el resto de tablas de usuario (`user_profiles`, `user_preferences`, `portfolios`, ...) sí lo tienen habilitado con políticas.
+- **Origen:** Advisor de seguridad de Supabase (proyecto `<supabase-project-ref>`): `public.market_data_cache`, `public.price_history` y `public.news_embeddings` tienen **RLS deshabilitado**; el resto de tablas de usuario (`user_profiles`, `user_preferences`, `portfolios`, ...) sí lo tienen habilitado con políticas.
 - **Clasificación:** DB-HEAVY pequeña (ruta especificada por el humano — sin pipeline `feature-dev.md` completo).
 - **Estado:** ✅ **APLICADA 2026-07-04** (migración `enable_rls_public_cache_tables` vía MCP `apply_migration`, tras conectar el humano el MCP de Supabase). Alcance ampliado a **4 tablas**: el advisor marcaba también `public.news_articles` (mismo ERROR `rls_disabled_in_public`) — ver §5.
 
@@ -101,7 +101,7 @@ WHERE relnamespace = 'public'::regnamespace
 
 1. Repetir la query (b): `relrowsecurity = true`, `relforcerowsecurity = false` en las 3 tablas.
 2. REST con anon key debe denegar/devolver vacío:
-   `curl "https://vlbvygcamdqnxyvizuyk.supabase.co/rest/v1/market_data_cache?select=*" -H "apikey: <anon>" -H "Authorization: Bearer <anon>"`
+   `curl "https://<supabase-project-ref>.supabase.co/rest/v1/market_data_cache?select=*" -H "apikey: <anon>" -H "Authorization: Bearer <anon>"`
 3. Smoke del backend en producción: `GET /api/user/me` con sesión real → 200 (regresión de conexión BD).
 4. Re-ejecutar el advisor de Supabase: los 3 avisos de RLS deben desaparecer.
 

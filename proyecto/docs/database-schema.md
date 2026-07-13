@@ -4,8 +4,8 @@
 
 | Variable | Default | Current |
 |---|---|---|
-| `DATABASE_URL` | `postgresql+asyncpg://postgres:postgres@localhost:5432/portfolio_analyzer` | `postgresql+asyncpg://postgres:<password>@db.vlbvygcamdqnxyvizuyk.supabase.co:5432/postgres?ssl=require` |
-| `DATABASE_URL_SYNC` | `postgresql://postgres:postgres@localhost:5432/portfolio_analyzer` | `postgresql://postgres:<password>@db.vlbvygcamdqnxyvizuyk.supabase.co:5432/postgres?sslmode=require` |
+| `DATABASE_URL` | `postgresql+asyncpg://postgres:postgres@localhost:5432/portfolio_analyzer` | `postgresql+asyncpg://postgres:<password>@db.<supabase-project-ref>.supabase.co:5432/postgres?ssl=require` |
+| `DATABASE_URL_SYNC` | `postgresql://postgres:postgres@localhost:5432/portfolio_analyzer` | `postgresql://postgres:<password>@db.<supabase-project-ref>.supabase.co:5432/postgres?sslmode=require` |
 | Provider | Local Docker (postgres:16-alpine + pgvector) | Supabase Cloud (Postgres 17 + pgvector) |
 
 Configuration in `src/backend/core/config.py` — loaded via `SettingsConfigDict(env_file=".env", extra="ignore")`.

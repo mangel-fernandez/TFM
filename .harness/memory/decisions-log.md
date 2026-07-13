@@ -65,7 +65,7 @@
 
 **Estado:** Activa
 **Contexto:** Next.js 14 frontend necesita hosting con soporte SSR y build-time env vars.
-**Decisión:** Vercel (plan free). Proyecto `tfmbigschool/tfm-frontend`. Auto-deploy desde GitHub.
+**Decisión:** Vercel (plan free). Proyecto `<vercel-org>/tfm-frontend`. Auto-deploy desde GitHub.
 **Alternativas consideradas:** Render static site, Cloudflare Pages.
 **Consecuencias:** Build minutes limitados a 6000/mes. `NEXT_PUBLIC_*` vars se inlinean en build time.
 **Revisión:** Si se exceden build minutes, migrar a plan Pro ($20/mes).
@@ -74,7 +74,7 @@
 
 **Estado:** Activa
 **Contexto:** Frontend en Vercel necesita acceso al backend en Render. CORS solo permitía localhost:3000.
-**Decisión:** Configurar `CORS_ORIGINS` como env var en Render con `["http://localhost:3000","https://tfm-frontend-plum.vercel.app"]`.
+**Decisión:** Configurar `CORS_ORIGINS` como env var en Render con `["http://localhost:3000","https://<frontend-app>.vercel.app"]`.
 **Alternativas consideradas:** Usar `allow_origins=["*"]` (inseguro), proxy inverso.
 **Consecuencias:** Lista explícita de orígenes. Si cambia URL de frontend, hay que actualizar.
 **Revisión:** Al añadir nuevos dominios.
@@ -118,7 +118,7 @@
 ### 2026-07-02 Vercel Root Directory: monorepo con frontend anidado
 
 **Estado:** Activa
-**Contexto:** El repo tiene el frontend en `proyecto/src/frontend/`, no en la raíz. El proyecto Vercel `tfmbigschool/tfm-frontend` no tenía el campo "Root Directory" configurado explícitamente (o apuntaba mal), por lo que los builds fallaban o usaban una raíz incorrecta.
+**Contexto:** El repo tiene el frontend en `proyecto/src/frontend/`, no en la raíz. El proyecto Vercel `<vercel-org>/tfm-frontend` no tenía el campo "Root Directory" configurado explícitamente (o apuntaba mal), por lo que los builds fallaban o usaban una raíz incorrecta.
 **Decisión:** Configurar **Settings → Build and Deployment → Root Directory** = `proyecto/src/frontend` en el dashboard de Vercel. El `.next/`, `.harness/`, `proyecto/src/backend/`, etc. se clonan transitoriamente en la máquina de build (Vercel necesita el repo completo para posicionarse), pero **no** forman parte del artefacto desplegado — solo el output compilado de `next build` dentro del Root Directory se publica.
 **Alternativas consideradas:** Ninguna — es la única forma soportada por Vercel para monorepos sin usar `vercel.json` con `builds` custom (más complejo, innecesario aquí).
 **Consecuencias:** Cualquier reconfiguración futura del proyecto Vercel (nuevo proyecto, migración) debe recordar este Root Directory. Sin él, el build falla con "no such file" o construye la carpeta equivocada.
@@ -130,7 +130,7 @@
 **Contexto:** Al preparar las variables de Render, se detectó que `SUPABASE_JWT_SECRET` en el `.env` local del backend contenía en realidad el **`service_role` API key** de Supabase (un JWT completo con `"role":"service_role"` al decodificar el payload), no el secreto HMAC crudo que exige `core/auth.py:37-46` para verificar la firma de los tokens de sesión de usuario (`jwt.decode(token, secret, algorithms=["HS256"])`). Con ese valor, cualquier login real fallaría con 401 porque la verificación de firma nunca coincide. Además `SUPABASE_SERVICE_ROLE_KEY` estaba vacía en local (la necesita `api/user.py` para los endpoints GDPR).
 **Decisión:** El valor correcto de `SUPABASE_JWT_SECRET` se obtiene de Supabase Dashboard → Settings → API → sección "JWT Settings" → campo **"JWT Secret"** (cadena aleatoria plana, NO un JWT con puntos). `SUPABASE_SERVICE_ROLE_KEY` se obtiene de la misma página → "Project API keys" → `service_role`. Se le indicó al usuario dónde encontrar ambos; confirmó haber actualizado las variables en Render, pero **no se ha verificado con un login real** que el secreto correcto esté en uso (no es verificable sin credenciales reales del usuario).
 **Alternativas consideradas:** Ninguna — es un valor que solo el proyecto Supabase del usuario puede proporcionar.
-**Consecuencias:** Si el login en producción (`https://tfm-frontend-plum.vercel.app/login`) falla con 401 tras un signInWithPassword aparentemente exitoso, revisar primero `SUPABASE_JWT_SECRET` en Render antes que el código de `core/auth.py`.
+**Consecuencias:** Si el login en producción (`https://<frontend-app>.vercel.app/login`) falla con 401 tras un signInWithPassword aparentemente exitoso, revisar primero `SUPABASE_JWT_SECRET` en Render antes que el código de `core/auth.py`.
 **Revisión:** ~~En cuanto el usuario complete un signup/login real en producción~~ — completado 2026-07-03: el secreto en sí NO era la causa raíz (ver entrada nueva).
 
 ### 2026-07-02 Finnhub free tier no soporta índices bursátiles nativos
@@ -163,7 +163,7 @@
 ### 2026-07-03 Producción /user/me devolvía "Token inválido o expirado" — tres bugs apilados
 
 **Estado:** Resuelta
-**Contexto:** Tras el deploy de F-012, un usuario nuevo (signup real en `https://tfm-frontend-plum.vercel.app`) veía "Token inválido o expirado" en `/profile` de forma persistente, incluso después de corregir `SUPABASE_JWT_SECRET` en Render (ver entrada 2026-07-02). Diagnóstico con un token de sesión real generado vía Admin API (`/auth/v1/admin/generate_link` + `/auth/v1/verify`, sin exponer secretos en logs) reveló **tres bugs independientes y apilados**, cada uno enmascarando al siguiente:
+**Contexto:** Tras el deploy de F-012, un usuario nuevo (signup real en `https://<frontend-app>.vercel.app`) veía "Token inválido o expirado" en `/profile` de forma persistente, incluso después de corregir `SUPABASE_JWT_SECRET` en Render (ver entrada 2026-07-02). Diagnóstico con un token de sesión real generado vía Admin API (`/auth/v1/admin/generate_link` + `/auth/v1/verify`, sin exponer secretos en logs) reveló **tres bugs independientes y apilados**, cada uno enmascarando al siguiente:
 1. **Algoritmo JWT equivocado:** Supabase firma los tokens de sesión con las nuevas **JWT signing keys (ES256/EC)**, no con el legacy HS256 shared secret. `core/auth.py` solo intentaba `jwt.decode(token, secret, algorithms=["HS256"])` — el `alg` del header nunca coincidía, así que NINGÚN valor de `SUPABASE_JWT_SECRET` iba a funcionar jamás. Confirmado decodificando el header sin verificar: `{"alg":"ES256","kid":"..."}`.
 2. **`DATABASE_URL` de Render inalcanzable:** apuntaba a la conexión directa de Supabase (`db.<ref>.supabase.co`), que en el plan free es **solo IPv6**. Render no tiene salida IPv6 → `[Errno 101] Network is unreachable` en cada arranque (visible en logs de Render buscando `lifespan`). Nunca se había manifestado antes porque el bug #1 rechazaba las requests antes de llegar al código de BD.
 3. **`UserProfileOut`/`UserPreferencesOut` rechazaban UUID:** una vez arreglados #1 y #2, `GET /user/me` pasó a fallar con 500 (`pydantic_core.ValidationError: Input should be a valid string, input_type=UUID`). asyncpg/SQLAlchemy devuelven columnas `uuid` como `uuid.UUID`, pero los schemas Pydantic declaraban `id`/`user_id`/`default_portfolio_id` como `str` sin coerción.
@@ -187,7 +187,7 @@
 ### 2026-07-04 Advisor Supabase: search_path mutable en set_cache_expires_at — fijar con ALTER FUNCTION, sin recrear
 
 **Estado:** Activa — **aplicada y verificada 2026-07-04** vía MCP `apply_migration` (migración `fix_search_path_set_cache_expires_at`) tras reconectar el humano el MCP. Inspección previa confirmó el caso típico: cuerpo solo con `NEW.*` y `pg_catalog` (`NEW.expires_at := NEW.cached_at + (NEW.ttl_seconds || ' seconds')::INTERVAL`), un único trigger dependiente `trg_cache_expires` (BEFORE INSERT OR UPDATE en `market_data_cache`). Verificado: `proconfig = {search_path=""}`, INSERT de prueba dispara el trigger correctamente (expires_at = cached_at + ttl, fila de prueba borrada), y el advisor ya NO reporta `function_search_path_mutable`.
-**Contexto:** El advisor de seguridad de Supabase (proyecto `vlbvygcamdqnxyvizuyk`) reporta WARN `function_search_path_mutable` (lint 0011) para `public.set_cache_expires_at`: sin `search_path` fijado, la resolución de nombres dentro de la función depende del `search_path` de la sesión que dispara el trigger, lo que permite ataques de secuestro de search_path (un rol con permiso CREATE en un esquema del path puede suplantar objetos). La función no está en el repo — se creó a mano en el SQL editor, presumiblemente como trigger de `market_data_cache` — así que antes de tocarla hay que inspeccionar su definición y sus triggers dependientes.
+**Contexto:** El advisor de seguridad de Supabase (proyecto `<supabase-project-ref>`) reporta WARN `function_search_path_mutable` (lint 0011) para `public.set_cache_expires_at`: sin `search_path` fijado, la resolución de nombres dentro de la función depende del `search_path` de la sesión que dispara el trigger, lo que permite ataques de secuestro de search_path (un rol con permiso CREATE en un esquema del path puede suplantar objetos). La función no está en el repo — se creó a mano en el SQL editor, presumiblemente como trigger de `market_data_cache` — así que antes de tocarla hay que inspeccionar su definición y sus triggers dependientes.
 **Decisión:** Remediar con `ALTER FUNCTION public.set_cache_expires_at() SET search_path = '';` en vez de recrearla. `ALTER ... SET` conserva OID, cuerpo, owner y triggers dependientes — no hay que hacer DROP ni recrear nada. Runbook completo (inspección previa, remediación, verificación y reversión) en `proyecto/infra/migrations/fix_search_path_set_cache_expires_at.sql`. Condicional: si la inspección revela referencias a objetos de `public` sin cualificar en el cuerpo, usar `SET search_path = 'public'` en su lugar (el linter solo exige un search_path fijado; `''` con referencias sin cualificar rompería la función en runtime).
 **Alternativas consideradas:** (a) Recrear la función con `CREATE OR REPLACE ... SET search_path = ''` y referencias cualificadas — válido pero innecesario si el cuerpo solo usa `NEW.*` y `pg_catalog`; más riesgo de error de transcripción. (b) Ignorar el WARN — descartado: es la remediación estándar documentada por Supabase (lint 0011) y de coste trivial.
 **Consecuencias:** Toda función nueva creada en el SQL editor (fuera del repo) debe llevar `SET search_path = ''` desde su creación y quedar copiada en `proyecto/infra/migrations/`. Tras aplicar, verificar `proconfig` y que `expires_at` se sigue rellenando en `market_data_cache`.
