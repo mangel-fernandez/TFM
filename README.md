@@ -111,6 +111,8 @@ El proyecto se apoya deliberadamente en **servicios de terceros de nivel gratuit
 
 Todo el código del producto vive en la carpeta [`proyecto/`](proyecto/) de este repositorio; la carpeta [`.harness/`](.harness/) documentada en la Parte 1 es independiente del producto y no forma parte de su código fuente.
 
+![AI Portfolio Analyzer: capacidades de análisis, asistente de IA agentic, predicción con Machine Learning, ingeniería y resiliencia del sistema, y stack tecnológico](docs/screenshots/Análisis_Financiero_con_Inteligencia_Artificial.png)
+
 ### b. Stack tecnológico utilizado
 
 | Capa | Tecnología |
@@ -257,6 +259,8 @@ ai-development-proyects/            # Raíz del repositorio
 El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerradas (`done`). Agrupadas por área funcional:
 
 > Análisis feature a feature (trazabilidad SDD, cobertura de tests y hallazgos técnicos de desarrollo): [`proyecto/docs/analisis-funcional.md`](proyecto/docs/analisis-funcional.md).
+
+![AI Portfolio Analyzer: radiografía de capacidades y calidad técnica — 385 tests automatizados (backend, frontend, E2E), 77% de trazabilidad SDD, seguridad de doble puerta y áreas funcionales de alto impacto](docs/screenshots/Análisis_de_Capacidades_de_IA.png)
 
 **Análisis de mercado y activos**
 - Búsqueda universal de activos (acciones, ETFs, cripto) por ticker o nombre.
