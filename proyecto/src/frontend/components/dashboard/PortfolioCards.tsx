@@ -5,6 +5,7 @@ import Link from "next/link"
 import { api, type PortfolioOut } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useTranslations } from "next-intl"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 interface CardData {
   portfolio: PortfolioOut
@@ -54,13 +55,10 @@ async function buildCardData(p: PortfolioOut): Promise<CardData> {
   return base
 }
 
-function formatMoney(value: number, currency: string): string {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency, maximumFractionDigits: 2 }).format(value)
-}
-
 export default function PortfolioCards() {
   const { user } = useAuth()
   const t = useTranslations("dashboard_home")
+  const { formatCurrency } = useCurrency()
   const [cards, setCards] = useState<CardData[]>([])
 
   useEffect(() => {
@@ -108,7 +106,7 @@ export default function PortfolioCards() {
                 <p className="label-caps mt-4" style={{ opacity: 0.6 }}>{t("lbl_total_value")}</p>
                 <div className="flex items-baseline gap-2">
                   <p className="data-value text-xl">
-                    {totalValue != null ? formatMoney(totalValue, p.currency) : "—"}
+                    {totalValue != null ? formatCurrency(totalValue) : "—"}
                   </p>
                   {changePct != null && (
                     <span className={`text-xs font-semibold ${positive ? "metric-up" : "metric-down"}`}>
@@ -122,7 +120,7 @@ export default function PortfolioCards() {
                     <p className="label-caps" style={{ opacity: 0.6 }}>{t("lbl_change_24h")}</p>
                     <p className={`data-value-sm mt-1 ${changeAmount != null ? (positive ? "metric-up" : "metric-down") : "text-on-surface-variant"}`}>
                       {changeAmount != null
-                        ? `${changeAmount >= 0 ? "+" : ""}${formatMoney(changeAmount, p.currency)}`
+                        ? `${changeAmount >= 0 ? "+" : ""}${formatCurrency(changeAmount)}`
                         : "—"}
                     </p>
                   </div>
