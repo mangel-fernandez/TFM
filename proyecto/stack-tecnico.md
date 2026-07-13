@@ -17,7 +17,7 @@
 | Cache | cachetools (TTLCache in-memory) | 5.3+ | L1 con TTL 30s, maxsize 512 |
 | Rate limiting | slowapi + TTLCache manual | 0.1.9+ | slowapi para endpoints globales, TTLCache para guests |
 | Datos de mercado | Finnhub API (free tier) | — | 60 req/min, 20min delay US stocks |
-| Datos cripto | CoinGecko Demo API | — | Integrado vía `coingecko_demo_api_key` |
+| Datos cripto | Yahoo Finance (fallback no oficial) | — | Único proveedor de cripto; sin API oficial ni clave |
 | Frontend | Next.js 16 (App Router) + React 19 | 16.x | TypeScript, Server Components |
 | Design system | Stitch ("Institutional Terminal") | — | Hanken Grotesk + JetBrains Mono, Tailwind CSS v3 |
 | Quant | XGBoost + scikit-learn | 2.0+ / 1.4+ | Modelo de dispersión (cono p10/p50/p90) |

@@ -35,7 +35,7 @@
    "id": "F-002",
    "name": "asset-search",
    "title": "Búsqueda de activos",
-   "description": "Búsqueda de fondos, ETFs y criptomonedas por ticker o nombre. Integración con APIs gratuitas (Yahoo Finance, CoinGecko).",
+   "description": "Búsqueda de fondos, ETFs y criptomonedas por ticker o nombre. Integración con APIs gratuitas (Finnhub, Yahoo Finance).",
    "status": "done",
    "sdd": true,
    "priority": 2,

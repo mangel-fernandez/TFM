@@ -22,7 +22,6 @@ class Settings(BaseSettings):
     supabase_service_role_key: str = ""
 
     finnhub_api_key: str = ""
-    coingecko_demo_api_key: str = ""
     fred_api_key: str = ""
     huggingface_api_key: str = ""
 
