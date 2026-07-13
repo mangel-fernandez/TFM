@@ -98,8 +98,10 @@ Los usuarios registrados eligen entre una whitelist curada de modelos NIM (valid
 6 R-nnn · 17 tests · columna BD nueva · depende de F-012, F-014
 
 ### F-032 — Asistente flotante global `Cerrada` `SDD`
-Sustituye la ruta aislada `/chat` por un widget flotante (FAB) disponible desde cualquier ruta protegida, que conserva el historial de conversación en memoria al navegar. Reutiliza íntegramente el backend de F-014.
+Sustituye la ruta aislada `/chat` por un widget flotante (FAB) disponible desde cualquier ruta protegida, que conserva el historial de conversación en memoria al navegar. Reutiliza íntegramente el backend de F-014. **Solo para usuarios registrados**: `FloatingAssistant.tsx` sustituye el campo de texto por un CTA de registro cuando no hay sesión (`components/chat/FloatingAssistant.tsx:207-219`).
 Frontend · depende de F-014
+
+> **Nota de consistencia backend↔frontend:** `api/chat.py` conserva un mecanismo de invitado (`GUEST_DAILY_LIMIT = 10` mensajes/día por IP, con `429` explícito al superarlo) heredado de cuando el chat vivía en la ruta `/chat`. Desde que F-032 centralizó el acceso en `FloatingAssistant`, ese límite de invitado del backend queda sin usar — el frontend bloquea el acceso antes de llegar a consumirlo. No es un bug (el chat premium-only es la política de producto vigente), pero es código backend actualmente muerto desde la perspectiva de la UI.
 
 ---
 

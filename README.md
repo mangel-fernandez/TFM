@@ -275,7 +275,7 @@ El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerra
 - Tarjetas educativas ("por qué importa esta métrica") integradas en cada pantalla de análisis.
 
 **Asistente de IA**
-- Chat conversacional flotante con acceso a herramientas (tool use) sobre los datos reales del usuario (cartera, mercado, noticias) y streaming de respuesta.
+- Chat conversacional flotante con acceso a herramientas (tool use) sobre los datos reales del usuario (cartera, mercado, noticias) y streaming de respuesta. **Solo disponible para usuarios registrados** — el widget muestra un CTA de registro a los invitados en vez del campo de texto.
 - Selección de modelo LLM por el usuario registrado (whitelist configurable).
 - Búsqueda semántica de noticias (RAG) vía embeddings, con fallback a búsqueda por palabra clave si el servicio de embeddings no está disponible.
 
@@ -292,7 +292,7 @@ El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerra
 
 Existen dos niveles de acceso para evaluar el proyecto:
 
-**Modo invitado (sin registro)** — funcionalidades mínimas de evaluación rápida: desde la Landing Page, botón "Comenzar Gratis" (o navegando directamente a `/?guest=true`). Permite simular una cartera anónima y ver su análisis de riesgo/rendimiento, y navegar el dashboard, comparador de activos, noticias y laboratorio ML sin necesidad de autenticarse.
+**Modo invitado (sin registro)** — funcionalidades mínimas de evaluación rápida: desde la Landing Page, botón "Comenzar Gratis" (o navegando directamente a `/?guest=true`). Permite simular una cartera anónima y ver su análisis de riesgo/rendimiento, y navegar el dashboard, comparador de activos, noticias y laboratorio ML sin necesidad de autenticarse. **El asistente de IA no está disponible en este modo** — el widget flotante muestra un CTA de registro en vez del campo de chat.
 
 **Cuenta de referencia (funcionalidades completas)**
 - Email: `mangel.fernandez@gmail.com`
