@@ -67,6 +67,11 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
     }
   }
 
+  const totalCurrentValue = assets.reduce(
+    (s, a) => s + (a.current_price ?? a.avg_buy_price ?? 0) * a.quantity,
+    0
+  )
+
   return (
     <div className="space-y-4">
       <div className="card p-5 border-l-4 border-l-accent-terra">
@@ -74,24 +79,47 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
         <p className="text-sm text-on-surface-variant font-body-sm mb-4 leading-relaxed tracking-tight">
           {t("subtitle")}
         </p>
-        <div className="space-y-2">
-          {assets.map((a) => (
-            <div key={a.symbol} className="flex items-center gap-3">
-              <span className="data-value-sm w-16 shrink-0">{a.symbol}</span>
-              <span className="flex-1 truncate text-sm text-on-surface-variant">{a.name}</span>
-              <input
-                type="number"
-                value={targets[a.symbol] || ""}
-                onChange={(e) => setTargets((prev) => ({ ...prev, [a.symbol]: e.target.value }))}
-                placeholder={t("placeholder_pct")}
-                min="0"
-                max="100"
-                step="0.1"
-                className="input w-28 shrink-0"
-              />
-              <span className="text-on-surface-variant text-sm">%</span>
-            </div>
-          ))}
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-divider">
+                <th className="label-caps px-2 py-2 text-left">{t("th_symbol")}</th>
+                <th className="label-caps px-2 py-2 text-left">{t("th_name")}</th>
+                <th className="label-caps px-2 py-2 text-right">{t("th_curr")}</th>
+                <th className="label-caps px-2 py-2 text-right">{t("th_curr_value")}</th>
+                <th className="label-caps px-2 py-2 text-right">{t("th_tgt")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-divider">
+              {assets.map((a) => {
+                const value = (a.current_price ?? a.avg_buy_price ?? 0) * a.quantity
+                const weight = totalCurrentValue > 0 ? value / totalCurrentValue : 0
+                return (
+                  <tr key={a.symbol}>
+                    <td className="data-value-sm px-2 py-2 whitespace-nowrap">{a.symbol}</td>
+                    <td className="px-2 py-2 max-w-[220px] truncate text-on-surface-variant">{a.name}</td>
+                    <td className="px-2 py-2 text-right text-on-surface-variant tabular-nums">{(weight * 100).toFixed(1)}%</td>
+                    <td className="px-2 py-2 text-right text-on-surface-variant tabular-nums">{formatCurrency(value, 0)}</td>
+                    <td className="px-2 py-2">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <input
+                          type="number"
+                          value={targets[a.symbol] || ""}
+                          onChange={(e) => setTargets((prev) => ({ ...prev, [a.symbol]: e.target.value }))}
+                          placeholder={t("placeholder_pct")}
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          className="input w-24 shrink-0 text-right"
+                        />
+                        <span className="text-on-surface-variant text-sm">%</span>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </div>
         <button onClick={calculate} disabled={loading || assets.length === 0} className="btn-primary mt-4 w-full">
           {loading ? t("btn_calculating") : t("btn_calc")}

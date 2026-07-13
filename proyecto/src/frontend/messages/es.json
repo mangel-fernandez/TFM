@@ -634,8 +634,10 @@
       "result_title": "Impacto del Rebalanceo",
       "subtitle": "Define el peso ideal para cada activo. El sistema calculará matemáticamente la diferencia monetaria y en unidades que debes ajustar para cuadrar la cartera.",
       "th_curr": "Peso actual",
+      "th_curr_value": "Valor actual",
       "th_delta_units": "Delta uds.",
       "th_delta_val": "Delta valor",
+      "th_name": "Nombre",
       "th_symbol": "Símbolo",
       "th_tgt": "Peso objetivo",
       "title": "Configurador de pesos objetivo"
