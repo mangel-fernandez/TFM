@@ -2,7 +2,7 @@
 
 > Trabajo de Fin de Máster (TFM). Este documento cubre dos capas deliberadamente separadas: **(1)** la metodología de ingeniería con la que se ha construido el proyecto — genérica, reutilizable en cualquier otro repositorio — y **(2)** el producto concreto: AI Portfolio Analyzer.
 
-> 📊 **Presentación:** [`docs/presentacion/Institutional_AI_Portfolio_Engineering.pptx`](docs/presentacion/Institutional_AI_Portfolio_Engineering.pptx) — guion de apoyo en [`proyecto/docs/presentacion.md`](proyecto/docs/presentacion.md).
+> 📊 **Presentación:** [`docs/presentacion/Institutional_AI_Portfolio_Engineering.pdf`](docs/presentacion/Institutional_AI_Portfolio_Engineering.pdf) (visualizable directamente en GitHub; [`.pptx`](docs/presentacion/Institutional_AI_Portfolio_Engineering.pptx) editable también disponible) — guion de apoyo en [`proyecto/docs/presentacion.md`](proyecto/docs/presentacion.md).
 
 ---
 
