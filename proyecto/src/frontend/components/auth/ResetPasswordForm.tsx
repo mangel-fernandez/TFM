@@ -62,7 +62,14 @@ export default function ResetPasswordForm() {
       const { error: err } = await supabase.auth.updateUser({ password })
       if (err) throw err
       setStage("success")
-      await supabase.auth.signOut()
+      try {
+        await supabase.auth.signOut()
+      } catch {
+        // La contraseña ya se actualizó — no dejar que un fallo de signOut
+        // (sesión establecida vía cookie server-side, no en memoria del
+        // cliente) bloquee la redirección a login (bug reportado 2026-07-13:
+        // pantalla de éxito se quedaba atascada sin redirigir nunca).
+      }
       setTimeout(() => router.replace("/login"), 2500)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error al actualizar la contraseña."
