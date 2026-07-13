@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import Hls from "hls.js"
 import { MifidBadge } from "./DataBadge"
+import LangSelector from "./topbar/LangSelector"
 
 export default function LandingPage() {
     const t = useTranslations("landing")
@@ -51,6 +52,7 @@ export default function LandingPage() {
                     </div>
                 </div>
                 <div className="flex items-center gap-4 md:gap-6 font-body-md text-sm pt-1">
+                    <LangSelector isAuthenticated={false} />
                     <Link href="/login" className="text-ink-primary font-medium hover:text-accent-terra transition-colors ml-4 focus:outline-none">
                         {t("login")}
                     </Link>

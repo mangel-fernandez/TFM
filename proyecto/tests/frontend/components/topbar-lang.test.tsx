@@ -66,8 +66,18 @@ describe("LangSelector — R-001", () => {
     })
   })
 
-  it("R-001.4 usuario no autenticado no ve el selector", () => {
+  it("R-001.4 usuario no autenticado sí ve el selector (Landing Page incluida), pero no persiste en BBDD", async () => {
     render(<LangSelector isAuthenticated={false} />)
-    expect(screen.queryByLabelText(/idioma/i)).toBeNull()
+    const btn = screen.getByLabelText(/idioma/i)
+    expect(btn).not.toBeNull()
+
+    fireEvent.click(btn)
+    fireEvent.click(screen.getByText("English"))
+
+    // El cambio de idioma (cookie) sí ocurre, pero sin sesión no hay
+    // llamada a updatePreferences (no hay perfil en BBDD donde guardarlo).
+    await waitFor(() => {
+      expect(apiMocks.updatePreferences).not.toHaveBeenCalled()
+    })
   })
 })

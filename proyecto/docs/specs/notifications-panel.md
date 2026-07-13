@@ -18,7 +18,7 @@ Activar la campana de notificaciones del Topbar con panel desplegable que agrega
 
 ## Requisitos (R-nnn)
 
-- **R-001:** Selector de idioma en el Topbar (bandera SVG + dropdown ES/EN) que persiste la preferencia vía `PATCH /user/preferences`.
+- **R-001:** Selector de idioma en el Topbar y en la Landing Page (bandera SVG + dropdown ES/EN). El cambio de idioma persiste siempre vía cookie (`NEXT_LOCALE`); si el usuario está autenticado, además se guarda en BBDD vía `PATCH /user/preferences`.
 - **R-002:** Botón campana con badge rojo que muestra el conteo de notificaciones no leídas.
 - **R-003:** Panel desplegable al hacer clic en la campana con 3 secciones: "Alertas", "Noticias", "Movimientos".
 - **R-004:** Sección Alertas muestra alertas con `triggered_at` no null (máx 3). Cada item: símbolo, tipo, threshold, fecha.
@@ -98,8 +98,9 @@ Activar la campana de notificaciones del Topbar con panel desplegable que agrega
 
 ## Escenario: R-001 (no auth) — Usuario no autenticado
 
-**Dado** un usuario no autenticado
-**Cuando** se renderiza el Topbar
-**Entonces** no se muestra el selector de idioma
+**Dado** un usuario no autenticado (incluida la Landing Page)
+**Cuando** se renderiza el Topbar o la navegación de la Landing Page
+**Entonces** el selector de idioma sí se muestra y funciona (cambia la cookie `NEXT_LOCALE` y refresca la UI)
+**Y** al seleccionar un idioma NO se llama a `PATCH /user/preferences` (no hay sesión ni perfil donde persistirlo)
 **Y** la campana no muestra badge (no hay datos de alertas/watchlist)
 **Y** al abrir el panel muestra solo noticias recientes generales (sin sección alertas ni movimientos)

@@ -25,6 +25,16 @@ vi.mock("hls.js", () => ({
   default: { isSupported: () => false },
 }))
 
+// LandingPage ahora incluye LangSelector (F-017 R-001: selector de idioma
+// también para invitados), que usa useRouter() y setUserLocale — ninguno
+// disponible fuera de un Next.js App Router real.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+}))
+vi.mock("@/lib/locale", () => ({
+  setUserLocale: vi.fn().mockResolvedValue(undefined),
+}))
+
 vi.mock("@/lib/api", () => ({
   api: {
     batchAssets: vi.fn().mockResolvedValue([]),

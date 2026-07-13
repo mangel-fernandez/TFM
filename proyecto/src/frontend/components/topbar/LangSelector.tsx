@@ -50,15 +50,17 @@ export default function LangSelector({ isAuthenticated }: { isAuthenticated: boo
     return () => document.removeEventListener("mousedown", handleClick)
   }, [open])
 
-  if (!isAuthenticated) return null
-
   async function handleSelect(id: Lang) {
     setOpen(false)
     await setUserLocale(id)
     router.refresh()
-    try {
-      await api.updatePreferences({ language: id })
-    } catch { /* silently ignore if DB fails */ }
+    // Invitados: el idioma ya persiste vía cookie (setUserLocale); sin
+    // sesión no hay perfil en BBDD donde guardar la preferencia.
+    if (isAuthenticated) {
+      try {
+        await api.updatePreferences({ language: id })
+      } catch { /* silently ignore if DB fails */ }
+    }
   }
 
   return (
