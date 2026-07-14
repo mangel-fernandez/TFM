@@ -9,6 +9,7 @@ import LangSelector from "./topbar/LangSelector"
 
 export default function LandingPage() {
     const t = useTranslations("landing")
+    const p = useTranslations("landing.pricing")
     const c = useTranslations("common")
     const videoRef = useRef<HTMLVideoElement>(null)
 
@@ -54,6 +55,12 @@ export default function LandingPage() {
                 </div>
                 <div className="flex items-center gap-4 md:gap-6 font-body-md text-sm pt-1">
                     <LangSelector isAuthenticated={false} />
+                    <a href="#precios" className="relative text-ink-primary font-medium hover:text-accent-terra transition-colors focus:outline-none">
+                        {t("nav_pricing")}
+                        <span className="absolute -top-2.5 -right-7 text-[8px] font-bold tracking-wide bg-accent-terra text-white rounded px-1 py-[1px] leading-none">
+                            {t("nav_pricing_badge")}
+                        </span>
+                    </a>
                     <Link href="/login" className="text-ink-primary font-medium hover:text-accent-terra transition-colors ml-4 focus:outline-none">
                         {t("login")}
                     </Link>
@@ -147,6 +154,106 @@ export default function LandingPage() {
                                 {t("card3_desc")}
                             </p>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Pricing / Licencias */}
+            <section id="precios" className="relative w-full px-6 md:px-16 lg:px-24 py-20 md:py-28 bg-surface-container-low">
+                <div className="max-w-2xl mx-auto text-center mb-14">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent-terra/30 bg-accent-terra/10 text-accent-terra text-[11px] md:text-xs font-semibold uppercase tracking-wider mb-6">
+                        <span className="w-1.5 h-1.5 rounded-full bg-accent-terra"></span>
+                        {p("eyebrow")}
+                    </span>
+                    <h2 className="text-3xl md:text-4xl font-display-lg font-medium text-ink-primary tracking-tight leading-[1.12] mb-4">
+                        {p("title")}
+                    </h2>
+                    <p className="opacity-70 font-body-md text-[15px] leading-relaxed">
+                        {p("subtitle")}
+                    </p>
+                </div>
+
+                <div className="max-w-[1100px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-stretch text-left">
+                    {/* Invitado */}
+                    <div className="flex flex-col bg-surface border border-ink-primary/10 p-8 rounded-3xl">
+                        <span className="label-caps opacity-60 mb-4">{p("guest_name")}</span>
+                        <div className="flex items-baseline gap-1.5 mb-2">
+                            <span className="font-headline-md text-3xl font-semibold text-ink-primary">€0</span>
+                            <span className="opacity-50 text-xs">{p("guest_period")}</span>
+                        </div>
+                        <p className="opacity-70 font-body-md text-sm leading-relaxed mb-6 min-h-[40px]">{p("guest_desc")}</p>
+                        <ul className="space-y-2.5 mb-8 flex-1">
+                            {["guest_feat_1", "guest_feat_2", "guest_feat_3", "guest_feat_4"].map((k) => (
+                                <li key={k} className="flex items-start gap-2.5 text-sm">
+                                    <span className="material-symbols-outlined text-[18px] text-positive">check</span>
+                                    <span>{p(k)}</span>
+                                </li>
+                            ))}
+                            {["guest_missing_1", "guest_missing_2", "guest_missing_3"].map((k) => (
+                                <li key={k} className="flex items-start gap-2.5 text-sm opacity-40">
+                                    <span className="material-symbols-outlined text-[18px]">remove</span>
+                                    <span>{p(k)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <a href="/?guest=true" className="text-center border border-accent-terra/60 text-ink-primary rounded-full px-6 py-2.5 text-sm font-medium hover:bg-accent-terra/5 transition-all">
+                            {p("guest_cta")}
+                        </a>
+                    </div>
+
+                    {/* Premium (actual) */}
+                    <div className="relative flex flex-col bg-surface border-2 border-accent-terra p-8 rounded-3xl shadow-xl shadow-accent-terra/10">
+                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent-terra text-white text-[10px] font-bold uppercase tracking-wider px-4 py-1 rounded-full whitespace-nowrap">
+                            {p("premium_badge")}
+                        </span>
+                        <span className="label-caps opacity-60 mb-4">{p("premium_name")}</span>
+                        <div className="flex items-baseline gap-1.5 mb-2">
+                            <span className="font-headline-md text-3xl font-semibold text-ink-primary">€0</span>
+                            <span className="opacity-50 text-xs">{p("premium_period")}</span>
+                        </div>
+                        <p className="opacity-70 font-body-md text-sm leading-relaxed mb-6 min-h-[40px]">{p("premium_desc")}</p>
+                        <ul className="space-y-2.5 mb-8 flex-1">
+                            {["premium_feat_1", "premium_feat_2", "premium_feat_3", "premium_feat_4", "premium_feat_5", "premium_feat_6"].map((k) => (
+                                <li key={k} className="flex items-start gap-2.5 text-sm">
+                                    <span className="material-symbols-outlined text-[18px] text-positive">check</span>
+                                    <span>{p(k)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <Link href="/signup" className="text-center bg-ink-primary text-paper-base rounded-full px-6 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity">
+                            {p("premium_cta")}
+                        </Link>
+                    </div>
+
+                    {/* Avanzado (futuro) */}
+                    <div className="relative flex flex-col bg-surface-container border border-ink-primary/10 p-8 rounded-3xl opacity-90">
+                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-surface-dim text-on-surface-variant text-[10px] font-bold uppercase tracking-wider px-4 py-1 rounded-full whitespace-nowrap">
+                            {p("advanced_badge")}
+                        </span>
+                        <span className="label-caps opacity-60 mb-4">{p("advanced_name")}</span>
+                        <div className="flex items-baseline gap-1.5 mb-2">
+                            <span className="font-headline-md text-3xl font-semibold opacity-40">€ – –</span>
+                            <span className="opacity-40 text-xs">{p("advanced_period")}</span>
+                        </div>
+                        <p className="opacity-70 font-body-md text-sm leading-relaxed mb-6 min-h-[40px]">{p("advanced_desc")}</p>
+                        <ul className="space-y-2.5 mb-8 flex-1">
+                            <li className="flex items-start gap-2.5 text-sm">
+                                <span className="material-symbols-outlined text-[18px] text-accent-terra">check</span>
+                                <span>{p("advanced_feat_all")}</span>
+                            </li>
+                            <li className="pt-2 mt-1 border-t border-dashed border-ink-primary/15 label-caps opacity-50 text-[11px]">
+                                {p("advanced_divider")}
+                            </li>
+                            {["advanced_feat_1", "advanced_feat_2"].map((k) => (
+                                <li key={k} className="flex items-start gap-2.5 text-sm">
+                                    <span className="material-symbols-outlined text-[18px] text-accent-terra">check</span>
+                                    <span>{p(k)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <span className="text-center bg-surface-dim text-on-surface-variant rounded-full px-6 py-2.5 text-sm font-medium cursor-not-allowed">
+                            {p("advanced_cta")}
+                        </span>
                     </div>
                 </div>
             </section>
