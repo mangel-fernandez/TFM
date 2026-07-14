@@ -2,7 +2,15 @@
 
 > Trabajo de Fin de Máster (TFM). Este documento cubre dos capas deliberadamente separadas: **(1)** la metodología de ingeniería con la que se ha construido el proyecto — genérica, reutilizable en cualquier otro repositorio — y **(2)** el producto concreto: AI Portfolio Analyzer.
 
+> 🌐 **Demo operativa en producción**
+> - **Aplicación:** [https://tfm-frontend-plum.vercel.app/](https://tfm-frontend-plum.vercel.app/)
+> - **Usuario de prueba:** se facilita en el formulario de entrega.
+> 
 > 📊 **Presentación:** [`docs/presentacion/Institutional_AI_Portfolio_Engineering.pdf`](docs/presentacion/Institutional_AI_Portfolio_Engineering.pdf) (visualizable directamente en GitHub; [`.pptx`](docs/presentacion/Institutional_AI_Portfolio_Engineering.pptx) editable también disponible) — guion de apoyo en [`proyecto/docs/presentacion.md`](proyecto/docs/presentacion.md).
+> 
+> 🎥 **Vídeo de presentación:** pendiente
+> 
+> ⚠️ **Nota inicial:** El backend usa el plan gratuito de Render. Tras detectar inactividad, la instancia gratuita se suspende (sleep). Esto puede hacer que la carga inicial de la aplicación tarde unos **50 segundos** en despertar. Una vez levantada, la navegación es muy rápida.
 
 ---
 
@@ -294,6 +302,13 @@ El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerra
 - Landing Page cinematográfica para visitantes no registrados, con modo invitado/simulación sin necesidad de cuenta.
 - Aviso de "iniciando servicios" durante el cold-start del backend (plan gratuito de Render).
 
+**Seguridad y Arquitectura Defensiva**
+- **Protección de Sesión (Anti-XSS):** Cookies *HTTP-Only* generadas por servidor (SSR) acopladas a middleware de borde (Vercel) para expulsión instantánea de rutas protegidas sin token válido.
+- **Flujos Criptográficos:** Autenticación JWT híbrida (FastAPI) con validación asimétrica remota (JWKS) y recuperación de contraseñas por intercambio *server-side* (PKCE).
+- **Aislamiento Multi-Tenant:** RLS estricto a nivel aplicación; las consultas cruzan obligatoriamente el `user_id` cifrado extraído del JWT (imposible leer recursos ajenos).
+- **Cumplimiento RGPD (Art. 17):** Endpoint de borrado íntegro de identidad en base a llaves de administrador (Service Role) con purga en cascada.
+- **Resiliencia de Red:** Arquitectura con *Circuit Breakers* en las operaciones de mercado para evitar el colapso del ecosistema ante los rate-limits (HTTP 429) de Finnhub.
+
 ### f. Usuario y contraseña de prueba
 
 Existen dos niveles de acceso para evaluar el proyecto:
@@ -301,8 +316,7 @@ Existen dos niveles de acceso para evaluar el proyecto:
 **Modo invitado (sin registro)** — funcionalidades mínimas de evaluación rápida: desde la Landing Page, botón "Comenzar Gratis" (o navegando directamente a `/?guest=true`). Permite simular una cartera anónima y ver su análisis de riesgo/rendimiento, y navegar el dashboard, comparador de activos, noticias y laboratorio ML sin necesidad de autenticarse. **El asistente de IA no está disponible en este modo** — el widget flotante muestra un CTA de registro en vez del campo de chat.
 
 **Cuenta de referencia (funcionalidades completas)**
-- Email: `mangel.fernandez@gmail.com`
-- Contraseña: facilitada por separado al evaluador/tutor — no se incluye en este documento por motivos de seguridad, al tratarse de una cuenta real y no de una cuenta demo dedicada.
+- Datos de acceso (usuario y contraseña): facilitados por separado al evaluador/tutor — no se incluye en este documento por motivos de seguridad, al tratarse de una cuenta real y no de una cuenta demo dedicada.
 
 Alternativamente, cualquier evaluador puede registrar su propia cuenta desde `/signup` con un email propio. **Limitación conocida:** el SMTP de Resend usa actualmente su dominio de pruebas (`onboarding@resend.dev`, ver [sección g](#g-apis-gratuitas-utilizadas-y-limitaciones)), que solo entrega a la dirección propia de la cuenta de Resend — el correo de confirmación de un `/signup` con un email de terceros no llegará a su bandeja. Para evaluar con cuenta propia real, usar la cuenta de referencia de arriba o el modo invitado.
 
