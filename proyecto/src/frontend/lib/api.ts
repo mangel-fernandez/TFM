@@ -163,7 +163,6 @@ async function fetchApi<T>(path: string, init?: RequestInit, retries = RETRY_MAX
       })
       if (res.status === 401) {
         const err = await res.json().catch(() => ({ detail: res.statusText }))
-        await supabase.auth.signOut({ scope: "local" }).catch(() => {})
         throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
       }
       if (!res.ok) {
@@ -520,10 +519,15 @@ export interface RebalanceResponse {
 
 /**
  * Variante de `fetchApi` para endpoints `/user/*`. Reproduce el interceptor JWT
- * (adjunta Bearer si hay sesión, `signOut` en 401) sobre `API_BASE`, pero SIN
- * la lógica de reintentos con backoff (esos reintentos son adecuados para el
- * wake-up de Render en endpoints públicos, no para endpoints autenticados de
- * cuenta). `fetchApi` (R-006) NO se modifica.
+ * (adjunta Bearer si hay sesión) sobre `API_BASE`, pero SIN la lógica de
+ * reintentos con backoff (esos reintentos son adecuados para el wake-up de
+ * Render en endpoints públicos, no para endpoints autenticados de cuenta).
+ * `fetchApi` (R-006) NO se modifica.
+ *
+ * No ejecuta `signOut()` ante un 401 (retirado 2026-07-03 tras causar un
+ * `TypeError` en producción al reaccionar a 401 transitorios del backend;
+ * ver `decisions-log.md` y el test R-006.4) — solo propaga el error; la
+ * UI decide si reautenticar.
  */
 async function fetchUserApi<T>(path: string, init?: RequestInit): Promise<T> {
   const result = await supabase.auth.getSession()
@@ -538,10 +542,6 @@ async function fetchUserApi<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
   if (res.status === 401) {
     const err = await res.json().catch(() => ({ detail: res.statusText }))
-    // El JWT local puede seguir sin expirar aunque la cuenta ya no exista en
-    // el backend (borrado GDPR): forzamos el signOut local para que el resto
-    // de la UI (topbar, etc.) deje de mostrar al usuario como logado.
-    await supabase.auth.signOut({ scope: "local" }).catch(() => {})
     throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
   }
   if (!res.ok) {
@@ -568,7 +568,6 @@ async function fetchUserRaw(path: string, init?: RequestInit): Promise<Response>
   }
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
   if (res.status === 401) {
-    await supabase.auth.signOut({ scope: "local" }).catch(() => {})
     throw new Error("Sesión expirada, vuelve a iniciar sesión")
   }
   if (!res.ok) {
