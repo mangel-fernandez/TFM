@@ -205,7 +205,7 @@ Registro, login, magic link y recuperación de contraseña vía PKCE server-side
 | Supabase | BD + Auth JWT + `pgvector` | SMTP configurado externamente (inicialmente Resend, migrado a Google para registro abierto) |
 | Render / Vercel | Hosting backend/frontend | Cold start gestionado con banner dedicado (`BackendWakeBanner`) |
 
-Detalle completo con cifras exactas de cada límite: [`README.md`](../../README.md) sección g.
+Detalle completo con cifras exactas de cada límite: [`README.md`](../../README.md) sección h.
 
 ---
 

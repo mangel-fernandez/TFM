@@ -22,11 +22,12 @@
 - [Parte 2 — El proyecto: AI Portfolio Analyzer](#parte-2--el-proyecto-ai-portfolio-analyzer)
   - [a. Descripción general](#a-descripción-general-del-proyecto)
   - [b. Stack tecnológico](#b-stack-tecnológico-utilizado)
-  - [c. Instalación y ejecución](#c-instalación-y-ejecución)
-  - [d. Estructura del proyecto](#d-estructura-del-proyecto)
-  - [e. Funcionalidades principales](#e-funcionalidades-principales)
-  - [f. Usuario y contraseña de prueba](#f-usuario-y-contraseña-de-prueba)
-  - [g. APIs gratuitas utilizadas y limitaciones](#g-apis-gratuitas-utilizadas-y-limitaciones)
+  - [c. Arquitectura del sistema](#c-arquitectura-del-sistema)
+  - [d. Instalación y ejecución](#d-instalación-y-ejecución)
+  - [e. Estructura del proyecto](#e-estructura-del-proyecto)
+  - [f. Funcionalidades principales](#f-funcionalidades-principales)
+  - [g. Registro de usuario](#g-registro-de-usuario)
+  - [h. APIs gratuitas utilizadas y limitaciones](#h-apis-gratuitas-utilizadas-y-limitaciones)
 
 ---
 
@@ -119,7 +120,7 @@ Tres artefactos forman, juntos, la fuente de verdad auditable del estado del pro
 
 **AI Portfolio Analyzer** es una plataforma web de análisis financiero multi-activo (acciones, ETFs y criptomonedas) con asistencia conversacional de IA, desarrollada como Trabajo de Fin de Máster. Permite construir y simular carteras de inversión, calcular métricas de riesgo estadísticamente correctas (Sharpe, Sortino, VaR, HHI de concentración, correlaciones), ejecutar pruebas de estrés (stress testing) sobre escenarios de mercado, proyectar rangos de precio probabilísticos con Machine Learning, comparar activos entre sí, y consultar todo ello a través de un asistente de IA conversacional con acceso a herramientas (tool use) sobre los datos reales de la cartera del usuario.
 
-El proyecto se apoya deliberadamente en **servicios de terceros de nivel gratuito** (ver [sección g](#g-apis-gratuitas-utilizadas-y-limitaciones)) — una restricción de diseño explícita para demostrar que es posible construir una plataforma financiera robusta sin presupuesto de infraestructura, asumiendo y gestionando activamente las limitaciones que ello implica (cuotas, cold starts, colas de espera).
+El proyecto se apoya deliberadamente en **servicios de terceros de nivel gratuito** (ver [sección h](#h-apis-gratuitas-utilizadas-y-limitaciones)) — una restricción de diseño explícita para demostrar que es posible construir una plataforma financiera robusta sin presupuesto de infraestructura, asumiendo y gestionando activamente las limitaciones que ello implica (cuotas, cold starts, colas de espera).
 
 Todo el código del producto vive en la carpeta [`proyecto/`](proyecto/) de este repositorio; la carpeta [`.harness/`](.harness/) documentada en la Parte 1 es independiente del producto y no forma parte de su código fuente.
 
@@ -140,14 +141,26 @@ Todo el código del producto vive en la carpeta [`proyecto/`](proyecto/) de este
 | **Despliegue** | Render (backend, free tier) + Vercel (frontend, free tier), ambos con auto-deploy sobre `git push` |
 | **Contenerización local** | Docker Compose (backend + frontend + PostgreSQL 16) |
 
-### c. Instalación y ejecución
+### c. Arquitectura del sistema
+
+**Arquitectura software.** Cliente-servidor desacoplado: un backend API REST (FastAPI) sin estado de sesión propio — la identidad viaja en un JWT verificado en cada petición — y un frontend Next.js que consume esa API vía `fetch`. No hay renderizado del backend hacia el frontend ni acoplamiento de sesión a nivel de servidor entre ambos.
+
+**Arquitectura lógica.** El backend se organiza por capas dentro de `src/backend/`: `api/` (routers REST, un módulo por dominio), `core/` (configuración y autenticación JWT), `services/` (integraciones externas y lógica de negocio), `quant/` (módulos estadísticos puros) y `schemas/` (contratos Pydantic). El frontend sigue el App Router de Next.js: `app/` (rutas), `components/` (UI por dominio), `lib/` (cliente API, auth, i18n) y `messages/` (diccionarios ES/EN).
+
+**Arquitectura física.** En producción, el backend se despliega en **Render** (contenedor `uvicorn`, free tier) y el frontend en **Vercel** (free tier, auto-deploy sobre `git push`), ambos independientes entre sí. La base de datos y la identidad viven en **Supabase** (PostgreSQL + `pgvector` + Auth), fuera de los dos hostings anteriores. En local, `docker-compose.yml` levanta los tres servicios (backend, frontend, PostgreSQL 16 con `pgvector`) para un entorno reproducible sin depender de servicios cloud.
+
+**Comunicación entre componentes.** El frontend llama al backend exclusivamente vía HTTP/JSON bajo el prefijo `/api/v1`, adjuntando el JWT de sesión de Supabase como cabecera `Authorization: Bearer`. El backend valida ese JWT de forma *stateless* contra las claves públicas JWKS de Supabase (caché de 1h, sin llamar a Supabase en cada petición) y nunca comparte sesión de servidor con Supabase Auth. El streaming del asistente de IA usa Server-Sent Events (SSE) sobre el mismo canal HTTP. El backend, a su vez, llama a los proveedores externos (Finnhub, Yahoo Finance, FRED, HuggingFace, NVIDIA NIM) vía `httpx` asíncrono.
+
+> Detalle ampliado (con diagramas de referencia y justificación de cada decisión): [`memoria-tfm.md`](memoria-tfm.md), sección 4.
+
+### d. Instalación y ejecución
 
 #### Prerrequisitos
 
 - [Node.js](https://nodejs.org/) **20+**
 - [Python](https://www.python.org/) **3.12+**
 - PostgreSQL 16 (o usar el `proyecto/docker-compose.yml` incluido, que ya lo levanta)
-- Credenciales gratuitas de: Supabase, Finnhub, FRED, HuggingFace, NVIDIA NIM (ver [sección g](#g-apis-gratuitas-utilizadas-y-limitaciones) para cómo obtenerlas)
+- Credenciales gratuitas de: Supabase, Finnhub, FRED, HuggingFace, NVIDIA NIM (ver [sección h](#h-apis-gratuitas-utilizadas-y-limitaciones) para cómo obtenerlas)
 
 Todos los comandos siguientes se ejecutan desde la **raíz de este repositorio**.
 
@@ -167,7 +180,7 @@ Plantilla en `proyecto/src/backend/.env.template`.
 | `HUGGINGFACE_API_KEY` | — | Embeddings para búsqueda semántica |
 | `LLM_API_KEY` | — | Clave de NVIDIA NIM (o cualquier proveedor compatible OpenAI) |
 | `LLM_BASE_URL` | `https://integrate.api.nvidia.com/v1` | Endpoint del proveedor LLM |
-| `LLM_MODEL` | `openai/gpt-oss-120b` | Modelo por defecto del chat (ver nota de cuota en sección g) |
+| `LLM_MODEL` | `openai/gpt-oss-120b` | Modelo por defecto del chat (ver nota de cuota en sección h) |
 | `LLM_ALLOWED_MODELS` | — | CSV de modelos seleccionables por el usuario |
 | `CORS_ORIGINS` | `["http://localhost:3000"]` | Orígenes permitidos |
 | `DEBUG` | `false` | Modo debug |
@@ -225,7 +238,7 @@ cd proyecto/src/frontend && npm run test:e2e
 
 > El E2E corre deliberadamente contra un **build de producción** (puerto dedicado 3100, no el `next dev` de 3000) porque la clase de bug que detecta (`useSearchParams` sin `<Suspense>`) solo se manifiesta en build de producción, no en desarrollo.
 
-### d. Estructura del proyecto
+### e. Estructura del proyecto
 
 ```text
 ai-development-proyects/            # Raíz del repositorio
@@ -266,7 +279,7 @@ ai-development-proyects/            # Raíz del repositorio
     └── docker/                       # Dockerfiles backend/frontend
 ```
 
-### e. Funcionalidades principales
+### f. Funcionalidades principales
 
 El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerradas (`done`). Agrupadas por área funcional:
 
@@ -311,7 +324,7 @@ El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerra
 - **Cumplimiento RGPD (Art. 17):** Endpoint de borrado íntegro de identidad en base a llaves de administrador (Service Role) con purga en cascada.
 - **Resiliencia de Red:** Arquitectura con *Circuit Breakers* en las operaciones de mercado para evitar el colapso del ecosistema ante los rate-limits (HTTP 429) de Finnhub.
 
-### f. Usuario y contraseña de prueba
+### g. Registro de usuario
 
 Existen dos niveles de acceso para evaluar el proyecto:
 
@@ -322,7 +335,7 @@ Existen dos niveles de acceso para evaluar el proyecto:
 
 Alternativamente, cualquier evaluador puede registrar su propia cuenta desde `/signup` con un email propio, recibiendo el correo de confirmación al instante. *(Nota: inicialmentese configuró el SMTP de Resend, pero por sus restricciones en cuentas gratuitas, se migró a Google App Passwords para asegurar una evaluación sin fricciones).*
 
-### g. APIs gratuitas utilizadas y limitaciones
+### h. APIs gratuitas utilizadas y limitaciones
 
 **Premisa del proyecto:** todos los servicios externos utilizados se sostienen sobre su **nivel gratuito** — una restricción de diseño deliberada del TFM, no una limitación de presupuesto sobrevenida. Esto implica cuotas, límites de tasa y comportamientos de "arranque en frío" que el código gestiona activamente (caché, *circuit breakers*, proveedores de respaldo, degradación controlada) en vez de ocultar o ignorar.
 
