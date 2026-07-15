@@ -9,6 +9,7 @@ from datetime import date as dt_date, datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.auth import AuthenticatedUser, get_current_user
@@ -80,34 +81,43 @@ async def get_me(
     uid = user.user_id
     # Lazy upsert via ON CONFLICT DO NOTHING is combined into the SELECT flow
     # using a CTE so the endpoint issues exactly 2 execute calls (profile, prefs).
-    profile_res = await db.execute(
-        text("""
-            WITH ins AS (
-                INSERT INTO user_profiles (id) VALUES (:uid)
-                ON CONFLICT (id) DO NOTHING
-                RETURNING *
-            )
-            SELECT * FROM ins
-            UNION ALL
-            SELECT * FROM user_profiles WHERE id = :uid
-            LIMIT 1
-        """),
-        {"uid": uid},
-    )
-    prefs_res = await db.execute(
-        text("""
-            WITH ins AS (
-                INSERT INTO user_preferences (user_id) VALUES (:uid)
-                ON CONFLICT (user_id) DO NOTHING
-                RETURNING *
-            )
-            SELECT * FROM ins
-            UNION ALL
-            SELECT * FROM user_preferences WHERE user_id = :uid
-            LIMIT 1
-        """),
-        {"uid": uid},
-    )
+    try:
+        profile_res = await db.execute(
+            text("""
+                WITH ins AS (
+                    INSERT INTO user_profiles (id) VALUES (:uid)
+                    ON CONFLICT (id) DO NOTHING
+                    RETURNING *
+                )
+                SELECT * FROM ins
+                UNION ALL
+                SELECT * FROM user_profiles WHERE id = :uid
+                LIMIT 1
+            """),
+            {"uid": uid},
+        )
+        prefs_res = await db.execute(
+            text("""
+                WITH ins AS (
+                    INSERT INTO user_preferences (user_id) VALUES (:uid)
+                    ON CONFLICT (user_id) DO NOTHING
+                    RETURNING *
+                )
+                SELECT * FROM ins
+                UNION ALL
+                SELECT * FROM user_preferences WHERE user_id = :uid
+                LIMIT 1
+            """),
+            {"uid": uid},
+        )
+    except IntegrityError:
+        # El JWT firma válida y no ha expirado, pero auth.users ya no tiene esa
+        # fila (cuenta borrada vía GDPR): el INSERT de lazy-upsert viola la FK.
+        # Sin este catch, la excepción sin capturar cruza ServerErrorMiddleware
+        # y la respuesta 500 sale sin cabeceras CORS (el navegador la reporta
+        # como "Failed to fetch" en vez de un error legible).
+        await db.rollback()
+        raise HTTPException(status_code=401, detail="Token inválido o expirado")
     profile_row = _row_to_dict(profile_res.mappings().first())
     prefs_row = _row_to_dict(prefs_res.mappings().first())
 

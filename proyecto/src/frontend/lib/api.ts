@@ -163,6 +163,7 @@ async function fetchApi<T>(path: string, init?: RequestInit, retries = RETRY_MAX
       })
       if (res.status === 401) {
         const err = await res.json().catch(() => ({ detail: res.statusText }))
+        await supabase.auth.signOut({ scope: "local" }).catch(() => {})
         throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
       }
       if (!res.ok) {
@@ -537,6 +538,10 @@ async function fetchUserApi<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
   if (res.status === 401) {
     const err = await res.json().catch(() => ({ detail: res.statusText }))
+    // El JWT local puede seguir sin expirar aunque la cuenta ya no exista en
+    // el backend (borrado GDPR): forzamos el signOut local para que el resto
+    // de la UI (topbar, etc.) deje de mostrar al usuario como logado.
+    await supabase.auth.signOut({ scope: "local" }).catch(() => {})
     throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
   }
   if (!res.ok) {
@@ -563,6 +568,7 @@ async function fetchUserRaw(path: string, init?: RequestInit): Promise<Response>
   }
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
   if (res.status === 401) {
+    await supabase.auth.signOut({ scope: "local" }).catch(() => {})
     throw new Error("Sesión expirada, vuelve a iniciar sesión")
   }
   if (!res.ok) {

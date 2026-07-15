@@ -119,6 +119,41 @@ async def test_R_011_2_get_me_without_jwt_returns_401(async_client):
 
 
 @pytest.mark.asyncio
+async def test_R_011_2b_get_me_deleted_user_returns_401_not_500(async_client):
+    """Un JWT aún no expirado de una cuenta ya borrada (GDPR) no debe crashear.
+
+    El lazy-upsert de /user/me inserta en user_profiles/user_preferences, cuya
+    FK contra auth.users ya no resuelve tras el borrado — sin el try/except,
+    la IntegrityError sin capturar cruza ServerErrorMiddleware y produce un
+    500 sin cabeceras CORS (el navegador lo reporta como "Failed to fetch").
+    """
+    from sqlalchemy.exc import IntegrityError
+    from db.session import get_session
+
+    mock_db = AsyncMock()
+    mock_db.execute.side_effect = IntegrityError(
+        "INSERT INTO user_profiles ...", {}, Exception("FK violation")
+    )
+
+    async def override_session():
+        yield mock_db
+
+    app.dependency_overrides[get_session] = override_session
+    try:
+        response = await async_client.get(
+            "/api/v1/user/me",
+            headers=_auth_headers(),
+        )
+        assert response.status_code == 401, (
+            f"GET /api/v1/user/me con FK violation (usuario borrado) debe ser "
+            f"401 limpio, no un 500 sin capturar, got {response.status_code}"
+        )
+        mock_db.rollback.assert_awaited_once()
+    finally:
+        app.dependency_overrides.pop(get_session, None)
+
+
+@pytest.mark.asyncio
 async def test_R_011_3_patch_profile_whitelist_ignores_extra_fields(async_client):
     """R-011.3 — PATCH /api/user/profile aplica whitelist {display_name, currency,
     risk_profile}. Campos fuera (id, created_at) se descartan silenciosamente:
