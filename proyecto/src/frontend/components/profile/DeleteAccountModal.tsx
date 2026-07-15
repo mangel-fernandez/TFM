@@ -34,13 +34,16 @@ export function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps)
     setError(null)
     try {
       await api.deleteAccount()
-      await signOut()
-      router.push("/")
     } catch (e) {
       setError(e instanceof Error ? e.message : t("err"))
-    } finally {
       setBusy(false)
+      return
     }
+    // La cuenta ya no existe en el backend en este punto: un fallo de signOut()
+    // (sesión huérfana de un usuario ya borrado) no debe bloquear la redirección
+    // ni mostrarse como error — mismo patrón defensivo que ResetPasswordForm.
+    await signOut().catch(() => { })
+    router.push("/")
   }
 
   return (
