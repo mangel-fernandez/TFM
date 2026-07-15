@@ -202,7 +202,7 @@ Registro, login, magic link y recuperación de contraseña vía PKCE server-side
 | FRED | Tipo libre de riesgo real para Sharpe/Sortino/VaR | Caché 24h, fallback a 5% si falla |
 | HuggingFace | Embeddings para RAG de noticias | Degrada a búsqueda por palabra clave sin bloquear |
 | NVIDIA NIM | LLM del chat | Timeout 240s + selección de modelo para evitar colas del modelo grande |
-| Supabase | BD + Auth JWT + `pgvector` | SMTP propio (Resend) para no depender del envío nativo del free tier |
+| Supabase | BD + Auth JWT + `pgvector` | SMTP configurado externamente (inicialmente Resend, migrado a Google para registro abierto) |
 | Render / Vercel | Hosting backend/frontend | Cold start gestionado con banner dedicado (`BackendWakeBanner`) |
 
 Detalle completo con cifras exactas de cada límite: [`README.md`](../../README.md) sección g.
@@ -217,7 +217,7 @@ Detalle completo con cifras exactas de cada límite: [`README.md`](../../README.
 
 **Limitaciones conocidas del producto (transparencia deliberada):**
 - El chat de IA y el rebalanceo son solo para usuarios registrados.
-- El SMTP de Resend usa su dominio de pruebas: el auto-registro de un evaluador con email propio no recibirá el correo de confirmación (usar la cuenta de referencia o el modo invitado).
+- Iteración del proveedor de correo: Inicialmente se configuró Resend como SMTP, pero su modo de pruebas impedía dar de alta a evaluadores con correos externos. Se migró a Google App Passwords para tener registro abierto.
 - Las alertas de precio se evalúan de forma perezosa (al abrir la app), no en tiempo real, por ausencia de scheduler en el free tier de Render.
 
-**Posible trabajo futuro:** dominio propio verificado en Resend (entrega de email sin restricciones), scheduler dedicado para alertas en tiempo real, ampliación de la whitelist de modelos LLM.
+**Posible trabajo futuro:** implementación de dominio propio verificado (marca blanca de email), scheduler dedicado para alertas en tiempo real, ampliación de la whitelist de modelos LLM.
