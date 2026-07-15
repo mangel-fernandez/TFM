@@ -52,6 +52,26 @@ CREATE INDEX ON news_articles USING ivfflat (embedding vector_cosine_ops) WITH (
 
 ---
 
+## Tables: user-owned (RLS por `user_id`)
+
+Todas viven en Supabase PostgreSQL con Row Level Security activo (política `auth.uid() = user_id` o equivalente vía `portfolio_id`). El backend añade `WHERE user_id = :uid` en sus queries como defensa en profundidad, no como sustituto de RLS.
+
+| Tabla | Columnas clave | FK → | `ON DELETE` | Límite de negocio |
+|---|---|---|---|---|
+| `user_profiles` | `id` (PK, = `auth.users.id`), `display_name`, `first_name`, `last_name`, `birth_date`, `currency`, `risk_profile`, `created_at`, `updated_at` | `id → auth.users.id` | `CASCADE` | 1:1 con el usuario |
+| `user_preferences` | `user_id` (PK), `theme`, `language`, `default_portfolio_id`, `onboarding_completed`, `llm_model`, `updated_at` | `user_id → auth.users.id` · `default_portfolio_id → portfolios.id` | `CASCADE` · `SET NULL` | 1:1 con el usuario |
+| `portfolios` | `id` (PK), `user_id`, `name`, `description`, `currency`, `benchmark`, `is_default`, `created_at`, `updated_at` | `user_id → auth.users.id` | `CASCADE` | máx. 5 por usuario |
+| `portfolio_assets` | `id` (PK), `portfolio_id`, `symbol`, `asset_type`, `name`, `quantity`, `avg_buy_price`, `currency`, `notes`, `added_at`, `updated_at` | `portfolio_id → portfolios.id` | `CASCADE` | máx. 50 por cartera |
+| `portfolio_stress_tests` | `id` (PK), `portfolio_id`, resultado de la simulación, `created_at` | `portfolio_id → portfolios.id` | `CASCADE` | historial por cartera |
+| `chat_history` | `id` (PK), `user_id`, `role`, `content`, `created_at` | `user_id → auth.users.id` (dos constraints redundantes: `chat_history_user_id_fk` + `chat_history_user_id_fkey`, ambas `CASCADE`) | `CASCADE` | últimos 10 mensajes cargados |
+| `alerts` | `id` (PK), `user_id`, `symbol`, `alert_type`, `threshold`, `is_active`, `triggered_at`, `created_at` | `user_id → auth.users.id` | `CASCADE` | máx. 10 por usuario |
+| `user_watchlist` | `user_id`, `symbol`, `added_at` | `user_id → auth.users.id` | `CASCADE` | máx. 3 por usuario |
+| `analysis_history` | `id` (PK), `user_id`, `portfolio_id`, resultado del análisis, `created_at` | `user_id → auth.users.id` · `portfolio_id → portfolios.id` | `CASCADE` · `SET NULL` | — |
+
+**Borrado GDPR**: `DELETE /user/account` solo invoca `admin.auth.admin.delete_user(user_id)` (Supabase Admin API, clave *service role*) — no hay `DELETE` manual tabla a tabla. Todas las cascadas anteriores se resuelven en una única transacción atómica a nivel del motor de PostgreSQL; verificado directamente contra `pg_constraint` en producción (2026-07-15).
+
+---
+
 ## Pydantic Schemas (API Contracts)
 
 These define request/response shapes. They live in `src/backend/schemas/` and are NOT stored in DB.
@@ -212,6 +232,7 @@ ChatResponse:
 | 2026-06-23 | Fix: `fetch_news_for_tickers` graceful degradation when `get_embeddings` fails (sentence_transformers missing) | `news_service.py` |
 | 2026-06-23 | Config: migrated from class-based `Config` to `SettingsConfigDict(extra="ignore")` for Pydantic V2 + `.env` compatibility | `config.py` |
 | 2026-06-23 | Connection: switched from local Docker postgres to Supabase Cloud | `.env`, `config.py` |
+| 2026-07-16 | Docs: documented the 8 user-owned RLS tables (previously only `news_articles` was covered here) with FK/cascade behavior | `database-schema.md` |
 
 ---
 

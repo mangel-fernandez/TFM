@@ -46,7 +46,8 @@
    ],
    "dependencies": [
     "F-001"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/asset-search.md"
   },
   {
    "id": "F-003",
@@ -63,7 +64,8 @@
    ],
    "dependencies": [
     "F-002"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/asset-detail.md"
   },
   {
    "id": "F-004",
@@ -80,7 +82,8 @@
    ],
    "dependencies": [
     "F-003"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/portfolio-analysis.md"
   },
   {
    "id": "F-005",
@@ -96,7 +99,8 @@
    ],
    "dependencies": [
     "F-004"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/dashboard.md"
   },
   {
    "id": "F-006",
@@ -113,7 +117,8 @@
    ],
    "dependencies": [
     "F-002"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/financial-news.md"
   },
   {
    "id": "F-007",
@@ -132,7 +137,8 @@
    "dependencies": [
     "F-006",
     "F-004"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/ai-chat-assistant.md"
   },
   {
    "id": "F-008",
@@ -148,7 +154,8 @@
    ],
    "dependencies": [
     "F-004"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/report-generation.md"
   },
   {
    "id": "F-009",
@@ -165,7 +172,8 @@
    ],
    "dependencies": [
     "F-003"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/asset-comparator.md"
   },
   {
    "id": "F-010",
@@ -182,7 +190,8 @@
    ],
    "dependencies": [
     "F-004"
-   ]
+   ],
+   "spec_path": "proyecto/docs/specs/risk-analysis.md"
   },
   {
    "id": "F-011",

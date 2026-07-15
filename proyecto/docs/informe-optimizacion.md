@@ -3,6 +3,35 @@
 > Fecha: 2026-07-02 · Auditoría completa del código (backend, frontend, IA/RAG, tests, infra)
 > Contexto: TFM con expectativas altas. Cada punto indica **Impacto** (para la nota/valor del TFM y para el producto) y **Esfuerzo** estimado.
 
+> [!IMPORTANT] Nota de vigencia (revisado 2026-07-16)
+> Este informe es una **fotografía histórica** del proyecto en la fecha indicada (13 features, 123 tests). El proyecto ha avanzado mucho desde entonces (hoy: 30 features, 385 tests) y varios de los hallazgos ya están resueltos. El cuerpo del documento se conserva **sin modificar** como registro de la auditoría original; la tabla siguiente indica el estado real de cada punto verificado contra el código actual.
+>
+> | § | Hallazgo | Estado (2026-07-16) | Evidencia |
+> |---|---|---|---|
+> | 1.1 | Chat con heurísticas de keywords, no agentic | ✅ Resuelto | F-014 — tool use nativo (`services/chat_tools.py`) |
+> | 1.2 | Sin streaming de respuesta | ✅ Resuelto | F-014 — SSE (`POST /chat/stream`) |
+> | 1.3 | Sin evaluación cuantitativa del RAG | ⚠️ Sigue abierto | No implementado — ver Líneas Futuras en `memoria-tfm.md` |
+> | 1.4 | RAG sin filtro temporal / sin índice HNSW-IVFFlat | ⚠️ Sigue abierto | Confirmado: sin índice aproximado sobre `embedding` |
+> | 1.5 | El XGBoost del Lab no alimenta el cono mostrado | ✅ Resuelto | F-043 — predicción integrada y acotada (`quant/dispersion_model.py`) |
+> | 1.6 | Risk-free rate hardcodeado (FRED sin usar) | ✅ Resuelto | FRED (`DGS3MO`) en uso, con fallback documentado |
+> | 2.1 | Llamadas a proveedores externas secuenciales | ✅ Resuelto | `asyncio.gather` ya aplicado en `portfolio_service`, `risk_service`, `wealth_service`, `portfolio_crud_service`, `alerts_service`, `market_overview`, `asset_service` |
+> | 2.2 | Caché con TTL único de 30s para todo | ⚠️ Sigue abierto | Confirmado en `stack-tecnico.md` §1 — sin diferenciar por tipo de dato |
+> | 2.3 | Errores silenciados (`except Exception: pass`) | 🟡 Parcial | `chat_service.py` ya loguea (`logger.exception`/`warning`); `news_service.py` conserva el `except: imported += 1` que falsea el contador y un `commit()` sin log |
+> | 2.4 | Sin migraciones (Alembic) | ⚠️ Sigue abierto | Confirmado: `Base.metadata.create_all` en lifespan |
+> | 2.5 | Rate limiting solo en 3 endpoints | ⚠️ Sigue abierto | Confirmado: solo `api/chat.py` y `api/portfolios.py` tienen `@limiter.limit` |
+> | 2.6 | Cabeceras de seguridad incompletas / CORS con `*` | 🟡 Parcial | `Strict-Transport-Security` ya se envía (`main.py`); `allow_methods`/`allow_headers` siguen en `["*"]`; sin CSP en frontend |
+> | 2.7 | SQL crudo vs ORM inconsistente | ⚠️ Sigue abierto (aceptado) | Documentado como decisión consciente en `memoria-tfm.md` §6 |
+> | 3.1 | Todo el frontend es Client Component | ⚠️ Sigue abierto | Confirmado: 13/16 páginas siguen `"use client"` |
+> | 3.2 | Sin librería de data-fetching | ⚠️ Sigue abierto (decisión vigente) | Confirmado en `stack-tecnico.md` §1.1 |
+> | 3.3 | Dashboard no carga la cartera real del usuario | ✅ Resuelto | `app/page.tsx` ya llama a `api.listPortfolios()` y selecciona la cartera por defecto |
+> | 3.4 | i18n declarado pero no implementado | ✅ Resuelto | F-018/F-023/F-024 — i18n ES/EN completo |
+> | 4.1 | Sin CI en GitHub Actions | ⚠️ Sigue abierto | Confirmado: no existe `.github/workflows/` |
+> | 4.2 | Sin medición de cobertura | ⚠️ Sigue abierto | Sin config de cobertura en pytest/vitest |
+> | 4.3 | Sin tests E2E | ✅ Resuelto | F-025 — smoke E2E con Playwright |
+> | 4.4 | Cold start de Render sin mitigar | 🟡 Parcial | `BackendWakeBanner` mitiga la percepción; sin ping activo (UptimeRobot) confirmado en producción |
+>
+> Detalle completo y verificado del estado actual del proyecto: [`memoria-tfm.md`](../../memoria-tfm.md).
+
 ## Resumen ejecutivo
 
 El proyecto está en buen estado: 13 features cerradas, 123 tests, auth completa con GDPR, desplegado en producción. Las mayores oportunidades no están en arreglar cosas rotas sino en **subir el nivel del componente de IA** (que hoy es más débil de lo que aparenta) y en **añadir el rigor de evaluación que un tribunal de máster en IA va a buscar**. Ordenado por retorno:
