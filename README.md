@@ -8,6 +8,8 @@
 > 
 > 📊 **Presentación:** [`docs/presentacion/Institutional_AI_Portfolio_Engineering.pdf`](docs/presentacion/Institutional_AI_Portfolio_Engineering.pdf) (visualizable directamente en GitHub; [`.pptx`](docs/presentacion/Institutional_AI_Portfolio_Engineering.pptx) editable también disponible) — guion de apoyo en [`proyecto/docs/presentacion.md`](proyecto/docs/presentacion.md).
 > 
+> 📄 **Memoria del TFM:** [`memoria-tfm.md`](memoria-tfm.md) — documento completo (introducción, objetivos, arquitectura, stack, IA, seguridad, resultados, líneas futuras, anexos).
+> 
 > 🎥 **Vídeo de presentación:** pendiente
 > 
 > ⚠️ **Nota inicial:** El backend usa el plan gratuito de Render. Tras detectar inactividad, la instancia gratuita se suspende (sleep). Esto puede hacer que la carga inicial de la aplicación tarde unos **50 segundos** en despertar. Una vez levantada, la navegación es muy rápida.
