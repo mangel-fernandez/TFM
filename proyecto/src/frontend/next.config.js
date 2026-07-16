@@ -24,8 +24,10 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://companiesmarketcap.com https://*.mux.com",
-  "media-src 'self' blob: https://stream.mux.com",
-  `connect-src 'self' ${apiOrigin} ${supabaseOrigin} https://stream.mux.com${isDev ? ' ws:' : ''}`,
+  // *.mux.com (no solo stream.mux.com): los sub-manifiestos y segmentos HLS
+  // redirigen a subdominios de edge variables (p.ej. manifest-*.edgemv.mux.com).
+  "media-src 'self' blob: https://*.mux.com",
+  `connect-src 'self' ${apiOrigin} ${supabaseOrigin} https://*.mux.com${isDev ? ' ws:' : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
