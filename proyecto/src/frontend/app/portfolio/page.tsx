@@ -605,18 +605,17 @@ function PortfolioPageInner() {
                             <td className="px-4 py-3"><span className="label-caps">{a.asset_type}</span></td>
                             <td className="px-4 py-2.5 text-right">
                               {editingAssetId === a.id ? (
-                                <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 gap-y-2 items-center justify-end">
+                                <div className="grid grid-cols-[auto_auto_auto] gap-x-2 gap-y-2 items-center justify-end">
                                   <span className="text-[10px] uppercase tracking-wide text-on-surface-variant text-right">
                                     {w("edit_qty_label")}
                                   </span>
-                                  <input
-                                    type="number"
+                                  <PriceInput
                                     value={editAssetQty}
-                                    onChange={(e) => setEditAssetQty(e.target.value)}
-                                    aria-label={w("edit_qty_label")}
-                                    className="input w-24 text-right"
+                                    onChange={(v) => setEditAssetQty(v)}
+                                    locale={numberLocale}
+                                    w="w-24"
                                   />
-                                  <span className="w-5"></span>
+                                  <span className="w-8"></span>
 
                                   <span className="text-[10px] uppercase tracking-wide text-accent-terra font-semibold text-right flex items-center justify-end">
                                     {w("edit_price_label")}
@@ -627,7 +626,7 @@ function PortfolioPageInner() {
                                     locale={numberLocale}
                                     w="w-24"
                                   />
-                                  <span className="text-[10px] font-medium text-on-surface-variant w-5 text-left">{a.currency}</span>
+                                  <span className="text-[10px] font-medium text-on-surface-variant w-8 text-left">{a.currency}</span>
                                 </div>
                               ) : (
                                 <span className="data-value-sm">{a.quantity}</span>
