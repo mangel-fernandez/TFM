@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="ai-transparency" content="Compliant with EU AI Act Art.50" />
       </head>
       <body className="min-h-screen">
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
             <LayoutShell>{children}</LayoutShell>
           </Providers>
