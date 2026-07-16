@@ -63,7 +63,7 @@ Todas viven en Supabase PostgreSQL con Row Level Security activo (política `aut
 | `portfolios` | `id` (PK), `user_id`, `name`, `description`, `currency`, `benchmark`, `is_default`, `created_at`, `updated_at` | `user_id → auth.users.id` | `CASCADE` | máx. 5 por usuario |
 | `portfolio_assets` | `id` (PK), `portfolio_id`, `symbol`, `asset_type`, `name`, `quantity`, `avg_buy_price`, `currency`, `notes`, `added_at`, `updated_at` | `portfolio_id → portfolios.id` | `CASCADE` | máx. 50 por cartera |
 | `portfolio_stress_tests` | `id` (PK), `portfolio_id`, resultado de la simulación, `created_at` | `portfolio_id → portfolios.id` | `CASCADE` | historial por cartera |
-| `chat_history` | `id` (PK), `user_id`, `role`, `content`, `created_at` | `user_id → auth.users.id` (dos constraints redundantes: `chat_history_user_id_fk` + `chat_history_user_id_fkey`, ambas `CASCADE`) | `CASCADE` | últimos 10 mensajes cargados |
+| `chat_history` | `id` (PK), `user_id`, `role`, `content`, `created_at` | `user_id → auth.users.id` (`chat_history_user_id_fk`; la duplicada `_fkey` se eliminó el 2026-07-16, migración `drop_duplicate_chat_history_user_fk`) | `CASCADE` | últimos 10 mensajes cargados |
 | `alerts` | `id` (PK), `user_id`, `symbol`, `alert_type`, `threshold`, `is_active`, `triggered_at`, `created_at` | `user_id → auth.users.id` | `CASCADE` | máx. 10 por usuario |
 | `user_watchlist` | `user_id`, `symbol`, `added_at` | `user_id → auth.users.id` | `CASCADE` | máx. 3 por usuario |
 | `analysis_history` | `id` (PK), `user_id`, `portfolio_id`, resultado del análisis, `created_at` | `user_id → auth.users.id` · `portfolio_id → portfolios.id` | `CASCADE` · `SET NULL` | — |
@@ -233,6 +233,7 @@ ChatResponse:
 | 2026-06-23 | Config: migrated from class-based `Config` to `SettingsConfigDict(extra="ignore")` for Pydantic V2 + `.env` compatibility | `config.py` |
 | 2026-06-23 | Connection: switched from local Docker postgres to Supabase Cloud | `.env`, `config.py` |
 | 2026-07-16 | Docs: documented the 8 user-owned RLS tables (previously only `news_articles` was covered here) with FK/cascade behavior | `database-schema.md` |
+| 2026-07-16 | Migration `drop_duplicate_chat_history_user_fk`: removed redundant `chat_history_user_id_fkey` (identical to `chat_history_user_id_fk`, both CASCADE) | Supabase |
 
 ---
 

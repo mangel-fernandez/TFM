@@ -458,6 +458,34 @@ async def test_R_010a_3_delete_account_idempotent_double_click(async_client):
 
 
 @pytest.mark.asyncio
+async def test_R_010a_3b_delete_account_real_failure_returns_5xx(async_client):
+    """Un fallo real del admin (no "user not found") NO debe reportarse como 204.
+
+    Si Supabase está caído o la service-role key es inválida, devolver 204
+    haría creer al usuario que su derecho GDPR (art. 17) se ejerció cuando la
+    cuenta sigue existiendo. Solo "usuario no existe" es idempotencia legítima.
+    """
+    with patch("api.user.get_supabase_admin") as mock_admin_factory:
+        mock_admin = MagicMock()
+        mock_admin.auth.admin.delete_user = MagicMock(
+            side_effect=Exception("connection refused")
+        )
+        mock_admin_factory.return_value = mock_admin
+
+        response = await async_client.delete(
+            "/api/v1/user/account",
+            headers=_auth_headers(),
+        )
+        assert response.status_code == 502, (
+            f"Fallo real del admin debe devolver 502, no éxito silencioso, "
+            f"got {response.status_code}: {response.text}"
+        )
+        assert "connection refused" not in response.text, (
+            "El detalle del error interno no debe filtrarse en la respuesta"
+        )
+
+
+@pytest.mark.asyncio
 async def test_R_010a_4_delete_account_without_jwt_returns_401(async_client):
     """R-010a.4 — DELETE /api/user/account sin JWT → 401 'Token requerido'."""
     response = await async_client.delete("/api/v1/user/account")

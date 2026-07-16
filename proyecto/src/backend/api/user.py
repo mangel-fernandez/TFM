@@ -222,8 +222,22 @@ async def delete_account(
         admin.auth.admin.delete_user(user.user_id)
         logger.info("gdpr_delete_account_ok user_hash=%s", uid_hash)
     except Exception as e:
-        # Idempotent: user may not exist. Spec allows 204 or 404 — return 204.
-        logger.info("gdpr_delete_account_noop user_hash=%s err_type=%s", uid_hash, type(e).__name__)
+        # "Usuario ya no existe" es idempotencia legítima (doble click, Spec
+        # admite 204 o 404 → 204). Cualquier otro fallo (service-role key mal
+        # configurada, Supabase caído) NO puede reportarse como éxito: el
+        # usuario creería ejercido su derecho GDPR sin que la cuenta se haya
+        # borrado. Se detecta por status 404 (AuthApiError) o mensaje.
+        status = getattr(e, "status", None)
+        if status == 404 or "not found" in str(e).lower():
+            logger.info("gdpr_delete_account_noop user_hash=%s err_type=%s", uid_hash, type(e).__name__)
+        else:
+            # Solo el tipo de excepción en el log (nunca el mensaje: podría
+            # arrastrar cabeceras/URLs con credenciales del cliente admin).
+            logger.error("gdpr_delete_account_failed user_hash=%s err_type=%s", uid_hash, type(e).__name__)
+            raise HTTPException(
+                status_code=502,
+                detail="No se pudo eliminar la cuenta, inténtalo de nuevo en unos minutos",
+            )
     return Response(status_code=204)
 
 

@@ -1,9 +1,12 @@
+import logging
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.news import NewsArticle
 from services import finnhub_client as fh
+
+logger = logging.getLogger("services.news")
 
 
 async def _fetch_finnhub_news(symbol: str) -> list[dict]:
@@ -94,6 +97,7 @@ async def fetch_news_for_tickers(tickers: list[str], db: AsyncSession | None) ->
                 embs = await get_embeddings(texts)
             except Exception:
                 embs = [None] * len(texts)
+            added = 0
             for art, emb in zip(articles, embs):
                 try:
                     stmt = select(NewsArticle).where(NewsArticle.url == art["url"])
@@ -111,14 +115,24 @@ async def fetch_news_for_tickers(tickers: list[str], db: AsyncSession | None) ->
                     if emb is not None:
                         kwargs["embedding"] = emb
                     db.add(NewsArticle(**kwargs))
-                    imported += 1
+                    added += 1
                 except Exception:
-                    imported += 1
+                    logger.warning(
+                        "No se pudo preparar el artículo %s para inserción",
+                        art.get("url", "<sin url>"), exc_info=True,
+                    )
 
+            # `imported` solo cuenta artículos realmente persistidos: si el
+            # commit falla, nada de este ticker llegó a la BD y no se suma.
             try:
                 await db.commit()
+                imported += added
             except Exception:
-                pass
+                logger.exception("Commit de noticias fallido para %s", ticker)
+                try:
+                    await db.rollback()
+                except Exception:
+                    logger.warning("Rollback tras commit fallido también falló", exc_info=True)
     return imported
 
 
