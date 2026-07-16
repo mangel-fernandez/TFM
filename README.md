@@ -1,5 +1,7 @@
 # AI Portfolio Analyzer — Documentación del TFM 📈🤖
 
+[![CI](https://github.com/mangel-fernandez/TFM/actions/workflows/ci.yml/badge.svg)](https://github.com/mangel-fernandez/TFM/actions/workflows/ci.yml)
+
 > Trabajo de Fin de Máster (TFM). Este documento cubre dos capas deliberadamente separadas: **(1)** la metodología de ingeniería con la que se ha construido el proyecto — genérica, reutilizable en cualquier otro repositorio — y **(2)** el producto concreto: AI Portfolio Analyzer.
 
 > 🌐 **Demo operativa en producción**

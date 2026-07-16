@@ -22,7 +22,7 @@
 | Design system | Stitch ("Institutional Terminal") | — | Hanken Grotesk + JetBrains Mono, Tailwind CSS v3 |
 | Quant | XGBoost + scikit-learn | 2.0+ / 1.4+ | Modelo de dispersión (cono p10/p50/p90) |
 | Infraestructura / hosting | Render (backend) + Vercel (frontend) | — | Docker Compose para entorno local |
-| CI/CD | — | — | No aplica en MVP |
+| CI/CD | GitHub Actions | — | `.github/workflows/ci.yml` (2026-07-16): backend (ruff + pytest + cobertura) y frontend (tsc + eslint + vitest + build) en cada push/PR a `master` |
 | Gestor de paquetes | pip/uv (backend) / npm (frontend) | última | |
 
 ### 1.1 Patrones de diseño frontend
@@ -92,9 +92,9 @@
 | Formateador frontend | `cd src/frontend && npm run format` |
 | Build frontend | `cd src/frontend && npm run build` |
 | Comprobar tipos (frontend) | `cd src/frontend && tsc --noEmit` |
-| **Escaneo secretos (Tanda B)** | `N/A` — MVP sin CI/CD ni pipeline de deploy automatizado. Se ejecuta `grep` manual en code review. |
-| **Audit dependencias (Tanda B)** | `N/A` — MVP sin CI/CD. `pip-audit` / `npm audit` se ejecutan manualmente antes de GATE 2. |
-| **Análisis estático SAST (Tanda B)** | `N/A` — MVP sin CI/CD. `ruff check` (backend) y `tsc --noEmit` (frontend) cubren análisis básico. |
+| **Escaneo secretos (Tanda B)** | `N/A` — el CI (2026-07-16) corre tests/lint/build, no un scanner de secretos dedicado. Se ejecuta `grep` manual en code review. |
+| **Audit dependencias (Tanda B)** | `N/A` — no integrado en CI. `pip-audit` / `npm audit` se ejecutan manualmente antes de GATE 2. |
+| **Análisis estático SAST (Tanda B)** | `N/A` — sin herramienta SAST dedicada; `ruff check` (backend) y `tsc --noEmit`/`eslint` (frontend) ya corren en CI (`.github/workflows/ci.yml`) en cada push/PR, ver §2. |
 
 ---
 
