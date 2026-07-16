@@ -1,14 +1,20 @@
 import asyncio
 import logging
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
+from slowapi import Limiter
 
+from core.net import client_ip
 from schemas.quant import DispersionResponse
 from services.asset_service import get_price_series
 from quant.dispersion_model import compute_dispersion
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/quant", tags=["quant"])
+
+# Cada request entrena un XGBoost con CV (cómputo pesado, timeout 10s) —
+# mismo límite que stress-test/rebalance (10/min).
+limiter = Limiter(key_func=client_ip)
 
 DISCLAIMER = (
     "El cono muestra bandas de dispersión bajo un modelo browniano geométrico "
@@ -23,7 +29,8 @@ TIMEOUT_SECONDS = 10
 
 
 @router.get("/dispersion/{symbol}", response_model=DispersionResponse)
-async def dispersion(symbol: str, horizon: int = Query(default=30, ge=5, le=90)):
+@limiter.limit("10/minute")
+async def dispersion(request: Request, symbol: str, horizon: int = Query(default=30, ge=5, le=90)):
     prices = await get_price_series(symbol, days=730)
     if not prices or len(prices) < 60:
         raise HTTPException(status_code=400, detail=f"Datos históricos insuficientes para {symbol}")

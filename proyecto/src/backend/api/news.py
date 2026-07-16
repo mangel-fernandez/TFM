@@ -1,11 +1,17 @@
-from fastapi import APIRouter, Query, Depends, HTTPException
+from fastapi import APIRouter, Query, Depends, HTTPException, Request
+from slowapi import Limiter
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.net import client_ip
 from schemas.news import FetchRequest, FetchResponse, NewsArticleOut, SearchResponse, RecentResponse
 from services.news_service import fetch_news_for_tickers, search_news, recent_news
 from db.session import get_session_fallback
 
 router = APIRouter(prefix="/news", tags=["news"])
+
+# El fetch encadena Finnhub (noticias) + HuggingFace (embeddings) + escrituras
+# en BD por cada ticker — el endpoint más caro de los públicos.
+limiter = Limiter(key_func=client_ip)
 
 
 def _format(articles: list[dict]) -> list[NewsArticleOut]:
@@ -13,7 +19,8 @@ def _format(articles: list[dict]) -> list[NewsArticleOut]:
 
 
 @router.post("/fetch")
-async def fetch_news(body: FetchRequest, db: AsyncSession = Depends(get_session_fallback)):
+@limiter.limit("10/minute")
+async def fetch_news(request: Request, body: FetchRequest, db: AsyncSession = Depends(get_session_fallback)):
     try:
         fetched = await fetch_news_for_tickers(body.tickers, db)
     except Exception as e:

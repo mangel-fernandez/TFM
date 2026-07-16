@@ -1,12 +1,21 @@
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, Query, HTTPException, Request
+from slowapi import Limiter
+
+from core.net import client_ip
 from schemas.asset import SearchResponse
 from services.asset_service import search_assets, get_asset_detail, get_asset_detail_batch, get_asset_history
 
 router = APIRouter(prefix="/assets", tags=["assets"])
 
+# Rate limit por IP: estos endpoints consumen cuota de Finnhub (60 req/min
+# globales en el free tier) — sin límite propio, un scraper o un bucle
+# accidental del frontend la agota para todos los usuarios.
+limiter = Limiter(key_func=client_ip)
+
 
 @router.get("/batch")
-async def asset_batch(tickers: str = Query(description="Comma-separated tickers")):
+@limiter.limit("30/minute")
+async def asset_batch(request: Request, tickers: str = Query(description="Comma-separated tickers")):
     ticker_list = [t.strip() for t in tickers.split(",") if t.strip()]
     if not ticker_list:
         raise HTTPException(status_code=400, detail="No tickers provided")
@@ -17,7 +26,8 @@ async def asset_batch(tickers: str = Query(description="Comma-separated tickers"
 
 
 @router.get("/search")
-async def search_assets_endpoint(q: str = Query(min_length=2)):
+@limiter.limit("60/minute")
+async def search_assets_endpoint(request: Request, q: str = Query(min_length=2)):
     try:
         results = await search_assets(q)
     except Exception:
@@ -27,7 +37,8 @@ async def search_assets_endpoint(q: str = Query(min_length=2)):
 
 
 @router.get("/{ticker}")
-async def asset_detail(ticker: str):
+@limiter.limit("60/minute")
+async def asset_detail(request: Request, ticker: str):
     try:
         detail = await get_asset_detail(ticker)
     except Exception:
@@ -40,7 +51,8 @@ async def asset_detail(ticker: str):
 
 
 @router.get("/{ticker}/history")
-async def asset_history(ticker: str, period: str = "1y"):
+@limiter.limit("30/minute")
+async def asset_history(request: Request, ticker: str, period: str = "1y"):
     try:
         history = await get_asset_history(ticker, period)
     except Exception:

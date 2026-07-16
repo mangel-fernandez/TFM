@@ -1,12 +1,21 @@
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, Query, HTTPException, Request
+from slowapi import Limiter
+
+from core.net import client_ip
 from schemas.asset import HistoryPoint
 from services.asset_service import get_asset_detail_batch, get_asset_history
 
 router = APIRouter(prefix="/compare", tags=["compare"])
 
+# Hasta 6 tickers por request (detalle + histórico cada uno) contra la cuota
+# compartida de Finnhub — rate limit por IP como el resto de endpoints caros.
+limiter = Limiter(key_func=client_ip)
+
 
 @router.get("")
+@limiter.limit("20/minute")
 async def compare_assets(
+    request: Request,
     tickers: str = Query(description="Comma-separated tickers"),
     period: str = Query(default="1y", description="History period"),
 ):

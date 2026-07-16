@@ -77,8 +77,10 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    # Solo lo que el frontend usa de verdad (lib/api.ts): JSON + Bearer.
+    # Con allow_credentials=True, los wildcards son superficie gratuita.
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
