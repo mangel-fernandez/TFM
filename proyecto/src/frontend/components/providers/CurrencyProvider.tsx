@@ -99,9 +99,9 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
         // Si la moneda es Euro, la convención suele poner el símbolo al final (ej: 12.00 €)
         // Para USD y GBP va delante (ej: $12.00)
         if (currencyCode === "EUR") {
-            return `${val.toLocaleString(numberLocale, { minimumFractionDigits: fractions, maximumFractionDigits: fractions })} ${sym}`
+            return `${val.toLocaleString(numberLocale, { minimumFractionDigits: fractions, maximumFractionDigits: fractions, useGrouping: "always" as any })} ${sym}`
         }
-        return `${sym}${val.toLocaleString(numberLocale, { minimumFractionDigits: fractions, maximumFractionDigits: fractions })}`
+        return `${sym}${val.toLocaleString(numberLocale, { minimumFractionDigits: fractions, maximumFractionDigits: fractions, useGrouping: "always" as any })}`
     }, [convertValue, currencyCode, numberLocale])
 
     return (
