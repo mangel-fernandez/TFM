@@ -112,9 +112,11 @@ describe("Dashboard Portfolio Cards — R-008", () => {
 
     render(<PortfolioCards />)
     await waitFor(() => {
-      // Valor total = 10*200 + 5*400 = 4000
+      // Valor total = 10*200 + 5*400 = 4000. Formato es-ES (coma decimal);
+      // el separador de miles ("." o ausente) depende de los datos ICU del
+      // entorno Node, así que se tolera con o sin agrupación.
       expect(screen.getByText(/valor total/i)).toBeDefined()
-      expect(screen.getByText(/4,000/)).toBeDefined()
+      expect(screen.getByText(/4\.?000,00/)).toBeDefined()
       expect(screen.getByText(/cambio 24h/i)).toBeDefined()
       expect(screen.getByText(/riesgo/i)).toBeDefined()
     })
@@ -128,7 +130,7 @@ describe("Dashboard Portfolio Cards — R-008", () => {
     render(<PortfolioCards />)
     await waitFor(() => {
       expect(screen.getByText("Mi cartera")).toBeDefined()
-      expect(screen.getByText(/4,000/)).toBeDefined()
+      expect(screen.getByText(/4\.?000,00/)).toBeDefined()
     })
   })
 })

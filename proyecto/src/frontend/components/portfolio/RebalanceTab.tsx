@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { api, type PortfolioAssetOut, type RebalanceResponse } from "@/lib/api"
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import { useNumberLocale } from "@/lib/number-locale"
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#ec4899', '#06b6d4', '#f97316', '#64748b', '#84cc16']
 
@@ -36,6 +37,7 @@ interface Props {
 
 export default function RebalanceTab({ portfolioId, assets }: Props) {
   const { formatCurrency } = useCurrency()
+  const numberLocale = useNumberLocale()
   const t = useTranslations("portfolio.rebalance")
   const [targets, setTargets] = useState<Record<string, string>>({})
   const [result, setResult] = useState<RebalanceResponse | null>(null)
@@ -218,7 +220,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                     <td className="px-4 py-3 text-right font-medium text-ink-primary dark:text-white">{(r.target_weight * 100).toFixed(1)}%</td>
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end font-bold tabular-nums ${r.delta_units >= 0 ? "text-success metric-up" : "text-error metric-down"}`}>
-                        {r.delta_units > 0 ? "+" : ""}{r.delta_units.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {r.delta_units > 0 ? "+" : ""}{r.delta_units.toLocaleString(numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
                     </td>
                     <td className="px-4 py-3">

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 import { api, type AssetResult, type AssetCreateInput } from "@/lib/api"
+import { useNumberLocale } from "@/lib/number-locale"
 
 interface Props {
   open: boolean
@@ -29,9 +30,9 @@ const POPULAR_CRYPTO: AssetResult[] = [
 // Ticker cripto genérico escrito a mano, ej: "DOT-USD" o "dot-usd"
 const RAW_CRYPTO_TICKER = /^[A-Z0-9]{2,10}-USD$/
 
-function formatPrice(price: number | null, currency: string | null): string {
+function formatPrice(price: number | null, currency: string | null, numberLocale: string): string {
   if (price == null) return "—"
-  return `${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency || ""}`.trim()
+  return `${price.toLocaleString(numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency || ""}`.trim()
 }
 
 function ChangePct({ value }: { value: number | null }) {
@@ -45,6 +46,7 @@ function ChangePct({ value }: { value: number | null }) {
 
 export default function AddAssetModal({ open, portfolioId, existingSymbols = [], onClose, onAdded }: Props) {
   const t = useTranslations("portfolio.add_asset")
+  const numberLocale = useNumberLocale()
   const owned = new Set(existingSymbols.map((s) => s.toUpperCase()))
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<AssetResult[]>([])
@@ -183,7 +185,7 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
                         {isOwned && <span className="label-caps ml-2 text-accent-terra">{t("in_portfolio")}</span>}
                       </div>
                       <div className="text-right shrink-0 ml-3">
-                        <p className="data-value-sm">{formatPrice(r.price, r.currency)}</p>
+                        <p className="data-value-sm">{formatPrice(r.price, r.currency, numberLocale)}</p>
                         <p className="text-xs"><ChangePct value={r.change_pct} /></p>
                       </div>
                     </button>

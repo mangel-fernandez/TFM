@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { api } from "@/lib/api"
 import { useTranslations } from "next-intl"
+import { useNumberLocale } from "@/lib/number-locale"
 
 type AlertType = "price_above" | "price_below" | "change_pct"
 
@@ -16,6 +17,7 @@ interface Props {
 
 export default function CreateAlertModal({ open, symbol, currentPrice, onClose, onCreated }: Props) {
   const t = useTranslations("alerts")
+  const numberLocale = useNumberLocale()
   const [alertType, setAlertType] = useState<AlertType>("price_above")
   const [threshold, setThreshold] = useState("")
   const [loading, setLoading] = useState(false)
@@ -64,7 +66,7 @@ export default function CreateAlertModal({ open, symbol, currentPrice, onClose, 
 
         {currentPrice != null && (
           <p className="text-on-surface-variant text-sm">
-            {t("current_price")} <span className="data-value-sm">{currentPrice.toLocaleString()}</span>
+            {t("current_price")} <span className="data-value-sm">{currentPrice.toLocaleString(numberLocale)}</span>
           </p>
         )}
 

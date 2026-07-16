@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react"
 import { useAuth } from "@/lib/auth"
 import { API_BASE, api } from "@/lib/api"
+import { useNumberLocale } from "@/lib/number-locale"
 
 interface CurrencyContextType {
     currencyCode: string // e.g. "USD" | "EUR"
@@ -22,6 +23,7 @@ const SYMBOLS: Record<string, string> = {
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
     const { user, session } = useAuth()
+    const numberLocale = useNumberLocale()
     const [currencyCode, setCurrencyState] = useState<string>("USD")
     const [fxRate, setFxRate] = useState<number>(1.0)
 
@@ -92,19 +94,15 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
         const val = convertValue(amountInUSD)
         const sym = SYMBOLS[currencyCode] || currencyCode
 
-        // Locale fijo ("en-US": coma de millares, punto decimal) en vez de
-        // `undefined` (locale del SO/navegador) — con `undefined`, dos
-        // usuarios con la misma divisa elegida veían "4,000.00" o "4.000,00"
-        // según el locale de su sistema operativo, sin relación con el
-        // idioma/divisa que configuran en la app (bug real, no solo de test;
-        // detectado 2026-07-16 al correr la suite en Linux por primera vez).
+        // Locale atado al idioma de la app (useNumberLocale, sobre next-intl),
+        // no al del SO/navegador — ver lib/number-locale.ts.
         // Si la moneda es Euro, la convención suele poner el símbolo al final (ej: 12.00 €)
         // Para USD y GBP va delante (ej: $12.00)
         if (currencyCode === "EUR") {
-            return `${val.toLocaleString("en-US", { minimumFractionDigits: fractions, maximumFractionDigits: fractions })} ${sym}`
+            return `${val.toLocaleString(numberLocale, { minimumFractionDigits: fractions, maximumFractionDigits: fractions })} ${sym}`
         }
-        return `${sym}${val.toLocaleString("en-US", { minimumFractionDigits: fractions, maximumFractionDigits: fractions })}`
-    }, [convertValue, currencyCode])
+        return `${sym}${val.toLocaleString(numberLocale, { minimumFractionDigits: fractions, maximumFractionDigits: fractions })}`
+    }, [convertValue, currencyCode, numberLocale])
 
     return (
         <CurrencyContext.Provider value={{ currencyCode, currencySymbol: SYMBOLS[currencyCode] || currencyCode, setCurrency, convertValue, formatCurrency }}>

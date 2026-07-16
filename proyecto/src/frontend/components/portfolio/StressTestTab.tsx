@@ -5,6 +5,7 @@ import { api, type StressResultOut, type StressHistoryOut } from "@/lib/api"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
 import { useTranslations } from "next-intl"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import { useNumberLocale } from "@/lib/number-locale"
 import { buildStressChartData } from "@/lib/stress-chart"
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 
 export default function StressTestTab({ portfolioId }: Props) {
   const { currencySymbol } = useCurrency()
+  const numberLocale = useNumberLocale()
   const t = useTranslations("portfolio.stress_test")
   const [scenarioName, setScenarioName] = useState("")
   const [shockPct, setShockPct] = useState("")
@@ -158,7 +160,7 @@ export default function StressTestTab({ portfolioId }: Props) {
                     <Tooltip
                       cursor={{ stroke: 'rgba(0,0,0,0.1)', strokeWidth: 1, strokeDasharray: '4 4' }}
                       contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                      formatter={(value: number, name: string) => [`${currencySymbol}${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`, name]}
+                      formatter={(value: number, name: string) => [`${currencySymbol}${value.toLocaleString(numberLocale, { maximumFractionDigits: 0 })}`, name]}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                     <Line type="monotone" dataKey={t("chart_portfolio")} stroke="#9CA3AF" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
@@ -203,14 +205,14 @@ export default function StressTestTab({ portfolioId }: Props) {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right data-value-sm">
-                      {r.current_value ? `$${r.current_value.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : "-"}
+                      {r.current_value ? `$${r.current_value.toLocaleString(numberLocale, { maximumFractionDigits: 0 })}` : "-"}
                     </td>
                     <td className="px-4 py-3 text-right data-value-sm">
-                      {r.stressed_value ? `$${r.stressed_value.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : "-"}
+                      {r.stressed_value ? `$${r.stressed_value.toLocaleString(numberLocale, { maximumFractionDigits: 0 })}` : "-"}
                     </td>
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end w-full tabular-nums font-bold ${(r.impact_value || 0) < 0 ? "text-error metric-down" : "text-success metric-up"}`}>
-                        {(r.impact_value || 0) > 0 ? "+" : ""}{r.impact_value ? `$${Math.abs(r.impact_value).toLocaleString('en-US', { maximumFractionDigits: 0 })}` : "-"}
+                        {(r.impact_value || 0) > 0 ? "+" : ""}{r.impact_value ? `$${Math.abs(r.impact_value).toLocaleString(numberLocale, { maximumFractionDigits: 0 })}` : "-"}
                       </div>
                     </td>
                   </tr>

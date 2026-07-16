@@ -6,6 +6,7 @@ import { api, type AssetDetail, type HistoryPoint } from "@/lib/api"
 import { useAuth } from "@/lib/auth/useAuth"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
 import { useTranslations } from "next-intl"
+import { useNumberLocale } from "@/lib/number-locale"
 import AssetLogo from "@/components/ui/AssetLogo"
 import CreateAlertModal from "@/components/alerts/CreateAlertModal"
 import { RequireAuthModal } from "@/components/auth/RequireAuthModal"
@@ -21,18 +22,19 @@ const PERIODS = [
   { label: "5Y", value: "5y" },
 ]
 
-function fmt(n: number | null | undefined): string {
+function fmt(n: number | null | undefined, numberLocale: string): string {
   if (n == null) return "—"
   if (Math.abs(n) >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`
   if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`
   if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(1)}K`
-  return n.toLocaleString()
+  return n.toLocaleString(numberLocale)
 }
 
 export default function AssetPage() {
   const { ticker } = useParams<{ ticker: string }>()
   const { user } = useAuth()
   const { formatCurrency, currencySymbol } = useCurrency()
+  const numberLocale = useNumberLocale()
   const t = useTranslations("asset_terminal")
   const [detail, setDetail] = useState<AssetDetail | null>(null)
   const [history, setHistory] = useState<HistoryPoint[]>([])
@@ -136,9 +138,9 @@ export default function AssetPage() {
 
       <section className="card p-5">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          <AssetMetric label={t("market_cap")} value={fmt(detail.market_cap)} />
+          <AssetMetric label={t("market_cap")} value={fmt(detail.market_cap, numberLocale)} />
           <AssetMetric label={t("pe_ratio")} value={detail.pe_ratio?.toFixed(2) ?? "—"} />
-          <AssetMetric label={t("volume")} value={fmt(detail.volume)} />
+          <AssetMetric label={t("volume")} value={fmt(detail.volume, numberLocale)} />
           <AssetMetric label={t("currency")} value={detail.currency ?? "—"} />
           <AssetMetric label={t("52w_low")} value={detail.week_52_low != null ? formatCurrency(detail.week_52_low, 2) : "—"} change="down" />
           <AssetMetric label={t("52w_high")} value={detail.week_52_high != null ? formatCurrency(detail.week_52_high, 2) : "—"} change="up" />
@@ -191,7 +193,7 @@ export default function AssetPage() {
                 tick={{ fontSize: 11, fill: "#464742" }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v)}
+                tickFormatter={(v) => new Intl.NumberFormat(numberLocale, { maximumFractionDigits: 2 }).format(v)}
                 label={{ value: currencySymbol, position: 'top', offset: 10, fill: "#D97757", fontSize: 14, fontWeight: "bold" }}
               />
               <Tooltip

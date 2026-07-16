@@ -55,12 +55,12 @@ vi.mock("next-intl", () => {
 // Mock global del contexto de divisa (F-037/F-042): los componentes usan
 // useCurrency pero los tests renderizan sin CurrencyProvider (mismo patrón
 // que el mock de next-intl). Identidad en USD — convertValue no altera los
-// importes y formatCurrency replica el formato real con símbolo delante,
-// así los asserts existentes sobre precios ($316.22) siguen siendo válidos.
-// Locale fijo "en-US" (no `undefined`/locale del SO): coincide con el fix de
-// CurrencyProvider.tsx real (2026-07-16) — con `undefined`, un runner Linux
-// (CI) y una máquina Windows (local) podían formatear "4000" de forma
-// distinta, rompiendo asserts sobre valores ≥1000 solo en uno de los dos.
+// importes. Locale de formato "es-ES" — fiel al fix real de
+// CurrencyProvider.tsx (2026-07-16): el número se formatea según el idioma
+// de la app (useNumberLocale, sobre next-intl useLocale) en vez del locale
+// del SO/navegador, y el mock de next-intl de este fichero fija useLocale
+// en "es" — por consistencia, este mock usa "es-ES" (coma decimal, punto de
+// millares) en vez de simular otro idioma que la propia app no está usando.
 vi.mock("@/components/providers/CurrencyProvider", () => ({
   CurrencyProvider: ({ children }: { children: unknown }) => children,
   useCurrency: () => ({
@@ -69,7 +69,7 @@ vi.mock("@/components/providers/CurrencyProvider", () => ({
     setCurrency: vi.fn(),
     convertValue: (amountInUSD: number) => amountInUSD,
     formatCurrency: (amountInUSD: number, fractions: number = 2) =>
-      `$${amountInUSD.toLocaleString("en-US", {
+      `$${amountInUSD.toLocaleString("es-ES", {
         minimumFractionDigits: fractions,
         maximumFractionDigits: fractions,
       })}`,
