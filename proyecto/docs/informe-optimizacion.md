@@ -15,11 +15,11 @@
 > | 1.5 | El XGBoost del Lab no alimenta el cono mostrado | ✅ Resuelto | F-043 — predicción integrada y acotada (`quant/dispersion_model.py`) |
 > | 1.6 | Risk-free rate hardcodeado (FRED sin usar) | ✅ Resuelto | FRED (`DGS3MO`) en uso, con fallback documentado |
 > | 2.1 | Llamadas a proveedores externas secuenciales | ✅ Resuelto | `asyncio.gather` ya aplicado en `portfolio_service`, `risk_service`, `wealth_service`, `portfolio_crud_service`, `alerts_service`, `market_overview`, `asset_service` |
-> | 2.2 | Caché con TTL único de 30s para todo | ⚠️ Sigue abierto | Confirmado en `stack-tecnico.md` §1 — sin diferenciar por tipo de dato |
-> | 2.3 | Errores silenciados (`except Exception: pass`) | 🟡 Parcial | `chat_service.py` ya loguea (`logger.exception`/`warning`); `news_service.py` conserva el `except: imported += 1` que falsea el contador y un `commit()` sin log |
+> | 2.2 | Caché con TTL único de 30s para todo | ✅ Resuelto | `services/market_cache.py` — 3 cachés (30s quotes / 10min series / 1h profiles) + last-good sin TTL. *(Corrección 2026-07-16: esta fila se marcó inicialmente "abierto" citando un `stack-tecnico.md` desactualizado.)* |
+> | 2.3 | Errores silenciados (`except Exception: pass`) | ✅ Resuelto (2026-07-16) | `chat_service.py` ya logueaba; `news_service.py` corregido — el contador solo suma tras commit exitoso y los fallos se loguean |
 > | 2.4 | Sin migraciones (Alembic) | ⚠️ Sigue abierto | Confirmado: `Base.metadata.create_all` en lifespan |
-> | 2.5 | Rate limiting solo en 3 endpoints | ⚠️ Sigue abierto | Confirmado: solo `api/chat.py` y `api/portfolios.py` tienen `@limiter.limit` |
-> | 2.6 | Cabeceras de seguridad incompletas / CORS con `*` | 🟡 Parcial | `Strict-Transport-Security` ya se envía (`main.py`); `allow_methods`/`allow_headers` siguen en `["*"]`; sin CSP en frontend |
+> | 2.5 | Rate limiting solo en 3 endpoints | ✅ Resuelto (2026-07-16) | Límites por IP añadidos a `/assets/*`, `/compare`, `/news/fetch`, `/quant/dispersion` |
+> | 2.6 | Cabeceras de seguridad incompletas / CORS con `*` | ✅ Resuelto (2026-07-16) | CORS restringido a métodos/headers reales; CSP + cabeceras añadidas en `next.config.js` |
 > | 2.7 | SQL crudo vs ORM inconsistente | ⚠️ Sigue abierto (aceptado) | Documentado como decisión consciente en `memoria-tfm.md` §6 |
 > | 3.1 | Todo el frontend es Client Component | ⚠️ Sigue abierto | Confirmado: 13/16 páginas siguen `"use client"` |
 > | 3.2 | Sin librería de data-fetching | ⚠️ Sigue abierto (decisión vigente) | Confirmado en `stack-tecnico.md` §1.1 |

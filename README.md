@@ -180,7 +180,7 @@ Plantilla en `proyecto/src/backend/.env.template`.
 | `HUGGINGFACE_API_KEY` | — | Embeddings para búsqueda semántica |
 | `LLM_API_KEY` | — | Clave de NVIDIA NIM (o cualquier proveedor compatible OpenAI) |
 | `LLM_BASE_URL` | `https://integrate.api.nvidia.com/v1` | Endpoint del proveedor LLM |
-| `LLM_MODEL` | `openai/gpt-oss-120b` | Modelo por defecto del chat (ver nota de cuota en sección h) |
+| `LLM_MODEL` | `openai/gpt-oss-120b` | Modelo por defecto del chat en código; la plantilla `.env.template` sugiere `openai/gpt-oss-20b` (más rápido bajo congestión del free tier, ver sección h) |
 | `LLM_ALLOWED_MODELS` | — | CSV de modelos seleccionables por el usuario |
 | `CORS_ORIGINS` | `["http://localhost:3000"]` | Orígenes permitidos |
 | `DEBUG` | `false` | Modo debug |
@@ -309,7 +309,7 @@ El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerra
 - Búsqueda semántica de noticias (RAG) vía embeddings, con fallback a búsqueda por palabra clave si el servicio de embeddings no está disponible.
 
 **Cuenta y cumplimiento**
-- Autenticación completa (registro, login, magic link, recuperación de contraseña vía PKCE server-side).
+- Autenticación completa (registro, login, recuperación de contraseña vía PKCE server-side).
 - Perfil de usuario (datos personales, divisa, perfil de riesgo, cambio de contraseña) y exportación/borrado de datos (derechos GDPR).
 - Internacionalización completa ES/EN (incluida la Landing Page, también para invitados).
 - Avisos de cumplimiento normativo: MiFID II (perfil de riesgo) y EU AI Act (contenido generado por IA).
@@ -333,7 +333,7 @@ Existen dos niveles de acceso para evaluar el proyecto:
 **Cuenta de referencia (funcionalidades completas)**
 - Datos de acceso (usuario y contraseña): facilitados por separado al evaluador/tutor — no se incluye en este documento por motivos de seguridad, al tratarse de una cuenta real y no de una cuenta demo dedicada.
 
-Alternativamente, cualquier evaluador puede registrar su propia cuenta desde `/signup` con un email propio, recibiendo el correo de confirmación al instante. *(Nota: inicialmentese configuró el SMTP de Resend, pero por sus restricciones en cuentas gratuitas, se migró a Google App Passwords para asegurar una evaluación sin fricciones).*
+Alternativamente, cualquier evaluador puede registrar su propia cuenta desde `/signup` con un email propio, recibiendo el correo de confirmación al instante. *(Nota: inicialmente se configuró el SMTP de Resend, pero por sus restricciones en cuentas gratuitas, se migró a Google App Passwords para asegurar una evaluación sin fricciones).*
 
 ### h. APIs gratuitas utilizadas y limitaciones
 
