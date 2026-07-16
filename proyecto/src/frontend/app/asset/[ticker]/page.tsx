@@ -6,7 +6,7 @@ import { api, type AssetDetail, type HistoryPoint } from "@/lib/api"
 import { useAuth } from "@/lib/auth/useAuth"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
 import { useTranslations } from "next-intl"
-import { useNumberLocale } from "@/lib/number-locale"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import AssetLogo from "@/components/ui/AssetLogo"
 import CreateAlertModal from "@/components/alerts/CreateAlertModal"
 import { RequireAuthModal } from "@/components/auth/RequireAuthModal"
@@ -27,7 +27,7 @@ function fmt(n: number | null | undefined, numberLocale: string): string {
   if (Math.abs(n) >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`
   if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`
   if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(1)}K`
-  return n.toLocaleString(numberLocale)
+  return formatNumber(n, numberLocale)
 }
 
 export default function AssetPage() {

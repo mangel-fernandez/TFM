@@ -4,7 +4,7 @@ import { useState, useCallback, useRef, useEffect } from "react"
 import Link from "next/link"
 import { api, type AssetResult } from "@/lib/api"
 import { useTranslations } from "next-intl"
-import { useNumberLocale } from "@/lib/number-locale"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 
 export interface SearchBarProps {
   onSelectAsset?: (ticker: string, name?: string) => void
@@ -94,7 +94,7 @@ export default function SearchBar({ onSelectAsset }: SearchBarProps) {
                 <span className="col-span-2 truncate text-on-surface">{asset.name}</span>
                 <span className="capitalize text-on-surface-variant">{asset.type}</span>
                 <span className="data-value-sm">
-                  {asset.price != null ? `${asset.price.toLocaleString(numberLocale)} ${asset.currency || ""}` : "—"}
+                  {asset.price != null ? `${formatNumber(asset.price, numberLocale)} ${asset.currency || ""}` : "—"}
                 </span>
                 <span className={asset.change_pct != null ? (asset.change_pct >= 0 ? "metric-up" : "metric-down") : ""}>
                   {asset.change_pct != null ? `${asset.change_pct >= 0 ? "+" : ""}${asset.change_pct.toFixed(2)}%` : "—"}

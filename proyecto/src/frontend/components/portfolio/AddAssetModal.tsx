@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 import { api, type AssetResult, type AssetCreateInput } from "@/lib/api"
-import { useNumberLocale } from "@/lib/number-locale"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 
 interface Props {
   open: boolean
@@ -30,9 +30,9 @@ const POPULAR_CRYPTO: AssetResult[] = [
 // Ticker cripto genérico escrito a mano, ej: "DOT-USD" o "dot-usd"
 const RAW_CRYPTO_TICKER = /^[A-Z0-9]{2,10}-USD$/
 
-function formatPrice(price: number | null, currency: string | null, numberLocale: string): string {
+function formatPrice(price: number | null, currency: string | null, numberLocale: string) {
   if (price == null) return "—"
-  return `${price.toLocaleString(numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency || ""}`.trim()
+  return `${formatNumber(price, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency || ""}`.trim()
 }
 
 function ChangePct({ value }: { value: number | null }) {
@@ -156,8 +156,8 @@ export default function AddAssetModal({ open, portfolioId, existingSymbols = [],
                     disabled={isOwned}
                     title={isOwned ? t("already_owned") : undefined}
                     className={`rounded-full border px-3 py-1 text-xs transition-colors ${isOwned
-                        ? "border-divider text-on-surface-variant opacity-40 cursor-not-allowed"
-                        : "border-divider text-on-surface-variant hover:border-accent-terra hover:text-accent-terra"
+                      ? "border-divider text-on-surface-variant opacity-40 cursor-not-allowed"
+                      : "border-divider text-on-surface-variant hover:border-accent-terra hover:text-accent-terra"
                       }`}
                   >
                     {c.name}{isOwned ? " ✓" : ""}

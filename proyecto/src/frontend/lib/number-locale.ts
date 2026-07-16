@@ -21,3 +21,8 @@ export function useNumberLocale(): string {
 export function numberLocaleFor(locale: string): string {
   return locale === "es" ? "es-ES" : "en-US"
 }
+
+/** Formateador seguro que fuerza el separador de miles ('always') para 4 cifras */
+export function formatNumber(val: number, numLocale: string, options?: Intl.NumberFormatOptions): string {
+  return val.toLocaleString(numLocale, { useGrouping: "always" as any, ...options })
+}
