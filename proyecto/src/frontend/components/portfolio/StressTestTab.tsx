@@ -158,7 +158,7 @@ export default function StressTestTab({ portfolioId }: Props) {
                     <Tooltip
                       cursor={{ stroke: 'rgba(0,0,0,0.1)', strokeWidth: 1, strokeDasharray: '4 4' }}
                       contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                      formatter={(value: number, name: string) => [`${currencySymbol}${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, name]}
+                      formatter={(value: number, name: string) => [`${currencySymbol}${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`, name]}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                     <Line type="monotone" dataKey={t("chart_portfolio")} stroke="#9CA3AF" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />

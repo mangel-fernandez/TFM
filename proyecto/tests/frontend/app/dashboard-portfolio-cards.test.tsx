@@ -114,7 +114,7 @@ describe("Dashboard Portfolio Cards — R-008", () => {
     await waitFor(() => {
       // Valor total = 10*200 + 5*400 = 4000
       expect(screen.getByText(/valor total/i)).toBeDefined()
-      expect(screen.getByText(/4000|4\.000/)).toBeDefined()
+      expect(screen.getByText(/4,000/)).toBeDefined()
       expect(screen.getByText(/cambio 24h/i)).toBeDefined()
       expect(screen.getByText(/riesgo/i)).toBeDefined()
     })
@@ -128,7 +128,7 @@ describe("Dashboard Portfolio Cards — R-008", () => {
     render(<PortfolioCards />)
     await waitFor(() => {
       expect(screen.getByText("Mi cartera")).toBeDefined()
-      expect(screen.getByText(/4000|4\.000/)).toBeDefined()
+      expect(screen.getByText(/4,000/)).toBeDefined()
     })
   })
 })

@@ -57,6 +57,10 @@ vi.mock("next-intl", () => {
 // que el mock de next-intl). Identidad en USD — convertValue no altera los
 // importes y formatCurrency replica el formato real con símbolo delante,
 // así los asserts existentes sobre precios ($316.22) siguen siendo válidos.
+// Locale fijo "en-US" (no `undefined`/locale del SO): coincide con el fix de
+// CurrencyProvider.tsx real (2026-07-16) — con `undefined`, un runner Linux
+// (CI) y una máquina Windows (local) podían formatear "4000" de forma
+// distinta, rompiendo asserts sobre valores ≥1000 solo en uno de los dos.
 vi.mock("@/components/providers/CurrencyProvider", () => ({
   CurrencyProvider: ({ children }: { children: unknown }) => children,
   useCurrency: () => ({
@@ -65,7 +69,7 @@ vi.mock("@/components/providers/CurrencyProvider", () => ({
     setCurrency: vi.fn(),
     convertValue: (amountInUSD: number) => amountInUSD,
     formatCurrency: (amountInUSD: number, fractions: number = 2) =>
-      `$${amountInUSD.toLocaleString(undefined, {
+      `$${amountInUSD.toLocaleString("en-US", {
         minimumFractionDigits: fractions,
         maximumFractionDigits: fractions,
       })}`,
