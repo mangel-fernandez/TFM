@@ -561,13 +561,6 @@
       "btn_submit": "Send recovery link",
       "btn_back": "Back"
     },
-    "magic_link_form": {
-      "btn_sending": "Sending...",
-      "btn_submit": "Send access link",
-      "email_label": "Email address",
-      "email_placeholder": "user@example.com",
-      "msg_success": "If the email is valid, you'll receive an access link shortly. Check your inbox."
-    },
     "require_modal": {
       "btn_cancel": "Cancel",
       "btn_login": "Log in",

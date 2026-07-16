@@ -284,7 +284,7 @@ Toda la gestión de contraseñas, tokens de sesión y renovación vive en Supaba
 
 ### OAuth
 
-El proyecto no integra proveedores de identidad social (Google/GitHub) — el alcance de autenticación se limita a email/contraseña y *magic link* (OTP por correo). Sí se usa el flujo **PKCE** (intercambio de código por token en el servidor) específicamente para la recuperación de contraseña, tras detectar y corregir un fallo real: el enlace de recuperación de Supabase usa por defecto un flujo implícito (token en el fragmento `#access_token=...` de la URL) que la ruta `/auth/callback` — pensada para el flujo con `?code=` — descartaba antes de que el SDK pudiera procesar el fragmento, dejando al usuario sin poder cambiar su contraseña. La pantalla de recuperación ahora detecta ese fragmento directamente en cliente.
+El proyecto no integra proveedores de identidad social (Google/GitHub) — el alcance de autenticación se limita a email/contraseña con recuperación por correo. El *magic link* (OTP), previsto en la especificación original, se retiró finalmente por decisión de producto. Sí se usa el flujo **PKCE** (intercambio de código por token en el servidor) específicamente para la recuperación de contraseña, tras detectar y corregir un fallo real: el enlace de recuperación de Supabase usa por defecto un flujo implícito (token en el fragmento `#access_token=...` de la URL) que la ruta `/auth/callback` — pensada para el flujo con `?code=` — descartaba antes de que el SDK pudiera procesar el fragmento, dejando al usuario sin poder cambiar su contraseña. La pantalla de recuperación ahora detecta ese fragmento directamente en cliente.
 
 ### Gestión de sesiones
 

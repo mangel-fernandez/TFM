@@ -168,7 +168,7 @@ Tema visual (cálido/oscuro/índigo institucional), idioma (ES/EN), divisa de vi
 
 ### 4.12 Autenticación y onboarding — `/login` `/signup` `/onboarding` `/reset-password`
 
-Registro, login, magic link y recuperación de contraseña vía PKCE server-side. Onboarding de 3 pasos tras el registro: divisa preferida → tolerancia al riesgo → importación opcional de cartera existente.
+Registro, login y recuperación de contraseña vía PKCE server-side. Onboarding de 3 pasos tras el registro: divisa preferida → tolerancia al riesgo → importación opcional de cartera existente.
 
 ---
 

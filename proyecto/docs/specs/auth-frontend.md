@@ -18,9 +18,9 @@ Esta feature cubre íntegramente la sección **A.2 Frontend** del checklist Fase
 ## Requerimientos
 
 - **R-001:** Cliente Supabase frontend operativo — singleton browser client con `createBrowserClient`, parametrizado por `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, fallando ruidosamente en build/runtime si faltan.
-- **R-002:** Contexto/hook de sesión React (`useAuth()`) que expone `user`, `session`, `isLoading`, `signInWithPassword`, `signUp`, `signInWithOtp`, `signOut`, y se mantiene sincronizado vía `onAuthStateChange`.
+- **R-002:** Contexto/hook de sesión React (`useAuth()`) que expone `user`, `session`, `isLoading`, `signInWithPassword`, `signUp`, `signOut`, y se mantiene sincronizado vía `onAuthStateChange`. *(`signInWithOtp` formó parte del contrato hasta el 2026-07-16, retirado con magic link.)*
 - **R-003:** Página `/signup` con email + contraseña (≥8 caracteres, ≥1 mayúscula, ≥1 número), checkbox de aceptación de Política de Privacidad **obligatorio y no pre-marcado**, checkbox opcional de comunicaciones, y redirección a una pantalla de "verifica tu email" tras éxito.
-- **R-004:** Página `/login` con dos métodos de autenticación (email + contraseña, magic link), mensajes de error claros, redirección a la página de origen tras éxito (parámetro `?next=`), y enlace a `/signup`.
+- **R-004:** Página `/login` con autenticación por email + contraseña, mensajes de error claros, redirección a la página de origen tras éxito (parámetro `?next=`), y enlace a `/signup`. *(El método magic link, previsto originalmente, se retiró por decisión humana el 2026-07-16 — ver R-004.2/R-004.6.)*
 - **R-005:** Topbar reactivo a sesión — extracción del Topbar inline en `app/layout.tsx` a `components/Topbar.tsx` (`"use client"`); muestra "Iniciar sesión" → `/login` para Guest; muestra avatar + menú con "Perfil" y "Cerrar sesión" para usuario autenticado; reacciona en tiempo real a cambios de sesión.
 - **R-006:** Interceptor JWT en `lib/api.ts` que adjunta `Authorization: Bearer <access_token>` cuando hay sesión válida, usando `supabase.auth.getSession()` antes de cada request para garantizar token vigente (refresh automático gestionado por la SDK), y omite el header para Guests.
 - **R-007:** Onboarding `/onboarding` de 3 pasos post-registro (paso 1: divisa base; paso 2: perfil de riesgo; paso 3: importar cartera o saltar) con navegación "Anterior" / "Siguiente" / "Saltar paso" en cada paso y "Saltar todo" disponible desde el primer paso; persistencia en `user_profiles` y `user_preferences` vía endpoints `PATCH /api/user/profile` y `PATCH /api/user/preferences`. La bandera `user_preferences.onboarding_completed BOOLEAN NOT NULL DEFAULT FALSE` (columna nueva añadida en esta feature) controla si el sistema fuerza la redirección a `/onboarding` o no.
@@ -136,11 +136,14 @@ Esta feature cubre íntegramente la sección **A.2 Frontend** del checklist Fase
 **Cuando** introduce email + contraseña correctas y pulsa "Iniciar sesión"
 **Entonces** la sesión se establece, `useAuth()` refleja el nuevo usuario, y se redirige a la ruta indicada por el parámetro `?next=` o, en su ausencia, a `/`.
 
-### R-004.2 — Magic link happy path
+### R-004.2 — Magic link happy path `[RETIRADO 2026-07-16]`
 
-**Dado** un usuario en `/login` que elige la pestaña/opción "Magic link"
-**Cuando** introduce un email registrado y pulsa "Enviarme el enlace"
-**Entonces** se invoca `signInWithOtp({ email })` y se muestra una confirmación "Revisa tu email"; el TTL del enlace lo gestiona Supabase (no se implementa temporizador propio).
+> Retirado por decisión humana: la aplicación no ofrece magic link. El rediseño
+> Stitch de LoginCard (2026-07-02) eliminó la pestaña; la discrepancia quedó
+> documentada el 2026-07-04 y se resolvió el 2026-07-16 retirando el requisito
+> (en lugar de restaurar la UI). `MagicLinkForm.tsx`, `signInWithOtp` en
+> `AuthProvider` y los tests asociados fueron eliminados. La recuperación de
+> acceso se cubre con el flujo de "Olvidé mi contraseña" (`resetPasswordForEmail`).
 
 ### R-004.3 — Credenciales inválidas
 
@@ -160,11 +163,12 @@ Esta feature cubre íntegramente la sección **A.2 Frontend** del checklist Fase
 **Cuando** completa el login con éxito
 **Entonces** es redirigido a `/portfolio/new` y no a la raíz; el parámetro `next` se sanea en cliente para prevenir open-redirect (sólo se permiten rutas internas que empiecen por `/`).
 
-### R-004.6 — Magic link de cuenta inexistente
+### R-004.6 — Magic link de cuenta inexistente `[RETIRADO 2026-07-16]`
 
-**Dado** un Guest en `/login` solicitando magic link para un email no registrado
-**Cuando** envía el formulario
-**Entonces** la UI muestra el mismo mensaje genérico "Revisa tu email" (no revela si la cuenta existe); el comportamiento de Supabase no se modifica.
+> Retirado junto con R-004.2 (magic link descartado). La propiedad de no
+> enumeración de usuarios se mantiene en los flujos vigentes: login con
+> credenciales inválidas (R-004.3) y recuperación de contraseña usan mensajes
+> neutros que no revelan si la cuenta existe.
 
 ### R-004.7 — Error de red durante el login
 
@@ -522,7 +526,7 @@ Si la constraint ya existe con el mismo nombre, Postgres falla con `42710` — e
 - **Sincronización entre pestañas:** R-005.4 — `onAuthStateChange` + `localStorage` events de Supabase mantienen el Topbar sincronizado sin recarga.
 - **Open-redirect en `?next=`:** R-004.5 — saneamiento cliente (sólo rutas internas que comienzan por `/`, sin `//` ni `http`).
 - **Email ya registrado en signup:** R-003.4 — mensaje neutro, sin enumerar usuarios.
-- **Magic link a cuenta inexistente:** R-004.6 — mismo mensaje genérico que el caso real.
+- ~~**Magic link a cuenta inexistente:** R-004.6~~ — retirado 2026-07-16 (magic link descartado); la no-enumeración se cubre en R-004.3.
 - **Email no verificado intentando login:** R-004.4 — mensaje específico + reenvío.
 - **Confirmación de email deshabilitada en Supabase Free sin SMTP:** se controla por configuración del proyecto Supabase (`Auth → Email → Confirm email`), no por código; en dev puede desactivarse, en prod se activa cuando hay SMTP propio. La Spec admite ambos estados sin cambio de comportamiento.
 - **Onboarding interrumpido:** R-007.5/R-007.7 — "Saltar todo" siempre disponible; errores de red no bloquean.
@@ -541,7 +545,7 @@ Si la constraint ya existe con el mismo nombre, Postgres falla con `42710` — e
 | R-001 | Auth / config | Frontend usa exclusivamente `anon key` pública; nunca `service_role`. Variables `NEXT_PUBLIC_*` por diseño quedan en el bundle del cliente — la confidencialidad de los datos depende de RLS en Supabase, no de la clave. |
 | R-002 | Sesiones | Token de sesión almacenado por la SDK Supabase (cookies SameSite=Lax + localStorage), nunca en variables globales del cliente accesibles fuera del provider. Suscripción a `onAuthStateChange` desmontable. |
 | R-003 | Input + datos personales (GDPR) | Validación cliente **y** server-side de contraseña (Supabase aplica reglas server-side configurables). Checkbox de privacidad obligatorio no pre-marcado. Confirmación de email obligatoria antes de poder ejecutar acciones autenticadas (cuando esté habilitada en Supabase). Rate limiting de signup (Supabase incluye protección anti-abuso por defecto en email; documentar la limitación). |
-| R-004 | Auth | Mensajes de error neutros para no enumerar usuarios (R-004.3, R-004.6). Magic link con TTL gestionado por Supabase. Saneamiento del parámetro `?next=` para evitar open-redirect (R-004.5). |
+| R-004 | Auth | Mensajes de error neutros para no enumerar usuarios (R-004.3). Saneamiento del parámetro `?next=` para evitar open-redirect (R-004.5). *(La fila mencionaba magic link, retirado 2026-07-16.)* |
 | R-005 | Sesión / UI | Estado de sesión se lee de la SDK, no se reconstruye desde el DOM. No se renderizan datos del usuario antes de que el hook resuelva (R-005.4). |
 | R-006 | Tokens en tránsito | Header `Authorization: Bearer` sólo cuando hay sesión válida; token leído justo antes de cada fetch (R-006.1). 401 dispara cierre de sesión local + redirección a login (R-006.4). No se loguea el token en consola ni en errores capturados. CORS del backend ya restringe orígenes (§3.3.4) — no se usa `*` en producción. |
 | R-007 | Datos personales | Persistencia mediante endpoints protegidos por `get_current_user`; ningún campo del onboarding va por canales públicos. "Saltar" es seguro: no escribe valores parciales. |
@@ -623,9 +627,8 @@ Topbar ("use client")                ← components/Topbar.tsx (extraído del in
     └── UserMenu (Avatar + DropdownMenu: ProfileLink, LogoutButton)
 
 LoginPage → LoginCard
-├── MethodTabs ("password" | "magic")
-├── LoginForm (email + password + submit + ErrorAlert + ResendVerifyLink condicional)
-└── MagicLinkForm (email + submit + SuccessMessage)
+└── LoginForm (email + password + submit + ErrorAlert + ResendVerifyLink condicional)
+    (MethodTabs y MagicLinkForm retirados 2026-07-16 con magic link)
 
 SignupPage → SignupCard → SignupForm
 ├── EmailInput
@@ -651,7 +654,7 @@ ProfileView ("use client", useRequireAuth())
 ### Hooks y helpers nuevos
 
 - `lib/supabase.ts` — singleton `createBrowserClient`, fail-loud en build/runtime si faltan env vars.
-- `lib/auth/AuthProvider.tsx` + `lib/auth/useAuth.ts` — Context API con `user`, `session`, `isLoading`, `signInWithPassword`, `signUp`, `signInWithOtp`, `signOut`.
+- `lib/auth/AuthProvider.tsx` + `lib/auth/useAuth.ts` — Context API con `user`, `session`, `isLoading`, `signInWithPassword`, `signUp`, `signOut`. *(`signInWithOtp` eliminado el 2026-07-16 junto con magic link.)*
 - `lib/auth/useRequireAuth.ts` — bloquea render con `FullPageSpinner` síncrono mientras `isLoading: true` (evita flash R-009.3); redirect a `/login?next=` si `!user`.
 - `lib/auth-redirect.ts` — `sanitizeNextUrl(raw): string` (sólo rutas internas que empiezan por `/`, sin `//` ni `http`).
 - `lib/api.ts` (edición) — interceptor JWT que lee `supabase.auth.getSession()` justo antes de cada fetch (incluido en cada retry); handler de 401 que dispara `signOut()` + redirect.
@@ -719,7 +722,8 @@ Tokens: `surface`, `paper-base`, `surface-container-low`, `ink-primary`, `accent
 
 - **OAuth Google / GitHub:** explícitamente fuera del MVP por §3.1 (post-MVP).
 - **Tier de pago / Premium:** no existe en MVP (§2.1).
-- **Recuperación de contraseña ("Olvidé mi contraseña"):** flujo `resetPasswordForEmail` queda como mejora cercana; en MVP los usuarios pueden usar magic link como vía de recuperación. Si se decide incluir, se trata como feature aparte.
+- **Magic link (`signInWithOtp`):** retirado por decisión humana el 2026-07-16 (R-004.2/R-004.6). La recuperación de acceso se cubre con el flujo "Olvidé mi contraseña".
+- **Recuperación de contraseña ("Olvidé mi contraseña"):** ~~queda como mejora cercana~~ — implementada posteriormente (flujo `resetPasswordForEmail` + `/reset-password` con detección del fragmento implícito, hotfix 2026-07-13).
 - **Cambio de email / cambio de contraseña desde `/profile`:** no se incluye en MVP; será feature posterior.
 - **2FA / MFA:** fuera de MVP.
 - **Edición avanzada de perfil (avatar custom, biografía):** fuera de MVP.

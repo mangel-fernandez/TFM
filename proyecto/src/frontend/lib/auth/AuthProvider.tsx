@@ -10,7 +10,6 @@ export interface AuthContextValue {
   isLoading: boolean
   signInWithPassword(args: { email: string; password: string }): Promise<{ data: any; error: any }>
   signUp(args: { email: string; password: string }): Promise<{ data: any; error: any }>
-  signInWithOtp(args: { email: string }): Promise<{ data: any; error: any }>
   signOut(): Promise<{ error: any }>
   resetPasswordForEmail(email: string): Promise<{ error: any }>
   updatePassword(password: string): Promise<{ error: any }>
@@ -58,7 +57,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
         }),
-      signInWithOtp: (args) => supabase.auth.signInWithOtp(args),
       signOut: () => supabase.auth.signOut(),
       // El enlace de recuperación usa el flujo implícito (token en el
       // fragmento #access_token=...), no PKCE: /auth/callback solo sabe leer

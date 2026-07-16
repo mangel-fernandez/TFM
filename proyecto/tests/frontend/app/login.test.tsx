@@ -1,16 +1,16 @@
 /**
- * Tests F-012 R-004 — Página /login + LoginCard + LoginForm + MagicLinkForm
+ * Tests F-012 R-004 — Página /login + LoginCard + LoginForm
  *
- * Spec: proyecto/docs/specs/auth-frontend.md — Escenario R-004 (sub-escenarios .1 a .7)
- * Targets (NO existen aún → rojo válido por ausencia de lógica):
+ * Spec: proyecto/docs/specs/auth-frontend.md — Escenario R-004 (sub-escenarios .1 a .7;
+ * R-004.2 y R-004.6 retirados el 2026-07-16 al descartarse magic link).
+ * Targets:
  *   - proyecto/src/frontend/app/login/page.tsx
  *   - proyecto/src/frontend/components/auth/LoginCard.tsx
  *   - proyecto/src/frontend/components/auth/LoginForm.tsx
- *   - proyecto/src/frontend/components/auth/MagicLinkForm.tsx
  *
  * Convención: cada `it()` incluye el ID R-004.X para trazabilidad Spec ↔ test.
  * Mocks:
- *   - `@/lib/auth/useAuth` — signInWithPassword y signInWithOtp controlables.
+ *   - `@/lib/auth/useAuth` — signInWithPassword controlable.
  *   - `next/navigation` — useRouter().push observable + useSearchParams reconfigurable por test.
  */
 
@@ -23,7 +23,6 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 // ─────────────────────────────────────────────────────────────────────────────
 const authMocks = {
   signInWithPassword: vi.fn(),
-  signInWithOtp: vi.fn(),
   signUp: vi.fn(),
   signOut: vi.fn(),
 }
@@ -34,7 +33,6 @@ vi.mock("@/lib/auth/useAuth", () => {
     session: null,
     isLoading: false,
     signInWithPassword: (...args: unknown[]) => authMocks.signInWithPassword(...args),
-    signInWithOtp: (...args: unknown[]) => authMocks.signInWithOtp(...args),
     signUp: (...args: unknown[]) => authMocks.signUp(...args),
     signOut: (...args: unknown[]) => authMocks.signOut(...args),
   })
@@ -73,15 +71,7 @@ function inputByLabel(label: RegExp): HTMLInputElement {
   return screen.getByLabelText(label) as HTMLInputElement
 }
 
-async function switchToMagicTab() {
-  // Selectores tolerantes a variantes de copy y a tab/button.
-  const magic = screen.getByRole("tab", { name: /magic|enlace/i })
-  await act(async () => {
-    fireEvent.click(magic)
-  })
-}
-
-describe("R-004 — Página /login + LoginCard + LoginForm + MagicLinkForm", () => {
+describe("R-004 — Página /login + LoginCard + LoginForm", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.resetModules()
@@ -91,7 +81,6 @@ describe("R-004 — Página /login + LoginCard + LoginForm + MagicLinkForm", () 
       data: { user: { email: "ada@example.com" }, session: { access_token: "TOKEN_X" } },
       error: null,
     })
-    authMocks.signInWithOtp.mockResolvedValue({ data: {}, error: null })
   })
 
   afterEach(() => {
@@ -130,37 +119,10 @@ describe("R-004 — Página /login + LoginCard + LoginForm + MagicLinkForm", () 
   })
 
   // ───────────────────────────────────────────────────────────────────────
-  // R-004.2 — Magic link happy path
-  // DISCREPANCIA (2026-07-04): el rediseño Stitch de LoginCard eliminó la
-  // pestaña de magic link (ahora ofrece password + recuperar contraseña).
-  // MagicLinkForm.tsx existe pero no está montado. Pendiente decisión humana:
-  // restaurar magic link en la UI o retirar R-004.2/.6 de la spec
-  // auth-frontend.md. Ver .harness/memory/decisions-log.md 2026-07-04.
+  // R-004.2 — RETIRADO (2026-07-16): decisión humana de no ofrecer magic
+  // link. El requisito se marcó como retirado en la spec auth-frontend.md y
+  // MagicLinkForm.tsx se eliminó. Historial: decisions-log.md 2026-07-04.
   // ───────────────────────────────────────────────────────────────────────
-  it.skip("R-004.2 — magic link happy path llama signInWithOtp({email}) y muestra confirmación", async () => {
-    const LoginPage = await loadLoginPage()
-    render(<LoginPage />)
-
-    await switchToMagicTab()
-
-    const email = inputByLabel(/correo electr|email/i)
-    fireEvent.change(email, { target: { value: "ada@example.com" } })
-
-    const submit = screen.getByRole("button", { name: /enviar|env[íi]ame|magic|enlace/i })
-    await act(async () => {
-      fireEvent.click(submit)
-    })
-
-    await waitFor(() => {
-      expect(authMocks.signInWithOtp).toHaveBeenCalledTimes(1)
-    })
-    const call = authMocks.signInWithOtp.mock.calls[0][0] as { email: string }
-    expect(call.email).toBe("ada@example.com")
-
-    await waitFor(() => {
-      expect(screen.getByText(/revisa tu email/i)).toBeInTheDocument()
-    })
-  })
 
   // ───────────────────────────────────────────────────────────────────────
   // R-004.3 — Credenciales inválidas
@@ -271,31 +233,9 @@ describe("R-004 — Página /login + LoginCard + LoginForm + MagicLinkForm", () 
   })
 
   // ───────────────────────────────────────────────────────────────────────
-  // R-004.6 — Magic link de cuenta inexistente — mensaje neutro
-  // DISCREPANCIA (2026-07-04): skip por el mismo motivo que R-004.2 (la UI
-  // actual no expone magic link). Ver nota en R-004.2.
+  // R-004.6 — RETIRADO (2026-07-16): mismo motivo que R-004.2 (magic link
+  // descartado por decisión humana; requisito retirado en la spec).
   // ───────────────────────────────────────────────────────────────────────
-  it.skip("R-004.6 — magic link a cuenta inexistente muestra el mismo mensaje neutro (no enumera)", async () => {
-    // La SDK trata cuentas inexistentes como "no error" para no enumerar.
-    authMocks.signInWithOtp.mockResolvedValue({ data: {}, error: null })
-
-    const LoginPage = await loadLoginPage()
-    render(<LoginPage />)
-
-    await switchToMagicTab()
-
-    fireEvent.change(inputByLabel(/correo electr|email/i), { target: { value: "ghost@example.com" } })
-    const submit = screen.getByRole("button", { name: /enviar|env[íi]ame|magic|enlace/i })
-    await act(async () => {
-      fireEvent.click(submit)
-    })
-
-    // Copy idéntico al happy path (R-004.2). No debe aparecer nada que revele "no existe".
-    await waitFor(() => {
-      expect(screen.getByText(/revisa tu email/i)).toBeInTheDocument()
-    })
-    expect(screen.queryByText(/no existe|no está registrado/i)).toBeNull()
-  })
 
   // ───────────────────────────────────────────────────────────────────────
   // R-004.7 — Error de red durante el login
