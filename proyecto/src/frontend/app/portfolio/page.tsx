@@ -14,6 +14,7 @@ import SearchBar from "@/components/SearchBar"
 import { useTranslations } from "next-intl"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, ReferenceLine } from "recharts"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import AssetLogo from "@/components/ui/AssetLogo"
 
 type TabKey = "holdings" | "risk" | "stress" | "rebalance"
@@ -42,6 +43,7 @@ export default function PortfolioPage() {
 function PortfolioPageInner() {
   const { user } = useAuth()
   const { formatCurrency } = useCurrency()
+  const numberLocale = useNumberLocale()
   const searchParams = useSearchParams()
   const requestedId = searchParams.get("id")
   const t = useTranslations("headers")
@@ -603,35 +605,29 @@ function PortfolioPageInner() {
                             <td className="px-4 py-3"><span className="label-caps">{a.asset_type}</span></td>
                             <td className="px-4 py-2.5 text-right">
                               {editingAssetId === a.id ? (
-                                <div className="flex flex-col items-end gap-1.5">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-[10px] uppercase tracking-wide text-on-surface-variant">{w("edit_qty_label")}</span>
-                                    <input
-                                      type="number"
-                                      value={editAssetQty}
-                                      onChange={(e) => setEditAssetQty(e.target.value)}
-                                      aria-label={w("edit_qty_label")}
-                                      className="input w-24 text-right"
-                                    />
-                                  </div>
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-[10px] uppercase tracking-wide text-accent-terra font-semibold">{w("edit_price_label")}</span>
-                                    <input
-                                      type="number"
-                                      value={editAssetPrice}
-                                      onChange={(e) => setEditAssetPrice(e.target.value)}
-                                      aria-label={`${w("edit_price_label")} (${a.currency})`}
-                                      placeholder={w("edit_price_label")}
-                                      min="0"
-                                      step="any"
-                                      className="input w-24 text-right"
-                                    />
-                                    {/* Moneda propia del activo (la que cotiza en bolsa), no la
-                                        preferencia de visualización del usuario — evita que cambiar
-                                        de moneda en otra pantalla reinterprete este número (bug
-                                        reportado 2026-07-12: precio medio sin moneda visible). */}
-                                    <span className="text-[10px] font-medium text-on-surface-variant">{a.currency}</span>
-                                  </div>
+                                <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 gap-y-2 items-center justify-end">
+                                  <span className="text-[10px] uppercase tracking-wide text-on-surface-variant text-right">
+                                    {w("edit_qty_label")}
+                                  </span>
+                                  <input
+                                    type="number"
+                                    value={editAssetQty}
+                                    onChange={(e) => setEditAssetQty(e.target.value)}
+                                    aria-label={w("edit_qty_label")}
+                                    className="input w-24 text-right"
+                                  />
+                                  <span className="w-5"></span>
+
+                                  <span className="text-[10px] uppercase tracking-wide text-accent-terra font-semibold text-right flex items-center justify-end">
+                                    {w("edit_price_label")}
+                                  </span>
+                                  <PriceInput
+                                    value={editAssetPrice}
+                                    onChange={(v) => setEditAssetPrice(v)}
+                                    locale={numberLocale}
+                                    w="w-24"
+                                  />
+                                  <span className="text-[10px] font-medium text-on-surface-variant w-5 text-left">{a.currency}</span>
                                 </div>
                               ) : (
                                 <span className="data-value-sm">{a.quantity}</span>
@@ -755,5 +751,24 @@ function MetricItem({ label, value }: { label: string; value: string }) {
       <p className="label-caps">{label}</p>
       <p className="mt-1.5 data-value">{value}</p>
     </div>
+  )
+}
+
+function PriceInput({ value, onChange, locale, w }: { value: string; onChange: (v: string) => void; locale: string; w: string }) {
+  const [focused, setFocused] = useState(false);
+  const parsed = parseFloat(value);
+  const display = focused || isNaN(parsed) ? value : formatNumber(parsed, locale, { maximumFractionDigits: 6 });
+
+  return (
+    <input
+      type={focused ? "number" : "text"}
+      value={display}
+      onChange={(e) => onChange(e.target.value)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      min="0"
+      step="any"
+      className={`input ${w} text-right`}
+    />
   )
 }
