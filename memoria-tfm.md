@@ -448,6 +448,7 @@ Vista de aterrizaje del usuario autenticado: resumen de cartera principal, monit
 - Tres fallos independientes enmascarándose entre sí en la verificación de sesión en producción: el backend esperaba JWT HS256 legacy mientras Supabase firmaba con claves asimétricas ES256; `DATABASE_URL` apuntaba a un host resoluble solo por IPv6 inalcanzable desde Render; y el primer fallo impedía que el segundo se manifestara con claridad. Cada corrección desenmascaró el siguiente síntoma — documentado como caso de estudio de diagnóstico en capas.
 - Un ticker con error tipográfico (p. ej. `APPL` en vez de `AAPL`) silenciaba una alerta de precio para siempre sin avisar al usuario, al no resolver cotización en Finnhub — corregido de raíz sustituyendo el campo de texto libre por una búsqueda con selección de resultados reales.
 - Un `<button>` sin `cursor-pointer` explícito generó reportes de "el logout no funciona" en producción cuando el código era correcto — causa raíz puramente de percepción visual, no de lógica.
+- El formateo de divisas (`CurrencyProvider.formatCurrency`) usaba `toLocaleString(undefined, ...)`, delegando en el locale del sistema operativo/navegador: dos usuarios con la misma divisa seleccionada en la app podían ver `"4,000.00"`, `"4.000,00"` o `"4000,00"` según el locale de su equipo, sin relación con el idioma elegido en la propia aplicación. Invisible en desarrollo porque el locale local producía por casualidad un formato que coincidía con las aserciones de test existentes; aflorado al ejecutar la suite en un entorno distinto (CI en Linux) por primera vez. Corregido fijando el locale (`"en-US"`) explícitamente en los 3 puntos de formateo.
 
 ### Soluciones adoptadas
 
@@ -494,10 +495,11 @@ Cada corrección de bug documentada en este proyecto se acompaña de un test de 
 ### Mejoras
 
 - Migrar la gestión de esquema de base de datos de `create_all` a **Alembic** con historial de migraciones versionado.
-- Diferenciar el TTL de la caché por tipo de dato (cotizaciones ~30-60s, velas 1-4h, perfiles 24h, noticias 10-15min).
 - Añadir un índice aproximado (`IVFFlat`/`HNSW`) sobre la columna de embeddings cuando el volumen de noticias lo justifique.
-- Integrar un **CI** en GitHub Actions (backend: `ruff` + `pytest`; frontend: `eslint` + `vitest` + `next build`) — hoy la verificación es manual vía el propio framework Harness.
 - Incorporar observabilidad real en producción (Sentry nivel gratuito, tanto backend como frontend).
+- Limpiar la deuda de `react-hooks/set-state-in-effect` (41 avisos en 21 ficheros, bajada a `warn` el 2026-07-16 para no bloquear el CI con un refactor masivo de golpe) fichero a fichero.
+
+> **Completado desde la redacción inicial de esta memoria (2026-07-16):** caché diferenciada por tipo de dato (30s/10min/1h + last-good, ya implementada, la mención anterior de "pendiente" estaba desactualizada), **CI en GitHub Actions** (`.github/workflows/ci.yml` — backend `ruff`+`pytest`+cobertura, frontend `tsc`+`eslint`+`vitest`+`next build`, en cada push/PR), y **medición de cobertura de tests** (~70% backend, ~68% frontend). Ver sección 16.
 
 ### Escalabilidad
 
