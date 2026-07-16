@@ -15,6 +15,21 @@ export default defineConfig({
     include: [
       "../../tests/frontend/**/*.{test,spec}.{ts,tsx}",
     ],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html"],
+      include: ["app/**", "components/**", "lib/**"],
+      exclude: ["**/*.d.ts", "**/node_modules/**", "**/.next/**"],
+    },
+    // La instrumentación v8 añade contención de CPU suficiente para que,
+    // corriendo los 31 ficheros en paralelo, algún waitFor de
+    // portfolio-workspace.test.tsx falle de forma intermitente (~1/3 de las
+    // veces) aunque el mismo test aislado o sin --coverage pase siempre.
+    // Solo bajo --coverage se limita a un fork único (secuencial): quita la
+    // contención a cambio de una corrida más lenta, aceptable porque no es
+    // el comando que gatea cada commit (ese sigue siendo `vitest run` sin
+    // cobertura, en paralelo, ya verificado estable en 216/216 repetidas veces).
+    fileParallelism: !process.argv.includes("--coverage"),
   },
   resolve: {
     alias: {

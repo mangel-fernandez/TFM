@@ -82,6 +82,8 @@
 | Ejecutar tests frontend | `cd src/frontend && npm test` |
 | Ejecutar tests un fichero (backend) | `cd src/backend && pytest tests/ruta/test.py -v` |
 | Ejecutar tests un fichero (frontend) | `cd src/frontend && npm test -- --run ruta/test.tsx` |
+| **Cobertura backend** | `cd .. && src/backend/.venv/Scripts/python.exe -m pytest tests/backend --cov --cov-report=term-missing` (config en `pyproject.toml`; ~70% a 2026-07-16) |
+| **Cobertura frontend** | `cd src/frontend && npx vitest run --coverage` (config en `vitest.config.ts`; ejecuta ficheros en secuencial solo bajo `--coverage` — la instrumentación v8 añade contención suficiente para hacer intermitente un `waitFor` bajo paralelismo completo; ~68% a 2026-07-16) |
 | Verificar proyecto | `.\infra\verify.ps1` o `./infra/verify.sh` — **ejecuta ambas suites** (pytest + vitest run) además de estructura/C3/Tanda B |
 | Smoke bootstrap | `.\infra\smoke_bootstrap.ps1` o `./infra/smoke_bootstrap.sh` |
 | Linter backend | `cd src/backend && ruff check .` |

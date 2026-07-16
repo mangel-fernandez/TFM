@@ -97,6 +97,7 @@ venv/
 htmlcov/
 coverage.xml
 *.lcov
+coverage/
 
 # =============================================================================
 # HERRAMIENTAS DE ANÁLISIS EXTERNAS (no son parte del proyecto)

@@ -50,5 +50,6 @@ python-dotenv>=1.0.0
 # ── dev ──────────────────────────────────────
 pytest>=8.0.0
 pytest-asyncio>=0.24.0
+pytest-cov>=5.0.0
 ruff>=0.6.0
 pip-audit>=2.7.0

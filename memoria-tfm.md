@@ -467,9 +467,11 @@ Cifras verificadas ejecutando ambas suites directamente (no copiadas de notas hi
 
 | Suite | Framework | Ficheros | Tests | Resultado |
 |---|---|---|---|---|
-| Backend | pytest + pytest-asyncio | 19 | 166 | 165 pass · 1 xfail |
-| Frontend | Vitest + Testing Library | 31 | 218 | 216 pass · 2 skip |
+| Backend | pytest + pytest-asyncio | 19 | 168 | 167 pass · 1 xfail |
+| Frontend | Vitest + Testing Library | 31 | 216 | 216 pass · 0 skip |
 | E2E | Playwright (build de producción) | 1 | 1 | 1 pass |
+
+Medición de cobertura de código (`pytest-cov` / `@vitest/coverage-v8`, añadida 2026-07-16): **~70% backend** (statements) y **~68% frontend** (statements), sin configuración adicional más allá de excluir tests/artefactos de build. Comandos exactos en `stack-tecnico.md` §2.
 
 9 de las 30 funcionalidades pasaron por la doble puerta de seguridad (revisor funcional + auditor de seguridad independiente), reservada para el trabajo que toca autenticación, datos personales o superficies de riesgo equivalente.
 

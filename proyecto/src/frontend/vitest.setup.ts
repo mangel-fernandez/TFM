@@ -1,6 +1,14 @@
 import "@testing-library/jest-dom"
+import { configure } from "@testing-library/react"
 import { vi } from "vitest"
 import esMessages from "./messages/es.json"
+
+// El timeout por defecto de waitFor (1000ms) es marginal al correr la suite
+// completa con instrumentación de cobertura (@vitest/coverage-v8): la carga
+// de CPU añadida empuja algún waitFor por encima del límite aunque el mismo
+// test, aislado o sin cobertura, pase con margen. 5s da colchón sin ocultar
+// una espera realmente rota (que fallaría igual, solo que más tarde).
+configure({ asyncUtilTimeout: 5000 })
 
 // La suite debe ser hermética: lib/supabase.ts lanza en import si faltan las
 // vars NEXT_PUBLIC_*, y cargar el .env.local real haría depender los tests
