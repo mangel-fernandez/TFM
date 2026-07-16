@@ -12,6 +12,14 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
+    // El runner compartido de GitHub Actions (2 vCPU, sin caché caliente) es
+    // notablemente más lento para trabajo JS que una máquina de desarrollo
+    // moderna: dashboard-portfolio-cards.test.tsx (R-008.5/.6) superó el
+    // testTimeout por defecto de Vitest (5000ms) solo en CI, nunca en local
+    // (detectado 2026-07-16 en la primera corrida real de ci.yml). No es un
+    // test roto ni lento de por sí — es margen insuficiente para hardware
+    // más lento.
+    testTimeout: 15000,
     include: [
       "../../tests/frontend/**/*.{test,spec}.{ts,tsx}",
     ],
