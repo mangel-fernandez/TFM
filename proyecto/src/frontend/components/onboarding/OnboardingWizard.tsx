@@ -100,7 +100,7 @@ export function OnboardingWizard() {
       {step === 3 ? <OnboardingStepImportPortfolio /> : null}
 
       {error ? (
-        <p className="text-sm text-red-600 mt-4" role="alert">
+        <p className="text-sm text-error mt-4" role="alert">
           {error}
         </p>
       ) : null}
@@ -115,7 +115,7 @@ export function OnboardingWizard() {
         onFinish={handleFinish}
       />
 
-      <p className="text-xs text-gray-500 mt-6">
+      <p className="text-xs text-on-surface-variant mt-6">
         {t("skip_info")}
       </p>
     </section>

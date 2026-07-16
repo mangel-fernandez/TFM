@@ -38,11 +38,11 @@ export function RequireAuthModal({ isOpen, context, onClose }: RequireAuthModalP
       aria-labelledby="require-auth-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
     >
-      <div className="bg-white rounded-lg shadow-lg p-6 max-w-md w-full mx-4">
-        <h2 id="require-auth-modal-title" className="text-lg font-semibold mb-2">
+      <div className="card w-full max-w-md p-6 mx-4 shadow-lg">
+        <h2 id="require-auth-modal-title" className="text-lg font-semibold text-ink-primary mb-2">
           {t("title")}
         </h2>
-        <p className="text-sm text-gray-700 mb-4">{copy}</p>
+        <p className="text-sm text-on-surface-variant mb-4">{copy}</p>
         <div className="flex gap-2 justify-end">
           <button
             type="button"

@@ -30,6 +30,9 @@ export default function AssetLogo({ ticker, size = 48, className = "" }: AssetLo
 
     return (
         <div
+            // bg-white deliberado (no token): los logos del CDN están diseñados
+            // sobre fondo claro (muchos con blanco incorporado) — un chip blanco
+            // uniforme evita "cuadros" blancos dentro de chips oscuros en dark.
             className={`rounded-xl bg-white border border-outline-variant/20 flex items-center justify-center flex-shrink-0 overflow-hidden relative shadow-sm ${className}`}
             style={{ width: size, height: size }}
         >

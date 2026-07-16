@@ -5,12 +5,6 @@ import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth/useAuth"
 import { api, type UserMeResponse } from "@/lib/api"
 import { CURRENCIES, RISK_PROFILES } from "@/lib/constants"
-
-const RISK_LABEL: Record<string, string> = {
-  conservative: "Conservador",
-  moderate: "Moderado",
-  aggressive: "Agresivo",
-}
 import { ExportDataButton } from "./ExportDataButton"
 import { DeleteAccountModal } from "./DeleteAccountModal"
 import { ChangePasswordForm } from "./ChangePasswordForm"
@@ -24,6 +18,7 @@ import { ChangePasswordForm } from "./ChangePasswordForm"
 export function ProfileView() {
   const { user } = useAuth()
   const t = useTranslations("profile.view")
+  const tRisk = useTranslations("risk_profiles")
   const [data, setData] = useState<UserMeResponse | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [editFirstName, setEditFirstName] = useState<string>("")
@@ -79,16 +74,16 @@ export function ProfileView() {
 
       <dl className="space-y-2 mb-6">
         <div className="flex gap-2">
-          <dt className="w-40 text-sm text-gray-600">{t("lbl_email")}</dt>
+          <dt className="w-40 text-sm text-on-surface-variant">{t("lbl_email")}</dt>
           <dd className="text-sm">{user?.email ?? data?.profile.email ?? ""}</dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">{t("lbl_name")}</dt>
+          <dt className="w-40 text-sm text-on-surface-variant">{t("lbl_name")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <input
                 type="text"
-                aria-label="Nombre"
+                aria-label={t("lbl_name")}
                 value={editFirstName}
                 onChange={(e) => setEditFirstName(e.target.value)}
                 maxLength={80}
@@ -100,12 +95,12 @@ export function ProfileView() {
           </dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">{t("lbl_last_name")}</dt>
+          <dt className="w-40 text-sm text-on-surface-variant">{t("lbl_last_name")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <input
                 type="text"
-                aria-label="Apellidos"
+                aria-label={t("lbl_last_name")}
                 value={editLastName}
                 onChange={(e) => setEditLastName(e.target.value)}
                 maxLength={120}
@@ -117,12 +112,12 @@ export function ProfileView() {
           </dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">{t("lbl_birth")}</dt>
+          <dt className="w-40 text-sm text-on-surface-variant">{t("lbl_birth")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <input
                 type="date"
-                aria-label="Fecha de nacimiento"
+                aria-label={t("lbl_birth")}
                 value={editBirthDate}
                 onChange={(e) => setEditBirthDate(e.target.value)}
                 min="1900-01-01"
@@ -135,11 +130,11 @@ export function ProfileView() {
           </dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">{t("lbl_currency")}</dt>
+          <dt className="w-40 text-sm text-on-surface-variant">{t("lbl_currency")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <fieldset className="flex gap-3">
-                <legend className="sr-only">Divisa</legend>
+                <legend className="sr-only">{t("lbl_currency")}</legend>
                 {CURRENCIES.map((c) => (
                   <label key={c} className="flex items-center gap-1">
                     <input
@@ -159,11 +154,11 @@ export function ProfileView() {
           </dd>
         </div>
         <div className="flex gap-2 items-center">
-          <dt className="w-40 text-sm text-gray-600">{t("lbl_risk")}</dt>
+          <dt className="w-40 text-sm text-on-surface-variant">{t("lbl_risk")}</dt>
           <dd className="text-sm">
             {isEditing ? (
               <fieldset className="flex gap-3">
-                <legend className="sr-only">Perfil de riesgo</legend>
+                <legend className="sr-only">{t("lbl_risk")}</legend>
                 {RISK_PROFILES.map((r) => (
                   <label key={r} className="flex items-center gap-1">
                     <input
@@ -173,19 +168,23 @@ export function ProfileView() {
                       checked={editRisk === r}
                       onChange={() => setEditRisk(r)}
                     />
-                    {RISK_LABEL[r] ?? r}
+                    {tRisk(r)}
                   </label>
                 ))}
               </fieldset>
             ) : (
-              <span>{RISK_LABEL[data?.profile.risk_profile ?? ""] ?? data?.profile.risk_profile ?? ""}</span>
+              <span>
+                {RISK_PROFILES.includes(data?.profile.risk_profile as (typeof RISK_PROFILES)[number])
+                  ? tRisk(data!.profile.risk_profile as string)
+                  : data?.profile.risk_profile ?? ""}
+              </span>
             )}
           </dd>
         </div>
       </dl>
 
       {error ? (
-        <p className="text-sm text-red-600 mb-3" role="alert">
+        <p className="text-sm text-error mb-3" role="alert">
           {error}
         </p>
       ) : null}
@@ -222,20 +221,20 @@ export function ProfileView() {
 
       <div className="border-t pt-6 mb-8">
         <h2 className="text-lg font-semibold mb-1">{t("security_title")}</h2>
-        <p className="text-sm text-gray-600 mb-4">{t("security_desc")}</p>
+        <p className="text-sm text-on-surface-variant mb-4">{t("security_desc")}</p>
         <ChangePasswordForm />
       </div>
 
       <div className="border-t pt-6">
         <h2 className="text-lg font-semibold mb-1">{t("gdpr_title")}</h2>
-        <p className="text-sm text-gray-600 mb-5">
+        <p className="text-sm text-on-surface-variant mb-5">
           {t("gdpr_desc")}
         </p>
 
         <div className="space-y-5">
           <div>
             <h3 className="text-sm font-semibold mb-1">{t("export_title")}</h3>
-            <p className="text-sm text-gray-600 mb-2">
+            <p className="text-sm text-on-surface-variant mb-2">
               {t("export_desc")}
             </p>
             <ExportDataButton />
@@ -243,7 +242,7 @@ export function ProfileView() {
 
           <div>
             <h3 className="text-sm font-semibold mb-1">{t("delete_title")}</h3>
-            <p className="text-sm text-gray-600 mb-2">
+            <p className="text-sm text-on-surface-variant mb-2">
               {t("delete_desc")}
             </p>
             <button

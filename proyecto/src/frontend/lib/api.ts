@@ -143,36 +143,54 @@ async function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+/**
+ * Núcleo compartido del interceptor JWT (R-006): relee la sesión de Supabase
+ * en cada invocación (no cachea el token) y adjunta `Authorization: Bearer`.
+ * No decide reintentos ni parsea la respuesta — eso es de cada variante.
+ */
+async function authorizedFetch(
+  path: string,
+  init?: RequestInit,
+  { jsonBody = true }: { jsonBody?: boolean } = {},
+): Promise<Response> {
+  const result = await supabase.auth.getSession()
+  const session = result?.data?.session
+  const headers: Record<string, string> = {
+    ...(jsonBody ? { "Content-Type": "application/json" } : {}),
+    ...(init?.headers as Record<string, string> | undefined),
+  }
+  if (session?.access_token) {
+    headers["Authorization"] = `Bearer ${session.access_token}`
+  }
+  return fetch(`${API_BASE}${path}`, { ...init, headers })
+}
+
+/**
+ * Manejo común de la respuesta JSON: 401 → error de sesión SIN signOut()
+ * automático (retirado 2026-07-03 tras causar un TypeError en producción ante
+ * 401 transitorios; ver decisions-log.md y test R-006.4 — la UI decide si
+ * reautenticar), !ok → detail del backend, 204 → undefined (sin cuerpo).
+ */
+async function parseJsonResponse<T>(res: Response): Promise<T> {
+  if (res.status === 401) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new Error(err.detail || `API error: ${res.status}`)
+  }
+  // 204 No Content (ej. DELETE /alerts/{id}) no tiene cuerpo — res.json()
+  // lanzaría "Unexpected end of JSON input" aunque la petición fue OK.
+  if (res.status === 204) return undefined as T
+  return res.json()
+}
+
 async function fetchApi<T>(path: string, init?: RequestInit, retries = RETRY_MAX): Promise<T> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      // Interceptor JWT (R-006): releer sesión antes de CADA intento — no cachear.
-      const { data: { session } } = await supabase.auth.getSession()
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...(init?.headers as Record<string, string> | undefined),
-      }
-      if (session?.access_token) {
-        headers["Authorization"] = `Bearer ${session.access_token}`
-      }
-
-      const res = await fetch(`${API_BASE}${path}`, {
-        ...init,
-        headers,
-        signal: init?.signal,
-      })
-      if (res.status === 401) {
-        const err = await res.json().catch(() => ({ detail: res.statusText }))
-        throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
-      }
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: res.statusText }))
-        throw new Error(err.detail || `API error: ${res.status}`)
-      }
-      // 204 No Content (ej. DELETE /alerts/{id}) no tiene cuerpo — res.json()
-      // lanzaría "Unexpected end of JSON input" aunque la petición fue OK.
-      if (res.status === 204) return undefined as T
-      return res.json()
+      const res = await authorizedFetch(path, init)
+      return await parseJsonResponse<T>(res)
     } catch (e) {
       const isNetwork = e instanceof TypeError
       if (attempt < retries && isNetwork) {
@@ -518,55 +536,23 @@ export interface RebalanceResponse {
 }
 
 /**
- * Variante de `fetchApi` para endpoints `/user/*`. Reproduce el interceptor JWT
- * (adjunta Bearer si hay sesión) sobre `API_BASE`, pero SIN la lógica de
- * reintentos con backoff (esos reintentos son adecuados para el wake-up de
- * Render en endpoints públicos, no para endpoints autenticados de cuenta).
- * `fetchApi` (R-006) NO se modifica.
- *
- * No ejecuta `signOut()` ante un 401 (retirado 2026-07-03 tras causar un
- * `TypeError` en producción al reaccionar a 401 transitorios del backend;
- * ver `decisions-log.md` y el test R-006.4) — solo propaga el error; la
- * UI decide si reautenticar.
+ * Variante de `fetchApi` para endpoints `/user/*`: mismo interceptor JWT y
+ * manejo de respuesta (via `authorizedFetch` + `parseJsonResponse`), pero SIN
+ * la lógica de reintentos con backoff — esos reintentos son adecuados para el
+ * wake-up de Render en endpoints públicos, no para endpoints autenticados de
+ * cuenta (R-006 exige que NO compartan el retry).
  */
 async function fetchUserApi<T>(path: string, init?: RequestInit): Promise<T> {
-  const result = await supabase.auth.getSession()
-  const session = result?.data?.session
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(init?.headers as Record<string, string> | undefined),
-  }
-  if (session?.access_token) {
-    headers["Authorization"] = `Bearer ${session.access_token}`
-  }
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
-  if (res.status === 401) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new Error(err.detail || "Sesión expirada, vuelve a iniciar sesión")
-  }
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new Error(err.detail || `API error: ${res.status}`)
-  }
-  if (res.status === 204) return undefined as T
-  return res.json()
+  const res = await authorizedFetch(path, init)
+  return parseJsonResponse<T>(res)
 }
 
 /**
  * Variante que devuelve la Response cruda — necesaria para export (blob).
- * Reproduce el interceptor JWT (R-006) pero devuelve el Response en vez de
- * parsear JSON, ya que `/user/export` sirve un blob.
+ * Mismo interceptor JWT, sin Content-Type JSON y sin parsear el cuerpo.
  */
 async function fetchUserRaw(path: string, init?: RequestInit): Promise<Response> {
-  const result = await supabase.auth.getSession()
-  const session = result?.data?.session
-  const headers: Record<string, string> = {
-    ...(init?.headers as Record<string, string> | undefined),
-  }
-  if (session?.access_token) {
-    headers["Authorization"] = `Bearer ${session.access_token}`
-  }
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
+  const res = await authorizedFetch(path, init, { jsonBody: false })
   if (res.status === 401) {
     throw new Error("Sesión expirada, vuelve a iniciar sesión")
   }

@@ -14,6 +14,7 @@ interface OnboardingStepRiskProps {
  */
 export function OnboardingStepRisk({ value, onChange }: OnboardingStepRiskProps) {
   const t = useTranslations("onboarding.step_risk")
+  const tRisk = useTranslations("risk_profiles")
 
   return (
     <div>
@@ -32,7 +33,7 @@ export function OnboardingStepRisk({ value, onChange }: OnboardingStepRiskProps)
               checked={value === r}
               onChange={() => onChange(r)}
             />
-            <span>{r}</span>
+            <span>{tRisk(r)}</span>
           </label>
         ))}
       </fieldset>

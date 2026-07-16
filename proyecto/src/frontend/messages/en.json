@@ -948,5 +948,10 @@
     "tooltip_close": "Close",
     "related_news": "Related news",
     "error_load": "Error loading data"
+  },
+  "risk_profiles": {
+    "conservative": "Conservative",
+    "moderate": "Moderate",
+    "aggressive": "Aggressive"
   }
 }

@@ -80,7 +80,7 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-3 max-w-sm" noValidate>
       <div>
-        <label htmlFor="current-password" className="block text-sm text-gray-600 mb-1">
+        <label htmlFor="current-password" className="block text-sm text-on-surface-variant mb-1">
           {t("lbl_current")}
         </label>
         <div className="relative">
@@ -104,7 +104,7 @@ export function ChangePasswordForm() {
       </div>
 
       <div>
-        <label htmlFor="new-password-field" className="block text-sm text-gray-600 mb-1">
+        <label htmlFor="new-password-field" className="block text-sm text-on-surface-variant mb-1">
           {t("lbl_new")}
         </label>
         <div className="relative">
@@ -135,7 +135,7 @@ export function ChangePasswordForm() {
       </div>
 
       <div>
-        <label htmlFor="confirm-password-field" className="block text-sm text-gray-600 mb-1">
+        <label htmlFor="confirm-password-field" className="block text-sm text-on-surface-variant mb-1">
           {t("lbl_confirm")}
         </label>
         <input

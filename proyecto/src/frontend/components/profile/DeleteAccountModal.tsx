@@ -52,12 +52,12 @@ export function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps)
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
     >
-      <div className="bg-white rounded-lg shadow-lg p-6 max-w-md w-full mx-4">
-        <h2 className="text-lg font-semibold mb-2">{t("title")}</h2>
-        <p className="text-sm text-gray-700 mb-3">
+      <div className="card w-full max-w-md p-6 mx-4 shadow-lg">
+        <h2 className="text-lg font-semibold text-ink-primary mb-2">{t("title")}</h2>
+        <p className="text-sm text-on-surface-variant mb-3">
           {t("desc_1")}
         </p>
-        <p className="text-sm text-gray-700 mb-3">
+        <p className="text-sm text-on-surface-variant mb-3">
           {t("desc_2", { word: DELETE_CONFIRM_WORD })}
         </p>
         <input
@@ -69,7 +69,7 @@ export function DeleteAccountModal({ isOpen, onClose }: DeleteAccountModalProps)
           placeholder={DELETE_CONFIRM_WORD}
         />
         {error ? (
-          <p className="text-sm text-red-600 mb-3" role="alert">
+          <p className="text-sm text-error mb-3" role="alert">
             {error}
           </p>
         ) : null}
