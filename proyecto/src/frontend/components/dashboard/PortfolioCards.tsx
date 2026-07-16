@@ -118,7 +118,7 @@ export default function PortfolioCards() {
                 <div className="mt-4 flex items-end justify-between gap-4 border-t border-divider pt-3">
                   <div className="min-w-0">
                     <p className="label-caps" style={{ opacity: 0.6 }}>{t("lbl_change_24h")}</p>
-                    <p className={`data-value-sm mt-1 ${changeAmount != null ? (positive ? "metric-up" : "metric-down") : "text-on-surface-variant"}`}>
+                    <p className={`mt-1 ${changeAmount != null ? (positive ? "metric-up" : "metric-down") : "data-value-sm text-on-surface-variant"}`}>
                       {changeAmount != null
                         ? `${changeAmount >= 0 ? "+" : ""}${formatCurrency(changeAmount)}`
                         : "—"}

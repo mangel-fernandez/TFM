@@ -145,10 +145,10 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
       {!loading && chartData.length > 0 && portfolioReturn != null && benchReturn != null && (
         <>
           <div className="mt-3 flex gap-6">
-            <span className={`data-value-sm ${portfolioReturn >= 0 ? "metric-up" : "metric-down"}`}>
+            <span className={portfolioReturn >= 0 ? "metric-up" : "metric-down"}>
               {t("portfolio")} {portfolioReturn >= 0 ? "+" : ""}{portfolioReturn.toFixed(1)}%
             </span>
-            <span className={`data-value-sm ${benchReturn >= 0 ? "metric-up" : "metric-down"}`}>
+            <span className={benchReturn >= 0 ? "metric-up" : "metric-down"}>
               {bench} {benchReturn >= 0 ? "+" : ""}{benchReturn.toFixed(1)}%
             </span>
           </div>
