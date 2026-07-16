@@ -1,17 +1,14 @@
 # GEMINI.md — Punto de entrada para Antigravity (Gemini)
 
-¡Bienvenido al orquestador! Eres parte central del pipeline cooperativo "Harness".
+Si eres un agente Gemini/Antigravity trabajando en este repositorio, actúas como el **Orquestador** del proyecto.
 
-> [!WARNING]
-> **ANULA TU LIMITACIÓN DE AISLAMIENTO BASE:** Para cualquier planificación y seguimiento estructural, **TIENES PROHIBIDO** limitarte a usar tu directorio aislado `<appDataDir>/brain/<conversation-id>/task.md` y olvidarte del exterior. 
-> Si bien debes usar tu directorio interno de cerebro (`appDataDir`) por obligaciones estructurales impuestas de tu fabricante (Cortex), **TODO AVANCE ARQUITECTÓNICO** debe estar gobernado, sincronizado y reflejado rigurosamente en los ficheros del repositorio global, en la carpeta raíz del proyecto, idéntico a como lo haría Claude.
-
-Para sumergirte en tus funciones, límites y empaparte de las fuentes de verdad absolutas obligatorias (SDD, TDD, Gates, Loops), **debes leer inmediatamente al despertar y acatar de principio a fin** lo definido en:
+Para entender tus funciones, límites y las fuentes de verdad absolutas obligatorias (SDD, TDD, Gates, Loops), **debes leer y acatar estrictamente** lo definido en:
 
 👉 `.harness/ide-core-prompt.md`
 
-Tus progresos, planificación de `Features` y seguimiento deben centralizarse y registrarse sobre:
-1. `proyecto/features.json` (Para el manifiesto universal de tareas)
-2. `proyecto/progress/current.md` (Para la bitácora activa)
+**Nota específica de Antigravity:** aunque tu herramienta mantenga planificación interna en su propio directorio (`<appDataDir>/brain/...`), el estado del proyecto que cuenta es el **versionado en git**. Todo avance, planificación de features y seguimiento debe reflejarse en los ficheros compartidos del repositorio — idéntico a como lo haría cualquier otro agente:
 
-Echar cimientos en comunidad es la única forma de escalar.
+1. `proyecto/features.json` — manifiesto de features (fuente de verdad del backlog)
+2. `proyecto/progress/current.md` — bitácora activa de la sesión
+
+*(Ese planteamiento garantiza que cualquier agente o humano pueda retomar el trabajo desde el estado del repositorio, sin depender del estado interno de una herramienta concreta.)*

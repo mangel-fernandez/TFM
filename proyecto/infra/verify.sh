@@ -103,7 +103,7 @@ if active:
         print(f"[WARN]  C3: gate_pending '{ws_gate}' ≠ esperado '{exp}' para {st}")
     elif exp:
         print(f"[OK]    gate_pending coherente con status {st}")
-elif ws_feat and ws_feat not in ("", "ninguno"):
+elif ws_feat and ws_feat not in ("", "ninguno", "—", "-"):
     print(f"[WARN]  C3: workspace feature_id '{ws_feat}' sin feature activa en features.json")
 else:
     print("[OK]    Sin feature activa — C3 OK")

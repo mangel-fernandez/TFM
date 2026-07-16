@@ -124,7 +124,7 @@ if (-not (Test-Path $wsPath)) {
         } elseif ($exp) {
             Write-Ok "gate_pending coherente con status $($activeOne.status)"
         }
-    } elseif ($wsFeature -and $wsFeature -notmatch '^(ninguno)?$') {
+    } elseif ($wsFeature -and $wsFeature -notmatch "^(ninguno|-|$([char]0x2014))?$") {
         Write-Warn "C3: workspace_state tiene feature_id '$wsFeature' pero ninguna feature activa en features.json"
     } else {
         Write-Ok "Sin feature activa - C3 OK"
