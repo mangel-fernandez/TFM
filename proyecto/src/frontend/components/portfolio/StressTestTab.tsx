@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { api, type StressResultOut, type StressHistoryOut } from "@/lib/api"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
 import { useTranslations } from "next-intl"
@@ -25,12 +25,12 @@ export default function StressTestTab({ portfolioId }: Props) {
 
   const [history, setHistory] = useState<StressHistoryOut[]>([])
 
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     try {
       const data = await api.getStressTestHistory(portfolioId)
       setHistory(data)
     } catch { /* silently handle missing history */ }
-  }
+  }, [portfolioId])
 
   useEffect(() => {
     setScenarios([])
@@ -38,7 +38,7 @@ export default function StressTestTab({ portfolioId }: Props) {
     setScenarioName("")
     setShockPct("")
     loadHistory()
-  }, [portfolioId])
+  }, [portfolioId, loadHistory])
 
   const handleDeleteHistory = async (e: React.MouseEvent, testId: string) => {
     e.stopPropagation()

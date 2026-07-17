@@ -3,7 +3,7 @@ import nextConfig from "eslint-config-next"
 // Next.js 16 eliminó el comando `next lint`; ESLint 9+ exige flat config
 // (eslint.config.*) en vez de .eslintrc — este fichero nunca se creó, así
 // que `npm run lint` llevaba tiempo siendo un no-op silencioso (2026-07-16).
-export default [
+const config = [
   ...nextConfig,
   {
     ignores: ["coverage/**"],
@@ -20,3 +20,5 @@ export default [
     },
   },
 ]
+
+export default config

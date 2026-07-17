@@ -9,6 +9,8 @@ import { ExportDataButton } from "./ExportDataButton"
 import { DeleteAccountModal } from "./DeleteAccountModal"
 import { ChangePasswordForm } from "./ChangePasswordForm"
 
+const ERR_LOAD_SENTINEL = "__ERR_LOAD__"
+
 /**
  * ProfileView (F-012 R-008).
  * - Fetch GET /api/user/me al montar (R-008.1).
@@ -40,7 +42,10 @@ export function ProfileView() {
       setEditCurrency(me.profile.currency ?? "EUR")
       setEditRisk(me.profile.risk_profile ?? "moderate")
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("err_load"))
+      // Sentinel en vez de t("err_load") directamente: así `load` no depende
+      // de `t` (evita re-crear el callback en cada cambio de idioma) y la
+      // traducción real ocurre en el render, donde `t` siempre está fresco.
+      setError(e instanceof Error ? e.message : ERR_LOAD_SENTINEL)
     }
   }, [])
 
@@ -185,7 +190,7 @@ export function ProfileView() {
 
       {error ? (
         <p className="text-sm text-error mb-3" role="alert">
-          {error}
+          {error === ERR_LOAD_SENTINEL ? t("err_load") : error}
         </p>
       ) : null}
 

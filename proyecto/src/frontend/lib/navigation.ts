@@ -22,7 +22,6 @@ export interface AppRouterLike {
  */
 export function useSafeRouter(): AppRouterLike {
   try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     const r = nextNav.useRouter() as AppRouterLike | undefined
     if (r && typeof r.push === "function") return r
   } catch {

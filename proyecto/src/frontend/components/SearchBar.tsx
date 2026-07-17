@@ -36,7 +36,7 @@ export default function SearchBar({ onSelectAsset }: SearchBarProps) {
     } finally {
       setLoading(false)
     }
-  }, [query])
+  }, [query, t])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") handleSearch()
