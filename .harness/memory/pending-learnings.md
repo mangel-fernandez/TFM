@@ -15,7 +15,7 @@
 
 ### 2026-07-11 Agentes externos: mutaciones de features.json deben ser append, nunca overwrite
 
-**Estado:** Pendiente
+**Estado:** [PROMOVIDO] → decisions-log.md (aprobación humana 2026-07-17; GEMINI.md/CLAUDE.md actualizados con la regla explícita)
 **Origen:** reconciliación post-F-045 (agente Gemini, commits vía humano)
 **Contexto:** 5ª ocurrencia del patrón "sesión externa desincroniza el estado". Gemini intentó seguir el harness de buena fe (Spec, bitácora, GEMINI.md) pero al registrar F-045 **sobrescribió la entrada F-010** en `features.json` en vez de añadir una nueva, y usó un status inexistente (`awaiting_gate_3`). El check de status inválido de verify lo habría detectado — pero verify no se ejecutó en esa sesión.
 **Aprendizaje:** (1) Los puntos de entrada de agentes (`CLAUDE.md`, `GEMINI.md`) deberían exigir ejecutar `infra/verify.ps1`/`verify.sh` antes de commitear — habría cazado el status inválido y la corrupción en el momento. (2) Considerar en verify un check de integridad adicional: ninguna feature `done` puede cambiar de description/name entre commits (detectaría overwrites). (3) Los gates válidos son 0, 1, 1.5 y 2 — nombrarlos explícitamente en los puntos de entrada.

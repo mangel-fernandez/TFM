@@ -25,6 +25,15 @@
 
 ## Decisiones registradas
 
+### 2026-07-17 Agentes externos: mutaciones de `features.json` deben ser append, nunca overwrite
+
+**Estado:** Activa
+**Contexto:** 5ª ocurrencia del patrón "sesión externa desincroniza el estado" (reconciliación post-F-045, 2026-07-11). Gemini intentó seguir el harness de buena fe (Spec, bitácora, `GEMINI.md` creados correctamente) pero al registrar F-045 sobrescribió la entrada F-010 existente en `features.json` en vez de añadir una entrada nueva, y usó un status inexistente (`awaiting_gate_3`). El check de status inválido de `verify.ps1`/`verify.sh` habría detectado el status inválido en el momento — pero verify no se ejecutó en esa sesión. Promovido desde `pending-learnings.md` con aprobación humana explícita el 2026-07-17.
+**Decisión:** (1) Los puntos de entrada de agentes (`CLAUDE.md`, `GEMINI.md`) exigen ahora explícitamente ejecutar `infra/verify.ps1`/`verify.sh` antes de cualquier commit. (2) Ambos ficheros nombran ahora los gates válidos explícitamente (0, 1, 1.5, 2) para eliminar la ambigüedad que produjo `awaiting_gate_3`. (3) Ambos ficheros instruyen explícitamente: al registrar una feature nueva en `features.json`, añadir una entrada — nunca sobrescribir una existente.
+**Alternativas consideradas:** (a) Añadir un check de integridad automático en `verify.*` que detecte si una feature `done` cambia de `description`/`name` entre commits (detectaría overwrites) — no implementado en este pase; queda como mejora futura de `verify.*` si el patrón se repite pese a la instrucción explícita. (b) No hacer nada y confiar en que verify se ejecute siempre — descartado: la 5ª ocurrencia del mismo patrón demuestra que la instrucción implícita no basta.
+**Consecuencias:** Cualquier agente (Claude, Gemini/Antigravity, u otro) que lea su fichero de entrada ve ahora la regla explícita antes de tocar `features.json`. No resuelve el caso de un agente que ignore por completo su punto de entrada; ese riesgo se mitiga solo con la ejecución obligatoria de verify.
+**Revisión:** Si el patrón de overwrite se repite pese a esta instrucción explícita, implementar el check de integridad automático (alternativa (a)) en vez de confiar solo en la documentación.
+
 ### 2026-07-11 Seguridad: nunca loguear excepciones httpx de proveedores con credencial en la URL
 
 **Estado:** Activa
