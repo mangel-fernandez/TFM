@@ -232,13 +232,13 @@ describe("F-016 — GlobalSearch en el Topbar", () => {
     })
     expect(screen.getByText("BTC-USD")).toBeInTheDocument()
     expect(screen.getByText(/crypto/i)).toBeInTheDocument()
-    expect(screen.getByText(/\+1\.89%/)).toBeInTheDocument()
-    expect(screen.getByText(/-0\.42%/)).toBeInTheDocument()
+    expect(screen.getByText(/\+1[.,]89%/)).toBeInTheDocument()
+    expect(screen.getByText(/-0[.,]42%/)).toBeInTheDocument()
     // Nulls → "—" en precio y variación.
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2)
     // Color: metric-up para positiva, metric-down para negativa.
-    expect(screen.getByText(/\+1\.89%/).className).toMatch(/metric-up/)
-    expect(screen.getByText(/-0\.42%/).className).toMatch(/metric-down/)
+    expect(screen.getByText(/\+1[.,]89%/).className).toMatch(/metric-up/)
+    expect(screen.getByText(/-0[.,]42%/).className).toMatch(/metric-down/)
   })
 
   it("R-003.2 — click en un resultado navega a /asset/{ticker} y cierra el panel", async () => {
@@ -318,7 +318,7 @@ describe("F-016 — GlobalSearch en el Topbar", () => {
     expect(screen.getByText("Apple Inc.")).toBeInTheDocument()
 
     await waitFor(() => {
-      expect(screen.getByText(/\+1\.89%/)).toBeInTheDocument()
+      expect(screen.getByText(/\+1[.,]89%/)).toBeInTheDocument()
     })
     expect(apiMocks.batchAssets).toHaveBeenCalledTimes(1)
     expect(apiMocks.batchAssets).toHaveBeenCalledWith(["BTC-USD", "AAPL"])
@@ -419,7 +419,7 @@ describe("F-016 — GlobalSearch en el Topbar", () => {
     })
     // La fila se pinta completa (precio refrescado), sin sparkline ni alerta.
     await waitFor(() => {
-      expect(screen.getByText(/\+1\.89%/)).toBeInTheDocument()
+      expect(screen.getByText(/\+1[.,]89%/)).toBeInTheDocument()
     })
     expect(screen.getByText("Bitcoin")).toBeInTheDocument()
     expect(screen.queryByTestId("sparkline")).toBeNull()

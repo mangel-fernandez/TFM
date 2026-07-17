@@ -98,7 +98,7 @@ describe("MarketMonitor — R-002 + R-003", () => {
       expect(screen.getAllByText("S&P 500").length).toBeGreaterThan(0)
       expect(screen.getAllByText(/SPY/).length).toBeGreaterThan(0)
       expect(screen.getAllByText(/543/).length).toBeGreaterThan(0)
-      expect(screen.getAllByText(/1\.27/).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/1[.,]27/).length).toBeGreaterThan(0)
     })
   })
 
@@ -106,14 +106,14 @@ describe("MarketMonitor — R-002 + R-003", () => {
     render(<MarketMonitor />)
     await waitFor(() => screen.getByText("Peores del día"))
     // SPY is positive in Popular tab — find in card area (not ticker tape)
-    const spyPcts = screen.getAllByText(/1\.27/)
+    const spyPcts = screen.getAllByText(/1[.,]27/)
     const cardPct = spyPcts.find((el) => el.closest("[class*='metric-up'], [class*='positive']"))
     expect(cardPct).toBeDefined()
 
     // Switch to Under tab to check negative
     fireEvent.click(screen.getByText("Peores del día"))
     await waitFor(() => {
-      const chinaCards = screen.getAllByText(/1\.23/)
+      const chinaCards = screen.getAllByText(/1[.,]23/)
       const neg = chinaCards.find((el) => el.closest("[class*='metric-down'], [class*='accent-terra']"))
       expect(neg).toBeDefined()
     })

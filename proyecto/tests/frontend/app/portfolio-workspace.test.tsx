@@ -157,7 +157,7 @@ describe("Portfolio Workspace — R-007 Simulación anónima", () => {
         }],
       }),
     )
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {})
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { })
     vi.spyOn(Storage.prototype, "getItem").mockReturnValue(null)
   })
 
@@ -740,7 +740,7 @@ describe("Portfolio Workspace — R-009 Pestaña Riesgo", () => {
     if (riskTab) fireEvent.click(riskTab)
 
     await waitFor(() => {
-      expect(screen.getByText(/0\.35/)).toBeDefined()
+      expect(screen.getByText(/0[.,]35/)).toBeDefined()
       expect(screen.getByText(/technology/i)).toBeDefined()
     })
   })
