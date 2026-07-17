@@ -4,7 +4,8 @@ const withNextIntl = createNextIntlPlugin('./i18n.ts');
 const isDev = process.env.NODE_ENV !== 'production';
 
 // Orígenes externos reales de la app (inventariados 2026-07-16):
-//  - Google Fonts: Hanken Grotesk / JetBrains Mono / Material Symbols (layout.tsx)
+//  - Google Fonts: Material Symbols Outlined (layout.tsx) — Hanken Grotesk y
+//    JetBrains Mono se auto-hostean vía next/font/google (sin request runtime)
 //  - Mux: vídeo HLS de la Landing (hls.js descarga manifiestos/segmentos vía fetch
 //    y reproduce con MediaSource, de ahí blob: en media-src)
 //  - companiesmarketcap.com: logos de activos (AssetLogo.tsx)
