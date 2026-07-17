@@ -98,7 +98,8 @@
     "premium_cta": "Crear mi cuenta",
     "suggestion_1": "¿Cuál es el precio de AAPL?",
     "suggestion_2": "¿Cómo está el mercado hoy?",
-    "aria_toggle": "Alternar Asistente Inteligente"
+    "aria_toggle": "Alternar Asistente Inteligente",
+    "disclaimer": "Respuestas generadas por IA con fines informativos y educativos. No constituyen asesoramiento financiero."
   },
   "headers": {
     "news_title": "Radar de Mercado",

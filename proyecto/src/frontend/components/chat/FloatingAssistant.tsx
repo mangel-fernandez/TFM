@@ -218,23 +218,30 @@ export default function FloatingAssistant() {
                             </Link>
                         </div>
                     ) : (
-                        <div className="flex gap-2">
-                            <input
-                                type="text"
-                                value={input}
-                                onChange={(e) => setInput(e.target.value)}
-                                onKeyDown={(e) => e.key === "Enter" && send()}
-                                placeholder={t("placeholder")}
-                                className="input flex-1 text-sm rounded-xl py-2 px-3 shadow-none focus:ring-1"
-                            />
-                            <button
-                                onClick={send}
-                                disabled={loading || !input.trim()}
-                                className="btn-primary w-10 h-10 p-0 flex items-center justify-center rounded-xl shrink-0 shadow-sm"
-                            >
-                                <span className="material-symbols-outlined text-[18px]">send</span>
-                            </button>
-                        </div>
+                        <>
+                            <div className="flex gap-2">
+                                <input
+                                    type="text"
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={(e) => e.key === "Enter" && send()}
+                                    placeholder={t("placeholder")}
+                                    className="input flex-1 text-sm rounded-xl py-2 px-3 shadow-none focus:ring-1"
+                                />
+                                <button
+                                    onClick={send}
+                                    disabled={loading || !input.trim()}
+                                    className="btn-primary w-10 h-10 p-0 flex items-center justify-center rounded-xl shrink-0 shadow-sm"
+                                >
+                                    <span className="material-symbols-outlined text-[18px]">send</span>
+                                </button>
+                            </div>
+                            {/* Transparencia EU AI Act / MiFID II: el resto de la app ya
+                                etiqueta el contenido IA (footer); el chat lo hace aquí. */}
+                            <p className="mt-2 text-[10px] leading-snug text-on-surface-variant/70 text-center">
+                                {t("disclaimer")}
+                            </p>
+                        </>
                     )}
                 </div>
             </div>

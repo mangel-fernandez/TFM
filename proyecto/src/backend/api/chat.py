@@ -22,6 +22,12 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 GUEST_DAILY_LIMIT = 10
 _guest_counts: TTLCache = TTLCache(maxsize=10000, ttl=86400)
 
+# Techo diario por cuenta autenticada (complementa al 30/min por IP, que no
+# distingue usuarios tras un mismo NAT ni aísla una cuenta abusiva). Holgado
+# a propósito: un usuario legítimo no lo alcanza; un bucle de abuso sí.
+USER_DAILY_LIMIT = 200
+_user_counts: TTLCache = TTLCache(maxsize=10000, ttl=86400)
+
 
 def _check_guest_limit(request: Request):
     ip = client_ip(request)
@@ -33,6 +39,18 @@ def _check_guest_limit(request: Request):
         raise HTTPException(
             status_code=429,
             detail="Límite de 10 mensajes/día para invitados. Regístrate para acceso ilimitado.",
+        )
+
+
+def _check_user_limit(user_id: str):
+    today = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+    key = f"{today}:{user_id}"
+    count = _user_counts.get(key, 0) + 1
+    _user_counts[key] = count
+    if count > USER_DAILY_LIMIT:
+        raise HTTPException(
+            status_code=429,
+            detail="Has alcanzado el límite diario de mensajes del asistente. Vuelve a intentarlo mañana.",
         )
 
 
@@ -66,6 +84,8 @@ async def chat(
 ):
     if user is None:
         _check_guest_limit(request)
+    else:
+        _check_user_limit(user.user_id)
 
     user_id = user.user_id if user else None
     reply = await handle_chat(body.message, body.history, db, user_id=user_id)
@@ -87,6 +107,8 @@ async def chat_stream(
     """Variante streaming SSE del chat (F-014 R-005). Mismos controles que /chat."""
     if user is None:
         _check_guest_limit(request)
+    else:
+        _check_user_limit(user.user_id)
 
     user_id = user.user_id if user else None
     is_guest = user is None

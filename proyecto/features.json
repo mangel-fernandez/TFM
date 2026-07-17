@@ -641,6 +641,27 @@
    ],
    "security_applies": false,
    "security_omission_reason": "UI de marketing sin auth nueva ni datos: el vídeo es stream público de Mux y los CTAs reutilizan flujos de login/signup ya auditados (F-012)."
+  },
+  {
+   "id": "F-046",
+   "name": "chat-guardrails",
+   "title": "Guardarrailes deterministas del asistente IA (entrada, salida, contexto y cuota)",
+   "description": "Defensa en capas para el chat agentic F-014, sin llamadas externas ni latencia añadida: (1) filtro de entrada que corta antes de despertar al LLM las peticiones explícitas de recomendación de compra/venta (mensaje MiFID II), los intentos de jailbreak/extracción de prompt y el contenido dañino inequívoco (regex es/en conservadores en services/chat_guardrails.py); (2) system prompt endurecido — resultados de tools y noticias declarados como datos-no-órdenes (mitiga inyección indirecta vía titulares Finnhub) y prohibición de revelar el prompt; (3) apostilla automática del recordatorio normativo si el modelo emite consejo directo pese al prompt; (4) presupuesto agregado de 6000 caracteres del historial (MAX_HISTORY_MESSAGES limitaba nº, no tamaño); (5) techo de 200 mensajes/día por cuenta autenticada en /chat y /chat/stream (complementa el 30/min por IP); (6) disclaimer visible bajo el input del widget (es/en) — transparencia EU AI Act que el chat no tenía. 42 tests nuevos en test_chat_guardrails.py, incluida la integración gate-corta-antes-del-proveedor. Alternativas descartadas: API de moderación de OpenAI (requiere cuenta/key nuevas y no cubre consejo financiero) y Llama Guard en NIM (duplicaría latencia/cuota del free tier); esta última queda como mejora futura si el proyecto sale del free tier.",
+   "status": "done",
+   "sdd": false,
+   "priority": 46,
+   "tags": [
+    "backend",
+    "frontend",
+    "security",
+    "ai"
+   ],
+   "dependencies": [
+    "F-014",
+    "F-032"
+   ],
+   "security_applies": false,
+   "security_omission_reason": "La feature es en sí una medida de hardening sin superficie nueva: no añade endpoints, datos ni credenciales — solo restringe entrada/salida/cuota de un flujo ya auditado (security_agentic-chat.md PASS) con regex deterministas sobre input ya validado por schema."
   }
  ]
 }

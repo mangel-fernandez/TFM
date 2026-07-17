@@ -98,7 +98,8 @@
     "premium_cta": "Create my account",
     "suggestion_1": "What's the price of AAPL?",
     "suggestion_2": "How's the market doing today?",
-    "aria_toggle": "Toggle AI Assistant"
+    "aria_toggle": "Toggle AI Assistant",
+    "disclaimer": "AI-generated answers for informational and educational purposes only. Not financial advice."
   },
   "headers": {
     "news_title": "Market Radar",
