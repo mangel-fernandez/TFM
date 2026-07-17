@@ -101,9 +101,12 @@ export default function LandingPage() {
                     <Link href="/login" className="text-ink-primary font-medium hover:text-accent-terra transition-colors ml-4 focus:outline-none">
                         {t("login")}
                     </Link>
-                    <Link href="/?guest=true" className="bg-surface border border-accent-terra/80 shadow-sm rounded-full px-6 py-2 text-sm font-medium text-ink-primary flex items-center gap-2 hover:bg-accent-terra/5 transition-all font-body-md cursor-pointer focus:outline-none">
+                    {/* <a> deliberado (no <Link>): app/page.tsx solo lee ?guest=true
+                        al montar — el modo invitado necesita recarga completa. */}
+                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                    <a href="/?guest=true" className="bg-surface border border-accent-terra/80 shadow-sm rounded-full px-6 py-2 text-sm font-medium text-ink-primary flex items-center gap-2 hover:bg-accent-terra/5 transition-all font-body-md cursor-pointer focus:outline-none">
                         {t("signup")}
-                    </Link>
+                    </a>
                 </div>
             </nav>
 
@@ -142,13 +145,15 @@ export default function LandingPage() {
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-6 mb-16 md:mb-20">
                         {/* Primary CTA Ghost */}
-                        <Link href="/?guest=true" className="w-full sm:w-auto justify-center bg-white/5 backdrop-blur-sm border border-accent-terra/60 text-ink-primary rounded-full px-6 py-2.5 text-sm md:text-[15px] font-medium flex items-center gap-2 hover:bg-white/20 transition-all font-body-md shadow-sm">
+                        {/* <a> deliberado: el modo invitado requiere recarga completa (ver nav) */}
+                        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                        <a href="/?guest=true" className="w-full sm:w-auto justify-center bg-white/5 backdrop-blur-sm border border-accent-terra/60 text-ink-primary rounded-full px-6 py-2.5 text-sm md:text-[15px] font-medium flex items-center gap-2 hover:bg-white/20 transition-all font-body-md shadow-sm">
                             {t("cta_primary")}
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M7 17L17 7" />
                                 <path d="M7 7h10v10" />
                             </svg>
-                        </Link>
+                        </a>
                         {/* Secondary CTA Solid */}
                         <Link href="/portfolio" className="w-full sm:w-auto justify-center bg-accent-terra border border-accent-terra text-white rounded-full px-6 py-2.5 text-sm md:text-[15px] font-medium flex items-center gap-2 hover:opacity-90 transition-opacity font-body-md shadow-lg shadow-accent-terra/20">
                             {t("cta_secondary")}
@@ -407,12 +412,14 @@ export default function LandingPage() {
                 </div>
 
                 <div className="text-center mt-14">
-                    <Link href="/?guest=true" className="inline-flex items-center gap-2 bg-accent-terra text-white rounded-full px-7 py-3 text-sm font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-accent-terra/20">
+                    {/* <a> deliberado: el modo invitado requiere recarga completa (ver nav) */}
+                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                    <a href="/?guest=true" className="inline-flex items-center gap-2 bg-accent-terra text-white rounded-full px-7 py-3 text-sm font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-accent-terra/20">
                         {hw("cta")}
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M7 17L17 7" /><path d="M7 7h10v10" />
                         </svg>
-                    </Link>
+                    </a>
                 </div>
             </section>
 
@@ -454,9 +461,11 @@ export default function LandingPage() {
                                 </li>
                             ))}
                         </ul>
-                        <Link href="/?guest=true" className="text-center border border-accent-terra/60 text-ink-primary rounded-full px-6 py-2.5 text-sm font-medium hover:bg-accent-terra/5 transition-all">
+                        {/* <a> deliberado: el modo invitado requiere recarga completa (ver nav) */}
+                        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                        <a href="/?guest=true" className="text-center border border-accent-terra/60 text-ink-primary rounded-full px-6 py-2.5 text-sm font-medium hover:bg-accent-terra/5 transition-all">
                             {p("guest_cta")}
-                        </Link>
+                        </a>
                     </div>
 
                     {/* Premium (actual) */}
