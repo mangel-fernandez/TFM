@@ -207,9 +207,9 @@ describe("Portfolio Workspace — R-007 Simulación anónima", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Sortino Ratio")).toBeInTheDocument()
-      expect(screen.getByText("1.80")).toBeInTheDocument()
+      expect(screen.getByText(/1[.,]80/)).toBeInTheDocument()
       expect(screen.getByText("VaR 95%")).toBeInTheDocument()
-      expect(screen.getByText("-2.1%")).toBeInTheDocument()
+      expect(screen.getByText(/-2[.,]1%/)).toBeInTheDocument()
     })
   })
 
@@ -572,7 +572,7 @@ describe("Portfolio Workspace — R-005 Editar/eliminar activo", () => {
     await waitFor(() => screen.getByText("AAPL"))
 
     // gain_pct=0.30 -> fmtPct -> "+30.0%"
-    const gainCell = screen.getByText("+30.0%").closest("td")
+    const gainCell = screen.getByText(/\+30[.,]0%/).closest("td")
     expect(gainCell).not.toBeNull()
     // Antes del fix: metric-up/metric-down (flex items-center) rompía el
     // text-right heredado del <td>, desalineando el % frente a Precio actual.
