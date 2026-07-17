@@ -20,7 +20,7 @@ done
 
 echo ""
 echo "-- 2. Validando features.json --"
-python3 - <<'PY' || fail "Validación features.json"
+PYTHONIOENCODING=utf-8 python3 - <<'PY' || fail "Validación features.json"
 import json, os, sys
 root = os.environ.get("ROOT", ".")
 with open(os.path.join(root, "features.json"), encoding="utf-8") as f:
@@ -70,7 +70,7 @@ WS="../.harness/workspace_state.md"
 if [ ! -f "$WS" ]; then
   warn "No existe .harness/workspace_state.md — omitiendo C3"
 else
-  python3 - <<'PY' || true
+  PYTHONIOENCODING=utf-8 python3 - <<'PY' || true
 import json, os, re, sys
 root = os.environ.get("ROOT", ".")
 ws_path = os.path.join(os.path.dirname(root), ".harness", "workspace_state.md")
