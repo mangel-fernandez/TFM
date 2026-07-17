@@ -5,6 +5,7 @@ import Link from "next/link"
 import { api, type MarketIndex } from "@/lib/api"
 import { CardSkeleton } from "@/components/Skeleton"
 import { useTranslations } from "next-intl"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 const TABS = [
@@ -49,6 +50,7 @@ function microTick(items: MarketIndex[]): MarketIndex[] {
 // ── Ticker Tape ──────────────────────────────────────────────────────────
 function TickerTape({ indices, crypto }: { indices: MarketIndex[]; crypto: MarketIndex[] }) {
   const { formatCurrency } = useCurrency()
+  const numberLocale = useNumberLocale()
   const all = [...indices, ...crypto]
   if (all.length === 0) return null
 
@@ -62,7 +64,7 @@ function TickerTape({ indices, crypto }: { indices: MarketIndex[]; crypto: Marke
           {item.price != null ? formatCurrency(item.price, 2) : "—"}
         </span>
         <span className={`font-data-sm text-data-sm font-semibold ${positive ? "text-positive" : "text-accent-terra"}`}>
-          {positive ? "▲" : "▼"} {Math.abs(pct).toFixed(2)}%
+          {positive ? "▲" : "▼"} {formatNumber(Math.abs(pct), numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
         </span>
         <span className="text-divider mx-2">│</span>
       </span>
@@ -168,6 +170,7 @@ function MonitorSparkline({ closes, positive, animKey }: { closes: number[]; pos
 // ── Index Card with chromatic flash ──────────────────────────────────────
 function IndexCard({ item, flashColor, animKey }: { item: MarketIndex; flashColor: string | null; animKey: number }) {
   const { formatCurrency } = useCurrency()
+  const numberLocale = useNumberLocale()
   const changePct = (item.change_pct ?? 0) * 100
   const positive = changePct >= 0
 
@@ -196,7 +199,7 @@ function IndexCard({ item, flashColor, animKey }: { item: MarketIndex; flashColo
             <span className="material-symbols-outlined text-[14px]">
               {positive ? "trending_up" : "trending_down"}
             </span>
-            {positive ? "+" : ""}{changePct.toFixed(2)}%
+            {positive ? "+" : ""}{formatNumber(changePct, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
           </span>
         </div>
         <MonitorSparkline closes={item.closes} positive={positive} animKey={animKey} />

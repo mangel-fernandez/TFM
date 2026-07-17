@@ -8,6 +8,7 @@ import { Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
 import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth"
 import Link from "next/link"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 const DISCLAIMER =
@@ -37,6 +38,7 @@ interface DispersionResult {
 export default function LabPage() {
   const { user } = useAuth()
   const { currencySymbol, formatCurrency } = useCurrency()
+  const numberLocale = useNumberLocale()
   const t = useTranslations("headers")
   const l = useTranslations("lab")
   const [symbol, setSymbol] = useState("")
@@ -146,9 +148,9 @@ export default function LabPage() {
           {result && (
             <>
               <div className="grid gap-6 md:grid-cols-4">
-                <StatCard label="Último precio" value={`$${result.last_price.toFixed(2)}`} />
-                <StatCard label="Vol. anualizada" value={`${result.model_stats.annualized_volatility_pct.toFixed(1)}%`} />
-                <StatCard label="MAPE (CV)" value={result.model_stats.mape_cv ? `${result.model_stats.mape_cv.toFixed(1)}%` : "N/A"} />
+                <StatCard label="Último precio" value={`${currencySymbol}${formatNumber(result.last_price, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
+                <StatCard label="Vol. anualizada" value={`${formatNumber(result.model_stats.annualized_volatility_pct, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`} />
+                <StatCard label="MAPE (CV)" value={result.model_stats.mape_cv != null ? `${formatNumber(result.model_stats.mape_cv, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : "N/A"} />
                 <StatCard label="MA óptima" value={`${result.moving_average.window} días`} />
               </div>
 
@@ -162,15 +164,15 @@ export default function LabPage() {
                   <div className="grid grid-cols-3 gap-4 mb-4">
                     <div>
                       <p className="label-caps">P10 (pesimista)</p>
-                      <p className="data-value text-accent-terra">${result.cone.p10[result.cone.p10.length - 1].toFixed(2)}</p>
+                      <p className="data-value text-accent-terra">{currencySymbol}{formatNumber(result.cone.p10[result.cone.p10.length - 1], numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     <div>
                       <p className="label-caps">P50 (mediana)</p>
-                      <p className="data-value">${result.cone.p50[result.cone.p50.length - 1].toFixed(2)}</p>
+                      <p className="data-value">{currencySymbol}{formatNumber(result.cone.p50[result.cone.p50.length - 1], numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     <div>
                       <p className="label-caps">P90 (optimista)</p>
-                      <p className="data-value text-positive">${result.cone.p90[result.cone.p90.length - 1].toFixed(2)}</p>
+                      <p className="data-value text-positive">{currencySymbol}{formatNumber(result.cone.p90[result.cone.p90.length - 1], numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                   </div>
 
@@ -221,12 +223,12 @@ export default function LabPage() {
                   </span>
                 </div>
                 <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-6">
-                  <BenchCard label="Cambio diario medio" value={`${result.benchmark.mean_daily_change_pct.toFixed(3)}%`} />
-                  <BenchCard label="Desv. estándar diaria" value={`${result.benchmark.std_daily_change_pct.toFixed(3)}%`} />
-                  <BenchCard label="P10 diario" value={`${result.benchmark.p10_daily_change_pct.toFixed(3)}%`} />
-                  <BenchCard label="P90 diario" value={`${result.benchmark.p90_daily_change_pct.toFixed(3)}%`} />
-                  <BenchCard label="Máx. ganancia" value={`+${result.benchmark.max_daily_gain_pct.toFixed(3)}%`} positive />
-                  <BenchCard label="Máx. pérdida" value={`${result.benchmark.max_daily_loss_pct.toFixed(3)}%`} negative />
+                  <BenchCard label="Cambio diario medio" value={`${formatNumber(result.benchmark.mean_daily_change_pct, numberLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%`} />
+                  <BenchCard label="Desv. estándar diaria" value={`${formatNumber(result.benchmark.std_daily_change_pct, numberLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%`} />
+                  <BenchCard label="P10 diario" value={`${formatNumber(result.benchmark.p10_daily_change_pct, numberLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%`} />
+                  <BenchCard label="P90 diario" value={`${formatNumber(result.benchmark.p90_daily_change_pct, numberLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%`} />
+                  <BenchCard label="Máx. ganancia" value={`+${formatNumber(result.benchmark.max_daily_gain_pct, numberLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%`} positive />
+                  <BenchCard label="Máx. pérdida" value={`${formatNumber(result.benchmark.max_daily_loss_pct, numberLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%`} negative />
                 </div>
               </div>
 

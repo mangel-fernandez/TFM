@@ -5,6 +5,7 @@ import Link from "next/link"
 import { api, type AssetResult } from "@/lib/api"
 import { useTranslations } from "next-intl"
 import { useNumberLocale, formatNumber } from "@/lib/number-locale"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 export interface SearchBarProps {
   onSelectAsset?: (ticker: string, name?: string) => void
@@ -13,6 +14,7 @@ export interface SearchBarProps {
 export default function SearchBar({ onSelectAsset }: SearchBarProps) {
   const t = useTranslations("search")
   const numberLocale = useNumberLocale()
+  const { formatCurrency } = useCurrency()
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<AssetResult[]>([])
   const [loading, setLoading] = useState(false)
@@ -94,10 +96,10 @@ export default function SearchBar({ onSelectAsset }: SearchBarProps) {
                 <span className="col-span-2 truncate text-on-surface">{asset.name}</span>
                 <span className="capitalize text-on-surface-variant">{asset.type}</span>
                 <span className="data-value-sm">
-                  {asset.price != null ? `${formatNumber(asset.price, numberLocale)} ${asset.currency || ""}` : "—"}
+                  {asset.price != null ? formatCurrency(asset.price, 2) : "—"}
                 </span>
                 <span className={asset.change_pct != null ? (asset.change_pct >= 0 ? "metric-up" : "metric-down") : ""}>
-                  {asset.change_pct != null ? `${asset.change_pct >= 0 ? "+" : ""}${asset.change_pct.toFixed(2)}%` : "—"}
+                  {asset.change_pct != null ? `${asset.change_pct >= 0 ? "+" : ""}${formatNumber(asset.change_pct, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : "—"}
                 </span>
               </>
             )

@@ -6,6 +6,7 @@ import SearchBar from "@/components/SearchBar"
 import { MifidBadge } from "@/components/DataBadge"
 import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import Link from "next/link"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts"
 import {
@@ -19,6 +20,7 @@ export default function RiskPage() {
   const { user } = useAuth()
   const t = useTranslations("headers")
   const r = useTranslations("risk")
+  const numberLocale = useNumberLocale()
   const [holdings, setHoldings] = useState<{ ticker: string; name?: string; weight: string }[]>([])
   const [result, setResult] = useState<RiskResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -113,7 +115,7 @@ export default function RiskPage() {
                 <div className="md:col-span-2 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
                   <span className="label-caps opacity-60 flex items-center justify-between">
                     {r("holdings")}
-                    <span className="text-[10px] font-bold text-ink-primary">{(holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)).toFixed(1)}%</span>
+                    <span className="text-[10px] font-bold text-ink-primary">{formatNumber(holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0), numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</span>
                   </span>
                   {holdings.map((h) => (
                     <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-3 text-sm transition-colors hover:border-outline-variant">
@@ -206,10 +208,10 @@ export default function RiskPage() {
 
                 <div className="grid gap-6 md:grid-cols-4">
                   {[
-                    { label: "HHI", value: result.hhi.toFixed(4) },
-                    { label: "Top holding", value: `${result.top_holding_pct}%` },
+                    { label: "HHI", value: formatNumber(result.hhi, numberLocale, { minimumFractionDigits: 4, maximumFractionDigits: 4 }) },
+                    { label: "Top holding", value: `${formatNumber(result.top_holding_pct, numberLocale)}%` },
                     { label: "Sectores", value: String(result.num_sectors) },
-                    { label: "Correlación media", value: avgCorr != null ? avgCorr.toFixed(2) : "—" },
+                    { label: "Correlación media", value: avgCorr != null ? formatNumber(avgCorr, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—" },
                   ].map((m) => (
                     <div key={m.label} className="card p-5 text-center">
                       <p className="label-caps">{m.label}</p>
@@ -315,7 +317,7 @@ export default function RiskPage() {
                             <div className="flex items-center gap-1.5">
                               <span className="text-on-surface-variant">Mayor correlación:</span>
                               <span className="font-medium text-positive">
-                                {highestCorr.asset_1}–{highestCorr.asset_2} ({highestCorr.correlation.toFixed(2)})
+                                {highestCorr.asset_1}–{highestCorr.asset_2} ({formatNumber(highestCorr.correlation, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                               </span>
                             </div>
                           )}
@@ -323,7 +325,7 @@ export default function RiskPage() {
                             <div className="flex items-center gap-1.5">
                               <span className="text-on-surface-variant">Menor correlación:</span>
                               <span className={`font-medium ${lowestCorr.correlation < 0 ? "text-accent-terra" : "text-positive"}`}>
-                                {lowestCorr.asset_1}–{lowestCorr.asset_2} ({lowestCorr.correlation.toFixed(2)})
+                                {lowestCorr.asset_1}–{lowestCorr.asset_2} ({formatNumber(lowestCorr.correlation, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                               </span>
                             </div>
                           )}

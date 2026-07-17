@@ -24,9 +24,9 @@ const PERIODS = [
 
 function fmt(n: number | null | undefined, numberLocale: string): string {
   if (n == null) return "—"
-  if (Math.abs(n) >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`
-  if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`
-  if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(1)}K`
+  if (Math.abs(n) >= 1_000_000_000) return `${formatNumber(n / 1_000_000_000, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}B`
+  if (Math.abs(n) >= 1_000_000) return `${formatNumber(n / 1_000_000, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}M`
+  if (Math.abs(n) >= 1_000) return `${formatNumber(n / 1_000, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}K`
   return formatNumber(n, numberLocale)
 }
 
@@ -101,7 +101,7 @@ export default function AssetPage() {
             </span>
             {detail.change_pct != null && (
               <span className={`text-lg font-semibold ${isUp ? "metric-up" : "metric-down"}`}>
-                {isUp ? "+" : ""}{detail.change_pct.toFixed(2)}%
+                {isUp ? "+" : ""}{formatNumber(detail.change_pct, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
               </span>
             )}
           </div>
@@ -139,7 +139,7 @@ export default function AssetPage() {
       <section className="card p-5">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
           <AssetMetric label={t("market_cap")} value={fmt(detail.market_cap, numberLocale)} />
-          <AssetMetric label={t("pe_ratio")} value={detail.pe_ratio?.toFixed(2) ?? "—"} />
+          <AssetMetric label={t("pe_ratio")} value={detail.pe_ratio != null ? formatNumber(detail.pe_ratio, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"} />
           <AssetMetric label={t("volume")} value={fmt(detail.volume, numberLocale)} />
           <AssetMetric label={t("currency")} value={detail.currency ?? "—"} />
           <AssetMetric label={t("52w_low")} value={detail.week_52_low != null ? formatCurrency(detail.week_52_low, 2) : "—"} change="down" />

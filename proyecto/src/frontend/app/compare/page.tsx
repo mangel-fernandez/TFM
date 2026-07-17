@@ -9,11 +9,13 @@ import {
 } from "recharts"
 import { useTranslations } from "next-intl"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 
 const COLORS = ["#D97757", "#2e7d32", "#6366f1", "#EDA100", "#a78bfa", "#ec4899"]
 
 export default function ComparePage() {
   const { formatCurrency, currencySymbol } = useCurrency()
+  const numberLocale = useNumberLocale()
   const t = useTranslations("headers")
   const c = useTranslations("compare")
   const [tickers, setTickers] = useState<string[]>([])
@@ -158,7 +160,7 @@ export default function ComparePage() {
                         </td>
                         <td className="px-4 py-2.5">
                           <div className={`flex items-center justify-end w-full font-medium ${isUp ? "metric-up" : "metric-down"}`}>
-                            {d?.change_pct != null ? `${isUp ? "+" : ""}${(d.change_pct * 100).toFixed(2)}%` : "—"}
+                            {d?.change_pct != null ? `${isUp ? "+" : ""}${formatNumber(d.change_pct * 100, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : "—"}
                           </div>
                         </td>
                         <td className="px-4 py-2.5">
@@ -168,7 +170,7 @@ export default function ComparePage() {
                         </td>
                         <td className="px-4 py-2.5">
                           <div className="flex items-center justify-end w-full data-value-sm">
-                            {d?.pe_ratio?.toFixed(2) ?? "—"}
+                            {d?.pe_ratio != null ? formatNumber(d.pe_ratio, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
                           </div>
                         </td>
                         <td className="px-4 py-2.5 text-left text-on-surface-variant">
@@ -191,7 +193,7 @@ export default function ComparePage() {
                   <XAxis dataKey="index" tick={false} stroke="#767872" />
                   <YAxis
                     domain={["auto", "auto"]}
-                    tickFormatter={(v) => `${v.toFixed(0)}`}
+                    tickFormatter={(v) => formatNumber(v, numberLocale, { maximumFractionDigits: 0 })}
                     tick={{ fill: "#464742", fontSize: 11 }}
                     stroke="#767872"
                     label={{ value: currencySymbol, position: 'top', offset: 10, fill: "#D97757", fontSize: 14, fontWeight: "bold" }}
@@ -199,7 +201,7 @@ export default function ComparePage() {
                   <Tooltip
                     contentStyle={{ background: "#e8e6dc", border: "1px solid rgba(20,20,19,0.1)", borderRadius: 4, fontSize: 12 }}
                     labelStyle={{ color: "#464742" }}
-                    formatter={(v: number) => v.toFixed(1)}
+                    formatter={(v: number) => formatNumber(v, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     labelFormatter={() => ""}
                   />
                   <Legend wrapperStyle={{ fontSize: 12, color: "#464742" }} />

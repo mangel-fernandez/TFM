@@ -36,10 +36,11 @@ function formatPrice(price: number | null, currency: string | null, numberLocale
 }
 
 function ChangePct({ value }: { value: number | null }) {
+  const numberLocale = useNumberLocale()
   if (value == null) return <span className="text-on-surface-variant">—</span>
   return (
     <span className={value >= 0 ? "metric-up" : "metric-down"}>
-      {value >= 0 ? "+" : ""}{value.toFixed(2)}%
+      {value >= 0 ? "+" : ""}{formatNumber(value, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
     </span>
   )
 }

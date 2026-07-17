@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import { api, type RiskResponse } from "@/lib/api"
 import {
   buildCorrelationLookup, getCorrelationValue,
@@ -14,6 +15,7 @@ interface Props {
 
 export default function RiskTab({ holdings }: Props) {
   const t = useTranslations("portfolio.risk")
+  const numberLocale = useNumberLocale()
   const [result, setResult] = useState<RiskResponse | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -62,10 +64,10 @@ export default function RiskTab({ holdings }: Props) {
 
       <div className="grid gap-4 md:grid-cols-4">
         {[
-          { label: "HHI", value: result.hhi.toFixed(4) },
-          { label: "Top holding", value: `${result.top_holding_pct}%` },
+          { label: "HHI", value: formatNumber(result.hhi, numberLocale, { minimumFractionDigits: 4, maximumFractionDigits: 4 }) },
+          { label: "Top holding", value: `${formatNumber(result.top_holding_pct, numberLocale)}%` },
           { label: t("sectors_title"), value: String(result.num_sectors) },
-          { label: t("avg_corr_title"), value: avgCorr != null ? avgCorr.toFixed(2) : "—" },
+          { label: t("avg_corr_title"), value: avgCorr != null ? formatNumber(avgCorr, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—" },
         ].map((m) => (
           <div key={m.label} className="card p-4 text-center">
             <p className="label-caps">{m.label}</p>
@@ -126,7 +128,7 @@ export default function RiskTab({ holdings }: Props) {
                             >
                               {value != null ? (
                                 <span className={rowT === colT ? "" : value >= 0 ? "text-positive" : "text-accent-terra"}>
-                                  {value.toFixed(2)}
+                                  {formatNumber(value, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                 </span>
                               ) : "—"}
                             </td>
@@ -159,7 +161,7 @@ export default function RiskTab({ holdings }: Props) {
                   <div className="flex items-center gap-1.5">
                     <span className="text-on-surface-variant">{t("corr_highest_label")}:</span>
                     <span className="font-medium text-positive">
-                      {highestCorr.asset_1}–{highestCorr.asset_2} ({highestCorr.correlation.toFixed(2)})
+                      {highestCorr.asset_1}–{highestCorr.asset_2} ({formatNumber(highestCorr.correlation, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                     </span>
                   </div>
                 )}
@@ -167,7 +169,7 @@ export default function RiskTab({ holdings }: Props) {
                   <div className="flex items-center gap-1.5">
                     <span className="text-on-surface-variant">{t("corr_lowest_label")}:</span>
                     <span className={`font-medium ${lowestCorr.correlation < 0 ? "text-accent-terra" : "text-positive"}`}>
-                      {lowestCorr.asset_1}–{lowestCorr.asset_2} ({lowestCorr.correlation.toFixed(2)})
+                      {lowestCorr.asset_1}–{lowestCorr.asset_2} ({formatNumber(lowestCorr.correlation, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                     </span>
                   </div>
                 )}
