@@ -48,8 +48,8 @@ describe("PerformanceChart — evolución vs benchmark", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/evolución vs SPY/i)).toBeDefined()
-      expect(screen.getByText(/cartera \+10[.,]0%/i)).toBeDefined()
-      expect(screen.getByText(/SPY \+5[.,]0%/)).toBeDefined()
+      expect(screen.getByText(/cartera \+10[.,]00%/i)).toBeDefined()
+      expect(screen.getByText(/SPY \+5[.,]00%/)).toBeDefined()
     })
   })
 
