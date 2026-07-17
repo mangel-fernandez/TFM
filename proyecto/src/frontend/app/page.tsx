@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import { api, type AssetNews, type PortfolioResponse } from "@/lib/api"
 import { RiskBadge } from "@/components/RiskBadge"
 import { MifidBadge } from "@/components/DataBadge"
@@ -17,6 +18,7 @@ export default function Home() {
   const d = useTranslations("dashboard")
   const t = useTranslations("dashboard_home")
   const m = useTranslations("metrics")
+  const numberLocale = useNumberLocale()
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null)
   const [portfolioName, setPortfolioName] = useState<string | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
@@ -153,41 +155,41 @@ export default function Home() {
             <div className="p-6 grid grid-cols-2 gap-6 md:grid-cols-4">
               <MetricCard
                 label="Sharpe Ratio"
-                value={portfolio.sharpe_ratio?.toFixed(2) ?? "—"}
+                value={portfolio.sharpe_ratio != null ? formatNumber(portfolio.sharpe_ratio, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
                 rawValue={portfolio.sharpe_ratio ?? null}
                 legend={
                   portfolio.risk_free_rate != null
-                    ? `Retorno frente a riesgo. >1 es excelente. ${m("sharpe_vs_rf", { rate: `${(portfolio.risk_free_rate * 100).toFixed(2)}%` })}`
+                    ? `Retorno frente a riesgo. >1 es excelente. ${m("sharpe_vs_rf", { rate: `${formatNumber(portfolio.risk_free_rate * 100, numberLocale, { maximumFractionDigits: 2 })}%` })}`
                     : "Retorno frente a riesgo. >1 es excelente."
                 }
               />
               <MetricCard
                 label={m("sortino_label")}
-                value={portfolio.sortino_ratio?.toFixed(2) ?? "—"}
+                value={portfolio.sortino_ratio != null ? formatNumber(portfolio.sortino_ratio, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
                 rawValue={portfolio.sortino_ratio ?? null}
                 legend={m("sortino_legend")}
               />
               <MetricCard
                 label={m("var_label")}
-                value={portfolio.var_95 != null ? `${(portfolio.var_95 * 100).toFixed(2)}%` : "—"}
+                value={portfolio.var_95 != null ? `${formatNumber(portfolio.var_95 * 100, numberLocale, { maximumFractionDigits: 2 })}%` : "—"}
                 rawValue={portfolio.var_95 ?? null}
                 legend={m("var_legend")}
               />
               <MetricCard
                 label="Volatilidad"
-                value={portfolio.annualized_volatility != null ? `${(portfolio.annualized_volatility * 100).toFixed(1)}%` : "—"}
+                value={portfolio.annualized_volatility != null ? `${formatNumber(portfolio.annualized_volatility * 100, numberLocale, { maximumFractionDigits: 1 })}%` : "—"}
                 rawValue={portfolio.annualized_volatility ?? null}
                 legend="Fluctuación anual estimada."
               />
               <MetricCard
                 label="Máx. Drawdown"
-                value={portfolio.max_drawdown != null ? `${(portfolio.max_drawdown * 100).toFixed(1)}%` : "—"}
+                value={portfolio.max_drawdown != null ? `${formatNumber(portfolio.max_drawdown * 100, numberLocale, { maximumFractionDigits: 1 })}%` : "—"}
                 rawValue={portfolio.max_drawdown ?? null}
                 legend="Peor caída libre desde el pico histórico."
               />
               <MetricCard
                 label="HHI"
-                value={portfolio.hhi?.toFixed(2) ?? "—"}
+                value={portfolio.hhi != null ? formatNumber(portfolio.hhi, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
                 rawValue={portfolio.hhi ?? null}
                 legend="Concentración. <0.15 significa bien diversificado."
               />

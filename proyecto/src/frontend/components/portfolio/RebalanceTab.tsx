@@ -100,7 +100,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                   <tr key={a.symbol}>
                     <td className="data-value-sm px-2 py-2 whitespace-nowrap">{a.symbol}</td>
                     <td className="px-2 py-2 max-w-[220px] truncate text-on-surface-variant">{a.name}</td>
-                    <td className="px-2 py-2 text-right text-on-surface-variant tabular-nums">{(weight * 100).toFixed(1)}%</td>
+                    <td className="px-2 py-2 text-right text-on-surface-variant tabular-nums">{formatNumber(weight * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
                     <td className="px-2 py-2 text-right text-on-surface-variant tabular-nums">{formatCurrency(value, 0)}</td>
                     <td className="px-2 py-2">
                       <div className="flex items-center justify-end gap-1.5">
@@ -163,7 +163,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                   </Pie>
                   <Tooltip
                     contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                    formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, t("chart_curr")]}
+                    formatter={(value: number) => [`${formatNumber(value * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, t("chart_curr")]}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                 </PieChart>
@@ -193,7 +193,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                   </Pie>
                   <Tooltip
                     contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                    formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, t("chart_tgt")]}
+                    formatter={(value: number) => [`${formatNumber(value * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, t("chart_tgt")]}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                 </PieChart>
@@ -216,8 +216,8 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                 {result.results.map((r) => (
                   <tr key={r.symbol} className="hover:bg-surface-container/30 transition-colors">
                     <td className="px-4 py-3 font-medium text-ink-primary dark:text-gray-100">{r.symbol}</td>
-                    <td className="px-4 py-3 text-right">{(r.current_weight * 100).toFixed(1)}%</td>
-                    <td className="px-4 py-3 text-right font-medium text-ink-primary dark:text-white">{(r.target_weight * 100).toFixed(1)}%</td>
+                    <td className="px-4 py-3 text-right">{formatNumber(r.current_weight * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
+                    <td className="px-4 py-3 text-right font-medium text-ink-primary dark:text-white">{formatNumber(r.target_weight * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end gap-1 font-bold tabular-nums ${r.delta_units > 0 ? "text-success metric-up" : r.delta_units < 0 ? "text-error metric-down" : "text-on-surface-variant"}`}>
                         {r.delta_units > 0 ? "+" : ""}{formatNumber(r.delta_units, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

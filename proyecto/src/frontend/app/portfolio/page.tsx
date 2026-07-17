@@ -378,13 +378,13 @@ function PortfolioPageInner() {
           <section className="card p-5">
             <h2 className="mb-4 label-caps">{sf("metrics_title")}</h2>
             <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
-              <MetricItem label="Sharpe Ratio" value={simResult.sharpe_ratio?.toFixed(2) ?? "—"} />
-              <MetricItem label={m("sortino_label")} value={simResult.sortino_ratio?.toFixed(2) ?? "—"} />
-              <MetricItem label={m("var_label")} value={fmtPct(simResult.var_95)} />
-              <MetricItem label="Volatilidad" value={fmtPct(simResult.annualized_volatility)} />
-              <MetricItem label="Máx. Drawdown" value={fmtPct(simResult.max_drawdown)} />
-              <MetricItem label="Retorno total" value={fmtPct(simResult.total_return)} />
-              <MetricItem label="HHI" value={simResult.hhi?.toFixed(2) ?? "—"} />
+              <MetricItem label="Sharpe Ratio" value={simResult.sharpe_ratio != null ? formatNumber(simResult.sharpe_ratio, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"} />
+              <MetricItem label={m("sortino_label")} value={simResult.sortino_ratio != null ? formatNumber(simResult.sortino_ratio, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"} />
+              <MetricItem label={m("var_label")} value={simResult.var_95 != null ? `${formatNumber(simResult.var_95 * 100, numberLocale, { maximumFractionDigits: 2 })}%` : "—"} />
+              <MetricItem label="Volatilidad" value={simResult.annualized_volatility != null ? `${formatNumber(simResult.annualized_volatility * 100, numberLocale, { maximumFractionDigits: 1 })}%` : "—"} />
+              <MetricItem label="Máx. Drawdown" value={simResult.max_drawdown != null ? `${formatNumber(simResult.max_drawdown * 100, numberLocale, { maximumFractionDigits: 1 })}%` : "—"} />
+              <MetricItem label="Retorno total" value={simResult.total_return != null ? `${formatNumber(simResult.total_return * 100, numberLocale, { maximumFractionDigits: 1 })}%` : "—"} />
+              <MetricItem label="HHI" value={simResult.hhi != null ? formatNumber(simResult.hhi, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"} />
             </div>
           </section>
         )}
@@ -629,7 +629,7 @@ function PortfolioPageInner() {
                                   <span className="text-[10px] font-medium text-on-surface-variant w-8 text-left">{a.currency}</span>
                                 </div>
                               ) : (
-                                <span className="data-value-sm">{a.quantity}</span>
+                                <span className="data-value-sm">{formatNumber(a.quantity, numberLocale, { maximumFractionDigits: 6 })}</span>
                               )}
                             </td>
                             <td className="px-4 py-2.5 text-right data-value-sm">

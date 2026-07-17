@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useTranslations } from "next-intl"
+import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import { api, type PortfolioAssetOut, type HistoryPoint } from "@/lib/api"
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -24,6 +25,7 @@ interface ChartPoint {
 
 export default function PerformanceChart({ assets, benchmark }: Props) {
   const t = useTranslations("portfolio.performance_chart")
+  const numberLocale = useNumberLocale()
   const bench = benchmark || "SPY"
   const [period, setPeriod] = useState<string>("6mo")
   const [histories, setHistories] = useState<Map<string, HistoryPoint[]> | null>(null)
@@ -146,10 +148,10 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
         <>
           <div className="mt-3 flex gap-6">
             <span className={portfolioReturn >= 0 ? "metric-up" : "metric-down"}>
-              {t("portfolio")} {portfolioReturn >= 0 ? "+" : ""}{portfolioReturn.toFixed(1)}%
+              {t("portfolio")} {portfolioReturn >= 0 ? "+" : ""}{formatNumber(portfolioReturn, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
             </span>
             <span className={benchReturn >= 0 ? "metric-up" : "metric-down"}>
-              {bench} {benchReturn >= 0 ? "+" : ""}{benchReturn.toFixed(1)}%
+              {bench} {benchReturn >= 0 ? "+" : ""}{formatNumber(benchReturn, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
             </span>
           </div>
           <div className="mt-4 h-64">
@@ -171,7 +173,7 @@ export default function PerformanceChart({ assets, benchmark }: Props) {
                   minTickGap={48}
                 />
                 <YAxis tick={{ fontSize: 10 }} domain={["auto", "auto"]} />
-                <Tooltip formatter={(v: number) => v.toFixed(1)} />
+                <Tooltip formatter={(v: number) => formatNumber(v, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line type="monotone" dataKey={t("portfolio")} stroke="#D97757" strokeWidth={2} dot={false} />
                 <Line type="monotone" dataKey={bench} stroke="#2e7d32" strokeWidth={1.5} strokeDasharray="4 3" dot={false} />

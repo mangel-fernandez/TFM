@@ -202,7 +202,7 @@ export default function StressTestTab({ portfolioId }: Props) {
                     <td className="px-4 py-3 text-right data-value-sm text-ink-primary font-mono">{r.shock_pct}%</td>
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end w-full tabular-nums font-bold ${r.portfolio_impact_pct < 0 ? "text-error metric-down" : "text-success metric-up"}`}>
-                        {r.portfolio_impact_pct > 0 ? "+" : ""}{r.portfolio_impact_pct.toFixed(2)}%
+                        {r.portfolio_impact_pct > 0 ? "+" : ""}{formatNumber(r.portfolio_impact_pct, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right data-value-sm">
