@@ -80,7 +80,7 @@ Sin feature activa. F-023 full-i18n-extraction cerrada por confirmación humana 
 
 ## Próximo paso
 
-Sin feature activa ni bug abierto conocido a fecha 2026-07-13. Backlog formal (`features.json`) con las 30 features en `done`. Pendiente de decisión humana (no bloqueante): restaurar `MagicLinkForm` en la UI de login o retirar los escenarios R-004.2/.6 de `auth-frontend.md` (abierto desde 2026-07-04).
+Sin feature activa ni bug abierto conocido. Backlog formal (`features.json`) con las 30 features en `done`. La decisión sobre `MagicLinkForm` (abierta desde 2026-07-04) quedó resuelta el 2026-07-16: magic link retirado por decisión humana — `MagicLinkForm.tsx` y `signInWithOtp` eliminados, R-004.2/R-004.6 retirados de `auth-frontend.md` (ver ese fichero para el detalle).
 
 ## Bloqueos
 
