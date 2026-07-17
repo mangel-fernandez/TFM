@@ -12,24 +12,8 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#ec4899'
 const RADIAN = Math.PI / 180
 const MIN_LABEL_PCT = 0.04
 
-// Porcentaje sobre el propio anillo (estilo "donut chart" clásico). Por
-// debajo de MIN_LABEL_PCT no se dibuja texto: en carteras muy concentradas
-// las porciones minúsculas no tienen hueco para un número legible — se
-// identifican igualmente por color en la leyenda de abajo.
-function renderDonutPercentLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent }: {
-  cx: number; cy: number; midAngle: number; innerRadius: number; outerRadius: number; percent: number
-}) {
-  if (percent < MIN_LABEL_PCT) return null
-  const radius = innerRadius + (outerRadius - innerRadius) / 2
-  const x = cx + radius * Math.cos(-midAngle * RADIAN)
-  const y = cy + radius * Math.sin(-midAngle * RADIAN)
-  return (
-    <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize={12} fontWeight={700}>
-      {`${(percent * 100).toFixed(0)}%`}
-    </text>
-  )
-}
-
+// Porcentaje sobre el propio anillo.
+// La etiqueta se define en el cierre del componente para acceder a numberLocale.
 interface Props {
   portfolioId: string
   assets: PortfolioAssetOut[]
@@ -43,6 +27,18 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
   const [result, setResult] = useState<RebalanceResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const renderDonutPercentLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
+    if (percent < MIN_LABEL_PCT) return null
+    const radius = innerRadius + (outerRadius - innerRadius) / 2
+    const x = cx + radius * Math.cos(-midAngle * RADIAN)
+    const y = cy + radius * Math.sin(-midAngle * RADIAN)
+    return (
+      <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize={11} fontWeight={700}>
+        {formatNumber(percent * 100, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
+      </text>
+    )
+  }
 
   useEffect(() => {
     const initial: Record<string, string> = {}
@@ -163,7 +159,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                   </Pie>
                   <Tooltip
                     contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                    formatter={(value: number) => [`${formatNumber(value * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, t("chart_curr")]}
+                    formatter={(value: number) => [`${formatNumber(value * 100, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`, t("chart_curr")]}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                 </PieChart>
@@ -193,7 +189,7 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                   </Pie>
                   <Tooltip
                     contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
-                    formatter={(value: number) => [`${formatNumber(value * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, t("chart_tgt")]}
+                    formatter={(value: number) => [`${formatNumber(value * 100, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`, t("chart_tgt")]}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
                 </PieChart>
@@ -216,8 +212,8 @@ export default function RebalanceTab({ portfolioId, assets }: Props) {
                 {result.results.map((r) => (
                   <tr key={r.symbol} className="hover:bg-surface-container/30 transition-colors">
                     <td className="px-4 py-3 font-medium text-ink-primary dark:text-gray-100">{r.symbol}</td>
-                    <td className="px-4 py-3 text-right">{formatNumber(r.current_weight * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
-                    <td className="px-4 py-3 text-right font-medium text-ink-primary dark:text-white">{formatNumber(r.target_weight * 100, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
+                    <td className="px-4 py-3 text-right">{formatNumber(r.current_weight * 100, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</td>
+                    <td className="px-4 py-3 text-right font-medium text-ink-primary dark:text-white">{formatNumber(r.target_weight * 100, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</td>
                     <td className="px-4 py-3">
                       <div className={`flex items-center justify-end gap-1 font-bold tabular-nums ${r.delta_units > 0 ? "text-success metric-up" : r.delta_units < 0 ? "text-error metric-down" : "text-on-surface-variant"}`}>
                         {r.delta_units > 0 ? "+" : ""}{formatNumber(r.delta_units, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
