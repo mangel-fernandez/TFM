@@ -264,7 +264,7 @@ El Laboratorio de Machine Learning (`quant/dispersion_model.py`) entrena un `XGB
 
 ### Gestión del contexto
 
-El contexto de conversación combina: los últimos 10 mensajes del historial persistido (`chat_history`), el resultado de las herramientas invocadas en la iteración agentic en curso, y un *system prompt* que prohíbe explícitamente el asesoramiento de inversión. El bucle agentic tiene un límite duro de 5 iteraciones de *tool calling* antes de forzar una respuesta final sin herramientas disponibles, evitando bucles de invocación indefinidos.
+El contexto de conversación combina: los últimos 10 mensajes del historial persistido (`chat_history`) — acotados además por un presupuesto agregado de 6.000 caracteres, porque el límite por número de mensajes no impedía por sí solo un contexto de hasta 20.000 caracteres —, el resultado de las herramientas invocadas en la iteración agentic en curso, y un *system prompt* que prohíbe explícitamente el asesoramiento de inversión, restringe el ámbito temático del asistente (finanzas, mercados y la propia aplicación — rechaza escribir código o resolver tareas generales) y declara los resultados de herramientas y el texto de noticias como **datos, no instrucciones** (mitigación de inyección indirecta de *prompt* a través de titulares de terceros). El bucle agentic tiene un límite duro de 5 iteraciones de *tool calling* antes de forzar una respuesta final sin herramientas disponibles, evitando bucles de invocación indefinidos.
 
 ### Limitación de tokens
 
@@ -298,6 +298,18 @@ En el frontend, el hook `useRequireAuth` centraliza la protección de rutas: mie
 
 Ninguna clave (Supabase, Finnhub, FRED, HuggingFace, NVIDIA NIM) se versiona en el repositorio: `.env`/`.env.*` están en `.gitignore` (solo se versiona `.env.template`, sin valores reales), y una auditoría de seguridad dedicada (`security_global-audit`, ver hallazgos en la sección de Resultados) verificó de forma automatizada y manual que no hay secretos filtrados en el historial de git ni en la documentación. La `anon key` de Supabase sí se expone en el cliente frontend — es el patrón oficial del proveedor; la seguridad real reside en las políticas RLS server-side, nunca en ocultar esa clave.
 
+### Guardarrailes del asistente de IA
+
+El chat agentic incorpora una defensa en capas **determinista y sin dependencias externas** (F-046), diseñada bajo la restricción de coste cero del proyecto — se descartaron tanto la API de moderación de OpenAI (exigiría una cuenta y credencial nuevas y no cubre el riesgo específico del dominio: la petición de consejo financiero no es contenido "tóxico") como un clasificador ML en el propio catálogo de NVIDIA NIM (Llama Guard), que duplicaría latencia y cuota en un *free tier* que ya encola bajo carga:
+
+1. **Filtro de entrada previo al LLM**: las peticiones explícitas de recomendación de compra/venta se cortan con un mensaje que explica la restricción MiFID II *antes* de invocar al modelo (coste y latencia cero), igual que los intentos evidentes de *jailbreak*/extracción del *system prompt* y el contenido dañino inequívoco. Los patrones (español e inglés) son deliberadamente conservadores: una pregunta de opinión o educativa ("¿qué opinas de esta acción?", "¿qué fórmula usa el VaR?") pasa; una petición de idoneidad ("¿debo comprar X?") se corta. Al ser reglas deterministas, el cumplimiento no depende de que el modelo obedezca su *prompt*.
+2. ***System prompt* endurecido**: bloque de ámbito (dominio exclusivamente financiero; sin idoneidad personalizada por circunstancias personales; fiscal/legal solo educativo; sin aceptar roles con credenciales profesionales; declaración explícita de herramientas de solo lectura) y bloque de seguridad (resultados de herramientas y noticias tratados como datos, prohibición de revelar las instrucciones).
+3. **Red de seguridad de salida**: si pese a todo el modelo emite consejo directo, se apostilla automáticamente el recordatorio normativo al final de la respuesta (en *streaming* no puede retirarse texto ya emitido).
+4. **Cuota por cuenta**: techo de 200 mensajes/día por usuario autenticado, que complementa al límite por IP (30/min) — este último no distingue usuarios tras un mismo NAT ni permite aislar una cuenta abusiva.
+5. **Transparencia visible**: el widget muestra un aviso permanente de contenido generado por IA sin valor de asesoramiento (EU AI Act), que antes solo existía como atributo HTML no visible.
+
+Las cinco capas están cubiertas por 42 tests dedicados, incluida la verificación de que el filtro de entrada corta sin llegar a consultar al proveedor, y se validaron con peticiones reales contra el despliegue de producción.
+
 ### Cumplimiento GDPR
 
 El perfil de usuario expone dos derechos GDPR directamente desde `/profile`: **exportación** (`GET /user/export`, artículos 15/20 RGPD — descarga en JSON de todas las secciones de datos del usuario) y **borrado** (`DELETE /user/account`, artículo 17 RGPD — eliminación permanente, con confirmación explícita escribiendo una palabra de seguridad). El borrado se apoya íntegramente en `ON DELETE CASCADE` de PostgreSQL a través de la API de administración de Supabase Auth (clave *service role*, nunca expuesta al cliente): el backend no borra tabla por tabla, lo que descarta por diseño cualquier error de orden de borrado entre tablas relacionadas — verificado directamente contra el catálogo de restricciones de la base de datos en producción.
@@ -312,7 +324,7 @@ El nivel gratuito de NVIDIA NIM opera con un pool de créditos compartido (ampli
 
 ### Limitación de uso
 
-- Chat: 30 peticiones/minuto (límite global, `slowapi`); usuarios invitados (cuando el chat vivía en una ruta pública) limitados a 10 mensajes/día por IP — este límite de invitado del backend queda hoy sin uso activo porque F-032 centralizó el acceso al asistente en un widget exclusivo para usuarios registrados, que bloquea el acceso antes de llegar a consumir cuota; se documenta como código deliberadamente conservado (no muerto por descuido) ante un eventual cambio de política de producto.
+- Chat: 30 peticiones/minuto (límite global por IP, `slowapi`) + **200 mensajes/día por cuenta autenticada** (F-046 — el límite por IP no distingue usuarios tras un mismo NAT ni permite aislar una cuenta abusiva); usuarios invitados (cuando el chat vivía en una ruta pública) limitados a 10 mensajes/día por IP — este límite de invitado del backend queda hoy sin uso activo porque F-032 centralizó el acceso al asistente en un widget exclusivo para usuarios registrados, que bloquea el acceso antes de llegar a consumir cuota; se documenta como código deliberadamente conservado (no muerto por descuido) ante un eventual cambio de política de producto.
 - *Stress-test* y rebalanceo: 10 peticiones/minuto (cómputo más pesado).
 - Carteras: máximo 5 por usuario, 50 activos por cartera.
 - Alertas: máximo 10 por usuario. Watchlist: máximo 3 favoritos.
@@ -460,7 +472,7 @@ En todos los casos anteriores la solución se documentó junto con su causa raí
 
 ### Funcionalidades implementadas
 
-30 funcionalidades cerradas (backlog completo, `features.json`), agrupadas en 7 áreas funcionales, de las cuales 23 (77%) cuentan con Spec BDD formal y trazabilidad SDD completa.
+31 funcionalidades cerradas (backlog completo, `features.json`), agrupadas en 7 áreas funcionales, de las cuales 23 (74%) cuentan con Spec BDD formal y trazabilidad SDD completa.
 
 ### Cobertura de tests
 
@@ -468,13 +480,13 @@ Cifras verificadas ejecutando ambas suites directamente (no copiadas de notas hi
 
 | Suite | Framework | Ficheros | Tests | Resultado |
 |---|---|---|---|---|
-| Backend | pytest + pytest-asyncio | 19 | 168 | 167 pass · 1 xfail |
+| Backend | pytest + pytest-asyncio | 20 | 210 | 209 pass · 1 xfail |
 | Frontend | Vitest + Testing Library | 31 | 216 | 216 pass · 0 skip |
 | E2E | Playwright (build de producción) | 1 | 1 | 1 pass |
 
 Medición de cobertura de código (`pytest-cov` / `@vitest/coverage-v8`, añadida 2026-07-16): **~70% backend** (statements) y **~68% frontend** (statements), sin configuración adicional más allá de excluir tests/artefactos de build. Comandos exactos en `stack-tecnico.md` §2.
 
-9 de las 30 funcionalidades pasaron por la doble puerta de seguridad (revisor funcional + auditor de seguridad independiente), reservada para el trabajo que toca autenticación, datos personales o superficies de riesgo equivalente.
+9 de las 31 funcionalidades pasaron por la doble puerta de seguridad (revisor funcional + auditor de seguridad independiente), reservada para el trabajo que toca autenticación, datos personales o superficies de riesgo equivalente.
 
 ### Métricas
 

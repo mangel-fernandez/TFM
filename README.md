@@ -309,6 +309,7 @@ El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerra
 - Chat conversacional flotante con acceso a herramientas (tool use) sobre los datos reales del usuario (cartera, mercado, noticias) y streaming de respuesta. **Solo disponible para usuarios registrados** — el widget muestra un CTA de registro a los invitados en vez del campo de texto.
 - Selección de modelo LLM por el usuario registrado (whitelist configurable).
 - Búsqueda semántica de noticias (RAG) vía embeddings, con fallback a búsqueda por palabra clave si el servicio de embeddings no está disponible.
+- Guardarrailes deterministas en capas: filtro pre-LLM que corta peticiones de consejo de compra/venta (MiFID II), jailbreak y contenido dañino sin coste ni latencia; ámbito temático restringido a finanzas (rechaza código o tareas generales); apostilla normativa automática si el modelo emite consejo directo; techo de 200 mensajes/día por cuenta; disclaimer visible de contenido IA en el widget.
 
 **Cuenta y cumplimiento**
 - Autenticación completa (registro, login, recuperación de contraseña vía PKCE server-side).
@@ -325,6 +326,7 @@ El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerra
 - **Aislamiento Multi-Tenant:** RLS estricto a nivel aplicación; las consultas cruzan obligatoriamente el `user_id` cifrado extraído del JWT (imposible leer recursos ajenos).
 - **Cumplimiento RGPD (Art. 17):** Endpoint de borrado íntegro de identidad en base a llaves de administrador (Service Role) con purga en cascada.
 - **Resiliencia de Red:** Arquitectura con *Circuit Breakers* en las operaciones de mercado para evitar el colapso del ecosistema ante los rate-limits (HTTP 429) de Finnhub.
+- **Guardarrailes del asistente de IA (F-046):** defensa en capas determinista y sin dependencias externas — filtro de entrada previo al LLM (consejo financiero/MiFID II, jailbreak, contenido dañino), system prompt endurecido contra inyección indirecta vía titulares de noticias, presupuesto de contexto, cuota diaria por cuenta y transparencia EU AI Act visible en el widget. Verificado con peticiones reales contra producción.
 
 ### g. Registro de usuario
 
