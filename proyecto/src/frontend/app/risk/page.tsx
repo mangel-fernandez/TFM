@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl"
 import { useAuth } from "@/lib/auth"
 import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import Link from "next/link"
+import { useCurrency } from "@/components/providers/CurrencyProvider"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts"
 import {
   buildCorrelationLookup, getCorrelationValue,
@@ -21,7 +22,8 @@ export default function RiskPage() {
   const t = useTranslations("headers")
   const r = useTranslations("risk")
   const numberLocale = useNumberLocale()
-  const [holdings, setHoldings] = useState<{ ticker: string; name?: string; weight: string }[]>([])
+  const { formatCurrency } = useCurrency()
+  const [holdings, setHoldings] = useState<{ ticker: string; name?: string; weight: string; price?: number | null; change_pct?: number | null; type?: string; currency?: string | null }[]>([])
   const [result, setResult] = useState<RiskResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -95,7 +97,7 @@ export default function RiskPage() {
 
             <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
               <div className="flex-1 w-full max-w-xl">
-                <SearchBar onSelectAsset={(t, n) => { if (!holdings.find(h => h.ticker === t)) setHoldings(prev => [...prev, { ticker: t, name: n, weight: "20" }]) }} />
+                <SearchBar onSelectAsset={(t, n, asset) => { if (!holdings.find(h => h.ticker === t)) setHoldings(prev => [...prev, { ticker: t, name: n, weight: "20", price: asset?.price, change_pct: asset?.change_pct, type: asset?.type, currency: asset?.currency }]) }} />
                 <p className="mt-2 text-xs opacity-60 text-on-surface-variant">{r("hint")}</p>
               </div>
 
@@ -118,20 +120,33 @@ export default function RiskPage() {
                     <span className="text-[10px] font-bold text-ink-primary">{formatNumber(holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0), numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</span>
                   </span>
                   {holdings.map((h) => (
-                    <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-3 text-sm transition-colors hover:border-outline-variant">
-                      <div className="flex flex-col flex-1 min-w-0">
-                        <span className="data-value-sm font-bold text-ink-primary">{h.ticker}</span>
-                        {h.name && <span className="text-xs text-on-surface-variant truncate pr-4">{h.name}</span>}
+                    <div key={h.ticker} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md bg-paper-base border border-divider/50 px-4 py-3 text-sm transition-colors hover:border-outline-variant">
+                      <div className="min-w-0 flex-1 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                        <div className="w-16 md:w-20 shrink-0">
+                          <span className="data-value-sm font-bold text-ink-primary tabular-nums block truncate">{h.ticker}</span>
+                          {h.type && <span className="label-caps opacity-60 text-[10px] block truncate">{h.type}</span>}
+                        </div>
+                        <div className="flex-1 min-w-0 pr-2">
+                          {h.name && <span className="text-[12px] font-medium text-on-surface-variant truncate block">{h.name}</span>}
+                        </div>
+                        {h.price != null && (
+                          <div className="text-left md:text-right shrink-0">
+                            <div className="data-value-sm tabular-nums text-ink-primary">{formatCurrency(h.price, 2)}</div>
+                            <div className={`text-[11px] font-medium tabular-nums ${h.change_pct != null && h.change_pct >= 0 ? "text-positive" : "text-accent-terra"}`}>
+                              {h.change_pct != null ? `${h.change_pct >= 0 ? "+" : ""}${formatNumber(h.change_pct, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : ""}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="flex items-center">
+                      <div className="flex items-center gap-3 shrink-0 sm:ml-auto">
+                        <div className="flex items-center bg-surface-container-high rounded-md p-0.5">
                           <input
                             type="number"
-                            className="input w-[72px] h-[36px] text-right font-medium mr-1.5 px-2 bg-surface-container-high border-transparent focus:bg-paper-base"
+                            className="input w-[64px] h-[34px] text-right font-medium px-2 border-transparent bg-transparent"
                             value={h.weight}
                             onChange={(e) => updateWeight(h.ticker, e.target.value)}
                           />
-                          <span className="text-on-surface-variant font-bold text-xs bg-surface-container-high px-2 h-[36px] flex items-center rounded-md">%</span>
+                          <span className="text-on-surface-variant font-bold text-xs px-2 opacity-70">%</span>
                         </div>
                         <button onClick={() => removeHolding(h.ticker)} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded-md hover:bg-error/10 transition-colors">
                           <span className="material-symbols-outlined text-[18px]">delete</span>

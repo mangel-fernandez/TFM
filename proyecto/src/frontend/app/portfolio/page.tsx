@@ -94,7 +94,7 @@ function PortfolioPageInner() {
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
 
   // ── Simulation mode state ─────────────────────
-  const [simHoldings, setSimHoldings] = useState<{ ticker: string; name?: string; weight: string }[]>([])
+  const [simHoldings, setSimHoldings] = useState<{ ticker: string; name?: string; weight: string; price?: number | null; change_pct?: number | null; type?: string; currency?: string | null }[]>([])
   const [simResult, setSimResult] = useState<PortfolioResponse | null>(null)
   const [simLoading, setSimLoading] = useState(false)
   const [simError, setSimError] = useState<string | null>(null)
@@ -317,8 +317,8 @@ function PortfolioPageInner() {
           <div className="flex flex-col sm:flex-row gap-4 items-start relative z-10">
             <div className="flex-1 w-full max-w-xl">
               <SearchBar
-                onSelectAsset={(t, n) => {
-                  if (!simHoldings.find(h => h.ticker === t)) setSimHoldings(prev => [...prev, { ticker: t, name: n, weight: "20" }])
+                onSelectAsset={(t, n, asset) => {
+                  if (!simHoldings.find(h => h.ticker === t)) setSimHoldings(prev => [...prev, { ticker: t, name: n, weight: "20", price: asset?.price, change_pct: asset?.change_pct, type: asset?.type, currency: asset?.currency }])
                 }}
               />
               <p className="mt-2 text-xs opacity-60 text-on-surface-variant">{sf("search_hint")}</p>
@@ -338,22 +338,35 @@ function PortfolioPageInner() {
             <div className="mt-6 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
               <span className="label-caps opacity-60">{sf("assets_in_sim")}</span>
               {simHoldings.map((h) => (
-                <div key={h.ticker} className="flex items-center justify-between rounded-md bg-paper-base border border-divider/50 px-4 py-2 text-sm">
-                  <div className="flex flex-col">
-                    <span className="data-value-sm font-medium text-ink-primary">{h.ticker}</span>
-                    {h.name && <span className="text-xs text-on-surface-variant truncate max-w-[200px]">{h.name}</span>}
+                <div key={h.ticker} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md bg-paper-base border border-divider/50 px-4 py-3 text-sm transition-colors hover:border-outline-variant">
+                  <div className="min-w-0 flex-1 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                    <div className="w-16 md:w-20 shrink-0">
+                      <span className="data-value-sm font-bold text-ink-primary tabular-nums block truncate">{h.ticker}</span>
+                      {h.type && <span className="label-caps opacity-60 text-[10px] block truncate">{h.type}</span>}
+                    </div>
+                    <div className="flex-1 min-w-0 pr-2">
+                      {h.name && <span className="text-[12px] font-medium text-on-surface-variant truncate block">{h.name}</span>}
+                    </div>
+                    {h.price != null && (
+                      <div className="text-left md:text-right shrink-0">
+                        <div className="data-value-sm tabular-nums text-ink-primary">{formatCurrency(h.price, 2)}</div>
+                        <div className={`text-[11px] font-medium tabular-nums ${h.change_pct != null && h.change_pct >= 0 ? "text-positive" : "text-accent-terra"}`}>
+                          {h.change_pct != null ? `${h.change_pct >= 0 ? "+" : ""}${formatNumber(h.change_pct, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : ""}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center">
+                  <div className="flex items-center gap-3 shrink-0 sm:ml-auto">
+                    <div className="flex items-center bg-surface-container-high rounded-md p-0.5">
                       <input
                         type="number"
-                        className="input w-24 h-[36px] text-right font-medium mr-2 focus:ring-1 focus:ring-accent-terra"
+                        className="input w-[64px] h-[34px] text-right font-medium px-2 border-transparent bg-transparent"
                         value={h.weight}
                         onChange={(e) => updateSimWeight(h.ticker, e.target.value)}
                       />
-                      <span className="text-on-surface-variant font-medium text-xs">%</span>
+                      <span className="text-on-surface-variant font-bold text-xs px-2 opacity-70">%</span>
                     </div>
-                    <button onClick={() => setSimHoldings((p) => p.filter((x) => x.ticker !== h.ticker))} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded hover:bg-error/10 transition-colors">
+                    <button onClick={() => setSimHoldings((p) => p.filter((x) => x.ticker !== h.ticker))} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded-md hover:bg-error/10 transition-colors">
                       <span className="material-symbols-outlined text-[18px]">delete</span>
                     </button>
                   </div>

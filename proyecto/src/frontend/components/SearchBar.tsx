@@ -8,7 +8,7 @@ import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
 
 export interface SearchBarProps {
-  onSelectAsset?: (ticker: string, name?: string) => void
+  onSelectAsset?: (ticker: string, name?: string, asset?: AssetResult) => void
 }
 
 export default function SearchBar({ onSelectAsset }: SearchBarProps) {
@@ -111,7 +111,7 @@ export default function SearchBar({ onSelectAsset }: SearchBarProps) {
                   key={asset.ticker}
                   className={className}
                   onClick={() => {
-                    onSelectAsset(asset.ticker, asset.name)
+                    onSelectAsset(asset.ticker, asset.name, asset)
                     setQuery("")
                     setResults([])
                     setSearched(false)
