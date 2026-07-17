@@ -180,7 +180,7 @@ export default function RiskPage() {
                           ))}
                         </Pie>
                         <Tooltip
-                          formatter={(val: number, name: string) => [`${val}%`, name]}
+                          formatter={(val: number, name: string) => [`${formatNumber(val, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, name]}
                           contentStyle={{ borderRadius: '12px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                           itemStyle={{ color: '#1a1a1a', fontWeight: 'bold' }}
                         />
@@ -199,7 +199,7 @@ export default function RiskPage() {
             {holdings.length > 0 && Math.abs(100 - holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1 && (
               <div className="mt-6 flex justify-end">
                 <p className="text-xs text-signal-error font-medium bg-error/10 px-3 py-1.5 rounded inline-block shadow-sm">
-                  {r("warning_sum", { sum: holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0) })}
+                  {r("warning_sum", { sum: formatNumber(holdings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0), numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}
                 </p>
               </div>
             )}
@@ -242,7 +242,7 @@ export default function RiskPage() {
                       <div key={s.sector}>
                         <div className="mb-1 flex justify-between text-xs">
                           <span className="text-on-surface-variant">{s.sector}</span>
-                          <span className="data-value-sm">{s.exposure_pct}%</span>
+                          <span className="data-value-sm">{formatNumber(s.exposure_pct, numberLocale)}%</span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-surface-container-high">
                           <div
@@ -298,7 +298,7 @@ export default function RiskPage() {
                                         >
                                           {value != null ? (
                                             <span className={isDiagonal ? "" : value >= 0 ? "text-positive" : "text-accent-terra"}>
-                                              {value.toFixed(2)}
+                                              {formatNumber(value, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </span>
                                           ) : "—"}
                                         </td>

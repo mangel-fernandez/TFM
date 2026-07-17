@@ -12,10 +12,12 @@ import RebalanceTab from "@/components/portfolio/RebalanceTab"
 import PerformanceChart from "@/components/portfolio/PerformanceChart"
 import SearchBar from "@/components/SearchBar"
 import { useTranslations } from "next-intl"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, ReferenceLine } from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, ReferenceLine, PieChart, Pie, Cell } from "recharts"
 import { useCurrency } from "@/components/providers/CurrencyProvider"
 import { useNumberLocale, formatNumber } from "@/lib/number-locale"
 import AssetLogo from "@/components/ui/AssetLogo"
+
+const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#06b6d4", "#f97316"]
 
 type TabKey = "holdings" | "risk" | "stress" | "rebalance"
 
@@ -335,50 +337,99 @@ function PortfolioPageInner() {
           </div>
 
           {simHoldings.length > 0 && (
-            <div className="mt-6 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
-              <span className="label-caps opacity-60">{sf("assets_in_sim")}</span>
-              {simHoldings.map((h) => (
-                <div key={h.ticker} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md bg-paper-base border border-divider/50 px-4 py-3 text-sm transition-colors hover:border-outline-variant">
-                  <div className="min-w-0 flex-1 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-                    <div className="w-16 md:w-20 shrink-0">
-                      <span className="data-value-sm font-bold text-ink-primary tabular-nums block truncate">{h.ticker}</span>
-                      {h.type && <span className="label-caps opacity-60 text-[10px] block truncate">{h.type}</span>}
-                    </div>
-                    <div className="flex-1 min-w-0 pr-2">
-                      {h.name && <span className="text-[12px] font-medium text-on-surface-variant truncate block">{h.name}</span>}
-                    </div>
-                    {h.price != null && (
-                      <div className="text-left md:text-right shrink-0">
-                        <div className="data-value-sm tabular-nums text-ink-primary">{formatCurrency(h.price, 2)}</div>
-                        <div className={`text-[11px] font-medium tabular-nums ${h.change_pct != null && h.change_pct >= 0 ? "text-positive" : "text-accent-terra"}`}>
-                          {h.change_pct != null ? `${h.change_pct >= 0 ? "+" : ""}${formatNumber(h.change_pct, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : ""}
-                        </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="md:col-span-2 flex flex-col gap-3 relative z-0 p-4 rounded-xl bg-surface-container/60 border border-divider/50">
+                <span className="label-caps opacity-60 flex items-center justify-between">
+                  {sf("assets_in_sim")}
+                  <span className="text-[10px] font-bold text-ink-primary">
+                    {formatNumber(simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0), numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
+                  </span>
+                </span>
+                {simHoldings.map((h) => (
+                  <div key={h.ticker} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md bg-paper-base border border-divider/50 px-4 py-3 text-sm transition-colors hover:border-outline-variant">
+                    <div className="min-w-0 flex-1 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                      <div className="w-16 md:w-20 shrink-0">
+                        <span className="data-value-sm font-bold text-ink-primary tabular-nums block truncate">{h.ticker}</span>
+                        {h.type && <span className="label-caps opacity-60 text-[10px] block truncate">{h.type}</span>}
                       </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0 sm:ml-auto">
-                    <div className="flex items-center bg-surface-container-high rounded-md p-0.5">
-                      <input
-                        type="number"
-                        className="input w-[64px] h-[34px] text-right font-medium px-2 border-transparent bg-transparent"
-                        value={h.weight}
-                        onChange={(e) => updateSimWeight(h.ticker, e.target.value)}
-                      />
-                      <span className="text-on-surface-variant font-bold text-xs px-2 opacity-70">%</span>
+                      <div className="flex-1 min-w-0 pr-2">
+                        {h.name && <span className="text-[12px] font-medium text-on-surface-variant truncate block">{h.name}</span>}
+                      </div>
+                      {h.price != null && (
+                        <div className="text-left md:text-right shrink-0">
+                          <div className="data-value-sm tabular-nums text-ink-primary">{formatCurrency(h.price, 2)}</div>
+                          <div className={`text-[11px] font-medium tabular-nums ${h.change_pct != null && h.change_pct >= 0 ? "text-positive" : "text-accent-terra"}`}>
+                            {h.change_pct != null ? `${h.change_pct >= 0 ? "+" : ""}${formatNumber(h.change_pct, numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : ""}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <button onClick={() => setSimHoldings((p) => p.filter((x) => x.ticker !== h.ticker))} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded-md hover:bg-error/10 transition-colors">
-                      <span className="material-symbols-outlined text-[18px]">delete</span>
-                    </button>
+                    <div className="flex items-center gap-3 shrink-0 sm:ml-auto">
+                      <div className="flex items-center bg-surface-container-high rounded-md p-0.5">
+                        <input
+                          type="number"
+                          className="input w-[64px] h-[34px] text-right font-medium px-2 border-transparent bg-transparent"
+                          value={h.weight}
+                          onChange={(e) => updateSimWeight(h.ticker, e.target.value)}
+                        />
+                        <span className="text-on-surface-variant font-bold text-xs px-2 opacity-70">%</span>
+                      </div>
+                      <button onClick={() => setSimHoldings((p) => p.filter((x) => x.ticker !== h.ticker))} className="text-error opacity-60 hover:opacity-100 flex items-center p-1.5 rounded-md hover:bg-error/10 transition-colors">
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
                   </div>
+                ))}
+              </div>
+
+              {/* Gráfico Angular de Composición */}
+              <div className="flex flex-col items-center justify-center p-4 rounded-xl border border-divider/50 relative bg-paper-base shadow-sm">
+                <h3 className="label-caps self-start mb-2 opacity-60">Composición</h3>
+                <div className="w-full h-48 md:h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={simHoldings.map(h => ({
+                          name: h.name ? `${h.ticker} - ${h.name}` : h.ticker,
+                          value: parseFloat(h.weight) || 0
+                        }))}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={85}
+                        paddingAngle={3}
+                        dataKey="value"
+                        stroke="none"
+                      >
+                        {simHoldings.map((_, i) => (
+                          <Cell key={`cell-${i}`} fill={COLORS[i % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <RechartsTooltip
+                        contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: '13px' }}
+                        formatter={(value: number) => [`${formatNumber(value, numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`, "Peso"]}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
                 </div>
-              ))}
+                <div className="w-full mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2">
+                  {simHoldings.map((h, i) => (
+                    <div key={h.ticker} className="flex items-center gap-1.5">
+                      <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }}></div>
+                      <span className="text-[11px] text-on-surface-variant max-w-[120px] truncate">
+                        <strong className="text-ink-primary font-medium">{h.ticker}</strong> {h.name && `- ${h.name}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
           {simHoldings.length > 0 && Math.abs(100 - simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0)) > 0.1 && (
             <div className="mt-4 flex justify-end">
               <p className="text-xs text-signal-error font-medium bg-error/10 px-3 py-1.5 rounded inline-block shadow-sm">
-                {sf("weight_warning", { sum: simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0) })}
+                {sf("weight_warning", { sum: formatNumber(simHoldings.reduce((acc, h) => acc + parseFloat(h.weight || "0"), 0), numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}
               </p>
             </div>
           )}
