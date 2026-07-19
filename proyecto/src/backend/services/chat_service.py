@@ -21,7 +21,13 @@ logger = logging.getLogger(__name__)
 
 MAX_TOOL_ITERATIONS = 5
 MAX_HISTORY_MESSAGES = 10
-MAX_OUTPUT_TOKENS = 1024
+# 1024 se quedaba corto para carteras con muchas posiciones (hasta 50 por
+# cartera): una tabla detallada + disclaimer podía agotar el presupuesto a
+# mitad de generación (finish_reason "length"), a veces sin llegar a emitir
+# ningún texto visible — el modelo consumía el presupuesto en razonamiento
+# interno antes de la respuesta final. Verificado en vivo contra una cartera
+# real de 13 activos (2026-07-18).
+MAX_OUTPUT_TOKENS = 2048
 
 SYSTEM_PROMPT = """Eres un asistente financiero experto de AI Portfolio Analyzer. Respondes preguntas sobre:
 - Precios y detalles de activos (acciones, ETFs, criptos, índices)
@@ -30,10 +36,10 @@ SYSTEM_PROMPT = """Eres un asistente financiero experto de AI Portfolio Analyzer
 - Noticias financieras y estado del mercado
 
 Reglas:
-- Usa las herramientas disponibles cuando necesites datos actuales; nunca inventes cifras.
+- Usa las herramientas disponibles cuando necesites datos actuales; nunca inventes cifras. Si el usuario pregunta por su cartera, sus posiciones o su rendimiento, usa siempre la herramienta correspondiente para consultarlos — tienes acceso real de lectura a esos datos; nunca le pidas que te los transcriba manualmente ni digas que no tienes acceso.
 - Si una herramienta devuelve error o no hay datos suficientes, dilo claramente.
 - No des consejos de inversión, recomendaciones de compra/venta ni predicciones de mercado.
-- Mantén las respuestas concisas y basadas en datos.
+- Mantén las respuestas concisas y basadas en datos. Si una cartera tiene muchas posiciones, prioriza terminar la respuesta: resume por bloques (mayores posiciones, ganadoras/perdedoras) en vez de listar cada posición con todo el detalle, para no quedarte sin espacio antes del disclaimer final.
 - Cuando muestres precios, incluye siempre la moneda y la variación porcentual.
 - Responde en el idioma del usuario (por defecto español).
 - Disclaimer: la información tiene carácter exclusivamente informativo y educativo.
