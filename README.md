@@ -143,6 +143,8 @@ Todo el código del producto vive en la carpeta [`proyecto/`](proyecto/) de este
 | **Despliegue** | Render (backend, free tier) + Vercel (frontend, free tier), ambos con auto-deploy sobre `git push` |
 | **Contenerización local** | Docker Compose (backend + frontend + PostgreSQL 16) |
 
+> Detalle técnico completo (versiones exactas, comandos de instalación/test/lint verificados, checklist de GATE 0): [`proyecto/stack-tecnico.md`](proyecto/stack-tecnico.md).
+
 ### c. Arquitectura del sistema
 
 **Arquitectura software.** Cliente-servidor desacoplado: un backend API REST (FastAPI) sin estado de sesión propio — la identidad viaja en un JWT verificado en cada petición — y un frontend Next.js que consume esa API vía `fetch`. No hay renderizado del backend hacia el frontend ni acoplamiento de sesión a nivel de servidor entre ambos.
@@ -153,7 +155,7 @@ Todo el código del producto vive en la carpeta [`proyecto/`](proyecto/) de este
 
 **Comunicación entre componentes.** El frontend llama al backend exclusivamente vía HTTP/JSON bajo el prefijo `/api/v1`, adjuntando el JWT de sesión de Supabase como cabecera `Authorization: Bearer`. El backend valida ese JWT de forma *stateless* contra las claves públicas JWKS de Supabase (caché de 1h, sin llamar a Supabase en cada petición) y nunca comparte sesión de servidor con Supabase Auth. El streaming del asistente de IA usa Server-Sent Events (SSE) sobre el mismo canal HTTP. El backend, a su vez, llama a los proveedores externos (Finnhub, Yahoo Finance, FRED, HuggingFace, NVIDIA NIM) vía `httpx` asíncrono.
 
-> Detalle ampliado (con diagramas de referencia y justificación de cada decisión): [`memoria-tfm.md`](memoria-tfm.md), sección 4.
+> Detalle ampliado (con diagramas de referencia y justificación de cada decisión): [`memoria-tfm.md`](memoria-tfm.md), sección 4. Esquema completo de base de datos (tablas, relaciones, índices): [`proyecto/docs/database-schema.md`](proyecto/docs/database-schema.md).
 
 ### d. Instalación y ejecución
 
@@ -253,7 +255,7 @@ ai-development-proyects/            # Raíz del repositorio
     ├── README.md                   # Pointer a este documento
     ├── context.md                  # Brief funcional del producto
     ├── stack-tecnico.md            # Stack técnico detallado (bisagra con el Harness)
-    ├── features.json               # Backlog completo (30 features, todas "done")
+    ├── features.json               # Backlog completo (31 features, todas "done")
     ├── CHECKPOINTS.md              # Checklist C1–C6 pre-Gate 2 / cierre de sesión
     ├── docker-compose.yml          # Backend + Frontend + PostgreSQL 16
     ├── docs/
@@ -283,7 +285,7 @@ ai-development-proyects/            # Raíz del repositorio
 
 ### f. Funcionalidades principales
 
-El backlog completo (`proyecto/features.json`) contiene 30 features, todas cerradas (`done`). Agrupadas por área funcional:
+El backlog completo (`proyecto/features.json`) contiene 31 features, todas cerradas (`done`). Agrupadas por área funcional:
 
 > Análisis feature a feature (trazabilidad SDD, cobertura de tests y hallazgos técnicos de desarrollo): [`proyecto/docs/analisis-funcional.md`](proyecto/docs/analisis-funcional.md).
 
@@ -353,3 +355,5 @@ Alternativamente, cualquier evaluador puede registrar su propia cuenta desde `/s
 | **Supabase** (free tier) | PostgreSQL + `pgvector`, autenticación JWT, almacenamiento de perfil | SMTP propio (inicialmente Resend, luego migrado a Google App Passwords) para independizarse del envío nativo del nivel gratuito y asegurar entrega a evaluadores externos. | Flujo de recuperación de contraseña migrado a PKCE server-side (intercambio de token en el servidor). Las peticiones auth se apoyan en el rate-limiting de Supabase Auth. |
 | **Render** (hosting backend, free tier) | Despliegue del backend FastAPI | El servicio "duerme" tras un período de inactividad; la siguiente petición sufre un *cold start* de hasta ~1 minuto | Sin scheduler en segundo plano (las alertas de precio se evalúan de forma perezosa, no por cron). Un componente dedicado (`BackendWakeBanner`) hace ping a `/health` al cargar la app y solo muestra un aviso de "iniciando servicios" si la respuesta tarda más de lo normal, evitando falsos positivos en arranques ya calientes. |
 | **Vercel** (hosting frontend, free tier) | Despliegue del frontend Next.js | Auto-deploy sobre `git push`, sin configuración adicional | — |
+
+> Detalle de las optimizaciones de cuota/latencia aplicadas (caché, paralelización, *circuit breakers*): [`proyecto/docs/informe-optimizacion.md`](proyecto/docs/informe-optimizacion.md).
