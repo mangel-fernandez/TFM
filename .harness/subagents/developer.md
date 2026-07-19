@@ -45,6 +45,7 @@ Fuera de estas dos excepciones, sigue vigente la prohibición de tocar `tests/`.
 | 2 | `oracle_plsql/SKILL.md` | **Sí** si `stack-tecnico.md` indica Oracle/PL/SQL o el cambio incluye `.sql`/`.pks`/`.pkb`/`.prc`/`.fnc`/`.trg` |
 | 3 | `supabase.md` | **Sí** si `stack-tecnico.md` indica Supabase/PostgreSQL y el cambio incluye modelos, queries o migraciones |
 | 4 | `database-migrations.md` | **Sí** si hay migraciones Alembic en el diff (expand-contract, backfill) |
+| 4b | `llm_guardrails.md` | **Sí** si la feature expone un LLM al usuario final (chat/asistente) |
 | 5 | `loop_cycle.md` | Modo `fix-code` |
 | 6 | `run-tests.md` | Tras cada ciclo (+ compile BD si está en stack-tecnico §2) |
 | 7 | `pre_action_protocol.md` | Solo si escalate_scope detectó riesgo |

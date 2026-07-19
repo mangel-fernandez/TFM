@@ -25,6 +25,15 @@
 
 ## Decisiones registradas
 
+### 2026-07-19 Promoción de aprendizajes del tramo final a reglas y skill del harness
+
+**Estado:** Activa
+**Contexto:** Análisis retrospectivo pedido por el humano al cierre del TFM ("dime si hay algo que podríamos pasar a skill o regla... para replicar en nuevos proyectos"). De 5 candidatos presentados, el humano aprobó explícitamente 3 (2026-07-19). Los tres nacen de incidentes de producción reales del mismo tramo:
+**Decisión:** (1) **Regla en `rules/global.md` — "El linter no conoce la intención"**: antes de corregir un aviso de análisis estático sobre código veterano en producción, verificar si el patrón es deliberado (bitácora/Spec/`git log`) y probar manualmente el flujo afectado tras el cambio; los patrones intencionales se conservan con supresión puntual comentada. Origen: los CTAs de invitado de la Landing rotos al convertir `<a>` a `<Link>` por un warning de lint (2026-07-18) — la recarga completa era funcional y ni tsc ni 216 tests lo detectaron. (2) **Regla en `rules/global.md` — "Cambios de comportamiento LLM se verifican contra el proveedor real"**: mocks de proveedor no detectan agotamiento de tokens, latencia real ni decisiones de tool-calling; todo cambio en prompt/límites/tools exige verificación contra el proveedor real con el payload máximo realista del dominio, inspeccionando `finish_reason`. Origen: el bug "no tengo acceso a tu cartera" (2026-07-19) — solo reproducible con los 13 activos reales y el modelo real (`finish_reason: length`), invisible para el FakeLLM; mismo patrón que el mock de next-intl ocultando el crash de provider-nesting (2026-07-16). (3) **Skill nueva `skills/llm_guardrails.md`**: el patrón F-046 completo (5 capas deterministas + criterio de cuándo NO usar moderación externa/ML) como receta replicable; vinculada como condicional a `spec-architect` (capas como R-nnn en la Spec), `developer` (implementación) y `security-auditor` (checklist), con índices actualizados (`skills/README.md`, `agent-bindings.md`).
+**Alternativas consideradas:** (a) Promover también "sincronía de contadores en documentación" como check automatizable de verify y el enriquecimiento de `deploy-check.md` con las técnicas de verificación post-deploy de esta semana — presentados al humano, no aprobados en este pase; quedan como candidatos futuros. (b) Dejar los aprendizajes solo en la bitácora — descartado: la bitácora es del proyecto, no viaja a proyectos nuevos; reglas y skills sí.
+**Consecuencias:** Cualquier proyecto futuro gobernado por este harness hereda las dos reglas (todos los agentes de implementación/revisión cargan `global.md`) y la skill de guardarrailes se activa automáticamente en cuanto una feature exponga un LLM al usuario.
+**Revisión:** Si las reglas generan fricción en proyectos sin LLM o sin código legado, acotar su ámbito de aplicación en vez de eliminarlas.
+
 ### 2026-07-17 Agentes externos: mutaciones de `features.json` deben ser append, nunca overwrite
 
 **Estado:** Activa

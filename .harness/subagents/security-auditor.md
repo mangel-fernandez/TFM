@@ -56,6 +56,7 @@ Evaluar **solo** código, Spec (requisitos de seguridad) y salida de herramienta
 | 1 | `security_review.md` | Sí — tras PASS funcional del reviewer |
 | 2 | `oracle_plsql/references/security.md` | Consulta si hay SQL/PL/SQL Oracle en el diff |
 | 3 | `supabase.md` | Consulta si hay cambios PostgreSQL/Supabase en el diff |
+| 3b | `llm_guardrails.md` | Checklist de referencia si la feature auditada expone un LLM al usuario final |
 | 4 | `run-tests.md` | Contexto de suite |
 | 5 | `capture_learning.md` | Políticas de seguridad del humano |
 

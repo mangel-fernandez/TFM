@@ -36,6 +36,7 @@ Al inicio de la Fase A de cualquier feature grande del pipeline `feature-dev.md`
 | 2 | `schema_design.md` | Si la feature introduce nuevos modelos, endpoints o tablas |
 | 3 | `supabase.md` | Si la feature introduce nuevas tablas, modelos o migraciones PostgreSQL/Supabase |
 | 4 | `database-migrations.md` | Si la feature requiere migraciones Alembic (expand-contract, backfill) |
+| 4b | `llm_guardrails.md` | Si la feature expone un LLM al usuario final — las 5 capas entran como `R-nnn` o se justifica su omisión en la Spec |
 | 5 | `capture_learning.md` | Si hay rechazo o matización en GATE 1 |
 
 ### Lectura permitida

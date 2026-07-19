@@ -39,6 +39,7 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `gate_checkpoint.md` | Orquestador |
 | `implement_to_pass.md` | developer |
 | `lint-format.md` | developer, code-auditor, reviewer |
+| `llm_guardrails.md` | spec-architect, developer, security-auditor |
 | `loop_cycle.md` | qa-engineer, developer, code-auditor |
 | `minimal_refactor.md` | code-auditor |
 | `plan_test_mapping.md` | qa-engineer |
@@ -99,6 +100,7 @@ Procedimientos concretos y repetibles que los agentes ejecutan en condiciones de
 | `supabase.md` | developer, database-reviewer | Implementar / diseñar / revisar queries SQLAlchemy, modelos, migraciones | Stack sin PostgreSQL/Supabase |
 | `database-migrations.md` | developer, database-reviewer | Implementar migraciones Alembic, expand-contract, backfills | Migración trivial sin datos reales |
 | `escalate_scope.md` | developer, qa-engineer | Comportamiento fuera de `R-nnn` / Spec ambigua | Excusar saltarse Spec |
+| `llm_guardrails.md` | spec-architect (Spec), developer (implementación), security-auditor (auditoría) | Feature con LLM expuesto a usuario final (chat/asistente) | Pipelines LLM internos sin input de usuario |
 | `loop_cycle.md` | qa-engineer, developer | fix-test / fix-code | Documentación cosmética |
 | `minimal_refactor.md` | code-auditor | Refactor tras todos los R-nnn verdes | Nueva funcionalidad |
 | `loop_cycle.md` | code-auditor | modo `verify` tras refactor | — |

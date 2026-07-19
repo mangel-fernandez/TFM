@@ -30,6 +30,10 @@ Ningún subagente puede empezar a trabajar sobre un proyecto sin que `proyecto/s
 
 **Sin dependencias innecesarias.** Antes de añadir una librería externa, comprueba si la funcionalidad puede implementarse con lo ya disponible.
 
+**El linter no conoce la intención (código veterano).** Antes de "arreglar" un aviso de análisis estático sobre código que lleva tiempo desplegado y funcionando, verifica si el patrón señalado es deliberado: busca la decisión en bitácora/Spec/`git log` del fichero, y tras el cambio **prueba manualmente el flujo afectado** — la suite puede no cubrir el comportamiento que ese patrón sostenía. Si el patrón resulta ser intencional, se conserva con supresión puntual del aviso y un comentario que explique el porqué (evita que un pase de lint futuro lo "re-arregle"). *(Origen: incidente CTAs de invitado, `memory/decisions-log.md` 2026-07-19.)*
+
+**Los cambios de comportamiento LLM se verifican contra el proveedor real.** Los mocks de proveedor no detectan agotamiento de presupuesto de tokens, latencia real ni decisiones de tool-calling del modelo. Todo cambio en prompt de sistema, límites de tokens o registro de tools exige al menos una verificación contra el proveedor real con el **payload máximo realista del dominio** (no el mínimo del test), inspeccionando `finish_reason` en el diagnóstico. *(Origen: bug de respuestas vacías del chat, `memory/decisions-log.md` 2026-07-19.)*
+
 **Aprendizaje continuo.** Todo feedback del humano —Gates, correcciones, aclaraciones— se captura inmediatamente siguiendo `rules/learning_feedback.md` y retroalimenta el sistema.
 
 ---
