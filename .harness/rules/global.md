@@ -75,3 +75,5 @@ Toda corrección de errores y verificación de tests sigue el ciclo definido en 
 **Las preferencias del humano se observan, no se asumen.** Sólo se añaden a `memory/human-preferences.md` con aprobación explícita.
 
 **El aprendizaje se captura en caliente.** No esperes al cierre de sesión para registrar un aprendizaje. En el momento en que el humano da feedback, se captura.
+
+**La mejora del harness es parte del trabajo.** Los candidatos a regla o skill auto-detectados (algo que costó un incidente, un patrón repetido, un procedimiento replicable) se capturan en caliente en `pending-learnings.md` con la etiqueta **[candidato harness]** (`capture_learning.md`) y se **proponen** al humano en los puntos de pausa — GATE 2 y cierre de sesión (`gate_checkpoint.md`, `project_ops.md`). Nunca se instala una regla o skill sin aprobación humana explícita: el agente propone, el humano decide.

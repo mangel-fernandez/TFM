@@ -98,6 +98,7 @@ Tras intervención humana en 2-strikes o Spec bloqueada:
 3. Añadir entrada en `progress/history.md` (plantilla en ese fichero).
 4. Resetear `progress/current.md` desde `templates/proyecto/progress-current.md.template`.
 5. `workspace_state`: fase=`Cerrada`, `strikes_count=0`.
+6. **Candidatos harness**: revisar `memory/pending-learnings.md` — si hay entradas **[candidato harness]** sin presentar (ver `capture_learning.md`), presentárselas al humano agrupadas, cada una con su origen (incidente/repetición) y coste/beneficio de promoverla a `rules/` o `skills/`. Aunque no haya entradas capturadas, hacerse la pregunta retrospectiva: *¿algo de esta sesión costó un incidente o se repitió, y merece ser regla o skill?* Promover **solo** lo que el humano apruebe.
 
 ## Anti-teléfono (subagentes)
 

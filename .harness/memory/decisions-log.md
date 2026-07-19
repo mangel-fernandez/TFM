@@ -25,6 +25,15 @@
 
 ## Decisiones registradas
 
+### 2026-07-19 Bucle de mejora continua del harness: auto-detección de candidatos a regla/skill con propuesta en puntos de pausa
+
+**Estado:** Activa
+**Contexto:** El humano observó que la promoción de aprendizajes a reglas/skills (entrada anterior de este mismo día) solo ocurrió porque él pidió explícitamente la retrospectiva — el protocolo de `learning_feedback.md` se disparaba únicamente con feedback humano, sin vía para que un agente propusiera mejoras auto-detectadas. Preguntó si era coherente formalizarlo; se aprobó la propuesta completa (2026-07-19).
+**Decisión:** (1) `capture_learning.md` gana un **segundo disparador** (auto-detección) con criterios que filtran ruido: regla = incidente real o patrón repetido ≥2 veces formulable como restricción; skill = procedimiento replicable con pasos; el resto va a `decisions-log.md` normal. La captura es en caliente y no interrumpe la tarea (etiqueta **[candidato harness]** en `pending-learnings.md`). (2) La **propuesta** al humano se agrupa en los puntos de pausa: paso nuevo en GATE 2 (`gate_checkpoint.md`, no bloquea el Gate) y en el cierre de sesión (`project_ops.md`, incluye la pregunta retrospectiva incluso sin capturas). (3) Regla nueva en `global.md` («La mejora del harness es parte del trabajo») que enlaza ambos y fija el invariante de seguridad: **un agente nunca instala una regla o skill que lo gobierna sin aprobación humana explícita** — propone, no se auto-modifica.
+**Alternativas consideradas:** (a) Proponer en caliente en cuanto se detecta — descartado: compite con el foco de la tarea y fragmenta la conversación; capturar es barato, proponer no. (b) Solo retrospectiva a demanda del humano (statu quo) — descartado: este mismo día demostró que el conocimiento se queda enterrado en la bitácora si nadie pregunta.
+**Consecuencias:** El checklist de cierre convierte la retrospectiva en sistemática aunque el agente no capture en caliente. Limitación honesta: una regla sesga el comportamiento, no lo garantiza — el valor real está en que la pregunta queda institucionalizada en dos checkpoints obligatorios.
+**Revisión:** Si el volumen de candidatos genera ruido (propuestas de bajo valor en cada Gate), endurecer los criterios de calificación en `capture_learning.md`.
+
 ### 2026-07-19 Promoción de aprendizajes del tramo final a reglas y skill del harness
 
 **Estado:** Activa

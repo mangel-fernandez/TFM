@@ -52,8 +52,9 @@ Tras GATE 0 inicial, cuando la feature requiere cambio de stack (dependencia may
 3. Confirmar **PASS** de `reviewer.md` (`emit_verdict.md`) y `security-auditor.md` si `security_applies: true` (`security_review.md`).
 4. Confirmar `features.json` → `awaiting_gate_2` alineado con `workspace_state`.
 5. Resumir cambios, checklist R-nnn y hallazgos abiertos.
-6. Preguntar literalmente: *"¿Apruebas la implementación final?"*
-7. Si rechaza → `capture_learning.md` y enrutar según `feature-dev.md` paso 18 (Spec / tests / código / estilo / seguridad / INDEFINIDO).
+6. **Candidatos harness**: si `memory/pending-learnings.md` tiene entradas **[candidato harness]** capturadas durante la feature (ver `capture_learning.md`), presentarlas junto al resumen — origen y coste/beneficio de cada una — para que el humano decida si se promueven a `rules/`/`skills/`. No bloquea el Gate: la decisión puede diferirse al cierre de sesión.
+7. Preguntar literalmente: *"¿Apruebas la implementación final?"*
+8. Si rechaza → `capture_learning.md` y enrutar según `feature-dev.md` paso 18 (Spec / tests / código / estilo / seguridad / INDEFINIDO).
 
 ## Salida esperada
 
