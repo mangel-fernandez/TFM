@@ -2,7 +2,7 @@ import logging
 import time
 
 import httpx
-from jose import jwt, JWTError
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
@@ -18,6 +18,13 @@ security = HTTPBearer(auto_error=False)
 # durante un margen, así que un cache algo obsoleto sigue validando tokens.
 _JWKS_CACHE: dict = {"keys": [], "fetched_at": 0.0}
 _JWKS_TTL_SECONDS = 3600
+
+# Lista blanca de algoritmos asimétricos aceptados para tokens del JWKS. El
+# algoritmo de verificación NUNCA sale sin más de la cabecera del token (la
+# controla quien lo envía): sin esta lista, una cabecera manipulada podría
+# forzar un algoritmo distinto al de la clave (*algorithm confusion*).
+# Supabase firma hoy con ES256; RS256 es la otra opción que ofrece.
+_ASYMMETRIC_ALGS = {"ES256", "RS256"}
 
 
 class AuthenticatedUser(BaseModel):
@@ -75,10 +82,15 @@ def _decode_token(token: str) -> AuthenticatedUser:
         else:
             # JWT signing keys (asimétricas, p.ej. ES256) — Supabase publica
             # las claves públicas en el endpoint JWKS del proyecto.
-            key = next((k for k in _get_jwks() if k.get("kid") == kid), None)
-            if key is None:
+            if alg not in _ASYMMETRIC_ALGS:
                 raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido o expirado")
-            payload = jwt.decode(token, key, algorithms=[alg], audience="authenticated")
+            jwk = next((k for k in _get_jwks() if k.get("kid") == kid), None)
+            # La cabecera debe declarar el mismo algoritmo que la propia clave
+            # publicada: nunca se verifica una clave con un algoritmo ajeno.
+            if jwk is None or jwk.get("alg", alg) != alg:
+                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido o expirado")
+            signing_key = jwt.PyJWK(jwk, algorithm=alg).key
+            payload = jwt.decode(token, signing_key, algorithms=[alg], audience="authenticated")
 
         user_id: str = payload.get("sub")
         if not user_id:
@@ -86,7 +98,9 @@ def _decode_token(token: str) -> AuthenticatedUser:
         return AuthenticatedUser(user_id=user_id, email=payload.get("email"))
     except HTTPException:
         raise
-    except JWTError:
+    except jwt.PyJWTError:
+        # Base de PyJWT para firma inválida, token expirado, audiencia
+        # incorrecta, token malformado y JWK inválido.
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido o expirado")
     except Exception:
         # Fail closed (401) en vez de dejar escapar un 500 sin control ante

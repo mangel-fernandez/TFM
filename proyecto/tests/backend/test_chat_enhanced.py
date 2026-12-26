@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import patch, AsyncMock
-from jose import jwt
+import jwt
 
 TEST_SECRET = "test-jwt-secret-for-unit-tests"
 TEST_USER_ID = "550e8400-e29b-41d4-a716-446655440000"

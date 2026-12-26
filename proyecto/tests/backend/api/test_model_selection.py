@@ -12,7 +12,7 @@ from unittest.mock import patch, AsyncMock, MagicMock
 
 import pytest
 from httpx import AsyncClient, ASGITransport
-from jose import jwt
+import jwt
 
 from main import app
 

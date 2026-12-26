@@ -13,7 +13,7 @@ from unittest.mock import patch, AsyncMock, MagicMock
 
 import pytest
 from httpx import AsyncClient, ASGITransport
-from jose import jwt
+import jwt
 from sqlalchemy.exc import IntegrityError
 
 from main import app

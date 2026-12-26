@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import patch, AsyncMock, MagicMock
-from jose import jwt
+import jwt
 
 from main import app
 from db.session import get_session
