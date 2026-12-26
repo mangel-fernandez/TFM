@@ -25,6 +25,15 @@
 
 ## Decisiones registradas
 
+### 2026-12-26 Auth: PyJWT sustituye a python-jose; algoritmo JWT por lista blanca
+
+**Estado:** Activa
+**Contexto:** Revisión de seguridad post-entrega pedida por el humano. `pip-audit` reporta avisos **sin versión corregida** en `python-jose` 3.5.0 (abandonada) y en su dependencia `ecdsa`. Es la librería que verifica los JWT de Supabase — el núcleo de la autenticación del backend. Además, `core/auth.py` tomaba el algoritmo de verificación de la cabecera del propio token (`algorithms=[alg]`), el patrón de *algorithm confusion*. El proyecto hermano `ai-certificados-profesionalidad` ya había hecho la misma sustitución (feature 94, 2026-10-06). Aprobado por el humano.
+**Decisión:** Sustituir `python-jose[cryptography]` por `PyJWT[crypto]>=2.15.0` (2.15.1 instalada; PyJWT ya era dependencia de `supabase-auth`, así que el backend queda con una sola librería JWT). En la rama asimétrica: lista blanca `{"ES256", "RS256"}` y el `alg` de la cabecera debe coincidir con el `alg` declarado por la clave del JWKS; la clave se construye con `jwt.PyJWK`. Comportamiento *fail-closed* (401) sin cambios. Se añaden 10 tests de la rama ES256/JWKS, que no tenía ninguno pese a ser la que usa producción.
+**Alternativas consideradas:** (a) Mantener python-jose e ignorar los avisos en `pip-audit` — descartado: sin corrección posible y en la ruta de auth. (b) Fijar el algoritmo solo a `["ES256"]` — descartado por rígido: Supabase también ofrece claves RSA, y la comprobación contra el `alg` de la propia clave ya impide la confusión.
+**Consecuencias:** Desaparecen los avisos de `python-jose`, `ecdsa`, `PyJWT` (2.13→2.15.1) y `pyasn1`. PyJWT emite `InsecureKeyLengthWarning` con el secreto HS256 de 30 bytes de los tests (solo tests; los secretos reales de Supabase superan 32 bytes). No se pudo verificar un token real de producción: el proyecto Supabase estaba pausado.
+**Revisión:** Tras restaurar el proyecto Supabase, verificar un login real de extremo a extremo.
+
 ### 2026-07-26 Promoción de 4 aprendizajes `infra/verify.*` desde `ai-certificados-profesionalidad` a reglas globales
 
 **Estado:** Activa

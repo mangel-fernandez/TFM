@@ -132,7 +132,7 @@ El frontend llama al backend exclusivamente vía HTTP/JSON (`NEXT_PUBLIC_API_URL
 | **Base de datos** | PostgreSQL 17 gestionado por Supabase (16 en Docker local) + extensión `pgvector` |
 | **Servicios IA** | NVIDIA NIM (LLM conversacional, SDK compatible OpenAI) · HuggingFace Inference API (embeddings `all-MiniLM-L6-v2`, 384 dim) · XGBoost + scikit-learn (modelo de dispersión) |
 | **APIs externas** | Finnhub (mercado, proveedor primario) · Yahoo Finance (respaldo + único proveedor cripto/FX) · FRED (tipo libre de riesgo) |
-| **Auth** | Supabase Auth — JWT ES256 vía JWKS con caché 1h (fallback legacy HS256), `python-jose` en el backend; `@supabase/supabase-js` + `@supabase/ssr` en el frontend |
+| **Auth** | Supabase Auth — JWT ES256 vía JWKS con caché 1h (fallback legacy HS256), `PyJWT` en el backend (sustituyó a `python-jose`, abandonada, en la revisión de seguridad de 2026-12) con lista blanca de algoritmos; `@supabase/supabase-js` + `@supabase/ssr` en el frontend |
 | **Infraestructura** | Render (backend) + Vercel (frontend), ambos nivel gratuito con auto-deploy · Docker Compose para entorno local |
 | **Testing** | pytest + pytest-asyncio (backend) · Vitest + Testing Library (frontend) · Playwright (E2E contra build de producción) |
 | **Otras librerías backend** | `cachetools` (caché L1 en memoria), `slowapi` (rate limiting), `fpdf2` (informes PDF), `numpy`/`pandas` (cálculo cuantitativo) |
@@ -480,7 +480,7 @@ Cifras verificadas ejecutando ambas suites directamente (no copiadas de notas hi
 
 | Suite | Framework | Ficheros | Tests | Resultado |
 |---|---|---|---|---|
-| Backend | pytest + pytest-asyncio | 20 | 210 | 209 pass · 1 xfail |
+| Backend | pytest + pytest-asyncio | 21 | 220 | 219 pass · 1 xfail |
 | Frontend | Vitest + Testing Library | 31 | 216 | 216 pass · 0 skip |
 | E2E | Playwright (build de producción) | 1 | 1 | 1 pass |
 

@@ -13,6 +13,24 @@
 
 ## Entradas pendientes
 
+### 2026-12-26 [candidato harness] Los tests deben ejercitar la rama de auth que usa producción, no solo la cómoda de fabricar
+
+**Estado:** Pendiente
+**Origen:** auto-detección (revisión de seguridad post-entrega)
+**Contexto:** En este TFM, la rama ES256/JWKS de `core/auth.py` — la única que usa producción, porque Supabase firma con claves asimétricas — no tenía **ningún** test durante más de 5 meses: todos los tests fabricaban tokens HS256 (la rama legacy), porque un secreto compartido es trivial de generar y una clave EC no tanto. El proyecto hermano `ai-certificados-profesionalidad` sufrió **el mismo patrón** (2026-07-25): asumió HS256 en local porque todas sus verificaciones usaban tokens HS256 fabricados a mano, y no lo detectó hasta construir una pantalla con un token real.
+**Criterio:** patrón repetido ≥2 veces en proyectos distintos → candidato a **regla**.
+**Aprendizaje propuesto:** Si un componente de seguridad tiene varias ramas (p. ej. algoritmos de firma, proveedores de identidad), la suite debe cubrir explícitamente la rama que usa producción, generando las claves reales del tipo correcto en el test (una clave EC P-256 se genera en una línea con `cryptography`). Cubrir solo la rama más cómoda de fabricar da una falsa sensación de cobertura.
+**Destino propuesto:** `rules/global.md` (sección Código) + checklist de `qa-engineer.md`.
+
+### 2026-12-26 [candidato harness] Un proyecto cerrado sobre free tier se degrada en silencio: revisión de mantenimiento periódica
+
+**Estado:** Pendiente
+**Origen:** auto-detección (revisión de seguridad post-entrega)
+**Contexto:** Cinco meses después del cierre, sin ningún cambio de código, el TFM tenía: un aviso **crítico** + 4 altos de Next.js en producción, una librería de auth abandonada con CVE sin corrección, y el proyecto Supabase **pausado** por inactividad del free tier — la demo no podía hacer login, justo con el proyecto en evaluación. Nada de esto lo detectaba ningún checkpoint del harness, porque todos se disparan al hacer cambios (Gates, cierre de sesión) y un proyecto cerrado no hace cambios.
+**Criterio:** incidente real (demo caída sin saberlo) → candidato a **skill** (procedimiento replicable).
+**Aprendizaje propuesto:** Skill de mantenimiento periódico para proyectos cerrados o en evaluación: (1) `npm audit --omit=dev` + `pip-audit` sobre el lock; (2) estado de los servicios free tier con pausa por inactividad (Supabase `INACTIVE`, Render dormido); (3) smoke del flujo crítico en producción (login real). Con una periodicidad explícita mientras el proyecto deba seguir vivo (p. ej. durante la evaluación) y, si se automatiza, programable como tarea recurrente.
+**Destino propuesto:** `skills/` (skill nueva) + referencia en `project_ops.md` (cierre de proyecto).
+
 ### 2026-07-11 Agentes externos: mutaciones de features.json deben ser append, nunca overwrite
 
 **Estado:** [PROMOVIDO] → decisions-log.md (aprobación humana 2026-07-17; GEMINI.md/CLAUDE.md actualizados con la regla explícita)

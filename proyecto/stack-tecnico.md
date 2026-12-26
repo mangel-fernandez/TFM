@@ -13,12 +13,12 @@
 | Framework principal | FastAPI | 0.115+ | Backend REST |
 | **Framework de testing** | pytest (backend) / Vitest (frontend) | última | **Crítico** — qa-engineer, tester |
 | Base de datos | PostgreSQL vía Supabase Free | 16 | pgvector para búsqueda semántica |
-| Auth | Supabase JWT **ES256 vía JWKS** (+ fallback legacy HS256) + python-jose | 3.3+ | Supabase firma con JWT signing keys (ES256); el backend valida contra el endpoint JWKS público con caché 1h (`core/auth.py`, hotfix 2026-07-03). RLS en tablas de usuario |
+| Auth | Supabase JWT **ES256 vía JWKS** (+ fallback legacy HS256) + PyJWT[crypto] | 2.15+ | Supabase firma con JWT signing keys (ES256); el backend valida contra el endpoint JWKS público con caché 1h (`core/auth.py`, hotfix 2026-07-03), con lista blanca de algoritmos asimétricos (ES256/RS256) y `alg` de la cabecera obligado a coincidir con el de la clave publicada (anti *algorithm confusion*). PyJWT sustituyó a python-jose el 2026-12-26 (abandonada, CVE sin corrección). RLS en tablas de usuario |
 | Cache | cachetools (TTLCache in-memory) | 5.3+ | 3 cachés por tipo de dato: 30s (quotes), 10min (series de velas), 1h (profiles/metrics) + almacén "último valor bueno" sin TTL |
 | Rate limiting | slowapi + TTLCache manual | 0.1.9+ | slowapi para endpoints globales, TTLCache para guests |
 | Datos de mercado | Finnhub API (free tier) | — | 60 req/min, 20min delay US stocks |
 | Datos cripto | Yahoo Finance (fallback no oficial) | — | Único proveedor de cripto; sin API oficial ni clave |
-| Frontend | Next.js 16 (App Router) + React 19 | 16.x | TypeScript, Server Components |
+| Frontend | Next.js 16 (App Router) + React 19 | 16.4.6 (exacta) | TypeScript, Server Components. Versión fijada exacta tras el upgrade de seguridad del 2026-12-26 (16.2.9 → 16.4.6: 1 aviso crítico + 4 altos en producción); `overrides` en `package.json` para `baseline-browser-mapping`/`source-map-js` anidados en `next`. `npm audit --omit=dev` = 0 |
 | Design system | Stitch ("Institutional Terminal") | — | Hanken Grotesk + JetBrains Mono, Tailwind CSS v3 |
 | Quant | XGBoost + scikit-learn | 2.0+ / 1.4+ | Modelo de dispersión (cono p10/p50/p90) |
 | Infraestructura / hosting | Render (backend) + Vercel (frontend) | — | Docker Compose para entorno local |
@@ -53,7 +53,7 @@
 | LLM | NVIDIA NIM `openai/gpt-oss-120b` vía SDK `openai` (base_url configurable) | Free tier NVIDIA (mini-GATE 0 F-014, 2026-07-02). Proveedor intercambiable por env vars — Anthropic enchufable vía endpoint de compatibilidad OpenAI |
 | Gráficos | Recharts (React) | Librería nativa React |
 | Búsqueda semántica | pgvector + sentence-transformers | RAG sobre noticias y activos |
-| Auth | Supabase JWT ES256/JWKS + fallback HS256 (python-jose) | `get_current_user` (obligatorio) / `get_optional_user` (opcional). RLS en tablas de usuario |
+| Auth | Supabase JWT ES256/JWKS + fallback HS256 (PyJWT) | `get_current_user` (obligatorio) / `get_optional_user` (opcional). RLS en tablas de usuario |
 | Auth (cliente frontend) | `@supabase/supabase-js` ^2.45 + `@supabase/ssr` ^0.5 | Cliente JS oficial para `signUp`, `signInWithPassword`, `signOut`, `onAuthStateChange`, `getSession` (magic link/`signInWithOtp` retirado 2026-07-16). `@supabase/ssr` para cookies SSR en App Router (`createBrowserClient`/`createServerClient`). Usa `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
 | Market data | Finnhub API (httpx async) | quote, profile, metrics, candles, search, company_news, general_news, peers |
 | Cache L1 | cachetools TTLCache | TTL por tipo (`market_cache.py`): quotes 30s · series de velas 10min · profiles/metrics 1h · last-good sin caducidad (degradación ante fallo del proveedor) |
@@ -134,7 +134,7 @@
 ### Funcionando
 
 - **Market data:** Finnhub API (quote, profile, metrics, candles, search, company_news, general_news, peers) con cache L1 por tipo de dato (30s/10min/1h + last-good) y rate limiting por IP en los endpoints que queman cuota (2026-07-16)
-- **Auth:** Supabase JWT ES256 verificado server-side vía JWKS (fallback HS256 legacy) con python-jose. Dos dependencias: `get_current_user` (401 si no auth) y `get_optional_user` (None si no auth)
+- **Auth:** Supabase JWT ES256 verificado server-side vía JWKS (fallback HS256 legacy) con PyJWT, con lista blanca de algoritmos. Dos dependencias: `get_current_user` (401 si no auth) y `get_optional_user` (None si no auth)
 - **Portfolio CRUD:** Crear/leer/actualizar/eliminar carteras y activos. Límites: 5 carteras, 50 activos/cartera. Cotización en tiempo real con gain_pct y tax_loss_flag
 - **Wealth management:** stress-test (beta x shock por escenario) y rebalance (delta units/value con disclaimer legal). Rate limited 10/min
 - **Chat RAG:** Contexto de cartera del usuario + noticias semánticas + datos de mercado. Historial persistido en `chat_history`. Guests: 10 msg/día por IP
