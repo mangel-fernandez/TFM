@@ -323,9 +323,9 @@ El backlog completo (`proyecto/features.json`) contiene 31 features, todas cerra
 - Aviso de "iniciando servicios" durante el cold-start del backend (plan gratuito de Render).
 
 **Seguridad y Arquitectura Defensiva**
-- **Protección de Sesión (Anti-XSS):** Cookies *HTTP-Only* generadas por servidor (SSR) acopladas a middleware de borde (Vercel) para expulsión instantánea de rutas protegidas sin token válido.
+- **Protección de rutas y sesión:** la frontera de seguridad es el backend: cada endpoint con datos de usuario exige un JWT verificado en el servidor (401 si falta o no es válido), así que sin sesión válida no se sirve ningún dato. En el frontend, el hook `useRequireAuth` redirige a `/login` con el destino saneado contra *open redirect*; es una capa de experiencia de usuario, no la barrera de seguridad. La sesión la gestiona el SDK de Supabase en el navegador, y el proxy de Next.js (`proxy.ts`) solo reenvía los enlaces de los correos de Supabase a `/auth/callback`.
 - **Flujos Criptográficos:** Autenticación JWT híbrida (FastAPI) con validación asimétrica remota (JWKS) y recuperación de contraseñas por intercambio *server-side* (PKCE).
-- **Aislamiento Multi-Tenant:** RLS estricto a nivel aplicación; las consultas cruzan obligatoriamente el `user_id` cifrado extraído del JWT (imposible leer recursos ajenos).
+- **Aislamiento Multi-Tenant:** RLS estricto a nivel aplicación; las consultas cruzan obligatoriamente el `user_id` extraído del JWT tras verificar su firma (imposible leer recursos ajenos).
 - **Cumplimiento RGPD (Art. 17):** Endpoint de borrado íntegro de identidad en base a llaves de administrador (Service Role) con purga en cascada.
 - **Resiliencia de Red:** Arquitectura con *Circuit Breakers* en las operaciones de mercado para evitar el colapso del ecosistema ante los rate-limits (HTTP 429) de Finnhub.
 - **Guardarrailes del asistente de IA (F-046):** defensa en capas determinista y sin dependencias externas — filtro de entrada previo al LLM (consejo financiero/MiFID II, jailbreak, contenido dañino), system prompt endurecido contra inyección indirecta vía titulares de noticias, presupuesto de contexto, cuota diaria por cuenta y transparencia EU AI Act visible en el widget. Verificado con peticiones reales contra producción.
