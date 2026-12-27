@@ -320,3 +320,20 @@
   0%   { transform: translateX(0%); }
   100% { transform: translateX(100%); }
 }
+
+/* ── Fondo del hero de la Landing (components/LiquidRibbon.tsx) ────────── */
+/* La cinta se pinta a color completo; la opacidad la templa para que el
+   titular siga legible sobre ella (el vídeo HLS anterior iba al 20 %). En
+   oscuro el brillo pesa menos sobre el texto claro y se deja más presencia. */
+.liquid-ribbon { opacity: 0.38; }
+[data-theme="dark"] .liquid-ribbon { opacity: 0.6; }
+
+/* Respaldo sin WebGL: el mismo gesto en diagonal, estático. */
+.liquid-ribbon[data-fallback="true"] {
+  background:
+    linear-gradient(162deg,
+      transparent 30%,
+      rgb(var(--c-accent-terra) / 0.35) 48%,
+      rgb(var(--c-accent-terra) / 0.12) 56%,
+      transparent 70%);
+}

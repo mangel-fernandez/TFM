@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Fondo de cinta líquida (terracota)</title>
+<!--
+  Mockup de fondo animado: una cinta brillante de aspecto "cristal líquido"
+  que ondula y gira sobre negro cálido, en la paleta terracota de la app.
+
+  Inspirado en el estilo visual de la plantilla "Glassribbon" de MotionSites
+  (cinta brillante fluyendo sobre negro). Implementación propia: ni código,
+  ni textos, ni vídeo de esa plantilla. Todo se genera en el navegador con
+  un shader WebGL: sin peticiones de red ni dependencias.
+
+  - Solo el fondo (sin titular ni botones), a petición del humano.
+  - prefers-reduced-motion: reduce → un único fotograma estático.
+  - Se pausa con la pestaña oculta. Sin WebGL → degradado CSS estático.
+-->
+<style>
+  :root {
+    --bg: #0c0908;
+    --terra: rgb(217 119 87);
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+  canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  /* Respaldo sin WebGL: mismo tono general, estático. */
+  body.no-webgl {
+    background:
+      radial-gradient(60% 45% at 55% 50%, rgb(217 119 87 / 0.35), transparent 70%),
+      linear-gradient(160deg, #0c0908 20%, #2a1410 55%, #0c0908 85%);
+  }
+  body.no-webgl canvas { display: none; }
+</style>
+</head>
+<body>
+<canvas id="ribbon" aria-hidden="true"></canvas>
+
+<script id="vs" type="x-shader/x-vertex">
+attribute vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+</script>
+
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+
+// Rampa de color terracota: sombra cobriza → acento → melocotón → blanco cálido.
+vec3 palette(float t) {
+  t = clamp(t, 0.0, 1.0);
+  vec3 c0 = vec3(0.075, 0.035, 0.025);
+  vec3 c1 = vec3(0.42, 0.16, 0.09);
+  vec3 c2 = vec3(0.851, 0.467, 0.341);   // rgb(217 119 87), el acento de la app
+  vec3 c3 = vec3(0.98, 0.78, 0.65);
+  vec3 c4 = vec3(1.0, 0.965, 0.93);
+  if (t < 0.35) return mix(c0, c1, t / 0.35);
+  if (t < 0.62) return mix(c1, c2, (t - 0.35) / 0.27);
+  if (t < 0.86) return mix(c2, c3, (t - 0.62) / 0.24);
+  return mix(c3, c4, (t - 0.86) / 0.14);
+}
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+// Una cinta: curva central ondulante + giro sobre su propio eje.
+// Devuelve color premultiplicado (rgb) y cobertura (a).
+vec4 ribbon(vec2 p, float t, float seed, float W, float amp, float px) {
+  float x = p.x;
+  float a1 = 1.05 * x + t * 0.31 + seed;
+  float a2 = 2.20 * x - t * 0.23 + seed * 1.7;
+  float a3 = 3.60 * x + t * 0.41 + seed * 0.6;
+  float c  = amp * (0.58 * sin(a1) + 0.30 * sin(a2) + 0.12 * sin(a3));
+  float dc = amp * (0.58 * 1.05 * cos(a1) + 0.30 * 2.20 * cos(a2) + 0.12 * 3.60 * cos(a3));
+
+  float phi = 1.15 * x + t * 0.37 + seed * 2.0;     // ángulo de giro
+  float cp = cos(phi), sp = sin(phi);
+  float w = W * (0.10 + 0.90 * abs(cp));            // anchura aparente
+
+  float d = (p.y - c) / sqrt(1.0 + dc * dc);        // distancia perpendicular
+  float s = d / w;                                  // -1..1 a lo ancho
+  float edge = 1.0 - smoothstep(1.0 - 1.6 * px / w, 1.0, abs(s));
+  if (edge <= 0.0) return vec4(0.0);
+
+  // Base local: tangente, dirección a lo ancho (girada) y normal.
+  vec3 T = normalize(vec3(1.0, dc, 0.0));
+  vec3 Bf = normalize(vec3(-dc, 1.0, 0.0));
+  vec3 B = normalize(Bf * cp + vec3(0.0, 0.0, 1.0) * sp);
+  vec3 N = normalize(cross(T, B));
+  if (N.z < 0.0) N = -N;
+  // Curvatura a lo ancho: la cinta no es plana, se abomba como metal pulido.
+  N = normalize(N + B * s * 0.85 * sign(cp + 1e-4));
+
+  vec3 V = vec3(0.0, 0.0, 1.0);
+  vec3 R = reflect(-V, N);
+  // "Entorno" ficticio: degradado vertical con franjas suaves que se mueven.
+  float env = 0.48 + 0.42 * R.y + 0.18 * sin(R.x * 4.0 + t * 0.25) + 0.08 * sin(R.y * 9.0 - t * 0.4);
+  float fres = pow(1.0 - clamp(N.z, 0.0, 1.0), 2.5);
+  vec3 col = palette(env * 0.9 + fres * 0.45);
+
+  // Brillo especular nítido (aspecto vidrio/líquido) y luz de contorno.
+  vec3 L = normalize(vec3(-0.45, 0.65, 0.62));
+  float spec = pow(max(dot(R, L), 0.0), 48.0);
+  col += vec3(1.0, 0.94, 0.88) * spec * 1.15;
+  col += palette(0.93) * smoothstep(0.70, 1.0, abs(s)) * 0.28;
+
+  return vec4(col * edge, edge);
+}
+
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y * 2.0;  // y ∈ [-1, 1]
+  float px = 2.0 / uRes.y;
+  float t = uTime;
+
+  // Cinta en diagonal (de abajo-izquierda a arriba-derecha).
+  float ang = 0.32;
+  p = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * p;
+
+  // Fondo: negro cálido con un halo terracota muy tenue detrás de la cinta.
+  vec2 q = (gl_FragCoord.xy / uRes) - vec2(0.55, 0.5);
+  float glow = exp(-dot(q * vec2(1.4, 2.2), q * vec2(1.4, 2.2)) * 3.0);
+  vec3 col = vec3(0.047, 0.035, 0.031) + vec3(0.851, 0.467, 0.341) * glow * 0.11;
+
+  // Cinta trasera (más fina, más oscura) y cinta principal delante.
+  vec4 back = ribbon(p + vec2(0.0, 0.30), t * 0.85, 2.4, 0.17, 0.42, px);
+  // Atenuada y teñida hacia el cobre: al oscurecer los reflejos claros sin
+  // teñir, la cinta trasera se veía gris plateada.
+  col = mix(col, back.rgb * vec3(0.60, 0.33, 0.24) / max(back.a, 1e-4), back.a);
+  vec4 front = ribbon(p, t, 0.0, 0.34, 0.50, px);
+  col = mix(col, front.rgb / max(front.a, 1e-4), front.a);
+
+  // Viñeta y grano finísimo (evita bandas en los degradados oscuros).
+  vec2 uv = gl_FragCoord.xy / uRes;
+  col *= 0.78 + 0.22 * smoothstep(1.25, 0.25, length(uv - 0.5) * 1.6);
+  col += (hash(gl_FragCoord.xy + fract(t)) - 0.5) * 0.018;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+
+<script>
+(() => {
+  const canvas = document.getElementById("ribbon");
+  const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+  if (!gl) { document.body.classList.add("no-webgl"); return; }
+
+  const compile = (type, src) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  };
+
+  let prog;
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, document.getElementById("vs").textContent));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, document.getElementById("fs").textContent));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  } catch (e) {
+    console.error(e);
+    document.body.classList.add("no-webgl");
+    return;
+  }
+  gl.useProgram(prog);
+
+  // Un triángulo que cubre toda la pantalla.
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(prog, "uRes");
+  const uTime = gl.getUniformLocation(prog, "uTime");
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // techo: coste del shader
+    const w = Math.round(canvas.clientWidth * dpr);
+    const h = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+    gl.uniform2f(uRes, w, h);
+  };
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T0 = 6.0;            // fotograma inicial con buena composición
+  let frame = 0, start = 0, elapsed = 0;
+
+  const render = (t) => { resize(); gl.uniform1f(uTime, t); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
+  const tick = (now) => {
+    if (!start) start = now - elapsed * 1000;
+    elapsed = (now - start) / 1000;
+    render(T0 + elapsed);
+    frame = requestAnimationFrame(tick);
+  };
+  const play = () => { if (!reduceMotion && !frame) { start = 0; frame = requestAnimationFrame(tick); } };
+  const pause = () => { cancelAnimationFrame(frame); frame = 0; };
+
+  render(T0);
+  play();
+  document.addEventListener("visibilitychange", () => (document.hidden ? pause() : play()));
+  window.addEventListener("resize", () => render(T0 + elapsed));
+})();
+</script>
+</body>
+</html>

@@ -112,7 +112,7 @@ Todo servicio externo se sostiene en su **nivel gratuito** — no una limitació
 
 ### 4.1 Landing (visitantes no registrados) — `/`
 
-**"La Vanguardia Analítica empieza aquí."** Página cinematográfica con vídeo de fondo (HLS) y tres tarjetas de valor: *Monitor de Tensión* (VaR paramétrico y volatilidad correlacionada), *Inteligencia XGBoost* (algoritmos cuantitativos sobre datos macroeconómicos) y *Multi-divisa Nativa* (patrimonio holístico con proxy FX). Su función es convertir: visitante → invitado (botón "Comenzar Gratis") o registrado.
+**"La Vanguardia Analítica empieza aquí."** Página cinematográfica con fondo animado de una cinta brillante en el color de acento, generado en el navegador sin recursos externos, y tres tarjetas de valor: *Monitor de Tensión* (VaR paramétrico y volatilidad correlacionada), *Inteligencia XGBoost* (algoritmos cuantitativos sobre datos macroeconómicos) y *Multi-divisa Nativa* (patrimonio holístico con proxy FX). Su función es convertir: visitante → invitado (botón "Comenzar Gratis") o registrado.
 
 ### 4.2 Dashboard / Inicio — `/` (autenticado)
 

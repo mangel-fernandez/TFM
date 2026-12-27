@@ -184,7 +184,7 @@ Spec único (login → dashboard → portfolio) contra build de producción real
 E2E · depende de F-012
 
 ### F-045 — Landing cinematográfica para invitados `Cerrada` `SDD`
-Página raíz condicional: sirve una Landing Page con vídeo (HLS vía `hls.js`) a visitantes no autenticados y el Dashboard a usuarios con sesión, sin necesidad de registrarse para simular una cartera.
+Página raíz condicional: sirve una Landing Page con fondo animado generado en código (una cinta brillante dibujada con WebGL; hasta 2026-12 era un vídeo HLS externo) a visitantes no autenticados y el Dashboard a usuarios con sesión, sin necesidad de registrarse para simular una cartera.
 Frontend · depende de F-012, F-032
 
 ---

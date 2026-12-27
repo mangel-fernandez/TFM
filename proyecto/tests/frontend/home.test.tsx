@@ -19,12 +19,6 @@ vi.mock("@/lib/auth", () => ({
   useAuth: () => ({ user: currentUser, session: null, isLoading: false }),
 }))
 
-// LandingPage monta hls.js sobre un <video>; en jsdom basta con declarar el
-// motor como no soportado para que el efecto no haga nada.
-vi.mock("hls.js", () => ({
-  default: { isSupported: () => false },
-}))
-
 // LandingPage ahora incluye LangSelector (F-017 R-001: selector de idioma
 // también para invitados), que usa useRouter() y setUserLocale — ninguno
 // disponible fuera de un Next.js App Router real.

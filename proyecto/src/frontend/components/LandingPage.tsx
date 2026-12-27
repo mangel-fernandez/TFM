@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import Hls from "hls.js"
 import { MifidBadge } from "./DataBadge"
 import LangSelector from "./topbar/LangSelector"
+import LiquidRibbon from "./LiquidRibbon"
 
 export default function LandingPage() {
     const t = useTranslations("landing")
@@ -16,7 +16,6 @@ export default function LandingPage() {
     const ab = useTranslations("landing.about")
     const p = useTranslations("landing.pricing")
     const c = useTranslations("common")
-    const videoRef = useRef<HTMLVideoElement>(null)
     const [scrolled, setScrolled] = useState(false)
 
     useEffect(() => {
@@ -24,32 +23,6 @@ export default function LandingPage() {
         onScroll()
         window.addEventListener("scroll", onScroll, { passive: true })
         return () => window.removeEventListener("scroll", onScroll)
-    }, [])
-
-    useEffect(() => {
-        const video = videoRef.current
-        if (!video) return
-
-        const videoSrc = "https://stream.mux.com/8wrHPCX2dC3msyYU9ObwqNdm00u3ViXvOSHUMRYSEe5Q.m3u8"
-
-        let hls: Hls | null = null
-
-        if (Hls.isSupported()) {
-            hls = new Hls({
-                startLevel: 2,
-                capLevelToPlayerSize: true
-            })
-            hls.loadSource(videoSrc)
-            hls.attachMedia(video)
-        } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-            video.src = videoSrc
-        }
-
-        return () => {
-            if (hls) {
-                hls.destroy()
-            }
-        }
     }, [])
 
     return (
@@ -111,15 +84,8 @@ export default function LandingPage() {
             </nav>
 
             <section className="relative w-full flex-1 pt-24 pb-8 px-6 md:px-16 lg:px-24 text-center overflow-hidden flex flex-col justify-center items-center">
-                {/* Background HLS Video */}
-                <video
-                    ref={videoRef}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="absolute inset-0 w-full h-full object-cover z-0 opacity-20"
-                />
+                {/* Fondo animado en WebGL (sustituye al vídeo HLS de Mux, 403 desde 2026-12) */}
+                <LiquidRibbon className="absolute inset-0 w-full h-full z-0 pointer-events-none" />
 
                 {/* Top fade to BEIGE/Surface */}
                 <div className="absolute top-0 left-0 right-0 z-[1] pointer-events-none"

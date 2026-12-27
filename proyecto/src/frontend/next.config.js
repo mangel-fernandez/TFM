@@ -6,8 +6,8 @@ const isDev = process.env.NODE_ENV !== 'production';
 // Orígenes externos reales de la app (inventariados 2026-07-16):
 //  - Google Fonts: Material Symbols Outlined (layout.tsx) — Hanken Grotesk y
 //    JetBrains Mono se auto-hostean vía next/font/google (sin request runtime)
-//  - Mux: vídeo HLS de la Landing (hls.js descarga manifiestos/segmentos vía fetch
-//    y reproduce con MediaSource, de ahí blob: en media-src)
+//  - (Mux retirado 2026-12-27: el vídeo HLS de la Landing devolvía 403 y se
+//    sustituyó por MarketBackdrop, un canvas generado en el navegador)
 //  - companiesmarketcap.com: logos de activos (AssetLogo.tsx)
 //  - Backend (NEXT_PUBLIC_API_URL) y Supabase (NEXT_PUBLIC_SUPABASE_URL): fetch/auth
 // script-src lleva 'unsafe-inline' porque el App Router de Next inyecta scripts
@@ -24,11 +24,9 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://companiesmarketcap.com https://*.mux.com",
-  // *.mux.com (no solo stream.mux.com): los sub-manifiestos y segmentos HLS
-  // redirigen a subdominios de edge variables (p.ej. manifest-*.edgemv.mux.com).
-  "media-src 'self' blob: https://*.mux.com",
-  `connect-src 'self' ${apiOrigin} ${supabaseOrigin} https://*.mux.com${isDev ? ' ws:' : ''}`,
+  "img-src 'self' data: blob: https://companiesmarketcap.com",
+  "media-src 'self'",
+  `connect-src 'self' ${apiOrigin} ${supabaseOrigin}${isDev ? ' ws:' : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
