@@ -15,3 +15,14 @@ omit = ["src/backend/.venv/*", "*/tests/*"]
 
 [tool.coverage.report]
 exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.ruff.lint]
+# Conjunto de reglas fijado explícitamente: los defaults históricos de ruff,
+# con los que se ha linteado el proyecto desde el inicio. Sin esta sección,
+# ruff aplica SUS defaults vigentes, y como `requirements.txt` instala la
+# última versión (`ruff>=0.6.0`), el CI pasó a rojo sin cambios de código
+# cuando ruff 0.17 amplió los defaults (I, B, BLE, UP, S...: 154 avisos,
+# muchos falsos positivos como B008 en los `Depends()` de FastAPI o S608 en
+# UPDATEs con columnas de lista blanca). Adoptar familias nuevas es una
+# decisión explícita, no un efecto colateral de una release de ruff.
+select = ["E4", "E7", "E9", "F"]
