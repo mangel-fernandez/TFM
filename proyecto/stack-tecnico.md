@@ -50,7 +50,7 @@
 | ORM | SQLAlchemy 2.0 + asyncpg | Modelos declarativos y queries raw SQL |
 | Vector DB | pgvector (extensión PostgreSQL) | RAG para noticias — embeddings 384 dims |
 | Embeddings | HF Inference API (`all-MiniLM-L6-v2`) vía httpx | `services/embedding_service.py` llama a `api-inference.huggingface.co` (NO es modelo local). ⚠️ Endpoint legacy — HF migra a `router.huggingface.co`; riesgo de rotura futura |
-| LLM | NVIDIA NIM `openai/gpt-oss-120b` vía SDK `openai` (base_url configurable) | Free tier NVIDIA (mini-GATE 0 F-014, 2026-07-02). Proveedor intercambiable por env vars — Anthropic enchufable vía endpoint de compatibilidad OpenAI |
+| LLM | NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b` vía SDK `openai` (base_url configurable). Hasta 2026-12-28 `openai/gpt-oss-120b`, retirado por NVIDIA | Free tier NVIDIA (mini-GATE 0 F-014, 2026-07-02). Proveedor intercambiable por env vars — Anthropic enchufable vía endpoint de compatibilidad OpenAI |
 | Gráficos | Recharts (React) | Librería nativa React |
 | Búsqueda semántica | pgvector + sentence-transformers | RAG sobre noticias y activos |
 | Auth | Supabase JWT ES256/JWKS + fallback HS256 (PyJWT) | `get_current_user` (obligatorio) / `get_optional_user` (opcional). RLS en tablas de usuario |

@@ -48,11 +48,11 @@ vi.mock("@/lib/theme/ThemeProvider", () => ({
 }))
 
 const MODELS_RESPONSE = {
-  default: "openai/gpt-oss-20b",
+  default: "nvidia/nemotron-3.5-lightning-30b-a3b",
   models: [
-    { id: "openai/gpt-oss-20b", label: "GPT-OSS 20B", description: "Razonamiento compacto y eficiente. Opción por defecto." },
-    { id: "openai/gpt-oss-120b", label: "GPT-OSS 120B", description: "Razonamiento profundo, mejor calidad de respuesta." },
-    { id: "meta/llama-3.1-8b-instruct", label: "Llama 3.1 8B", description: "Compacto y muy rápido. Buena opción bajo carga." },
+    { id: "nvidia/nemotron-3.5-lightning-30b-a3b", label: "Nemotron 3.5 Lightning", description: "MoE compacto y muy rápido. Opción por defecto." },
+    { id: "nvidia/nemotron-3.5-super-vl-120b-a12b", label: "Nemotron 3.5 Super 120B", description: "Mayor calidad de respuesta con tiempos similares." },
+    { id: "qwen/qwen4-35b-a3b", label: "Qwen4 35B", description: "Redacción cuidada; puede tardar bastante bajo carga." },
   ],
 }
 
@@ -97,10 +97,10 @@ describe("R-006 — Selector de modelo del asistente IA en Ajustes", () => {
       expect(screen.getByText(/motor de inferencia cuantitativa/i)).toBeInTheDocument()
     })
     await waitFor(() => {
-      expect(screen.getByText("GPT-OSS 20B")).toBeInTheDocument()
+      expect(screen.getByText("Nemotron 3.5 Lightning")).toBeInTheDocument()
     })
-    expect(screen.getByText("GPT-OSS 120B")).toBeInTheDocument()
-    expect(screen.getByText("Llama 3.1 8B")).toBeInTheDocument()
+    expect(screen.getByText("Nemotron 3.5 Super 120B")).toBeInTheDocument()
+    expect(screen.getByText("Qwen4 35B")).toBeInTheDocument()
     expect(screen.getByText(/compacto y muy rápido/i)).toBeInTheDocument()
   })
 
@@ -110,18 +110,18 @@ describe("R-006 — Selector de modelo del asistente IA en Ajustes", () => {
     const { unmount } = render(<SettingsPage />)
 
     await waitFor(() => {
-      expect(screen.getByRole("radio", { name: /gpt-oss 20b/i })).toHaveAttribute("aria-checked", "true")
+      expect(screen.getByRole("radio", { name: /nemotron 3\.5 lightning/i })).toHaveAttribute("aria-checked", "true")
     })
     unmount()
 
     // Caso 2: preferencia guardada → esa opción marcada.
     vi.resetModules()
-    apiMocks.userMe.mockResolvedValue(meResponse("meta/llama-3.1-8b-instruct"))
+    apiMocks.userMe.mockResolvedValue(meResponse("qwen/qwen4-35b-a3b"))
     const SettingsPage2 = await loadSettingsPage()
     render(<SettingsPage2 />)
 
     await waitFor(() => {
-      expect(screen.getByRole("radio", { name: /llama 3\.1 8b/i })).toHaveAttribute("aria-checked", "true")
+      expect(screen.getByRole("radio", { name: /qwen4 35b/i })).toHaveAttribute("aria-checked", "true")
     })
   })
 
@@ -130,17 +130,17 @@ describe("R-006 — Selector de modelo del asistente IA en Ajustes", () => {
     render(<SettingsPage />)
 
     await waitFor(() => {
-      expect(screen.getByText("Llama 3.1 8B")).toBeInTheDocument()
+      expect(screen.getByText("Qwen4 35B")).toBeInTheDocument()
     })
     await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: /llama 3\.1 8b/i }))
+      fireEvent.click(screen.getByRole("radio", { name: /qwen4 35b/i }))
     })
 
     await waitFor(() => {
       expect(apiMocks.updatePreferences).toHaveBeenCalledTimes(1)
     })
     expect(apiMocks.updatePreferences.mock.calls[0][0]).toEqual({
-      llm_model: "meta/llama-3.1-8b-instruct",
+      llm_model: "qwen/qwen4-35b-a3b",
     })
   })
 

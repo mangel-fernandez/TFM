@@ -20,8 +20,8 @@ TEST_SECRET = "test-jwt-secret-for-unit-tests"
 TEST_USER_ID = "550e8400-e29b-41d4-a716-446655440000"
 TEST_EMAIL = "test@example.com"
 
-VALID_MODEL = "meta/llama-3.1-8b-instruct"
-DEFAULT_MODEL = "openai/gpt-oss-20b"
+VALID_MODEL = "qwen/qwen4-35b-a3b"
+DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
 
 def _token(payload: dict | None = None) -> str:
@@ -146,13 +146,13 @@ async def test_R_002_2_whitelist_recortada_filtra(async_client):
     """R-002.2 — Con LLM_ALLOWED_MODELS recortada solo se sirven esos modelos."""
     with patch("services.model_catalog.get_settings") as mock:
         mock.return_value.llm_allowed_models = (
-            "openai/gpt-oss-20b,meta/llama-3.1-8b-instruct"
+            "nvidia/nemotron-3.5-lightning-30b-a3b,qwen/qwen4-35b-a3b"
         )
         mock.return_value.llm_model = DEFAULT_MODEL
         response = await async_client.get("/api/v1/chat/models")
     assert response.status_code == 200
     ids = [m["id"] for m in response.json()["models"]]
-    assert ids == ["openai/gpt-oss-20b", "meta/llama-3.1-8b-instruct"]
+    assert ids == ["nvidia/nemotron-3.5-lightning-30b-a3b", "qwen/qwen4-35b-a3b"]
 
 
 @pytest.mark.asyncio
@@ -160,13 +160,13 @@ async def test_R_002_3_whitelist_mal_formada_parseo_tolerante(async_client):
     """R-002.3 — Entradas vacías/espacios/desconocidas se descartan sin error."""
     with patch("services.model_catalog.get_settings") as mock:
         mock.return_value.llm_allowed_models = (
-            "  ,, openai/gpt-oss-20b ,  modelo/inexistente , ,"
+            "  ,, nvidia/nemotron-3.5-lightning-30b-a3b ,  modelo/inexistente , ,"
         )
         mock.return_value.llm_model = DEFAULT_MODEL
         response = await async_client.get("/api/v1/chat/models")
     assert response.status_code == 200
     ids = [m["id"] for m in response.json()["models"]]
-    assert ids == ["openai/gpt-oss-20b"], (
+    assert ids == ["nvidia/nemotron-3.5-lightning-30b-a3b"], (
         "solo el modelo válido del CSV debe sobrevivir al parseo"
     )
 
@@ -273,10 +273,56 @@ def test_R_004_3_resolve_model_preferencia_huerfana_degrada():
     from services.model_catalog import resolve_model
 
     with patch("services.model_catalog.get_settings") as mock:
-        mock.return_value.llm_allowed_models = "openai/gpt-oss-20b"
+        mock.return_value.llm_allowed_models = "nvidia/nemotron-3.5-lightning-30b-a3b"
         mock.return_value.llm_model = DEFAULT_MODEL
-        assert resolve_model("meta/llama-3.3-70b-instruct") == DEFAULT_MODEL
+        assert resolve_model("qwen/qwen4-35b-a3b") == DEFAULT_MODEL
         assert resolve_model("foo/evil-model") == DEFAULT_MODEL
+
+
+# Enmienda 2026-12-28: NVIDIA retiró (410 Gone) los 6 modelos del catálogo
+# original. LLM_MODEL / LLM_ALLOWED_MODELS viven en el dashboard de Render y
+# pueden seguir apuntando a IDs retirados: el backend no debe romper el chat.
+
+
+def test_R_004_4_default_retirado_degrada_al_default_vigente():
+    """R-004.4 — LLM_MODEL con un ID retirado → default vigente del catálogo."""
+    from services.model_catalog import default_model, resolve_model
+
+    with patch("services.model_catalog.get_settings") as mock:
+        mock.return_value.llm_allowed_models = ""
+        mock.return_value.llm_model = "openai/gpt-oss-20b"
+        assert default_model() == DEFAULT_MODEL
+        assert resolve_model(None) == DEFAULT_MODEL
+        assert resolve_model("openai/gpt-oss-120b") == DEFAULT_MODEL
+
+
+def test_R_004_5_default_fuera_de_catalogo_se_respeta():
+    """R-004.5 — Un LLM_MODEL desconocido pero no retirado (p. ej. otro
+    proveedor vía LLM_BASE_URL) se respeta tal cual."""
+    from services.model_catalog import default_model
+
+    with patch("services.model_catalog.get_settings") as mock:
+        mock.return_value.llm_allowed_models = ""
+        mock.return_value.llm_model = "claude-sonnet-5-6"
+        assert default_model() == "claude-sonnet-5-6"
+
+
+@pytest.mark.asyncio
+async def test_R_002_4_whitelist_solo_retirados_sirve_catalogo(async_client):
+    """R-002.4 — LLM_ALLOWED_MODELS con solo IDs retirados → catálogo completo
+    y default vigente (nunca un selector vacío ni un default muerto)."""
+    from services.model_catalog import MODEL_CATALOG
+
+    with patch("services.model_catalog.get_settings") as mock:
+        mock.return_value.llm_allowed_models = (
+            "openai/gpt-oss-20b,meta/llama-3.1-8b-instruct"
+        )
+        mock.return_value.llm_model = "openai/gpt-oss-20b"
+        response = await async_client.get("/api/v1/chat/models")
+    assert response.status_code == 200
+    body = response.json()
+    assert [m["id"] for m in body["models"]] == list(MODEL_CATALOG)
+    assert body["default"] == DEFAULT_MODEL
 
 
 # ============================================================================

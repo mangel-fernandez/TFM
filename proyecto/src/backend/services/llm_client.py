@@ -9,6 +9,7 @@ from functools import lru_cache
 from openai import AsyncOpenAI
 
 from core.config import get_settings
+from services.model_catalog import default_model
 
 
 # NIM free tier encola bajo carga: medidos 126 s para un prompt trivial en
@@ -29,7 +30,7 @@ def get_client() -> AsyncOpenAI:
 
 
 def get_model() -> str:
-    return get_settings().llm_model
+    return default_model(get_settings().llm_model)
 
 
 def is_configured() -> bool:

@@ -9,7 +9,7 @@
 
 El chat actual decide qué contexto inyectar mediante heurísticas de keywords y regex (`_has_keywords`, `_find_ticker`), lo que produce falsos positivos, imposibilita consultas compuestas y no aprovecha las capacidades agentic del LLM. Además, la respuesta llega en bloque (sin streaming) y el proveedor LLM está acoplado al SDK de Anthropic con una API key de pago nunca provista — el chat no funciona en ningún entorno.
 
-Esta feature migra el chat a **tool use nativo**: el modelo decide qué funciones de datos invocar (búsqueda de activos, detalle, análisis de cartera, noticias), el backend las ejecuta y el modelo compone la respuesta, entregada en **streaming SSE**. El cliente LLM pasa a ser **agnóstico del proveedor** (SDK `openai` + `base_url` configurable), con NVIDIA NIM `gpt-oss-120b` (free tier) como proveedor por defecto.
+Esta feature migra el chat a **tool use nativo**: el modelo decide qué funciones de datos invocar (búsqueda de activos, detalle, análisis de cartera, noticias), el backend las ejecuta y el modelo compone la respuesta, entregada en **streaming SSE**. El cliente LLM pasa a ser **agnóstico del proveedor** (SDK `openai` + `base_url` configurable), con NVIDIA NIM `gpt-oss-120b` (free tier) como proveedor por defecto. *(Enmienda 2026-12-28: NVIDIA retiró `gpt-oss-120b`; el default es `nvidia/nemotron-3.5-lightning-30b-a3b` — ver `model-selection.md`.)*
 
 ## Requerimientos
 

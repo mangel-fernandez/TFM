@@ -22,6 +22,21 @@ El chat agentic (F-014) usa un único modelo global (`LLM_MODEL`). Se quiere que
 
 Los demás modelos del catálogo NIM quedan excluidos por decisión de diseño: multimodales/VLM/omni no aportan al chat de texto con tools, los >200B queman la cuota compartida, y todo modelo no verificado en vivo puede romper el chat si NVIDIA lo retira (son NIM "preview").
 
+### Enmienda 2026-12-28 — catálogo rehecho tras la retirada de NVIDIA
+
+Los 6 modelos de la tabla anterior devuelven `410 Gone` ("reached its end of life", retirados entre 2026-07-27 y 2026-11-18) y el chat mostraba siempre "El asistente está saturado o no disponible". Catálogo nuevo, verificado el 2026-12-28 con la clave del proyecto y el bucle agentic completo (tool call → resultado de la tool → respuesta final en español, con el `SYSTEM_PROMPT` y las tools reales):
+
+| ID NIM | Etiqueta | Bucle completo |
+|---|---|---|
+| `nvidia/nemotron-3.5-lightning-30b-a3b` | Nemotron 3.5 Lightning | 4,6 s — **default del servidor** |
+| `nvidia/nemotron-3.5-super-vl-120b-a12b` | Nemotron 3.5 Super 120B | 3,8 s |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | Nemotron 3 Nano Reasoning | 19,1 s |
+| `qwen/qwen4-35b-a3b` | Qwen4 35B | 100,9 s (cola bajo carga) |
+
+Descartados en la sonda: `minimaxai/minimax-m3.1-flash`, `moonshotai/kimi-k3.1-pro` y `z-ai/glm-5.3-flash` (timeout >360 s); `nvidia/nemotron-3-ultra-550b-a55b`, `google/gemma-3-12b-it` y `nvidia/nemotron-3.5-decision-8b` (404 para la cuenta). El criterio original de excluir VLM/omni se relaja: son los únicos de tamaño medio vigentes y funcionan como modelos de texto con tools.
+
+Robustez añadida (R-004.4/R-004.5, R-002.4): `LLM_MODEL` y `LLM_ALLOWED_MODELS` viven en el dashboard de Render, así que `services/model_catalog.py` mantiene `RETIRED_MODELS`. Un `LLM_MODEL` retirado degrada al default vigente (con log warning) y nunca se envía al proveedor; un `LLM_MODEL` desconocido pero no retirado (otro proveedor vía `LLM_BASE_URL`) se respeta. Una whitelist sin ningún modelo vigente sirve el catálogo completo en vez de un selector vacío.
+
 ## Requerimientos
 
 - **R-001:** La tabla `user_preferences` admite `llm_model` (varchar 120, nullable; NULL = default del servidor).

@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     # de compatibilidad cambiando solo estas variables.
     llm_api_key: str = ""
     llm_base_url: str = "https://integrate.api.nvidia.com/v1"
-    llm_model: str = "openai/gpt-oss-120b"
+    llm_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
     # Whitelist de modelos seleccionables por usuarios registrados (F-019).
     # CSV; vacío = catálogo curado completo (services/model_catalog.py).
     llm_allowed_models: str = ""

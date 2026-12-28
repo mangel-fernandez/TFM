@@ -9,7 +9,7 @@ from unittest.mock import patch, AsyncMock, MagicMock
 import pytest
 
 NIM_BASE_URL = "https://integrate.api.nvidia.com/v1"
-NIM_DEFAULT_MODEL = "openai/gpt-oss-120b"
+NIM_DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
 PUBLIC_TOOL_NAMES = {
     "search_assets",

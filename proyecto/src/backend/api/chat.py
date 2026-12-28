@@ -10,10 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from schemas.chat import ChatRequest, ChatResponse
 from services.chat_service import handle_chat, run_agent_stream
-from services.model_catalog import MODEL_CATALOG, allowed_models
+from services.model_catalog import MODEL_CATALOG, allowed_models, default_model
 from db.session import get_session
 from core.auth import AuthenticatedUser, get_optional_user
-from core.config import get_settings
 from core.net import client_ip
 
 logger = logging.getLogger(__name__)
@@ -62,7 +61,7 @@ async def chat_models():
     """Catálogo de modelos seleccionables (F-019 R-002). Público: solo
     metadatos estáticos — nunca credenciales ni configuración interna."""
     return {
-        "default": get_settings().llm_model,
+        "default": default_model(),
         "models": [
             {
                 "id": m,
